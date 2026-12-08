@@ -18,8 +18,8 @@ Spring 是一个非常常用和重要的框架。
 | DOCS.OSSEZ.COM | [https://docs.ossez.com/#/](https://docs.ossez.com/#/) | 本手册的编译版本将会部署在这个链接上         |
 | CN 博客          | [http://www.cwikius.cn/](http://www.cwikius.cn/)       | CWIKIUS.CN 一个有独立思考和温度的清新站  |
 
-[](spring-boot.md ':include')
+<!--@include: ./spring-boot.md-->
 
-[](spring-data-jpa.md ':include')
+<!--@include: ./spring-data-jpa.md-->
 
-[](spring-security.md ':include')
+<!--@include: ./spring-security.md-->

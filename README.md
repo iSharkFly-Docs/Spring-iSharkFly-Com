@@ -1,27 +1,40 @@
 # Spring 文档和手册（中文）
 
-欢迎来到 Spring 文档和手册的空间
+欢迎来到 Spring 文档和手册的空间。
 
-因为最近项目的工作需要，要求使用 Spring Boot 来对项目进行微型化。
+本站点的在线版本：[https://spring.isharkfly.com/](https://spring.isharkfly.com/)
 
-我们可能会用到项目中的一些有关的内容，因此特地整理的了一些相关的文档和翻译。
+源代码：[https://src.sharkdat.com/iSharkFly-Docs/Spring](https://src.sharkdat.com/iSharkFly-Docs/Spring)
 
-本文档的翻译是基于的版本：[2.1.1.RELEASE](https://docs.spring.io/spring-boot/docs/2.1.1.RELEASE/reference/htmlsingle/) 进行编辑和发布的。
+## 目录结构
 
-如果您想对我们的工作有什么建议，请直接 star 或 fork 我们在 GitHub 上的项目，链接地址为：[https://github.com/cwiki-us-spring-guides/Spring-Boot-Reference-Guide](https://github.com/cwiki-us-spring-guides/Spring-Boot-Reference-Guide)。
+| 路径                    | 说明                                   |
+|-----------------------|--------------------------------------|
+| `docs/`               | 文档源文件（中文页面）                          |
+| `docs/en/`            | 英文页面，发布在 `/en/` 路径下                  |
+| `docs/public/`        | 静态文件，例如 `robots.txt`                 |
+| `.vitepress/`         | VitePress 配置和主题                      |
+| `Jenkinsfile`         | Jenkins 构建并通过 Wrangler 部署到 Cloudflare |
+| `wrangler.jsonc`      | Cloudflare Workers Static Assets 配置   |
 
-GitHub 上有关 Spring 的项目：[https://github.com/cwiki-us-spring-guides](https://github.com/cwiki-us-spring-guides)
+## 如何运行文档
 
+本文档是通过 VitePress 进行编译的，使用 pnpm 管理依赖（版本见 `package.json` 中的 `packageManager`）。
 
-## Spring 文档和手册快速导航
+```shell
+# 安装依赖
+pnpm install
 
-在下面的表格中，我们列出了一些比较有用的 String Boot 教程的导航，在我们文档的整理中，也参考了一些这些文档。
+# 本地预览，默认地址 http://localhost:5173/
+pnpm run docs:dev
 
-在这里对原作者表示感谢。
+# 构建静态站点，输出到 .vitepress/dist
+pnpm run docs:build
 
-| 网站名称     | URL                                                                                                                              | NOTE                                     |
-|----------|----------------------------------------------------------------------------------------------------------------------------------|------------------------------------------|
-| gitbooks | [https://cwiki-us.gitbook.io/spring-boot-reference-guide-zh/](https://cwiki-us.gitbook.io/spring-boot-reference-guide-zh/)       | 手册的简体中文 Git 翻译版本，可能会被要求注册 GitBook 的用户账户。 |
-| 看云       | [https://www.kancloud.cn/honeymoose/spring-boot-reference-guide](https://www.kancloud.cn/honeymoose/spring-boot-reference-guide) | 手册的简体中文 Git 翻译版本                         |
+# 预览构建结果
+pnpm run docs:preview
+```
 
-[](CONTACT.md ':include')
+## 许可证
+
+本项目基于 [MIT License](LICENSE) 许可证开源。

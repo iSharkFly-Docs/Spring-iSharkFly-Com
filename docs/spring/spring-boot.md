@@ -27,4 +27,4 @@ GitHub 上有关 Spring 的项目：[https://github.com/cwiki-us-spring-guides](
 | 看云  | [https://www.kancloud.cn/honeymoose/spring-boot-reference-guide](https://www.kancloud.cn/honeymoose/spring-boot-reference-guide)  | 手册的简体中文 Git 翻译版本  |
 
 ### 联系我们
-请单击链接：[联系我们](CONTACT.md) 来和我们取得联系。
+请单击链接：[联系我们](/CONTACT) 来和我们取得联系。
