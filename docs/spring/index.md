@@ -18,7 +18,11 @@ Spring 是一个非常常用和重要的框架。
 | DOCS.OSSEZ.COM | [https://docs.ossez.com/#/](https://docs.ossez.com/#/) | 本手册的编译版本将会部署在这个链接上         |
 | CN 博客          | [http://www.cwikius.cn/](http://www.cwikius.cn/)       | CWIKIUS.CN 一个有独立思考和温度的清新站  |
 
-<!--@include: ./spring-boot.md-->
+## Spring Boot
+
+《Spring Boot 中文参考指南》，基于官方 [2.1.1.RELEASE](https://docs.spring.io/spring-boot/docs/2.1.1.RELEASE/reference/htmlsingle/) 版本的参考手册翻译。
+
+请访问：[Spring Boot 参考指南](./spring-boot/)
 
 <!--@include: ./spring-data-jpa.md-->
 
