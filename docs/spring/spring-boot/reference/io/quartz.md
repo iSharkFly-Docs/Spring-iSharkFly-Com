@@ -1,17 +1,17 @@
-# Quartz Scheduler {#io.quartz}
+# Quartz 调度器 {#io.quartz}
 
-Spring Boot offers several conveniences for working with the [Quartz scheduler](https://www.quartz-scheduler.org/), including the `spring-boot-starter-quartz` starter.
-If Quartz is available, a [`Scheduler`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/Scheduler.html) is auto-configured (through the [`SchedulerFactoryBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/scheduling/quartz/SchedulerFactoryBean.html) abstraction).
+Spring Boot 为使用 [Quartz 调度器](https://www.quartz-scheduler.org/) 提供了多种便利，包括 `spring-boot-starter-quartz` 启动器。
+如果 Quartz 可用，将通过 [`SchedulerFactoryBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/scheduling/quartz/SchedulerFactoryBean.html) 抽象自动配置一个 [`Scheduler`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/Scheduler.html)。
 
-Beans of the following types are automatically picked up and associated with the [`Scheduler`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/Scheduler.html):
+以下类型的 Bean 会被自动拾取并与 [`Scheduler`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/Scheduler.html) 关联：
 
-- [`JobDetail`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/JobDetail.html): defines a particular Job.
-  [`JobDetail`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/JobDetail.html) instances can be built with the [`JobBuilder`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/JobBuilder.html) API.
-- [`Calendar`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/Calendar.html).
-- [`Trigger`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/Trigger.html): defines when a particular job is triggered.
+- [`JobDetail`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/JobDetail.html)：定义特定的 Job。
+  [`JobDetail`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/JobDetail.html) 实例可以使用 [`JobBuilder`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/JobBuilder.html) API 构建。
+- [`Calendar`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/Calendar.html)。
+- [`Trigger`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/Trigger.html)：定义特定 Job 何时被触发。
 
-By default, an in-memory [`JobStore`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/spi/JobStore.html) is used.
-However, it is possible to configure a JDBC-based store if a [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) bean is available in your application and if the `spring.quartz.job-store-type` property is configured accordingly, as shown in the following example:
+默认情况下，使用内存 [`JobStore`](https://javadoc.io/doc/org.quartz-scheduler/quartz/2.5.2/org/quartz/spi/JobStore.html)。
+但是，如果应用程序中有可用的 [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) Bean，并且相应地配置了 `spring.quartz.job-store-type` 属性，则可以配置基于 JDBC 的存储，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -25,7 +25,7 @@ spring:
 ```
 :::
 
-When the JDBC store is used, the schema can be initialized on startup, as shown in the following example:
+当使用 JDBC 存储时，可以在启动时初始化 schema，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -40,31 +40,31 @@ spring:
 ```
 :::
 
-::: warning WARNING
-By default, the database is detected and initialized by using the standard scripts provided with the Quartz library.
-These scripts drop existing tables, deleting all triggers on every restart.
-To use a custom script, set the `spring.quartz.jdbc.schema` property.
-Some of the standard scripts – such as those for SQL Server, Azure SQL, and Sybase – cannot be used without modification.
-In these cases, make a copy of the script and edit it as directed in the script’s comments then set `spring.quartz.jdbc.schema` to use your customized script.
+::: warning 警告
+默认情况下，使用 Quartz 库提供的标准脚本来检测和初始化数据库。
+这些脚本会删除现有表，每次重启都会删除所有触发器。
+要使用自定义脚本，请设置 `spring.quartz.jdbc.schema` 属性。
+某些标准脚本（如 SQL Server、Azure SQL 和 Sybase 的脚本）不能直接使用而需要修改。
+在这些情况下，请复制脚本并按照脚本注释中的说明进行编辑，然后设置 `spring.quartz.jdbc.schema` 以使用您的自定义脚本。
 :::
 
-To have Quartz use a [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) other than the application’s main [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html), declare a [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) bean, annotating its [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) method with [`@QuartzDataSource`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/quartz/autoconfigure/QuartzDataSource.html).
-Doing so ensures that the Quartz-specific [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) is used by both the [`SchedulerFactoryBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/scheduling/quartz/SchedulerFactoryBean.html) and for schema initialization.
-Similarly, to have Quartz use a [`TransactionManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/TransactionManager.html) other than the application’s main [`TransactionManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/TransactionManager.html) declare a [`TransactionManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/TransactionManager.html) bean, annotating its [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) method with [`@QuartzTransactionManager`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/quartz/autoconfigure/QuartzTransactionManager.html).
+要让 Quartz 使用不同于应用程序主 [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) 的 [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html)，请声明一个 [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) Bean，并在其 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 方法上添加 [`@QuartzDataSource`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/quartz/autoconfigure/QuartzDataSource.html) 注解。
+这样做可以确保 Quartz 特定的 [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) 同时被 [`SchedulerFactoryBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/scheduling/quartz/SchedulerFactoryBean.html) 和 schema 初始化使用。
+类似地，要让 Quartz 使用不同于应用程序主 [`TransactionManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/TransactionManager.html) 的 [`TransactionManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/TransactionManager.html)，请声明一个 [`TransactionManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/TransactionManager.html) Bean，并在其 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 方法上添加 [`@QuartzTransactionManager`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/quartz/autoconfigure/QuartzTransactionManager.html) 注解。
 
-By default, jobs created by configuration will not overwrite already registered jobs that have been read from a persistent job store.
-To enable overwriting existing job definitions set the `spring.quartz.overwrite-existing-jobs` property.
+默认情况下，通过配置创建的 Job 不会覆盖从持久化 Job 存储中读取的已注册 Job。
+要启用覆盖现有 Job 定义，请设置 `spring.quartz.overwrite-existing-jobs` 属性。
 
-Quartz Scheduler configuration can be customized using `spring.quartz` properties and [`SchedulerFactoryBeanCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/quartz/autoconfigure/SchedulerFactoryBeanCustomizer.html) beans, which allow programmatic [`SchedulerFactoryBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/scheduling/quartz/SchedulerFactoryBean.html) customization.
-Advanced Quartz configuration properties can be customized using `spring.quartz.properties.*`.
+可以使用 `spring.quartz` 属性和 [`SchedulerFactoryBeanCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/quartz/autoconfigure/SchedulerFactoryBeanCustomizer.html) Bean 来自定义 Quartz Scheduler 配置，后者允许以编程方式自定义 [`SchedulerFactoryBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/scheduling/quartz/SchedulerFactoryBean.html)。
+高级 Quartz 配置属性可以使用 `spring.quartz.properties.*` 进行自定义。
 
-::: info NOTE
-In particular, an [`Executor`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/Executor.html) bean is not associated with the scheduler as Quartz offers a way to configure the scheduler through `spring.quartz.properties`.
-If you need to customize the task executor, consider implementing [`SchedulerFactoryBeanCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/quartz/autoconfigure/SchedulerFactoryBeanCustomizer.html).
+::: info 注意
+特别是，[`Executor`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/Executor.html) Bean 不会与调度器关联，因为 Quartz 提供了通过 `spring.quartz.properties` 配置调度器的方式。
+如果需要自定义任务执行器，请考虑实现 [`SchedulerFactoryBeanCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/quartz/autoconfigure/SchedulerFactoryBeanCustomizer.html)。
 :::
 
-Jobs can define setters to inject data map properties.
-Regular beans can also be injected in a similar manner, as shown in the following example:
+Job 可以定义 setter 方法来注入数据映射属性。
+普通 Bean 也可以以类似的方式注入，如下例所示：
 
 ::: code-group
 ```java [Java]

@@ -1,16 +1,16 @@
 # 审计 {#actuator.auditing}
 
-Once Spring Security is in play, Spring Boot Actuator has a flexible audit framework that publishes events (by default, “authentication success”, “failure” and “access denied” exceptions).
-This feature can be very useful for reporting and for implementing a lock-out policy based on authentication failures.
+一旦 Spring Security 生效，Spring Boot Actuator 就会拥有一个灵活的审计框架来发布事件（默认情况下，包括”认证成功”、”失败”和”访问被拒绝”异常）。
+此功能对于报告和基于认证失败实现锁定策略非常有用。
 
-You can enable auditing by providing a bean of type [`AuditEventRepository`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/audit/AuditEventRepository.html) in your application’s configuration.
-For convenience, Spring Boot offers an [`InMemoryAuditEventRepository`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/audit/InMemoryAuditEventRepository.html).
-[`InMemoryAuditEventRepository`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/audit/InMemoryAuditEventRepository.html) has limited capabilities, and we recommend using it only for development environments.
-For production environments, consider creating your own alternative [`AuditEventRepository`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/audit/AuditEventRepository.html) implementation.
+你可以通过在应用程序配置中提供一个 [`AuditEventRepository`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/audit/AuditEventRepository.html) 类型的 Bean 来启用审计。
+为方便起见，Spring Boot 提供了 [`InMemoryAuditEventRepository`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/audit/InMemoryAuditEventRepository.html)。
+[`InMemoryAuditEventRepository`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/audit/InMemoryAuditEventRepository.html) 功能有限，我们建议仅在开发环境中使用它。
+对于生产环境，请考虑创建你自己的 [`AuditEventRepository`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/audit/AuditEventRepository.html) 实现。
 
-## Custom Auditing {#actuator.auditing.custom}
+## 自定义审计 {#actuator.auditing.custom}
 
-To customize published security events, you can provide your own implementations of [`AbstractAuthenticationAuditListener`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/security/AbstractAuthenticationAuditListener.html) and [`AbstractAuthorizationAuditListener`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/security/AbstractAuthorizationAuditListener.html).
+要自定义发布的安全事件，你可以提供自己的 [`AbstractAuthenticationAuditListener`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/security/AbstractAuthenticationAuditListener.html) 和 [`AbstractAuthorizationAuditListener`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/security/AbstractAuthorizationAuditListener.html) 实现。
 
-You can also use the audit services for your own business events.
-To do so, either inject the [`AuditEventRepository`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/audit/AuditEventRepository.html) bean into your own components and use that directly or publish an [`AuditApplicationEvent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/audit/listener/AuditApplicationEvent.html) with the Spring [`ApplicationEventPublisher`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationEventPublisher.html) (by implementing [`ApplicationEventPublisherAware`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationEventPublisherAware.html)).
+你也可以将审计服务用于自己的业务事件。
+为此，可以将 [`AuditEventRepository`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/audit/AuditEventRepository.html) Bean 注入到你的组件中直接使用，或者通过 Spring [`ApplicationEventPublisher`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationEventPublisher.html)（通过实现 [`ApplicationEventPublisherAware`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationEventPublisherAware.html)）发布 [`AuditApplicationEvent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/audit/listener/AuditApplicationEvent.html)。

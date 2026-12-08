@@ -1,10 +1,10 @@
 # 系统要求 {#getting-started.system-requirements}
 
-Spring Boot 4.1.3 requires at least [Java 17](https://www.java.com) and is compatible with versions up to and including Java 27.
-[Spring Framework 7.0.11](https://docs.spring.io/spring-framework/reference/7.0/) or above is also required.
+Spring Boot 4.1.3 至少需要 [Java 17](https://www.java.com)，并且兼容到 Java 27（含）的版本。
+同时还需要 [Spring Framework 7.0.11](https://docs.spring.io/spring-framework/reference/7.0/) 或更高版本。
 
-Support for third-party projects may have additional or higher requirements.
-Refer to the documentation for that support for further details.
+对第三方项目的支持可能有额外的或更高的要求。
+请参阅相关支持的文档以获取更多详情。
 
 明确的构建工具的支持，请参考下面的构建工具：
 
@@ -15,23 +15,23 @@ Refer to the documentation for that support for further details.
 
 ## Servlet容器 {#getting-started.system-requirements.servlet-containers}
 
-Spring Boot supports the following embedded servlet containers:
+Spring Boot 支持以下嵌入式 Servlet 容器：
 
 | Name | Servlet Version |
 | --- | --- |
 | Tomcat 11.0.x | 6.1 |
 | Jetty 12.1.x | 6.1 |
 
-You can also deploy Spring Boot applications to any Servlet 6.1+ compatible container.
+你也可以将 Spring Boot 应用程序部署到任何兼容 Servlet 6.1+ 的容器中。
 
-## GraalVM Native Images {#getting-started.system-requirements.graal}
+## GraalVM 原生镜像 {#getting-started.system-requirements.graal}
 
-Spring Boot applications can be [converted into a Native Image](/spring/spring-boot/reference/packaging/native-image/introducing-graalvm-native-images) using GraalVM 25 or above.
+Spring Boot 应用程序可以使用 GraalVM 25 或更高版本[转换为原生镜像](/spring/spring-boot/reference/packaging/native-image/introducing-graalvm-native-images)。
 
-Images can be created using the [native build tools](https://github.com/graalvm/native-build-tools) Gradle/Maven plugins or `native-image` tool provided by GraalVM.
-You can also create native images using the [native-image Paketo buildpack](https://github.com/paketo-buildpacks/native-image).
+可以使用 [native build tools](https://github.com/graalvm/native-build-tools) Gradle/Maven 插件或 GraalVM 提供的 `native-image` 工具来创建镜像。
+你也可以使用 [native-image Paketo buildpack](https://github.com/paketo-buildpacks/native-image) 来创建原生镜像。
 
-The following versions are supported:
+支持以下版本：
 
 | Name | Version |
 | --- | --- |

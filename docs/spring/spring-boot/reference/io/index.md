@@ -1,6 +1,6 @@
 # IO {#io}
 
-Most applications will need to deal with input and output concerns at some point.
-Spring Boot provides utilities and integrations with a range of technologies to help when you need IO capabilities.
-This section covers standard IO features such as caching and validation as well as more advanced topics such as batch, scheduling, and distributed transactions.
-We will also cover calling remote REST or SOAP services and sending email.
+大多数应用程序在某些时候需要处理输入和输出问题。
+Spring Boot 提供了与一系列技术的实用工具和集成，以在你需要 IO 功能时提供帮助。
+本节涵盖标准 IO 功能，如缓存和验证，以及更高级的主题，如批处理、调度和分布式事务。
+我们还将介绍调用远程 REST 或 SOAP 服务以及发送电子邮件。

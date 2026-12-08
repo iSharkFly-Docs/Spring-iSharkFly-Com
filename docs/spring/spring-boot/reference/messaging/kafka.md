@@ -1,9 +1,9 @@
-# Apache Kafka Support {#messaging.kafka}
+# Apache Kafka 支持 {#messaging.kafka}
 
-[Apache Kafka](https://kafka.apache.org/) is supported by providing auto-configuration of the `spring-kafka` project.
+[Apache Kafka](https://kafka.apache.org/) 通过 `spring-kafka` 项目的自动配置得到支持。
 
-Kafka configuration is controlled by external configuration properties in `spring.kafka.*`.
-For example, you might declare the following section in `application.properties`:
+Kafka 配置由 `spring.kafka.*` 中的外部配置属性控制。
+例如，你可以在 `application.properties` 中声明以下部分：
 
 ::: code-group
 ```properties [Properties]
@@ -20,16 +20,16 @@ spring:
 ```
 :::
 
-::: tip TIP
-To create a topic on startup, add a bean of type [`NewTopic`](https://kafka.apache.org/42/javadoc/org/apache/kafka/clients/admin/NewTopic.html).
-If the topic already exists, the bean is ignored.
+::: tip 提示
+要在启动时创建主题，请添加一个 [`NewTopic`](https://kafka.apache.org/42/javadoc/org/apache/kafka/clients/admin/NewTopic.html) 类型的 Bean。
+如果主题已存在，则该 Bean 会被忽略。
 :::
 
-See [`KafkaProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/kafka/autoconfigure/KafkaProperties.html) for more supported options.
+请参阅 [`KafkaProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/kafka/autoconfigure/KafkaProperties.html) 了解更多支持的选项。
 
 ## 发送消息 {#messaging.kafka.sending}
 
-Spring’s [`KafkaTemplate`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/core/KafkaTemplate.html) is auto-configured, and you can autowire it directly in your own beans, as shown in the following example:
+Spring 的 [`KafkaTemplate`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/core/KafkaTemplate.html) 会被自动配置，你可以直接在自己的 Bean 中自动注入它，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -67,19 +67,19 @@ class MyBean(private val kafkaTemplate: KafkaTemplate<String, String>) {
 ```
 :::
 
-::: info NOTE
-If the property `spring.kafka.producer.transaction-id-prefix` is defined, a [`KafkaTransactionManager`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/transaction/KafkaTransactionManager.html) is automatically configured.
-Also, if a [`RecordMessageConverter`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/support/converter/RecordMessageConverter.html) bean is defined, it is automatically associated to the auto-configured [`KafkaTemplate`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/core/KafkaTemplate.html).
+::: info 注意
+如果定义了属性 `spring.kafka.producer.transaction-id-prefix`，会自动配置 [`KafkaTransactionManager`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/transaction/KafkaTransactionManager.html)。
+此外，如果定义了 [`RecordMessageConverter`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/support/converter/RecordMessageConverter.html) Bean，它会自动关联到自动配置的 [`KafkaTemplate`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/core/KafkaTemplate.html)。
 :::
 
-If there’s a bean of type `KafkaTemplateObservationConvention` in the context, it is automatically registered on the `KafkaTemplate`.
+如果上下文中存在 `KafkaTemplateObservationConvention` 类型的 Bean，它会自动注册到 `KafkaTemplate` 上。
 
 ## 接收消息 {#messaging.kafka.receiving}
 
-When the Apache Kafka infrastructure is present, any bean can be annotated with [`@KafkaListener`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/annotation/KafkaListener.html) to create a listener endpoint.
-If no [`KafkaListenerContainerFactory`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/config/KafkaListenerContainerFactory.html) has been defined, a default one is automatically configured with keys defined in `spring.kafka.listener.*`.
+当 Apache Kafka 基础设施存在时，任何 Bean 都可以使用 [`@KafkaListener`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/annotation/KafkaListener.html) 注解来创建监听器端点。
+如果没有定义 [`KafkaListenerContainerFactory`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/config/KafkaListenerContainerFactory.html)，会自动配置一个默认的，其键在 `spring.kafka.listener.*` 中定义。
 
-The following component creates a listener endpoint on the `someTopic` topic:
+以下组件在 `someTopic` 主题上创建一个监听器端点：
 
 ::: code-group
 ```java [Java]
@@ -114,31 +114,31 @@ class MyBean {
 ```
 :::
 
-If a [`KafkaTransactionManager`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/transaction/KafkaTransactionManager.html) bean is defined, it is automatically associated to the container factory.
-Similarly, if a [`RecordFilterStrategy`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/listener/adapter/RecordFilterStrategy.html), [`CommonErrorHandler`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/listener/CommonErrorHandler.html), [`AfterRollbackProcessor`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/listener/AfterRollbackProcessor.html) or [`ConsumerAwareRebalanceListener`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/listener/ConsumerAwareRebalanceListener.html) bean is defined, it is automatically associated to the default factory.
+如果定义了 [`KafkaTransactionManager`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/transaction/KafkaTransactionManager.html) Bean，它会自动关联到容器工厂。
+同样，如果定义了 [`RecordFilterStrategy`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/listener/adapter/RecordFilterStrategy.html)、[`CommonErrorHandler`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/listener/CommonErrorHandler.html)、[`AfterRollbackProcessor`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/listener/AfterRollbackProcessor.html) 或 [`ConsumerAwareRebalanceListener`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/listener/ConsumerAwareRebalanceListener.html) Bean，它会自动关联到默认工厂。
 
-Depending on the listener type, a [`RecordMessageConverter`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/support/converter/RecordMessageConverter.html) or [`BatchMessageConverter`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/support/converter/BatchMessageConverter.html) bean is associated to the default factory.
-If only a [`RecordMessageConverter`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/support/converter/RecordMessageConverter.html) bean is present for a batch listener, it is wrapped in a [`BatchMessageConverter`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/support/converter/BatchMessageConverter.html).
+根据监听器类型，[`RecordMessageConverter`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/support/converter/RecordMessageConverter.html) 或 [`BatchMessageConverter`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/support/converter/BatchMessageConverter.html) Bean 会关联到默认工厂。
+如果批量监听器只存在 [`RecordMessageConverter`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/support/converter/RecordMessageConverter.html) Bean，它会被包装在 [`BatchMessageConverter`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/support/converter/BatchMessageConverter.html) 中。
 
-::: tip TIP
-A custom [`ChainedKafkaTransactionManager`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/transaction/ChainedKafkaTransactionManager.html) must be marked [`@Primary`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Primary.html) as it usually references the auto-configured [`KafkaTransactionManager`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/transaction/KafkaTransactionManager.html) bean.
+::: tip 提示
+自定义 [`ChainedKafkaTransactionManager`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/transaction/ChainedKafkaTransactionManager.html) 必须标记为 [`@Primary`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Primary.html)，因为它通常引用自动配置的 [`KafkaTransactionManager`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/transaction/KafkaTransactionManager.html) Bean。
 :::
 
-If there’s a bean of type `KafkaListenerObservationConvention` in the context, it is automatically registered on the container factory.
+如果上下文中存在 `KafkaListenerObservationConvention` 类型的 Bean，它会自动注册到容器工厂上。
 
 ## Kafka Streams {#messaging.kafka.streams}
 
-Spring for Apache Kafka provides a factory bean to create a [`StreamsBuilder`](https://kafka.apache.org/42/javadoc/org/apache/kafka/streams/StreamsBuilder.html) object and manage the lifecycle of its streams.
-Spring Boot auto-configures the required [`KafkaStreamsConfiguration`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/config/KafkaStreamsConfiguration.html) bean as long as `kafka-streams` is on the classpath and Kafka Streams is enabled by the [`@EnableKafkaStreams`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/annotation/EnableKafkaStreams.html) annotation.
+Spring for Apache Kafka 提供了一个工厂 Bean 来创建 [`StreamsBuilder`](https://kafka.apache.org/42/javadoc/org/apache/kafka/streams/StreamsBuilder.html) 对象并管理其流的生命周期。
+只要 `kafka-streams` 在 classpath 上并且通过 [`@EnableKafkaStreams`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/annotation/EnableKafkaStreams.html) 注解启用了 Kafka Streams，Spring Boot 就会自动配置所需的 [`KafkaStreamsConfiguration`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/config/KafkaStreamsConfiguration.html) Bean。
 
-Enabling Kafka Streams means that the application id and bootstrap servers must be set.
-The former can be configured using `spring.kafka.streams.application-id`, defaulting to `spring.application.name` if not set.
-The latter can be set globally or specifically overridden only for streams.
+启用 Kafka Streams 意味着必须设置应用程序 ID 和引导服务器。
+前者可以使用 `spring.kafka.streams.application-id` 配置，如果未设置则默认为 `spring.application.name`。
+后者可以全局设置或仅针对 streams 进行特定覆盖。
 
-Several additional properties are available using dedicated properties; other arbitrary Kafka properties can be set using the `spring.kafka.streams.properties` namespace.
-See also [Additional Kafka Properties](/spring/spring-boot/reference/messaging/kafka#messaging.kafka.additional-properties) for more information.
+使用专用属性可以获得几个额外的属性；其他任意 Kafka 属性可以使用 `spring.kafka.streams.properties` 命名空间设置。
+另请参阅[额外的 Kafka 属性](/spring/spring-boot/reference/messaging/kafka#messaging.kafka.additional-properties)了解更多信息。
 
-To use the factory bean, wire [`StreamsBuilder`](https://kafka.apache.org/42/javadoc/org/apache/kafka/streams/StreamsBuilder.html) into your [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) as shown in the following example:
+要使用工厂 Bean，请将 [`StreamsBuilder`](https://kafka.apache.org/42/javadoc/org/apache/kafka/streams/StreamsBuilder.html) 注入到你的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 中，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -204,27 +204,27 @@ class MyKafkaStreamsConfiguration {
 ```
 :::
 
-By default, the streams managed by the [`StreamsBuilder`](https://kafka.apache.org/42/javadoc/org/apache/kafka/streams/StreamsBuilder.html) object are started automatically.
-You can customize this behavior using the `spring.kafka.streams.auto-startup` property.
+默认情况下，由 [`StreamsBuilder`](https://kafka.apache.org/42/javadoc/org/apache/kafka/streams/StreamsBuilder.html) 对象管理的流会自动启动。
+你可以使用 `spring.kafka.streams.auto-startup` 属性自定义此行为。
 
-::: tip TIP
-You can also register an arbitrary number of beans that implement [`StreamsBuilderFactoryBeanConfigurer`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/config/StreamsBuilderFactoryBeanConfigurer.html) for more advanced customizations.
+::: tip 提示
+你还可以注册任意数量的实现 [`StreamsBuilderFactoryBeanConfigurer`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/config/StreamsBuilderFactoryBeanConfigurer.html) 的 Bean 进行更高级的自定义。
 :::
 
-## Additional Kafka Properties {#messaging.kafka.additional-properties}
+## 额外的 Kafka 属性 {#messaging.kafka.additional-properties}
 
-The properties supported by auto configuration are shown in the [Integration Properties](/spring/spring-boot/appendix/application-properties/#appendix.application-properties.integration) section of the Appendix.
-Note that, for the most part, these properties (hyphenated or camelCase) map directly to the Apache Kafka dotted properties.
-See the Apache Kafka documentation for details.
+自动配置支持的属性显示在附录的[集成属性](/spring/spring-boot/appendix/application-properties/#appendix.application-properties.integration)部分。
+请注意，在大多数情况下，这些属性（连字符或驼峰式）直接映射到 Apache Kafka 的点分隔属性。
+有关详细信息，请参阅 Apache Kafka 文档。
 
-Properties that don’t include a client type (`producer`, `consumer`, `admin`, or `streams`) in their name are considered to be common and apply to all clients.
-Most of these common properties can be overridden for one or more of the client types, if needed.
+名称中不包含客户端类型（`producer`、`consumer`、`admin` 或 `streams`）的属性被视为通用属性，适用于所有客户端。
+如果需要，大多数这些通用属性可以针对一种或多种客户端类型进行覆盖。
 
-Apache Kafka designates properties with an importance of HIGH, MEDIUM, or LOW.
-Spring Boot auto-configuration supports all HIGH importance properties, some selected MEDIUM and LOW properties, and any properties that do not have a default value.
+Apache Kafka 将属性指定为 HIGH、MEDIUM 或 LOW 重要性。
+Spring Boot 自动配置支持所有 HIGH 重要性的属性、一些选定的 MEDIUM 和 LOW 属性，以及任何没有默认值的属性。
 
-Only a subset of the properties supported by Kafka are available directly through the [`KafkaProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/kafka/autoconfigure/KafkaProperties.html) class.
-If you wish to configure the individual client types with additional properties that are not directly supported, use the following properties:
+只有 Kafka 支持的属性的一部分可以直接通过 [`KafkaProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/kafka/autoconfigure/KafkaProperties.html) 类使用。
+如果你希望使用不直接支持的其他属性配置各个客户端类型，请使用以下属性：
 
 ::: code-group
 ```properties [Properties]
@@ -255,9 +255,9 @@ spring:
 ```
 :::
 
-This sets the common `prop.one` Kafka property to `first` (applies to producers, consumers, admins, and streams), the `prop.two` admin property to `second`, the `prop.three` consumer property to `third`, the `prop.four` producer property to `fourth` and the `prop.five` streams property to `fifth`.
+这将通用 `prop.one` Kafka 属性设置为 `first`（适用于生产者、消费者、管理员和 streams），`prop.two` 管理员属性设置为 `second`，`prop.three` 消费者属性设置为 `third`，`prop.four` 生产者属性设置为 `fourth`，`prop.five` streams 属性设置为 `fifth`。
 
-You can also configure the Spring Kafka [`JacksonJsonDeserializer`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/support/serializer/JacksonJsonDeserializer.html) as follows:
+你还可以按如下方式配置 Spring Kafka [`JacksonJsonDeserializer`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/support/serializer/JacksonJsonDeserializer.html)：
 
 ::: code-group
 ```properties [Properties]
@@ -277,7 +277,7 @@ spring:
 ```
 :::
 
-Similarly, you can disable the [`JacksonJsonSerializer`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/support/serializer/JacksonJsonSerializer.html) default behavior of sending type information in headers:
+类似地，你可以禁用 [`JacksonJsonSerializer`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/support/serializer/JacksonJsonSerializer.html) 在标头中发送类型信息的默认行为：
 
 ::: code-group
 ```properties [Properties]
@@ -295,20 +295,20 @@ spring:
 ```
 :::
 
-::: warning IMPORTANT
-Properties set in this way override any configuration item that Spring Boot explicitly supports.
+::: warning 重要
+以这种方式设置的属性会覆盖 Spring Boot 明确支持的任何配置项。
 :::
 
-## Testing with Embedded Kafka {#messaging.kafka.embedded}
+## 使用嵌入式 Kafka 进行测试 {#messaging.kafka.embedded}
 
-Spring for Apache Kafka provides a convenient way to test projects with an embedded Apache Kafka broker.
-To use this feature, annotate a test class with [`@EmbeddedKafka`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/test/context/EmbeddedKafka.html) from the `spring-kafka-test` module.
-For more information, please see the Spring for Apache Kafka [reference manual](https://docs.spring.io/spring-kafka/reference/4.1/testing.html#ekb).
+Spring for Apache Kafka 提供了一种使用嵌入式 Apache Kafka broker 测试项目的便捷方式。
+要使用此功能，请使用 `spring-kafka-test` 模块中的 [`@EmbeddedKafka`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/test/context/EmbeddedKafka.html) 注解测试类。
+有关更多信息，请参阅 Spring for Apache Kafka [参考手册](https://docs.spring.io/spring-kafka/reference/4.1/testing.html#ekb)。
 
-To make Spring Boot auto-configuration work with the aforementioned embedded Apache Kafka broker, you need to remap a system property for embedded broker addresses (populated by the [`EmbeddedKafkaBroker`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/test/EmbeddedKafkaBroker.html)) into the Spring Boot configuration property for Apache Kafka.
-There are several ways to do that:
+要使 Spring Boot 自动配置与上述嵌入式 Apache Kafka broker 配合工作，你需要将嵌入式 broker 地址的系统属性（由 [`EmbeddedKafkaBroker`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/test/EmbeddedKafkaBroker.html) 填充）重新映射到 Apache Kafka 的 Spring Boot 配置属性中。
+有几种方法可以做到这一点：
 
-- Provide a system property to map embedded broker addresses into `spring.kafka.bootstrap-servers` in the test class:
+- 在测试类中提供一个系统属性，将嵌入式 broker 地址映射到 `spring.kafka.bootstrap-servers`：
 
 ::: code-group
 ```java [Java]
@@ -324,7 +324,7 @@ init {
 ```
 :::
 
-- Configure a property name on the [`@EmbeddedKafka`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/test/context/EmbeddedKafka.html) annotation:
+- 在 [`@EmbeddedKafka`](https://docs.spring.io/spring-kafka/docs/4.1.x/api/org/springframework/kafka/test/context/EmbeddedKafka.html) 注解上配置属性名：
 
 ::: code-group
 ```java [Java]
@@ -354,7 +354,7 @@ class MyTest {
 ```
 :::
 
-- Use a placeholder in configuration properties:
+- 在配置属性中使用占位符：
 
 ::: code-group
 ```properties [Properties]

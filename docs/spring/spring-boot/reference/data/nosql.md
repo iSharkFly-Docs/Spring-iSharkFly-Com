@@ -1,6 +1,6 @@
 # 使用NoSQL技术 {#data.nosql}
 
-Spring Data provides additional projects that help you access a variety of NoSQL technologies, including:
+Spring Data 提供了额外的项目来帮助你访问各种 NoSQL 技术，包括：
 
 - [Cassandra](https://spring.io/projects/spring-data-cassandra)
 - [Couchbase](https://spring.io/projects/spring-data-couchbase)
@@ -10,27 +10,27 @@ Spring Data provides additional projects that help you access a variety of NoSQL
 - [Neo4J](https://spring.io/projects/spring-data-neo4j)
 - [Redis](https://spring.io/projects/spring-data-redis)
 
-Of these, Spring Boot provides auto-configuration for Cassandra, Couchbase, Elasticsearch, LDAP, MongoDB, Neo4J and Redis.
-You can make use of the other projects, but you must configure them yourself.
-See the appropriate reference documentation at <https://spring.io/projects/spring-data>.
+其中，Spring Boot 为 Cassandra、Couchbase、Elasticsearch、LDAP、MongoDB、Neo4J 和 Redis 提供自动配置。
+你可以使用其他项目，但必须自己配置它们。
+请参阅 <https://spring.io/projects/spring-data> 上的相应参考文档。
 
 ## Redis {#data.nosql.redis}
 
-[Redis](https://redis.io/) is a cache, message broker, and richly-featured key-value store.
-Spring Boot offers basic auto-configuration for the [Lettuce](https://github.com/redis/lettuce/) and [Jedis](https://github.com/redis/jedis/) client libraries and the abstractions on top of them provided by [Spring Data Redis](https://github.com/spring-projects/spring-data-redis).
+[Redis](https://redis.io/) 是一个缓存、消息代理和功能丰富的键值存储。
+Spring Boot 为 [Lettuce](https://github.com/redis/lettuce/) 和 [Jedis](https://github.com/redis/jedis/) 客户端库以及 [Spring Data Redis](https://github.com/spring-projects/spring-data-redis) 在它们之上提供的抽象提供基本的自动配置。
 
-There is a `spring-boot-starter-data-redis` starter for collecting the dependencies in a convenient way.
-By default, it uses [Lettuce](https://github.com/redis/lettuce/).
-That starter handles both traditional and reactive applications.
+有一个 `spring-boot-starter-data-redis` starter 用于方便地收集依赖项。
+默认情况下，它使用 [Lettuce](https://github.com/redis/lettuce/)。
+该 starter 同时处理传统和响应式应用程序。
 
-::: tip TIP
-We also provide a `spring-boot-starter-data-redis-reactive` starter for consistency with the other stores with reactive support.
+::: tip 提示
+我们还提供了一个 `spring-boot-starter-data-redis-reactive` starter，以与其他具有响应式支持的存储保持一致。
 :::
 
 ### 连接Redis {#data.nosql.redis.connecting}
 
-You can inject an auto-configured [`RedisConnectionFactory`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisConnectionFactory.html), [`StringRedisTemplate`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/core/StringRedisTemplate.html), or vanilla [`RedisTemplate`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/core/RedisTemplate.html) instance as you would any other Spring Bean.
-The following listing shows an example of such a bean:
+你可以像注入任何其他 Spring Bean 一样注入自动配置的 [`RedisConnectionFactory`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisConnectionFactory.html)、[`StringRedisTemplate`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/core/StringRedisTemplate.html) 或普通的 [`RedisTemplate`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/core/RedisTemplate.html) 实例。
+以下清单展示了这样一个 bean 的示例：
 
 ::: code-group
 ```java [Java]
@@ -68,8 +68,8 @@ class MyBean(private val template: StringRedisTemplate) {
 ```
 :::
 
-By default, the instance tries to connect to a Redis server at `localhost:6379`.
-You can specify custom connection details using `spring.data.redis.*` properties, as shown in the following example:
+默认情况下，该实例尝试连接到 `localhost:6379` 上的 Redis 服务器。
+你可以使用 `spring.data.redis.*` 属性指定自定义连接详细信息，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -92,9 +92,9 @@ spring:
 ```
 :::
 
-You can also specify the url of the Redis server directly.
-When setting the url, the host, port, username and password properties are ignored.
-This is shown in the following example:
+你也可以直接指定 Redis 服务器的 URL。
+设置 URL 时，host、port、username 和 password 属性将被忽略。
+如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -111,23 +111,23 @@ spring:
 ```
 :::
 
-::: tip TIP
-You can also register an arbitrary number of beans that implement [`LettuceClientConfigurationBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/autoconfigure/LettuceClientConfigurationBuilderCustomizer.html) for more advanced customizations.
-[`ClientResources`](https://javadoc.io/doc/io.lettuce/lettuce-core/7.5.2.RELEASE/io/lettuce/core/resource/ClientResources.html) can also be customized using [`ClientResourcesBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/autoconfigure/ClientResourcesBuilderCustomizer.html).
-If you use Jedis, [`JedisClientConfigurationBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/autoconfigure/JedisClientConfigurationBuilderCustomizer.html) is also available.
+::: tip 提示
+你还可以注册任意数量的实现 [`LettuceClientConfigurationBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/autoconfigure/LettuceClientConfigurationBuilderCustomizer.html) 的 bean 进行更高级的自定义。
+还可以使用 [`ClientResourcesBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/autoconfigure/ClientResourcesBuilderCustomizer.html) 自定义 [`ClientResources`](https://javadoc.io/doc/io.lettuce/lettuce-core/7.5.2.RELEASE/io/lettuce/core/resource/ClientResources.html)。
+如果你使用 Jedis，还可以使用 [`JedisClientConfigurationBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/autoconfigure/JedisClientConfigurationBuilderCustomizer.html)。
 :::
 
-Alternatively, you can register a bean of type [`RedisStandaloneConfiguration`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisStandaloneConfiguration.html), [`RedisSentinelConfiguration`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisSentinelConfiguration.html), [`RedisClusterConfiguration`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisClusterConfiguration.html), or [`RedisStaticMasterReplicaConfiguration`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisStaticMasterReplicaConfiguration.html) to take full control over the configuration.
+或者，你可以注册类型为 [`RedisStandaloneConfiguration`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisStandaloneConfiguration.html)、[`RedisSentinelConfiguration`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisSentinelConfiguration.html)、[`RedisClusterConfiguration`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisClusterConfiguration.html) 或 [`RedisStaticMasterReplicaConfiguration`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisStaticMasterReplicaConfiguration.html) 的 bean 来完全控制配置。
 
-::: info NOTE
-master/replica is not supported by Jedis.
+::: info 注意
+Jedis 不支持 master/replica。
 :::
 
-If you add your own [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) of any of the auto-configured types, it replaces the default (except in the case of [`RedisTemplate`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/core/RedisTemplate.html), when the exclusion is based on the bean name, `redisTemplate`, not its type).
+如果你添加自己的任何自动配置类型的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)，它会替换默认值（除了 [`RedisTemplate`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/core/RedisTemplate.html) 的情况，此时排除基于 bean 名称 `redisTemplate`，而不是其类型）。
 
-By default, a pooled connection factory is auto-configured if `commons-pool2` is on the classpath.
+默认情况下，如果 `commons-pool2` 在类路径上，则会自动配置池化连接工厂。
 
-The auto-configured [`RedisConnectionFactory`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisConnectionFactory.html) can be configured to use SSL for communication with the server by setting the properties as shown in this example:
+可以通过设置属性来配置自动配置的 [`RedisConnectionFactory`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisConnectionFactory.html) 使用 SSL 与服务器通信，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -143,7 +143,7 @@ spring:
 ```
 :::
 
-Custom SSL trust material can be configured in an [SSL bundle](/spring/spring-boot/reference/features/ssl) and applied to the [`RedisConnectionFactory`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisConnectionFactory.html) as shown in this example:
+可以在 [SSL bundle](/spring/spring-boot/reference/features/ssl) 中配置自定义 SSL 信任材料并应用于 [`RedisConnectionFactory`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisConnectionFactory.html)，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -161,10 +161,10 @@ spring:
 
 ### 接收消息 {#data.nosql.redis.receiving}
 
-When the Redis infrastructure is present, any bean can be annotated with [`@RedisListener`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/annotation/RedisListener.html) to create a listener endpoint.
-If no [`RedisMessageListenerContainer`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/listener/RedisMessageListenerContainer.html) has been defined, a default one is configured automatically.
+当存在 Redis 基础设施时，任何 bean 都可以使用 [`@RedisListener`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/annotation/RedisListener.html) 注解来创建监听器端点。
+如果没有定义 [`RedisMessageListenerContainer`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/listener/RedisMessageListenerContainer.html)，则会自动配置一个默认的。
 
-The following component creates a listener endpoint on the `someChannel` channel:
+以下组件在 `someChannel` 通道上创建一个监听器端点：
 
 ::: code-group
 ```java [Java]
@@ -198,13 +198,13 @@ class MyBean {
 ```
 :::
 
-::: tip TIP
-See the [`@EnableRedisListeners`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/annotation/EnableRedisListeners.html) API documentation for more details.
+::: tip 提示
+有关更多详细信息，请参阅 [`@EnableRedisListeners`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/annotation/EnableRedisListeners.html) API 文档。
 :::
 
-If you need to create more [`RedisMessageListenerContainer`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/listener/RedisMessageListenerContainer.html) instances or if you want to override the default, Spring Boot provides a [`RedisMessageListenerContainerConfigurer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/autoconfigure/RedisMessageListenerContainerConfigurer.html) that you can use to initialize a [`RedisMessageListenerContainer`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/listener/RedisMessageListenerContainer.html) with the same settings as the one that is auto-configured.
+如果你需要创建更多 [`RedisMessageListenerContainer`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/listener/RedisMessageListenerContainer.html) 实例或者想要覆盖默认值，Spring Boot 提供了一个 [`RedisMessageListenerContainerConfigurer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/autoconfigure/RedisMessageListenerContainerConfigurer.html)，你可以使用它来初始化一个具有与自动配置相同设置的 [`RedisMessageListenerContainer`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/listener/RedisMessageListenerContainer.html)。
 
-For instance, the following example exposes another container that uses a specific [`RedisConnectionFactory`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisConnectionFactory.html):
+例如，以下示例暴露了另一个使用特定 [`RedisConnectionFactory`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/connection/RedisConnectionFactory.html) 的容器：
 
 ::: code-group
 ```java [Java]
@@ -254,7 +254,7 @@ class MyRedisConfiguration {
 ```
 :::
 
-Then you can use the container in any [`@RedisListener`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/annotation/RedisListener.html)-annotated method as follows:
+然后你可以在任何带有 [`@RedisListener`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/annotation/RedisListener.html) 注解的方法中使用该容器，如下所示：
 
 ::: code-group
 ```java [Java]
@@ -290,14 +290,14 @@ class MyBean {
 
 ## MongoDB {#data.nosql.mongodb}
 
-[MongoDB](https://www.mongodb.com/) is an open-source NoSQL document database that uses a JSON-like schema instead of traditional table-based relational data.
-Spring Boot offers several conveniences for working with MongoDB, including the `spring-boot-starter-data-mongodb` and `spring-boot-starter-data-mongodb-reactive` starters.
+[MongoDB](https://www.mongodb.com/) 是一个开源的 NoSQL 文档数据库，使用类似 JSON 的架构而不是传统的基于表的关系数据。
+Spring Boot 提供了几个方便使用 MongoDB 的功能，包括 `spring-boot-starter-data-mongodb` 和 `spring-boot-starter-data-mongodb-reactive` starters。
 
 ### 连接MongoDB数据库 {#data.nosql.mongodb.connecting}
 
-To access MongoDB databases, you can inject an auto-configured [`MongoDatabaseFactory`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/MongoDatabaseFactory.html).
-By default, the instance tries to connect to a MongoDB server at `mongodb://localhost/test`.
-The following example shows how to connect to a MongoDB database:
+要访问 MongoDB 数据库，你可以注入一个自动配置的 [`MongoDatabaseFactory`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/MongoDatabaseFactory.html)。
+默认情况下，该实例尝试连接到 `mongodb://localhost/test` 上的 MongoDB 服务器。
+以下示例展示了如何连接到 MongoDB 数据库：
 
 ::: code-group
 ```java [Java]
@@ -343,15 +343,15 @@ class MyBean(private val mongo: MongoDatabaseFactory) {
 ```
 :::
 
-If you have defined your own `MongoClient`, it will be used to auto-configure a suitable [`MongoDatabaseFactory`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/MongoDatabaseFactory.html).
+如果你定义了自己的 `MongoClient`，它将用于自动配置适当的 [`MongoDatabaseFactory`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/MongoDatabaseFactory.html)。
 
-The auto-configured `MongoClient` is created using a `MongoClientSettings` bean.
-If you have defined your own `MongoClientSettings`, it will be used without modification and the `spring.data.mongodb` properties will be ignored.
-Otherwise a `MongoClientSettings` will be auto-configured and will have the `spring.data.mongodb` properties applied to it.
-In either case, you can declare one or more [`MongoClientSettingsBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/mongodb/autoconfigure/MongoClientSettingsBuilderCustomizer.html) beans to fine-tune the `MongoClientSettings` configuration.
-Each will be called in order with the `MongoClientSettings$Builder` that is used to build the `MongoClientSettings`.
+自动配置的 `MongoClient` 是使用 `MongoClientSettings` bean 创建的。
+如果你定义了自己的 `MongoClientSettings`，它将在不修改的情况下使用，并且 `spring.data.mongodb` 属性将被忽略。
+否则，`MongoClientSettings` 将被自动配置，并将 `spring.data.mongodb` 属性应用于它。
+无论哪种情况，你都可以声明一个或多个 [`MongoClientSettingsBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/mongodb/autoconfigure/MongoClientSettingsBuilderCustomizer.html) bean 来微调 `MongoClientSettings` 配置。
+每个都将按顺序使用用于构建 `MongoClientSettings` 的 `MongoClientSettings$Builder` 调用。
 
-You can set the `spring.mongodb.uri` property to change the URL and configure additional settings such as the *replica set*, as shown in the following example:
+你可以设置 `spring.mongodb.uri` 属性来更改 URL 并配置其他设置，如 *副本集*，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -365,8 +365,8 @@ spring:
 ```
 :::
 
-Alternatively, you can specify connection details using discrete properties.
-For example, you might declare the following settings in your `application.properties`:
+或者，你可以使用离散属性指定连接详细信息。
+例如，你可以在 `application.properties` 中声明以下设置：
 
 ::: code-group
 ```properties [Properties]
@@ -391,7 +391,7 @@ spring:
 ```
 :::
 
-The auto-configured `MongoClient` can be configured to use SSL for communication with the server by setting the properties as shown in this example:
+可以通过设置属性来配置自动配置的 `MongoClient` 使用 SSL 与服务器通信，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -408,7 +408,7 @@ spring:
 ```
 :::
 
-Custom SSL trust material can be configured in an [SSL bundle](/spring/spring-boot/reference/features/ssl) and applied to the `MongoClient` as shown in this example:
+可以在 [SSL bundle](/spring/spring-boot/reference/features/ssl) 中配置自定义 SSL 信任材料并应用于 `MongoClient`，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -425,28 +425,28 @@ spring:
 ```
 :::
 
-::: tip TIP
-If `spring.mongodb.port` is not specified, the default of `27017` is used.
-You could delete this line from the example shown earlier.
+::: tip 提示
+如果未指定 `spring.mongodb.port`，则使用默认值 `27017`。
+你可以从前面显示的示例中删除此行。
 
-You can also specify the port as part of the host address by using the `host:port` syntax.
-This format should be used if you need to change the port of an `additional-hosts` entry.
+你还可以使用 `host:port` 语法将端口指定为主机地址的一部分。
+如果你需要更改 `additional-hosts` 条目的端口，则应使用此格式。
 :::
 
-::: tip TIP
-If you do not use Spring Data MongoDB, you can inject a `MongoClient` bean instead of using [`MongoDatabaseFactory`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/MongoDatabaseFactory.html).
-If you want to take complete control of establishing the MongoDB connection, you can also declare your own [`MongoDatabaseFactory`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/MongoDatabaseFactory.html) or `MongoClient` bean.
+::: tip 提示
+如果你不使用 Spring Data MongoDB，你可以注入 `MongoClient` bean 而不是使用 [`MongoDatabaseFactory`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/MongoDatabaseFactory.html)。
+如果你想完全控制 MongoDB 连接的建立，你也可以声明自己的 [`MongoDatabaseFactory`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/MongoDatabaseFactory.html) 或 `MongoClient` bean。
 :::
 
-::: info NOTE
-If you are using the reactive driver, Netty is required for SSL.
-The auto-configuration configures this factory automatically if Netty is available and the factory to use has not been customized already.
+::: info 注意
+如果你使用响应式驱动程序，SSL 需要 Netty。
+如果 Netty 可用且要使用的工厂尚未自定义，自动配置会自动配置此工厂。
 :::
 
 ### MongoTemplate {#data.nosql.mongodb.template}
 
-[Spring Data MongoDB](https://spring.io/projects/spring-data-mongodb) provides a [`MongoTemplate`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/core/MongoTemplate.html) class that is very similar in its design to Spring’s [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html).
-As with [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html), Spring Boot auto-configures a bean for you to inject the template, as follows:
+[Spring Data MongoDB](https://spring.io/projects/spring-data-mongodb) 提供了一个 [`MongoTemplate`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/core/MongoTemplate.html) 类，其设计与 Spring 的 [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html) 非常相似。
+与 [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html) 一样，Spring Boot 自动配置一个 bean 供你注入模板，如下所示：
 
 ::: code-group
 ```java [Java]
@@ -489,14 +489,14 @@ class MyBean(private val mongoTemplate: MongoTemplate) {
 ```
 :::
 
-See the [`MongoOperations`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/core/MongoOperations.html) API documentation for complete details.
+有关完整详细信息，请参阅 [`MongoOperations`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/core/MongoOperations.html) API 文档。
 
 ### Spring Data MongoDB仓库 {#data.nosql.mongodb.repositories}
 
 Spring Data包含的仓库也支持MongoDB，正如上面讨论的JPA仓库，基于方法名自动创建查询是基本的原则。
 
-In fact, both Spring Data JPA and Spring Data MongoDB share the same common infrastructure.
-You could take the JPA example from earlier and, assuming that `City` is now a MongoDB data class rather than a JPA [`@Entity`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Entity.html), it works in the same way, as shown in the following example:
+事实上，Spring Data JPA 和 Spring Data MongoDB 共享相同的公共基础设施。
+你可以使用之前的 JPA 示例，假设 `City` 现在是 MongoDB 数据类而不是 JPA [`@Entity`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Entity.html)，它的工作方式相同，如以下示例所示：
 
 ::: code-group
 ```java [Java]
@@ -526,9 +526,9 @@ interface CityRepository :
 ```
 :::
 
-Repositories and documents are found through scanning.
-By default, the [auto-configuration packages](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages) are scanned.
-You can customize the locations to look for repositories and documents by using [`@EnableMongoRepositories`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/repository/config/EnableMongoRepositories.html) and [`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html) respectively.
+仓库和文档通过扫描发现。
+默认情况下，会扫描[自动配置包](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages)。
+你可以分别使用 [`@EnableMongoRepositories`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/repository/config/EnableMongoRepositories.html) 和 [`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html) 自定义查找仓库和文档的位置。
 
 ::: tip TIP
 想详细了解Spring Data MongoDB，包括它丰富的对象映射技术，可以查看它的[参考文档](https://docs.spring.io/spring-data/mongodb/reference/2026.0)。
@@ -540,9 +540,9 @@ You can customize the locations to look for repositories and documents by using 
 
 ### 连接Neo4j数据库 {#data.nosql.neo4j.connecting}
 
-To access a Neo4j server, you can inject an auto-configured [`Driver`](https://javadoc.io/doc/org.neo4j.driver/neo4j-java-driver/6.1.0/org/neo4j/driver/Driver.html).
-By default, the instance tries to connect to a Neo4j server at `localhost:7687` using the Bolt protocol.
-The following example shows how to inject a Neo4j [`Driver`](https://javadoc.io/doc/org.neo4j.driver/neo4j-java-driver/6.1.0/org/neo4j/driver/Driver.html) that gives you access, amongst other things, to a [`Session`](https://javadoc.io/doc/org.neo4j.driver/neo4j-java-driver/6.1.0/org/neo4j/driver/Session.html):
+要访问 Neo4j 服务器，你可以注入一个自动配置的 [`Driver`](https://javadoc.io/doc/org.neo4j.driver/neo4j-java-driver/6.1.0/org/neo4j/driver/Driver.html)。
+默认情况下，该实例尝试使用 Bolt 协议连接到 `localhost:7687` 上的 Neo4j 服务器。
+以下示例展示了如何注入 Neo4j [`Driver`](https://javadoc.io/doc/org.neo4j.driver/neo4j-java-driver/6.1.0/org/neo4j/driver/Driver.html)，它可以让你访问 [`Session`](https://javadoc.io/doc/org.neo4j.driver/neo4j-java-driver/6.1.0/org/neo4j/driver/Session.html) 等：
 
 ::: code-group
 ```java [Java]
@@ -600,8 +600,8 @@ class MyBean(private val driver: Driver) {
 ```
 :::
 
-You can configure various aspects of the driver using `spring.neo4j.*` properties.
-The following example shows how to configure the uri and credentials to use:
+你可以使用 `spring.neo4j.*` 属性配置驱动程序的各个方面。
+以下示例展示了如何配置要使用的 URI 和凭据：
 
 ::: code-group
 ```properties [Properties]
@@ -620,17 +620,17 @@ spring:
 ```
 :::
 
-The auto-configured [`Driver`](https://javadoc.io/doc/org.neo4j.driver/neo4j-java-driver/6.1.0/org/neo4j/driver/Driver.html) is created using `org.neo4j.driver.Config$ConfigBuilder`.
-To fine-tune its configuration, declare one or more [`ConfigBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/neo4j/autoconfigure/ConfigBuilderCustomizer.html) beans.
-Each will be called in order with the `org.neo4j.driver.Config$ConfigBuilder` that is used to build the [`Driver`](https://javadoc.io/doc/org.neo4j.driver/neo4j-java-driver/6.1.0/org/neo4j/driver/Driver.html).
+自动配置的 [`Driver`](https://javadoc.io/doc/org.neo4j.driver/neo4j-java-driver/6.1.0/org/neo4j/driver/Driver.html) 是使用 `org.neo4j.driver.Config$ConfigBuilder` 创建的。
+要微调其配置，请声明一个或多个 [`ConfigBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/neo4j/autoconfigure/ConfigBuilderCustomizer.html) bean。
+每个都将按顺序使用用于构建 [`Driver`](https://javadoc.io/doc/org.neo4j.driver/neo4j-java-driver/6.1.0/org/neo4j/driver/Driver.html) 的 `org.neo4j.driver.Config$ConfigBuilder` 调用。
 
 ### Spring Data Neo4j仓库 {#data.nosql.neo4j.repositories}
 
-Spring Data includes repository support for Neo4j.
-For complete details of Spring Data Neo4j, see the [reference documentation](https://docs.spring.io/spring-data/neo4j/reference/2026.0).
+Spring Data 包含对 Neo4j 的仓库支持。
+有关 Spring Data Neo4j 的完整详细信息，请参阅[参考文档](https://docs.spring.io/spring-data/neo4j/reference/2026.0)。
 
-Spring Data Neo4j shares the common infrastructure with Spring Data JPA as many other Spring Data modules do.
-You could take the JPA example from earlier and define `City` as Spring Data Neo4j [`@Node`](https://docs.spring.io/spring-data/neo4j/reference/2026.0.3/api/java/org/springframework/data/neo4j/core/schema/Node.html) rather than JPA [`@Entity`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Entity.html) and the repository abstraction works in the same way, as shown in the following example:
+Spring Data Neo4j 与许多其他 Spring Data 模块一样，与 Spring Data JPA 共享公共基础设施。
+你可以使用之前的 JPA 示例，将 `City` 定义为 Spring Data Neo4j [`@Node`](https://docs.spring.io/spring-data/neo4j/reference/2026.0.3/api/java/org/springframework/data/neo4j/core/schema/Node.html) 而不是 JPA [`@Entity`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Entity.html)，仓库抽象的工作方式相同，如以下示例所示：
 
 ::: code-group
 ```java [Java]
@@ -654,17 +654,17 @@ interface CityRepository : Neo4jRepository<City, Long> {
 ```
 :::
 
-The `spring-boot-starter-data-neo4j` starter enables the repository support as well as transaction management.
-Spring Boot supports both classic and reactive Neo4j repositories, using the [`Neo4jTemplate`](https://docs.spring.io/spring-data/neo4j/reference/2026.0.3/api/java/org/springframework/data/neo4j/core/Neo4jTemplate.html) or [`ReactiveNeo4jTemplate`](https://docs.spring.io/spring-data/neo4j/reference/2026.0.3/api/java/org/springframework/data/neo4j/core/ReactiveNeo4jTemplate.html) beans.
-When Project Reactor is available on the classpath, the reactive style is also auto-configured.
+`spring-boot-starter-data-neo4j` starter 启用仓库支持以及事务管理。
+Spring Boot 支持经典和响应式 Neo4j 仓库，使用 [`Neo4jTemplate`](https://docs.spring.io/spring-data/neo4j/reference/2026.0.3/api/java/org/springframework/data/neo4j/core/Neo4jTemplate.html) 或 [`ReactiveNeo4jTemplate`](https://docs.spring.io/spring-data/neo4j/reference/2026.0.3/api/java/org/springframework/data/neo4j/core/ReactiveNeo4jTemplate.html) bean。
+当 Project Reactor 在类路径上可用时，响应式风格也会被自动配置。
 
-Repositories and entities are found through scanning.
-By default, the [auto-configuration packages](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages) are scanned.
-You can customize the locations to look for repositories and entities by using [`@EnableNeo4jRepositories`](https://docs.spring.io/spring-data/neo4j/reference/2026.0.3/api/java/org/springframework/data/neo4j/repository/config/EnableNeo4jRepositories.html) and [`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html) respectively.
+仓库和实体通过扫描发现。
+默认情况下，会扫描[自动配置包](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages)。
+你可以分别使用 [`@EnableNeo4jRepositories`](https://docs.spring.io/spring-data/neo4j/reference/2026.0.3/api/java/org/springframework/data/neo4j/repository/config/EnableNeo4jRepositories.html) 和 [`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html) 自定义查找仓库和实体的位置。
 
-:::: info NOTE
-In an application using the reactive style, a [`ReactiveTransactionManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/ReactiveTransactionManager.html) is not auto-configured.
-To enable transaction management, the following bean must be defined in your configuration:
+:::: info 注意
+在使用响应式风格的应用程序中，[`ReactiveTransactionManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/ReactiveTransactionManager.html) 不会被自动配置。
+要启用事务管理，必须在你的配置中定义以下 bean：
 
 ::: code-group
 ```java [Java]
@@ -709,25 +709,25 @@ class MyNeo4jConfiguration {
 
 ## Elasticsearch {#data.nosql.elasticsearch}
 
-[Elasticsearch](https://www.elastic.co/products/elasticsearch) is an open source, distributed, RESTful search and analytics engine.
-Spring Boot offers basic auto-configuration for Elasticsearch clients.
+[Elasticsearch](https://www.elastic.co/products/elasticsearch) 是一个开源的、分布式的、RESTful 搜索和分析引擎。
+Spring Boot 为 Elasticsearch 客户端提供基本的自动配置。
 
-Spring Boot supports several clients:
+Spring Boot 支持几种客户端：
 
-- The official low-level REST client
-- The official Java API client
-- The [`ReactiveElasticsearchClient`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchClient.html) provided by Spring Data Elasticsearch
+- 官方低级 REST 客户端
+- 官方 Java API 客户端
+- Spring Data Elasticsearch 提供的 [`ReactiveElasticsearchClient`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchClient.html)
 
-Spring Boot provides a dedicated starter, `spring-boot-starter-data-elasticsearch`.
+Spring Boot 提供了专用的 starter：`spring-boot-starter-data-elasticsearch`。
 
-### Connecting to Elasticsearch Using REST clients {#data.nosql.elasticsearch.connecting-using-rest}
+### 使用 REST 客户端连接 Elasticsearch {#data.nosql.elasticsearch.connecting-using-rest}
 
-Elasticsearch ships two different REST clients that you can use to query a cluster: the [low-level client](https://www.elastic.co/docs/reference/elasticsearch/clients/java/transport/rest5-client/) and the [Java API client](https://www.elastic.co/docs/reference/elasticsearch/clients/java).
-The Java API client is provided by the `co.elastic.clients:elasticsearch-java` module and
-the low-level client is provided by the `co.elastic.clients:elasticsearch-rest5-client` module.
-Additionally, Spring Boot provides support for a reactive client from the `org.springframework.data:spring-data-elasticsearch` module.
-By default, the clients will target `http://localhost:9200`.
-You can use `spring.elasticsearch.*` properties to further tune how the clients are configured, as shown in the following example:
+Elasticsearch 提供两种不同的 REST 客户端，你可以使用它们来查询集群：[低级客户端](https://www.elastic.co/docs/reference/elasticsearch/clients/java/transport/rest5-client/)和 [Java API 客户端](https://www.elastic.co/docs/reference/elasticsearch/clients/java)。
+Java API 客户端由 `co.elastic.clients:elasticsearch-java` 模块提供，
+低级客户端由 `co.elastic.clients:elasticsearch-rest5-client` 模块提供。
+此外，Spring Boot 还支持来自 `org.springframework.data:spring-data-elasticsearch` 模块的响应式客户端。
+默认情况下，客户端将目标定为 `http://localhost:9200`。
+你可以使用 `spring.elasticsearch.*` 属性进一步调整客户端的配置方式，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -747,14 +747,14 @@ spring:
 ```
 :::
 
-#### 使用Jest连接Elasticsearch {#data.nosql.elasticsearch.connecting-using-rest.restclient}
+#### Rest5Client {#data.nosql.elasticsearch.connecting-using-rest.restclient}
 
-If you have `co.elastic.clients:elasticsearch-rest5-client` on the classpath, Spring Boot will auto-configure and register a [`Rest5Client`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/Rest5Client.html) bean.
-In addition to the properties described previously, to fine-tune the [`Rest5Client`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/Rest5Client.html) you can register an arbitrary number of beans that implement [`Rest5ClientBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/elasticsearch/autoconfigure/Rest5ClientBuilderCustomizer.html) for more advanced customizations.
-To take full control over the client’s configuration, define a [`Rest5ClientBuilder`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/Rest5ClientBuilder.html) bean.
+如果你的类路径上有 `co.elastic.clients:elasticsearch-rest5-client`，Spring Boot 将自动配置并注册一个 [`Rest5Client`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/Rest5Client.html) bean。
+除了前面描述的属性外，要微调 [`Rest5Client`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/Rest5Client.html)，你可以注册任意数量的实现 [`Rest5ClientBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/elasticsearch/autoconfigure/Rest5ClientBuilderCustomizer.html) 的 bean 进行更高级的自定义。
+要完全控制客户端的配置，请定义一个 [`Rest5ClientBuilder`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/Rest5ClientBuilder.html) bean。
 
-Additionally, a [`Sniffer`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/sniffer/Sniffer.html) can be auto-configured to automatically discover nodes from a running Elasticsearch cluster and set them on the [`Rest5Client`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/Rest5Client.html) bean.
-You can further tune how [`Sniffer`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/sniffer/Sniffer.html) is configured, as shown in the following example:
+此外，可以自动配置 [`Sniffer`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/sniffer/Sniffer.html) 以自动发现运行中的 Elasticsearch 集群的节点并将它们设置到 [`Rest5Client`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/Rest5Client.html) bean 上。
+你可以进一步调整 [`Sniffer`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/sniffer/Sniffer.html) 的配置方式，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -774,30 +774,30 @@ spring:
 ```
 :::
 
-#### 使用Jest连接Elasticsearch {#data.nosql.elasticsearch.connecting-using-rest.javaapiclient}
+#### Java API 客户端 {#data.nosql.elasticsearch.connecting-using-rest.javaapiclient}
 
-If you use the `spring-boot-starter-elasticsearch` or have added `co.elastic.clients:elasticsearch-java` to the classpath, Spring Boot will auto-configure and register an [`ElasticsearchClient`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/elasticsearch/ElasticsearchClient.html) bean.
+如果你使用 `spring-boot-starter-elasticsearch` 或已将 `co.elastic.clients:elasticsearch-java` 添加到类路径，Spring Boot 将自动配置并注册一个 [`ElasticsearchClient`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/elasticsearch/ElasticsearchClient.html) bean。
 
-The [`ElasticsearchClient`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/elasticsearch/ElasticsearchClient.html) uses a transport that depends upon the previously described [`Rest5Client`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/Rest5Client.html).
-Therefore, the properties described previously can be used to configure the [`ElasticsearchClient`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/elasticsearch/ElasticsearchClient.html).
-Furthermore, you can define a [`Rest5ClientOptions`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/Rest5ClientOptions.html) bean to take further control of the behavior of the transport.
+[`ElasticsearchClient`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/elasticsearch/ElasticsearchClient.html) 使用依赖于前面描述的 [`Rest5Client`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/Rest5Client.html) 的传输。
+因此，前面描述的属性可用于配置 [`ElasticsearchClient`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/elasticsearch/ElasticsearchClient.html)。
+此外，你可以定义一个 [`Rest5ClientOptions`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/Rest5ClientOptions.html) bean 来进一步控制传输的行为。
 
-#### 使用Jest连接Elasticsearch {#data.nosql.elasticsearch.connecting-using-rest.reactiveclient}
+#### 响应式客户端 {#data.nosql.elasticsearch.connecting-using-rest.reactiveclient}
 
-[Spring Data Elasticsearch](https://spring.io/projects/spring-data-elasticsearch) ships [`ReactiveElasticsearchClient`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchClient.html) for querying Elasticsearch instances in a reactive fashion.
-If you have Spring Data Elasticsearch and Reactor on the classpath, Spring Boot will auto-configure and register a [`ReactiveElasticsearchClient`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchClient.html).
+[Spring Data Elasticsearch](https://spring.io/projects/spring-data-elasticsearch) 提供了 [`ReactiveElasticsearchClient`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchClient.html) 用于以响应式方式查询 Elasticsearch 实例。
+如果你的类路径上有 Spring Data Elasticsearch 和 Reactor，Spring Boot 将自动配置并注册一个 [`ReactiveElasticsearchClient`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchClient.html)。
 
-The [`ReactiveElasticsearchClient`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchClient.html) uses a transport that depends upon the previously described [`Rest5Client`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/Rest5Client.html).
-Therefore, the properties described previously can be used to configure the [`ReactiveElasticsearchClient`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchClient.html).
-Furthermore, you can define a [`Rest5ClientOptions`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/Rest5ClientOptions.html) bean to take further control of the behavior of the transport.
+[`ReactiveElasticsearchClient`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchClient.html) 使用依赖于前面描述的 [`Rest5Client`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/low_level/Rest5Client.html) 的传输。
+因此，前面描述的属性可用于配置 [`ReactiveElasticsearchClient`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchClient.html)。
+此外，你可以定义一个 [`Rest5ClientOptions`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/transport/rest5_client/Rest5ClientOptions.html) bean 来进一步控制传输的行为。
 
 ### 使用Spring Data连接Elasticsearch {#data.nosql.elasticsearch.connecting-using-spring-data}
 
-To connect to Elasticsearch, an [`ElasticsearchClient`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/elasticsearch/ElasticsearchClient.html) bean must be defined,
-auto-configured by Spring Boot or manually provided by the application (see previous sections).
-With this configuration in place, an
-[`ElasticsearchTemplate`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchTemplate.html) can be injected like any other Spring bean,
-as shown in the following example:
+要连接到 Elasticsearch，必须定义一个 [`ElasticsearchClient`](https://javadoc.io/doc/co.elastic.clients/elasticsearch-java/9.4.9/co/elastic/clients/elasticsearch/ElasticsearchClient.html) bean，
+由 Spring Boot 自动配置或由应用程序手动提供（参见前面的部分）。
+有了这个配置，
+可以像注入任何其他 Spring bean 一样注入 [`ElasticsearchTemplate`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchTemplate.html)，
+如以下示例所示：
 
 ::: code-group
 ```java [Java]
@@ -834,8 +834,8 @@ class MyBean(private val template: org.springframework.data.elasticsearch.client
 ```
 :::
 
-In the presence of `spring-data-elasticsearch` and Reactor, Spring Boot can also auto-configure a [`ReactiveElasticsearchClient`](/spring/spring-boot/reference/data/nosql#data.nosql.elasticsearch.connecting-using-rest.reactiveclient) and a [`ReactiveElasticsearchTemplate`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchTemplate.html) as beans.
-They are the reactive equivalent of the other REST clients.
+在存在 `spring-data-elasticsearch` 和 Reactor 的情况下，Spring Boot 还可以自动配置 [`ReactiveElasticsearchClient`](/spring/spring-boot/reference/data/nosql#data.nosql.elasticsearch.connecting-using-rest.reactiveclient) 和 [`ReactiveElasticsearchTemplate`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchTemplate.html) 作为 bean。
+它们是其他 REST 客户端的响应式等效物。
 
 ### Spring Data Elasticseach仓库 {#data.nosql.elasticsearch.repositories}
 
@@ -843,21 +843,21 @@ Spring Data包含的仓库也支持Elasticsearch，正如前面讨论的JPA仓�
 
 实际上，不管是Spring Data JPA还是Spring Data Elasticsearch都共享相同的基础设施。所以你可以使用前面的JPA示例，并假设那个`City`现在是一个Elasticsearch [`@Document`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/annotations/Document.html)类而不是JPA [`@Entity`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Entity.html)，它将以同样的方式工作。
 
-Repositories and documents are found through scanning.
-By default, the [auto-configuration packages](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages) are scanned.
-You can customize the locations to look for repositories and documents by using [`@EnableElasticsearchRepositories`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/repository/config/EnableElasticsearchRepositories.html) and [`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html) respectively.
+仓库和文档通过扫描发现。
+默认情况下，会扫描[自动配置包](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages)。
+你可以分别使用 [`@EnableElasticsearchRepositories`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/repository/config/EnableElasticsearchRepositories.html) 和 [`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html) 自定义查找仓库和文档的位置。
 
-::: tip TIP
-For complete details of Spring Data Elasticsearch, see the [reference documentation](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0).
+::: tip 提示
+有关 Spring Data Elasticsearch 的完整详细信息，请参阅[参考文档](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0)。
 :::
 
-Spring Boot supports both classic and reactive Elasticsearch repositories, using the [`ElasticsearchTemplate`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchTemplate.html) or [`ReactiveElasticsearchTemplate`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchTemplate.html) beans.
-Most likely those beans are auto-configured by Spring Boot given the required dependencies are present.
+Spring Boot 支持经典和响应式 Elasticsearch 仓库，使用 [`ElasticsearchTemplate`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchTemplate.html) 或 [`ReactiveElasticsearchTemplate`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchTemplate.html) bean。
+如果存在所需的依赖项，这些 bean 很可能由 Spring Boot 自动配置。
 
-If you wish to use your own template for backing the Elasticsearch repositories, you can add your own [`ElasticsearchTemplate`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchTemplate.html) or [`ElasticsearchOperations`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/core/ElasticsearchOperations.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html), as long as it is named `"elasticsearchTemplate"`.
-Same applies to [`ReactiveElasticsearchTemplate`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchTemplate.html) and [`ReactiveElasticsearchOperations`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/core/ReactiveElasticsearchOperations.html), with the bean name `"reactiveElasticsearchTemplate"`.
+如果你希望使用自己的模板来支持 Elasticsearch 仓库，你可以添加自己的 [`ElasticsearchTemplate`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchTemplate.html) 或 [`ElasticsearchOperations`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/core/ElasticsearchOperations.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)，只要它的名称是 `"elasticsearchTemplate"`。
+同样适用于 [`ReactiveElasticsearchTemplate`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchTemplate.html) 和 [`ReactiveElasticsearchOperations`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/core/ReactiveElasticsearchOperations.html)，bean 名称为 `"reactiveElasticsearchTemplate"`。
 
-You can choose to disable the repositories support with the following property:
+你可以使用以下属性选择禁用仓库支持：
 
 ::: code-group
 ```properties [Properties]
@@ -879,9 +879,9 @@ spring.data.elasticsearch.repositories.enabled=false
 
 ### 连接Cassandra {#data.nosql.cassandra.connecting}
 
-You can inject an auto-configured [`CqlTemplate`](https://docs.spring.io/spring-data/cassandra/reference/2026.0.3/api/java/org/springframework/data/cassandra/core/cql/CqlTemplate.html), [`CassandraTemplate`](https://docs.spring.io/spring-data/cassandra/reference/2026.0.3/api/java/org/springframework/data/cassandra/core/CassandraTemplate.html), or a Cassandra `CqlSession` instance as you would with any other Spring Bean.
-The `spring.cassandra.*` properties can be used to customize the connection.
-Generally, you provide `keyspace-name` and `contact-points` as well the local datacenter name, as shown in the following example:
+你可以像注入任何其他 Spring Bean 一样注入自动配置的 [`CqlTemplate`](https://docs.spring.io/spring-data/cassandra/reference/2026.0.3/api/java/org/springframework/data/cassandra/core/cql/CqlTemplate.html)、[`CassandraTemplate`](https://docs.spring.io/spring-data/cassandra/reference/2026.0.3/api/java/org/springframework/data/cassandra/core/CassandraTemplate.html) 或 Cassandra `CqlSession` 实例。
+`spring.cassandra.*` 属性可用于自定义连接。
+通常，你提供 `keyspace-name` 和 `contact-points` 以及本地数据中心名称，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -899,7 +899,7 @@ spring:
 ```
 :::
 
-If the port is the same for all your contact points you can use a shortcut and only specify the host names, as shown in the following example:
+如果所有联系点的端口相同，你可以使用快捷方式并仅指定主机名，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -917,12 +917,12 @@ spring:
 ```
 :::
 
-::: tip TIP
-Those two examples are identical as the port default to `9042`.
-If you need to configure the port, use `spring.cassandra.port`.
+::: tip 提示
+这两个示例是相同的，因为端口默认为 `9042`。
+如果你需要配置端口，请使用 `spring.cassandra.port`。
 :::
 
-The auto-configured `CqlSession` can be configured to use SSL for communication with the server by setting the properties as shown in this example:
+可以通过设置属性来配置自动配置的 `CqlSession` 使用 SSL 与服务器通信，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -943,7 +943,7 @@ spring:
 ```
 :::
 
-Custom SSL trust material can be configured in an [SSL bundle](/spring/spring-boot/reference/features/ssl) and applied to the `CqlSession` as shown in this example:
+可以在 [SSL bundle](/spring/spring-boot/reference/features/ssl) 中配置自定义 SSL 信任材料并应用于 `CqlSession`，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -1016,31 +1016,31 @@ class MyBean(private val template: CassandraTemplate) {
 ```
 :::
 
-If you add your own [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) of type [`CassandraTemplate`](https://docs.spring.io/spring-data/cassandra/reference/2026.0.3/api/java/org/springframework/data/cassandra/core/CassandraTemplate.html), it replaces the default.
+如果你添加自己的类型为 [`CassandraTemplate`](https://docs.spring.io/spring-data/cassandra/reference/2026.0.3/api/java/org/springframework/data/cassandra/core/CassandraTemplate.html) 的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)，它会替换默认值。
 
 ### Spring Data Cassandra仓库 {#data.nosql.cassandra.repositories}
 
 Spring Data包含的仓库对Cassandra提供基本支持，目前受到的限制比先前讨论的JPA仓库要多，并且需要使用[`@Query`](https://docs.spring.io/spring-data/cassandra/reference/2026.0.3/api/java/org/springframework/data/cassandra/repository/Query.html)注解相应的查找方法。
 
-Repositories and entities are found through scanning.
-By default, the [auto-configuration packages](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages) are scanned.
-You can customize the locations to look for repositories and entities by using [`@EnableCassandraRepositories`](https://docs.spring.io/spring-data/cassandra/reference/2026.0.3/api/java/org/springframework/data/cassandra/repository/config/EnableCassandraRepositories.html) and [`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html) respectively.
+仓库和实体通过扫描发现。
+默认情况下，会扫描[自动配置包](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages)。
+你可以分别使用 [`@EnableCassandraRepositories`](https://docs.spring.io/spring-data/cassandra/reference/2026.0.3/api/java/org/springframework/data/cassandra/repository/config/EnableCassandraRepositories.html) 和 [`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html) 自定义查找仓库和实体的位置。
 
-::: tip TIP
-For complete details of Spring Data Cassandra, see the [reference documentation](https://docs.spring.io/spring-data/cassandra/reference/2026.0).
+::: tip 提示
+有关 Spring Data Cassandra 的完整详细信息，请参阅[参考文档](https://docs.spring.io/spring-data/cassandra/reference/2026.0)。
 :::
 
 ## Couchbase {#data.nosql.couchbase}
 
-[Couchbase](https://www.couchbase.com/) is an open-source, distributed, multi-model NoSQL document-oriented database that is optimized for interactive applications.
-Spring Boot offers auto-configuration for Couchbase and the abstractions on top of it provided by [Spring Data Couchbase](https://github.com/spring-projects/spring-data-couchbase).
-There are `spring-boot-starter-data-couchbase` and `spring-boot-starter-data-couchbase-reactive` starters for collecting the dependencies in a convenient way.
+[Couchbase](https://www.couchbase.com/) 是一个开源的、分布式的、多模型 NoSQL 面向文档的数据库，针对交互式应用程序进行了优化。
+Spring Boot 为 Couchbase 和 [Spring Data Couchbase](https://github.com/spring-projects/spring-data-couchbase) 提供的抽象提供自动配置。
+有 `spring-boot-starter-data-couchbase` 和 `spring-boot-starter-data-couchbase-reactive` starters 用于方便地收集依赖项。
 
 ### 连接Couchbase {#data.nosql.couchbase.connecting}
 
-You can get a [`Cluster`](https://javadoc.io/doc/com.couchbase.client/java-client/3.11.4/com/couchbase/client/java/Cluster.html) by adding the Couchbase SDK and some configuration.
-The `spring.couchbase.*` properties can be used to customize the connection.
-Generally, you provide the [connection string](https://docs.couchbase.com/dotnet-sdk/current/howtos/managing-connections.html) and credentials for authentication. Basic authentication with username and password can be configured as shown in the following example:
+你可以通过添加 Couchbase SDK 和一些配置来获取 [`Cluster`](https://javadoc.io/doc/com.couchbase.client/java-client/3.11.4/com/couchbase/client/java/Cluster.html)。
+`spring.couchbase.*` 属性可用于自定义连接。
+通常，你提供[连接字符串](https://docs.couchbase.com/dotnet-sdk/current/howtos/managing-connections.html)和认证凭据。使用用户名和密码的基本认证可以如以下示例所示进行配置：
 
 ::: code-group
 ```properties [Properties]
@@ -1058,8 +1058,8 @@ spring:
 ```
 :::
 
-[Client certificates](https://docs.couchbase.com/server/current/manage/manage-security/configure-client-certificates.html) can be used for authentication instead of username and password.
-The location and password for a Java KeyStore containing client certificates can be configured as shown in the following example:
+[客户端证书](https://docs.couchbase.com/server/current/manage/manage-security/configure-client-certificates.html)可以用于认证，而不是用户名和密码。
+包含客户端证书的 Java KeyStore 的位置和密码可以如以下示例所示进行配置：
 
 ::: code-group
 ```properties [Properties]
@@ -1083,7 +1083,7 @@ spring:
 ```
 :::
 
-PEM-encoded certificates and a private key can be configured as shown in the following example:
+PEM 编码的证书和私钥可以如以下示例所示进行配置：
 
 ::: code-group
 ```properties [Properties]
@@ -1107,8 +1107,8 @@ spring:
 ```
 :::
 
-It is also possible to customize some of the [`ClusterEnvironment`](https://javadoc.io/doc/com.couchbase.client/java-client/3.11.4/com/couchbase/client/java/env/ClusterEnvironment.html) settings.
-For instance, the following configuration changes the timeout to open a new [`Bucket`](https://javadoc.io/doc/com.couchbase.client/java-client/3.11.4/com/couchbase/client/java/Bucket.html) and enables SSL support with a reference to a configured [SSL bundle](/spring/spring-boot/reference/features/ssl):
+也可以自定义一些 [`ClusterEnvironment`](https://javadoc.io/doc/com.couchbase.client/java-client/3.11.4/com/couchbase/client/java/env/ClusterEnvironment.html) 设置。
+例如，以下配置更改打开新 [`Bucket`](https://javadoc.io/doc/com.couchbase.client/java-client/3.11.4/com/couchbase/client/java/Bucket.html) 的超时，并通过引用配置的 [SSL bundle](/spring/spring-boot/reference/features/ssl) 启用 SSL 支持：
 
 ::: code-group
 ```properties [Properties]
@@ -1127,23 +1127,23 @@ spring:
 ```
 :::
 
-::: tip TIP
-Check the `spring.couchbase.env.*` properties for more details.
-To take more control, one or more [`ClusterEnvironmentBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/couchbase/autoconfigure/ClusterEnvironmentBuilderCustomizer.html) beans can be used.
+::: tip 提示
+查看 `spring.couchbase.env.*` 属性了解更多详细信息。
+要获取更多控制，可以使用一个或多个 [`ClusterEnvironmentBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/couchbase/autoconfigure/ClusterEnvironmentBuilderCustomizer.html) bean。
 :::
 
 ### Spring Data Couchbase仓库 {#data.nosql.couchbase.repositories}
 
-Spring Data includes repository support for Couchbase.
+Spring Data 包含对 Couchbase 的仓库支持。
 
-Repositories and documents are found through scanning.
-By default, the [auto-configuration packages](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages) are scanned.
-You can customize the locations to look for repositories and documents by using [`@EnableCouchbaseRepositories`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/repository/config/EnableCouchbaseRepositories.html) and [`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html) respectively.
+仓库和文档通过扫描发现。
+默认情况下，会扫描[自动配置包](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages)。
+你可以分别使用 [`@EnableCouchbaseRepositories`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/repository/config/EnableCouchbaseRepositories.html) 和 [`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html) 自定义查找仓库和文档的位置。
 
-For complete details of Spring Data Couchbase, see the [reference documentation](https://docs.spring.io/spring-data/couchbase/reference/2026.0).
+有关 Spring Data Couchbase 的完整详细信息，请参阅[参考文档](https://docs.spring.io/spring-data/couchbase/reference/2026.0)。
 
-You can inject an auto-configured [`CouchbaseTemplate`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/core/CouchbaseTemplate.html) instance as you would with any other Spring Bean, provided a [`CouchbaseClientFactory`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/CouchbaseClientFactory.html) bean is available.
-This happens when a [`Cluster`](https://javadoc.io/doc/com.couchbase.client/java-client/3.11.4/com/couchbase/client/java/Cluster.html) is available, as described above, and a bucket name has been specified:
+你可以像注入任何其他 Spring Bean 一样注入自动配置的 [`CouchbaseTemplate`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/core/CouchbaseTemplate.html) 实例，前提是 [`CouchbaseClientFactory`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/CouchbaseClientFactory.html) bean 可用。
+这发生在如上所述 [`Cluster`](https://javadoc.io/doc/com.couchbase.client/java-client/3.11.4/com/couchbase/client/java/Cluster.html) 可用且已指定 bucket 名称时：
 
 ::: code-group
 ```properties [Properties]
@@ -1158,7 +1158,7 @@ spring:
 ```
 :::
 
-The following examples shows how to inject a [`CouchbaseTemplate`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/core/CouchbaseTemplate.html) bean:
+以下示例展示了如何注入 [`CouchbaseTemplate`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/core/CouchbaseTemplate.html) bean：
 
 ::: code-group
 ```java [Java]
@@ -1196,14 +1196,14 @@ class MyBean(private val template: CouchbaseTemplate) {
 ```
 :::
 
-There are a few beans that you can define in your own configuration to override those provided by the auto-configuration:
+你可以在自己的配置中定义一些 bean 来覆盖自动配置提供的 bean：
 
-- A [`CouchbaseMappingContext`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/core/mapping/CouchbaseMappingContext.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) with a name of `couchbaseMappingContext`.
-- A [`CustomConversions`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/convert/CustomConversions.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) with a name of `couchbaseCustomConversions`.
-- A [`CouchbaseTemplate`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/core/CouchbaseTemplate.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) with a name of `couchbaseTemplate`.
+- 名称为 `couchbaseMappingContext` 的 [`CouchbaseMappingContext`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/core/mapping/CouchbaseMappingContext.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)。
+- 名称为 `couchbaseCustomConversions` 的 [`CustomConversions`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/convert/CustomConversions.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)。
+- 名称为 `couchbaseTemplate` 的 [`CouchbaseTemplate`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/core/CouchbaseTemplate.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)。
 
-To avoid hard-coding those names in your own config, you can reuse [`BeanNames`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/config/BeanNames.html) provided by Spring Data Couchbase.
-For instance, you can customize the converters to use, as follows:
+为了避免在你自己的配置中硬编码这些名称，你可以重用 Spring Data Couchbase 提供的 [`BeanNames`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/config/BeanNames.html)。
+例如，你可以自定义要使用的转换器，如下所示：
 
 ::: code-group
 ```java [Java]
@@ -1246,15 +1246,15 @@ class MyCouchbaseConfiguration {
 
 ## LDAP {#data.nosql.ldap}
 
-[LDAP](https://en.wikipedia.org/wiki/Lightweight_Directory_Access_Protocol) (Lightweight Directory Access Protocol) is an open, vendor-neutral, industry standard application protocol for accessing and maintaining distributed directory information services over an IP network.
-Spring Boot offers auto-configuration for any compliant LDAP server as well as support for the embedded in-memory LDAP server from [UnboundID](https://ldap.com/unboundid-ldap-sdk-for-java/).
+[LDAP](https://en.wikipedia.org/wiki/Lightweight_Directory_Access_Protocol)（轻量级目录访问协议）是一种开放的、供应商中立的、行业标准的应用程序协议，用于通过 IP 网络访问和维护分布式目录信息服务。
+Spring Boot 为任何兼容的 LDAP 服务器提供自动配置，以及对来自 [UnboundID](https://ldap.com/unboundid-ldap-sdk-for-java/) 的嵌入式内存 LDAP 服务器的支持。
 
-LDAP abstractions are provided by [Spring Data LDAP](https://github.com/spring-projects/spring-data-ldap).
-There is a `spring-boot-starter-data-ldap` starter for collecting the dependencies in a convenient way.
+LDAP 抽象由 [Spring Data LDAP](https://github.com/spring-projects/spring-data-ldap) 提供。
+有一个 `spring-boot-starter-data-ldap` starter 用于方便地收集依赖项。
 
-### Connecting to an LDAP Server {#data.nosql.ldap.connecting}
+### 连接 LDAP 服务器 {#data.nosql.ldap.connecting}
 
-To connect to an LDAP server, make sure you declare a dependency on the `spring-boot-starter-data-ldap` starter or `spring-ldap-core` and then declare the URLs of your server in your application.properties, as shown in the following example:
+要连接到 LDAP 服务器，请确保声明对 `spring-boot-starter-data-ldap` starter 或 `spring-ldap-core` 的依赖，然后在 application.properties 中声明服务器的 URL，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -1272,26 +1272,26 @@ spring:
 ```
 :::
 
-If you need to customize connection settings, you can use the `spring.ldap.base` and `spring.ldap.base-environment` properties.
+如果你需要自定义连接设置，可以使用 `spring.ldap.base` 和 `spring.ldap.base-environment` 属性。
 
-An [`LdapContextSource`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/support/LdapContextSource.html) is auto-configured based on these settings.
-If a [`DirContextAuthenticationStrategy`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/support/DirContextAuthenticationStrategy.html) bean is available, it is associated to the auto-configured [`LdapContextSource`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/support/LdapContextSource.html).
-If you need to customize it, for instance to use a [`PooledContextSource`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/pool2/factory/PooledContextSource.html), you can still inject the auto-configured [`LdapContextSource`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/support/LdapContextSource.html).
-Make sure to flag your customized [`ContextSource`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/ContextSource.html) as [`@Primary`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Primary.html) so that the auto-configured [`LdapTemplate`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/LdapTemplate.html) uses it.
+[`LdapContextSource`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/support/LdapContextSource.html) 是根据这些设置自动配置的。
+如果 [`DirContextAuthenticationStrategy`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/support/DirContextAuthenticationStrategy.html) bean 可用，它会关联到自动配置的 [`LdapContextSource`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/support/LdapContextSource.html)。
+如果你需要自定义它，例如使用 [`PooledContextSource`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/pool2/factory/PooledContextSource.html)，你仍然可以注入自动配置的 [`LdapContextSource`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/support/LdapContextSource.html)。
+确保将你自定义的 [`ContextSource`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/ContextSource.html) 标记为 [`@Primary`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Primary.html)，以便自动配置的 [`LdapTemplate`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/LdapTemplate.html) 使用它。
 
-### Spring Data JPA仓库 {#data.nosql.ldap.repositories}
+### Spring Data LDAP 仓库 {#data.nosql.ldap.repositories}
 
-Spring Data includes repository support for LDAP.
+Spring Data 包含对 LDAP 的仓库支持。
 
-Repositories and documents are found through scanning.
-By default, the [auto-configuration packages](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages) are scanned.
-You can customize the locations to look for repositories and documents by using [`@EnableLdapRepositories`](https://docs.spring.io/spring-data/ldap/reference/2026.0.3/api/java/org/springframework/data/ldap/repository/config/EnableLdapRepositories.html) and [`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html) respectively.
+仓库和文档通过扫描发现。
+默认情况下，会扫描[自动配置包](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages)。
+你可以分别使用 [`@EnableLdapRepositories`](https://docs.spring.io/spring-data/ldap/reference/2026.0.3/api/java/org/springframework/data/ldap/repository/config/EnableLdapRepositories.html) 和 [`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html) 自定义查找仓库和文档的位置。
 
-::: tip TIP
-For complete details of Spring Data LDAP, see the [reference documentation](https://docs.spring.io/spring-data/ldap/reference/2026.0).
+::: tip 提示
+有关 Spring Data LDAP 的完整详细信息，请参阅[参考文档](https://docs.spring.io/spring-data/ldap/reference/2026.0)。
 :::
 
-You can also inject an auto-configured [`LdapTemplate`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/LdapTemplate.html) instance as you would with any other Spring Bean, as shown in the following example:
+你还可以像注入任何其他 Spring Bean 一样注入自动配置的 [`LdapTemplate`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/LdapTemplate.html) 实例，如以下示例所示：
 
 ::: code-group
 ```java [Java]
@@ -1331,10 +1331,10 @@ class MyBean(private val template: LdapTemplate) {
 ```
 :::
 
-### Embedded In-memory LDAP Server {#data.nosql.ldap.embedded}
+### 嵌入式内存 LDAP 服务器 {#data.nosql.ldap.embedded}
 
-For testing purposes, Spring Boot supports auto-configuration of an in-memory LDAP server from [UnboundID](https://ldap.com/unboundid-ldap-sdk-for-java/).
-To configure the server, add a dependency to `com.unboundid:unboundid-ldapsdk` and declare a `spring.ldap.embedded.base-dn` property, as follows:
+出于测试目的，Spring Boot 支持来自 [UnboundID](https://ldap.com/unboundid-ldap-sdk-for-java/) 的内存 LDAP 服务器的自动配置。
+要配置服务器，请添加对 `com.unboundid:unboundid-ldapsdk` 的依赖并声明 `spring.ldap.embedded.base-dn` 属性，如下所示：
 
 ::: code-group
 ```properties [Properties]
@@ -1349,10 +1349,10 @@ spring:
 ```
 :::
 
-:::: info NOTE
-It is possible to define multiple base-dn values, however, since distinguished names usually contain commas, they must be defined using the correct notation.
+:::: info 注意
+可以定义多个 base-dn 值，但是由于可分辨名称通常包含逗号，因此必须使用正确的表示法定义它们。
 
-In yaml files, you can use the yaml list notation. In properties files, you must include the index as part of the property name:
+在 yaml 文件中，你可以使用 yaml 列表表示法。在 properties 文件中，你必须将索引作为属性名称的一部分：
 
 ::: code-group
 ```properties [Properties]
@@ -1368,20 +1368,20 @@ spring.ldap.embedded.base-dn:
 :::
 ::::
 
-By default, the server starts on a random port and triggers the regular LDAP support.
-There is no need to specify a `spring.ldap.urls` property.
+默认情况下，服务器在随机端口上启动并触发常规 LDAP 支持。
+不需要指定 `spring.ldap.urls` 属性。
 
-If there is a `schema.ldif` file on your classpath, it is used to initialize the server.
-If you want to load the initialization script from a different resource, you can also use the `spring.ldap.embedded.ldif` property.
+如果类路径上有 `schema.ldif` 文件，它将用于初始化服务器。
+如果你想从不同的资源加载初始化脚本，也可以使用 `spring.ldap.embedded.ldif` 属性。
 
-By default, a standard schema is used to validate `LDIF` files.
-You can turn off validation altogether by setting the `spring.ldap.embedded.validation.enabled` property.
-If you have custom attributes, you can use `spring.ldap.embedded.validation.schema` to define your custom attribute types or object classes.
+默认情况下，使用标准架构验证 `LDIF` 文件。
+你可以通过设置 `spring.ldap.embedded.validation.enabled` 属性完全关闭验证。
+如果你有自定义属性，可以使用 `spring.ldap.embedded.validation.schema` 来定义你的自定义属性类型或对象类。
 
 #### SSL {#data.nosql.ldap.embedded.ssl}
 
-The in-memory LDAP server supports SSL (LDAPS).
-To enable SSL, configure the [SSL bundle](/spring/spring-boot/reference/features/ssl) to use by setting the `spring.ldap.embedded.ssl.bundle` property, as shown in the following example:
+内存 LDAP 服务器支持 SSL（LDAPS）。
+要启用 SSL，请通过设置 `spring.ldap.embedded.ssl.bundle` 属性来配置要使用的 [SSL bundle](/spring/spring-boot/reference/features/ssl)，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]

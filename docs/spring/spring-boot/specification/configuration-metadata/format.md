@@ -1,7 +1,7 @@
-# Metadata Format {#appendix.configuration-metadata.format}
+# 元数据格式 {#appendix.configuration-metadata.format}
 
-Configuration metadata files are located inside jars under `META-INF/spring-configuration-metadata.json`.
-They use a JSON format with items categorized under either “groups” or “properties”, additional values hints categorized under “hints”, and ignored items under “ignored” as shown in the following example:
+配置元数据文件位于 jar 内的 `META-INF/spring-configuration-metadata.json` 中。
+它们使用 JSON 格式，项目分类在 "groups" 或 "properties" 下，额外的值提示分类在 "hints" 下，忽略的项目分类在 "ignored" 下，如以下示例所示：
 
 ```json
 {"groups": [
@@ -72,8 +72,8 @@ They use a JSON format with items categorized under either “groups” or “pr
 }}
 ```
 
-Each “property” is a configuration item that the user specifies with a given value.
-For example, `server.port` and `server.address` might be specified in your `application.properties`/`application.yaml`, as follows:
+每个 "property" 是用户使用给定值指定的配置项。
+例如，`server.port` 和 `server.address` 可能在你的 `application.properties`/`application.yaml` 中指定，如下所示：
 
 ::: code-group
 ```properties [Properties]
@@ -88,63 +88,63 @@ server:
 ```
 :::
 
-The “groups” are higher level items that do not themselves specify a value but instead provide a contextual grouping for properties.
-For example, the `server.port` and `server.address` properties are part of the `server` group.
+"groups" 是更高级别的项目，它们本身不指定值，而是为属性提供上下文分组。
+例如，`server.port` 和 `server.address` 属性是 `server` 组的一部分。
 
-::: info NOTE
-It is not required that every “property” has a “group”.
-Some properties might exist in their own right.
+::: info 注意
+并非每个 "property" 都需要有 "group"。
+有些属性可能独立存在。
 :::
 
-The “hints” are additional information used to assist the user in configuring a given property.
-For example, when a developer is configuring the `spring.jpa.hibernate.ddl-auto` property, a tool can use the hints to offer some auto-completion help for the `none`, `validate`, `update`, `create`, and `create-drop` values.
+"hints" 是用于帮助用户配置给定属性的附加信息。
+例如，当开发人员配置 `spring.jpa.hibernate.ddl-auto` 属性时，工具可以使用提示为 `none`、`validate`、`update`、`create` 和 `create-drop` 值提供一些自动补全帮助。
 
-Finally, “ignored” is for items which have been deliberately ignored.
-The content of this section usually comes from the [additional metadata](/spring/spring-boot/specification/configuration-metadata/annotation-processor#appendix.configuration-metadata.annotation-processor.adding-additional-metadata).
+最后，"ignored" 用于被故意忽略的项目。
+此部分的内容通常来自[附加元数据](/spring/spring-boot/specification/configuration-metadata/annotation-processor#appendix.configuration-metadata.annotation-processor.adding-additional-metadata)。
 
-## Group Attributes {#appendix.configuration-metadata.format.group}
+## Group 属性 {#appendix.configuration-metadata.format.group}
 
-The JSON object contained in the `groups` array can contain the attributes shown in the following table:
+`groups` 数组中包含的 JSON 对象可以包含下表所示的属性：
 
-| Name | Type | Purpose |
+| 名称 | 类型 | 用途 |
 | --- | --- | --- |
-| `name` | String | The full name of the group.   This attribute is mandatory. |
-| `type` | String | The class name of the data type of the group.   For example, if the group were based on a class annotated with [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html), the attribute would contain the fully qualified name of that class.   If it were based on a [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) method, it would be the return type of that method.   If the type is not known, the attribute may be omitted. |
-| `description` | String | A short description of the group that can be displayed to users.   If no description is available, it may be omitted.   It is recommended that descriptions be short paragraphs, with the first line providing a concise summary.   The last line in the description should end with a period (`.`). |
-| `sourceType` | String | The class name of the source that contributed this group.   For example, if the group were based on a [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) method annotated with [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html), this attribute would contain the fully qualified name of the [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) class that contains the method.   If the source type is not known, the attribute may be omitted. |
-| `sourceMethod` | String | The full name of the method (include parenthesis and argument types) that contributed this group (for example, the name of a [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) annotated [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) method).   If the source method is not known, it may be omitted. |
+| `name` | String | 组的完整名称。此属性是必需的。 |
+| `type` | String | 组数据类型的类名。例如，如果组基于使用 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) 注解的类，则该属性将包含该类的完全限定名。如果它基于 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 方法，则它将是该方法的返回类型。如果类型未知，可以省略该属性。 |
+| `description` | String | 可以显示给用户的组的简短描述。如果没有可用的描述，可以省略。建议描述是简短的段落，第一行提供简明摘要。描述中的最后一行应该以句号（`.`）结尾。 |
+| `sourceType` | String | 贡献此组的源的类名。例如，如果组基于使用 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) 注解的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 方法，则此属性将包含包含该方法的 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类的完全限定名。如果源类型未知，可以省略该属性。 |
+| `sourceMethod` | String | 贡献此组的方法的完整名称（包括括号和参数类型）（例如，使用 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) 注解的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 方法的名称）。如果源方法未知，可以省略。 |
 
-## Property Attributes {#appendix.configuration-metadata.format.property}
+## Property 属性 {#appendix.configuration-metadata.format.property}
 
-The JSON object contained in the `properties` array can contain the attributes described in the following table:
+`properties` 数组中包含的 JSON 对象可以包含下表所述的属性：
 
-| Name | Type | Purpose |
+| 名称 | 类型 | 用途 |
 | --- | --- | --- |
-| `name` | String | The full name of the property.   Names are in lower-case period-separated form (for example, `server.address`).   This attribute is mandatory. |
-| `type` | String | The full signature of the data type of the property (for example, [`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html)) but also a full generic type (such as `java.util.Map<java.lang.String,com.example.MyEnum>`).   You can use this attribute to guide the user as to the types of values that they can enter.   For consistency, the type of a primitive is specified by using its wrapper counterpart (for example, `boolean` becomes [`Boolean`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Boolean.html)).   Note that this class may be a complex type that gets converted from a [`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html) as values are bound.   If the type is not known, it may be omitted. |
-| `description` | String | A short description of the property that can be displayed to users.   If no description is available, it may be omitted.   It is recommended that descriptions be short paragraphs, with the first line providing a concise summary.   The last line in the description should end with a period (`.`). |
-| `sourceType` | String | The class name of the source that contributed this property.   For example, if the property were from a class annotated with [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html), this attribute would contain the fully qualified name of that class.   If the source type is unknown, it may be omitted. |
-| `defaultValue` | Object | The default value, which is used if the property is not specified.   If the type of the property is an array, it can be an array of value(s).   If the default value is unknown, it may be omitted. |
-| `deprecation` | Deprecation | Specify whether the property is deprecated.   If the field is not deprecated or if that information is not known, it may be omitted.   The next table offers more detail about the `deprecation` attribute. |
+| `name` | String | 属性的完整名称。名称采用小写句点分隔形式（例如，`server.address`）。此属性是必需的。 |
+| `type` | String | 属性数据类型的完整签名（例如，[`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html)），也可以是完整的泛型类型（例如 `java.util.Map<java.lang.String,com.example.MyEnum>`）。你可以使用此属性指导用户可以输入的值类型。为了一致性，原始类型使用其包装类型指定（例如，`boolean` 变成 [`Boolean`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Boolean.html)）。请注意，此类可能是一个复杂类型，当值绑定时会从 [`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html) 转换。如果类型未知，可以省略。 |
+| `description` | String | 可以显示给用户的属性的简短描述。如果没有可用的描述，可以省略。建议描述是简短的段落，第一行提供简明摘要。描述中的最后一行应该以句号（`.`）结尾。 |
+| `sourceType` | String | 贡献此属性的源的类名。例如，如果属性来自使用 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) 注解的类，则此属性将包含该类的完全限定名。如果源类型未知，可以省略。 |
+| `defaultValue` | Object | 在未指定属性时使用的默认值。如果属性的类型是数组，它可以是值的数组。如果默认值未知，可以省略。 |
+| `deprecation` | Deprecation | 指定属性是否已弃用。如果字段未弃用或该信息未知，可以省略。下表提供了有关 `deprecation` 属性的更多详细信息。 |
 
-The JSON object contained in the `deprecation` attribute of each `properties` element can contain the following attributes:
+每个 `properties` 元素的 `deprecation` 属性中包含的 JSON 对象可以包含以下属性：
 
-| Name | Type | Purpose |
+| 名称 | 类型 | 用途 |
 | --- | --- | --- |
-| `level` | String | The level of deprecation, which can be either `warning` (the default) or `error`.   When a property has a `warning` deprecation level, it should still be bound in the environment.   However, when it has an `error` deprecation level, the property is no longer managed and is not bound. |
-| `reason` | String | A short description of the reason why the property was deprecated.   If no reason is available, it may be omitted.   It is recommended that descriptions be short paragraphs, with the first line providing a concise summary.   The last line in the description should end with a period (`.`). |
-| `replacement` | String | The full name of the property that *replaces* this deprecated property.   If there is no replacement for this property, it may be omitted. |
-| `since` | String | The version in which the property became deprecated.   Can be omitted. |
+| `level` | String | 弃用级别，可以是 `warning`（默认）或 `error`。当属性具有 `warning` 弃用级别时，它仍应在环境中绑定。但是，当它具有 `error` 弃用级别时，该属性不再被管理且不绑定。 |
+| `reason` | String | 属性被弃用原因的简短描述。如果没有可用的原因，可以省略。建议描述是简短的段落，第一行提供简明摘要。描述中的最后一行应该以句号（`.`）结尾。 |
+| `replacement` | String | *替换*此弃用属性的属性的完整名称。如果此属性没有替代，可以省略。 |
+| `since` | String | 属性被弃用的版本。可以省略。 |
 
-::: info NOTE
-Prior to Spring Boot 1.3, a single `deprecated` boolean attribute can be used instead of the `deprecation` element.
-This is still supported in a deprecated fashion and should no longer be used.
-If no reason and replacement are available, an empty `deprecation` object should be set.
+::: info 注意
+在 Spring Boot 1.3 之前，可以使用单个 `deprecated` 布尔属性代替 `deprecation` 元素。
+这仍然以弃用方式支持，不应再使用。
+如果没有可用的原因和替代，应设置一个空的 `deprecation` 对象。
 :::
 
-Deprecation can also be specified declaratively in code by adding the [`@DeprecatedConfigurationProperty`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/DeprecatedConfigurationProperty.html) annotation to the getter exposing the deprecated property.
-For instance, assume that the `my.app.target` property was confusing and was renamed to `my.app.name`.
-The following example shows how to handle that situation:
+也可以通过在暴露弃用属性的 getter 上添加 [`@DeprecatedConfigurationProperty`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/DeprecatedConfigurationProperty.html) 注解在代码中声明式地指定弃用。
+例如，假设 `my.app.target` 属性令人困惑并被重命名为 `my.app.name`。
+以下示例展示了如何处理这种情况：
 
 ::: code-group
 ```java [Java]
@@ -193,56 +193,56 @@ class MyProperties(val name: String?) {
 ```
 :::
 
-::: info NOTE
-There is no way to set a `level`.
-`warning` is always assumed, since code is still handling the property.
+::: info 注意
+没有办法设置 `level`。
+始终假定为 `warning`，因为代码仍在处理该属性。
 :::
 
-The preceding code makes sure that the deprecated property still works (delegating to the `name` property behind the scenes).
-Once the `getTarget` and `setTarget` methods can be removed from your public API, the automatic deprecation hint in the metadata goes away as well.
-If you want to keep a hint, adding manual metadata with an `error` deprecation level ensures that users are still informed about that property.
-Doing so is particularly useful when a `replacement` is provided.
+前面的代码确保弃用属性仍然有效（在幕后委托给 `name` 属性）。
+一旦可以从公共 API 中删除 `getTarget` 和 `setTarget` 方法，元数据中的自动弃用提示也会消失。
+如果你想保留提示，添加带有 `error` 弃用级别的手动元数据可确保用户仍然了解该属性。
+当提供了 `replacement` 时，这样做特别有用。
 
-## Hint Attributes {#appendix.configuration-metadata.format.hints}
+## Hint 属性 {#appendix.configuration-metadata.format.hints}
 
-The JSON object contained in the `hints` array can contain the attributes shown in the following table:
+`hints` 数组中包含的 JSON 对象可以包含下表所示的属性：
 
-| Name | Type | Purpose |
+| 名称 | 类型 | 用途 |
 | --- | --- | --- |
-| `name` | String | The full name of the property to which this hint refers.   Names are in lower-case period-separated form (such as `spring.mvc.servlet.path`).   If the property refers to a map (such as `system.contexts`), the hint either applies to the *keys* of the map (`system.contexts.keys`) or the *values* (`system.contexts.values`) of the map.   This attribute is mandatory. |
-| `values` | ValueHint[] | A list of valid values as defined by the `ValueHint` object (described in the next table).   Each entry defines the value and may have a description. |
-| `providers` | ValueProvider[] | A list of providers as defined by the `ValueProvider` object (described later in this document).   Each entry defines the name of the provider and its parameters, if any. |
+| `name` | String | 此提示所引用的属性的完整名称。名称采用小写句点分隔形式（例如 `spring.mvc.servlet.path`）。如果属性引用 map（例如 `system.contexts`），则提示要么应用于 map 的*键*（`system.contexts.keys`），要么应用于 map 的*值*（`system.contexts.values`）。此属性是必需的。 |
+| `values` | ValueHint[] | 由 `ValueHint` 对象（在下表中描述）定义的有效值列表。每个条目定义值并可能有描述。 |
+| `providers` | ValueProvider[] | 由 `ValueProvider` 对象（稍后在本文档中描述）定义的提供者列表。每个条目定义提供者的名称及其参数（如果有）。 |
 
-The JSON object contained in the `values` attribute of each `hint` element can contain the attributes described in the following table:
+每个 `hint` 元素的 `values` 属性中包含的 JSON 对象可以包含下表所述的属性：
 
-| Name | Type | Purpose |
+| 名称 | 类型 | 用途 |
 | --- | --- | --- |
-| `value` | Object | A valid value for the element to which the hint refers.   If the type of the property is an array, it can also be an array of value(s).   This attribute is mandatory. |
-| `description` | String | A short description of the value that can be displayed to users.   If no description is available, it may be omitted.   It is recommended that descriptions be short paragraphs, with the first line providing a concise summary.   The last line in the description should end with a period (`.`). |
+| `value` | Object | 提示所引用元素的有效值。如果属性的类型是数组，它也可以是值的数组。此属性是必需的。 |
+| `description` | String | 可以显示给用户的值的简短描述。如果没有可用的描述，可以省略。建议描述是简短的段落，第一行提供简明摘要。描述中的最后一行应该以句号（`.`）结尾。 |
 
-The JSON object contained in the `providers` attribute of each `hint` element can contain the attributes described in the following table:
+每个 `hint` 元素的 `providers` 属性中包含的 JSON 对象可以包含下表所述的属性：
 
-| Name | Type | Purpose |
+| 名称 | 类型 | 用途 |
 | --- | --- | --- |
-| `name` | String | The name of the provider to use to offer additional content assistance for the element to which the hint refers. |
-| `parameters` | JSON object | Any additional parameter that the provider supports (check the documentation of the provider for more details). |
+| `name` | String | 用于为提示所引用的元素提供附加内容帮助的提供者名称。 |
+| `parameters` | JSON object | 提供者支持的任何附加参数（查看提供者的文档了解更多详情）。 |
 
-## Ignored Attributes {#appendix.configuration-metadata.format.ignored}
+## Ignored 属性 {#appendix.configuration-metadata.format.ignored}
 
-The `ignored` object can contain the attributes shown in the following table:
+`ignored` 对象可以包含下表所示的属性：
 
-| Name | Type | Purpose |
+| 名称 | 类型 | 用途 |
 | --- | --- | --- |
-| `properties` | ItemIgnore[] | A list of ignored properties as defined by the ItemIgnore object (described in the next table). Each entry defines the name of the ignored property. |
+| `properties` | ItemIgnore[] | 由 ItemIgnore 对象（在下表中描述）定义的被忽略属性列表。每个条目定义被忽略属性的名称。 |
 
-The JSON object contained in the `properties` attribute of each `ignored` element can contain the attributes described in the following table:
+每个 `ignored` 元素的 `properties` 属性中包含的 JSON 对象可以包含下表所述的属性：
 
-| Name | Type | Purpose |
+| 名称 | 类型 | 用途 |
 | --- | --- | --- |
-| `name` | String | The full name of the property to ignore. Names are in lower-case period-separated form (such as `spring.mvc.servlet.path`). This attribute is mandatory. |
+| `name` | String | 要忽略的属性的完整名称。名称采用小写句点分隔形式（例如 `spring.mvc.servlet.path`）。此属性是必需的。 |
 
-## Repeated Metadata Items {#appendix.configuration-metadata.format.repeated-items}
+## 重复的元数据项 {#appendix.configuration-metadata.format.repeated-items}
 
-Objects with the same “property” and “group” name can appear multiple times within a metadata file.
-For example, you could bind two separate classes to the same prefix, with each having potentially overlapping property names.
-While the same names appearing in the metadata multiple times should not be common, consumers of metadata should take care to ensure that they support it.
+具有相同 "property" 和 "group" 名称的对象可以在元数据文件中多次出现。
+例如，你可以将两个单独的类绑定到同一前缀，每个类可能具有重叠的属性名称。
+虽然相同名称在元数据中多次出现应该不常见，但元数据的使用者应该注意确保他们支持这种情况。

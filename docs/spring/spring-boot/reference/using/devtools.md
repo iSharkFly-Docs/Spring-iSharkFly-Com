@@ -1,8 +1,8 @@
 # 开发者工具 {#using.devtools}
 
-Spring Boot includes an additional set of tools that can make the application development experience a little more pleasant.
-The `spring-boot-devtools` module can be included in any project to provide additional development-time features.
-To include devtools support, add the module dependency to your build, as shown in the following listings for Maven and Gradle:
+Spring Boot 包含一组额外的工具，可以使应用程序开发体验更加愉快。
+`spring-boot-devtools` 模块可以包含在任何项目中，以提供额外的开发时功能。
+要包含 devtools 支持，请将模块依赖项添加到构建中，如下面的 Maven 和 Gradle 列表所示：
 
 **Maven**
 
@@ -24,70 +24,70 @@ dependencies {
 }
 ```
 
-::: danger CAUTION
-Devtools might cause classloading issues, in particular in multi-module projects.
-[Diagnosing Classloading Issues](/spring/spring-boot/reference/using/devtools#using.devtools.diagnosing-classloading-issues) explains how to diagnose and solve them.
+::: danger 警告
+Devtools 可能会导致类加载问题，特别是在多模块项目中。
+[诊断类加载问题](/spring/spring-boot/reference/using/devtools#using.devtools.diagnosing-classloading-issues)解释了如何诊断和解决这些问题。
 :::
 
-::: info NOTE
-Developer tools are automatically disabled when running a fully packaged application.
-If your application is launched from `java -jar` or if it is started from a special classloader, then it is considered a “production application”.
-You can control this behavior by using the `spring.devtools.restart.enabled` system property.
-To enable devtools, irrespective of the classloader used to launch your application, set the `-Dspring.devtools.restart.enabled=true` system property.
-This must not be done in a production environment where running devtools is a security risk.
-To disable devtools, exclude the dependency or set the `-Dspring.devtools.restart.enabled=false` system property.
+::: info 注意
+当运行完全打包的应用程序时，开发者工具会自动禁用。
+如果您的应用程序是从 `java -jar` 启动的，或者是从特殊的类加载器启动的，那么它被视为”生产应用程序”。
+您可以使用 `spring.devtools.restart.enabled` 系统属性来控制此行为。
+要启用 devtools，无论使用哪个类加载器来启动您的应用程序，请设置 `-Dspring.devtools.restart.enabled=true` 系统属性。
+这在生产环境中不应该这样做，因为运行 devtools 存在安全风险。
+要禁用 devtools，请排除依赖项或设置 `-Dspring.devtools.restart.enabled=false` 系统属性。
 :::
 
-::: tip TIP
-Flagging the dependency as optional in Maven or using the `developmentOnly` configuration in Gradle (as shown above) prevents devtools from being transitively applied to other modules that use your project.
+::: tip 提示
+在 Maven 中将依赖项标记为 optional，或在 Gradle 中使用 `developmentOnly` 配置（如上所示），可以防止 devtools 被传递应用到使用您项目的其他模块。
 :::
 
-::: tip TIP
-Repackaged archives do not contain devtools by default.
-If you want to use a [certain remote devtools feature](/spring/spring-boot/reference/using/devtools#using.devtools.remote-applications), you need to include it.
-When using the Maven plugin, opt-in for optional dependencies by setting the `includeOptional` property to `true`.
-You also need to set the `excludeDevtools` property to `false`.
-When using the Gradle plugin, [configure the task’s classpath to include the `developmentOnly` configuration](https://docs.spring.io/spring-boot/4.1/gradle-plugin/packaging.html#packaging-executable.configuring.including-development-only-dependencies).
+::: tip 提示
+默认情况下，重新打包的归档文件不包含 devtools。
+如果您想使用[某些远程 devtools 功能](/spring/spring-boot/reference/using/devtools#using.devtools.remote-applications)，您需要包含它。
+使用 Maven 插件时，通过将 `includeOptional` 属性设置为 `true` 来选择包含可选依赖项。
+您还需要将 `excludeDevtools` 属性设置为 `false`。
+使用 Gradle 插件时，[配置任务的 classpath 以包含 `developmentOnly` 配置](https://docs.spring.io/spring-boot/4.1/gradle-plugin/packaging.html#packaging-executable.configuring.including-development-only-dependencies)。
 :::
 
-## Diagnosing Classloading Issues {#using.devtools.diagnosing-classloading-issues}
+## 诊断类加载问题 {#using.devtools.diagnosing-classloading-issues}
 
-As described in the [Restart vs Reload](/spring/spring-boot/reference/using/devtools#using.devtools.restart.restart-vs-reload) section, restart functionality is implemented by using two classloaders.
-For most applications, this approach works well.
-However, it can sometimes cause classloading issues, in particular in multi-module projects.
+如[重启与重新加载](/spring/spring-boot/reference/using/devtools#using.devtools.restart.restart-vs-reload)部分所述，重启功能是通过使用两个类加载器实现的。
+对于大多数应用程序，这种方法工作良好。
+但是，它有时会导致类加载问题，特别是在多模块项目中。
 
-To diagnose whether the classloading issues are indeed caused by devtools and its two classloaders, [try disabling restart](/spring/spring-boot/reference/using/devtools#using.devtools.restart.disable).
-If this solves your problems, [customize the restart classloader](/spring/spring-boot/reference/using/devtools#using.devtools.restart.customizing-the-classload) to include your entire project.
+要诊断类加载问题是否确实是由 devtools 及其两个类加载器引起的，[尝试禁用重启](/spring/spring-boot/reference/using/devtools#using.devtools.restart.disable)。
+如果这解决了您的问题，请[自定义重启类加载器](/spring/spring-boot/reference/using/devtools#using.devtools.restart.customizing-the-classload)以包含您的整个项目。
 
 ## 默认属性 {#using.devtools.property-defaults}
 
-Several of the libraries supported by Spring Boot use caches to improve performance.
-For example, [template engines](/spring/spring-boot/reference/web/servlet#web.servlet.spring-mvc.template-engines) cache compiled templates to avoid repeatedly parsing template files.
-Also, Spring MVC can add HTTP caching headers to responses when serving static resources.
+Spring Boot 支持的几个库使用缓存来提高性能。
+例如，[模板引擎](/spring/spring-boot/reference/web/servlet#web.servlet.spring-mvc.template-engines)缓存编译后的模板以避免重复解析模板文件。
+此外，Spring MVC 在提供静态资源时可以向响应添加 HTTP 缓存头。
 
-While caching is very beneficial in production, it can be counter-productive during development, preventing you from seeing the changes you just made in your application.
-For this reason, spring-boot-devtools disables the caching options by default.
+虽然缓存在生产中非常有益，但在开发过程中可能适得其反，会阻止您看到刚刚在应用程序中所做的更改。
+因此，spring-boot-devtools 默认禁用缓存选项。
 
-Cache options are usually configured by settings in your `application.properties` file.
-For example, Thymeleaf offers the `spring.thymeleaf.cache` property.
+缓存选项通常通过 `application.properties` 文件中的设置来配置。
+例如，Thymeleaf 提供了 `spring.thymeleaf.cache` 属性。
 
-The same applies for tracing probability that’s set to 100% as the default may not log all traces used for testing.
+同样适用于设置为 100% 的追踪概率，因为默认值可能不会记录用于测试的所有追踪。
 
-Rather than needing to set these properties manually, the `spring-boot-devtools` module automatically applies sensible development-time configuration.
+`spring-boot-devtools` 模块会自动应用合理的开发时配置，而无需手动设置这些属性。
 
-The following table lists all the properties that are applied:
+下表列出了所有应用的属性：
 
-::: info NOTE
-The rest of this page is generated when Spring Boot builds its documentation and is not part of the source repository. See [the published page](https://docs.spring.io/spring-boot/4.1/reference/using/devtools.html) for the complete content.
+::: info 注意
+本页的其余部分是在 Spring Boot 构建其文档时生成的，不是源代码仓库的一部分。请参阅[已发布的页面](https://docs.spring.io/spring-boot/4.1/reference/using/devtools.html)获取完整内容。
 :::
 
-::: info NOTE
-If you do not want property defaults to be applied you can set `spring.devtools.add-properties` to `false` in your `application.properties`.
+::: info 注意
+如果您不想应用属性默认值，可以在 `application.properties` 中将 `spring.devtools.add-properties` 设置为 `false`。
 :::
 
-Because you need more information about web requests while developing Spring MVC and Spring WebFlux applications, developer tools suggests you to enable `DEBUG` logging for the `web` logging group.
-This will give you information about the incoming request, which handler is processing it, the response outcome, and other details.
-If you wish to log all request details (including potentially sensitive information), you can turn on the `spring.mvc.log-request-details` or `spring.http.codecs.log-request-details` configuration properties.
+因为在开发 Spring MVC 和 Spring WebFlux 应用程序时您需要更多关于 Web 请求的信息，开发者工具建议您为 `web` 日志组启用 `DEBUG` 日志。
+这将为您提供有关传入请求、正在处理它的处理器、响应结果和其他详细信息。
+如果您希望记录所有请求详细信息（包括可能敏感的信息），可以打开 `spring.mvc.log-request-details` 或 `spring.http.codecs.log-request-details` 配置属性。
 
 ## 自动重启 {#using.devtools.restart}
 
@@ -99,32 +99,32 @@ Whether you’re using an IDE or one of the build plugins, the modified files ha
 The way in which you cause the classpath to be updated depends on the tool that you are using:
 
 - In Eclipse, saving a modified file causes the classpath to be updated and triggers a restart.
-- In IntelliJ IDEA, building the project (`Build 0 Build Project`) has the same effect.
-- If using a build plugin, running `mvn compile` for Maven or `gradle build` for Gradle will trigger a restart.
+- In IntelliJ IDEA, building the project (`Build 0 Build Project`）具有相同的效果。
+- 如果使用构建插件，为 Maven 运行 `mvn compile` 或为 Gradle 运行 `gradle build` 将触发重启。
 :::
 
-::: info NOTE
-If you are restarting with Maven or Gradle using the build plugin you must leave the `forking` set to `enabled`.
-If you disable forking, the isolated application classloader used by devtools will not be created and restarts will not operate properly.
+::: info 注意
+如果您使用构建插件通过 Maven 或 Gradle 重启，必须将 `forking` 设置为 `enabled`。
+如果您禁用 forking，devtools 使用的隔离应用程序类加载器将不会被创建，重启将无法正常运行。
 :::
 
-::: tip TIP
-If you use JRebel, automatic restarts are disabled in favor of dynamic class reloading.
-Other devtools features (such as property overrides) can still be used.
+::: tip 提示
+如果您使用 JRebel，自动重启将被禁用，转而使用动态类重新加载。
+其他 devtools 功能（例如属性覆盖）仍然可以使用。
 :::
 
 ::: info NOTE
 DevTools依赖应用上下文的shutdown钩子来关闭处于重启过程的应用，如果禁用shutdown钩子（`SpringApplication.setRegisterShutdownHook(false)`），它将不能正常工作。
 :::
 
-::: info NOTE
-DevTools needs to customize the [`ResourceLoader`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/io/ResourceLoader.html) used by the [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html).
-If your application provides one already, it is going to be wrapped.
-Direct override of the `getResource` method on the [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) is not supported.
+::: info 注意
+DevTools 需要自定义 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 使用的 [`ResourceLoader`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/io/ResourceLoader.html)。
+如果您的应用程序已经提供了一个，它将被包装。
+不支持在 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 上直接覆盖 `getResource` 方法。
 :::
 
-::: danger CAUTION
-Automatic restart is not supported when using AspectJ weaving.
+::: danger 警告
+使用 AspectJ 织入时不支持自动重启。
 :::
 
 <a id="using.devtools.restart.restart-vs-reload"></a>
@@ -132,16 +132,16 @@ Automatic restart is not supported when using AspectJ weaving.
 ::: info Restart vs Reload
 **Restart vs Reload** Spring Boot提供的重启技术是通过使用两个类加载器实现的。没有变化的类（比如那些第三方jars）会加载进一个基础（basic）classloader，正在开发的类会加载进一个重启（restart）classloader。当应用重启时，restart类加载器会被丢弃，并创建一个新的。这种方式意味着应用重启通常比冷启动（cold starts）快很多，因为基础类加载器已经可用，并且populated（意思是基础类加载器加载的类比较多？）。
 
-If you find that restarts are not quick enough for your applications or you encounter classloading issues, you could consider reloading technologies such as [JRebel](https://jrebel.com/software/jrebel/) from ZeroTurnaround.
-These work by rewriting classes as they are loaded to make them more amenable to reloading.
+如果您发现重启对于您的应用程序不够快，或者遇到类加载问题，您可以考虑使用 ZeroTurnaround 的 [JRebel](https://jrebel.com/software/jrebel/) 等重新加载技术。
+这些技术通过在类加载时重写类来使它们更适合重新加载。
 :::
 
-### Logging Changes in Condition Evaluation {#using.devtools.restart.logging-condition-delta}
+### 记录条件评估变化 {#using.devtools.restart.logging-condition-delta}
 
-By default, each time your application restarts, a report showing the condition evaluation delta is logged.
-The report shows the changes to your application’s auto-configuration as you make changes such as adding or removing beans and setting configuration properties.
+默认情况下，每次应用程序重启时，都会记录显示条件评估增量的报告。
+该报告显示了当您进行更改（例如添加或删除 beans 以及设置配置属性）时应用程序自动配置的变化。
 
-To disable the logging of the report, set the following property:
+要禁用报告的记录，请设置以下属性：
 
 ::: code-group
 ```properties [Properties]
@@ -185,7 +185,7 @@ spring:
 
 如果不想使用重启特性，你可以通过`spring.devtools.restart.enabled`属性来禁用它，通常情况下可以在`application.properties`文件中设置（依旧会初始化重启类加载器，但它不会监控文件变化）。
 
-If you need to *completely* disable restart support (for example, because it does not work with a specific library), you need to set the `spring.devtools.restart.enabled` [`System`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/System.html) property to `false` before calling `SpringApplication.run(...)`, as shown in the following example:
+如果您需要*完全*禁用重启支持（例如，因为它与特定库不兼容），您需要在调用 `SpringApplication.run(...)` 之前将 `spring.devtools.restart.enabled` [`System`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/System.html) 属性设置为 `false`，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -219,17 +219,17 @@ fun main(args: Array<String>) {
 
 ### 使用触发器文件 {#using.devtools.restart.triggerfile}
 
-If you work with an IDE that continuously compiles changed files, you might prefer to trigger restarts only at specific times.
-To do so, you can use a “trigger file”, which is a special file that must be modified when you want to actually trigger a restart check.
+如果您使用的 IDE 会持续编译更改的文件，您可能更喜欢只在特定时间触发重启。
+为此，您可以使用”触发器文件”，这是一个特殊的文件，当您想要实际触发重启检查时必须修改它。
 
-::: info NOTE
-Any update to the file will trigger a check, but restart only actually occurs if Devtools has detected it has something to do.
+::: info 注意
+对文件的任何更新都会触发检查，但只有当 Devtools 检测到有事情要做时，重启才会实际发生。
 :::
 
-To use a trigger file, set the `spring.devtools.restart.trigger-file` property to the name (excluding any path) of your trigger file.
-The trigger file must appear somewhere on your classpath.
+要使用触发器文件，请将 `spring.devtools.restart.trigger-file` 属性设置为触发器文件的名称（不包括任何路径）。
+触发器文件必须出现在您的 classpath 中的某个位置。
 
-For example, if you have a project with the following structure:
+例如，如果您有一个具有以下结构的项目：
 
 ```
 src
@@ -238,7 +238,7 @@ src
       +- .reloadtrigger
 ```
 
-Then your `trigger-file` property would be:
+那么您的 `trigger-file` 属性将是：
 
 ::: code-group
 ```properties [Properties]
@@ -253,47 +253,47 @@ spring:
 ```
 :::
 
-Restarts will now only happen when the `src/main/resources/.reloadtrigger` is updated.
+现在只有当 `src/main/resources/.reloadtrigger` 被更新时才会重启。
 
 ::: tip TIP
 你可能想将`spring.devtools.restart.trigger-file`属性设置为[全局设置](/spring/spring-boot/reference/using/devtools#using.devtools.globalsettings)，这样所有的工程表现都会相同。
 :::
 
-Some IDEs have features that save you from needing to update your trigger file manually.
-[Spring Tools for Eclipse](https://spring.io/tools) and [IntelliJ IDEA (Ultimate Edition)](https://www.jetbrains.com/idea/) both have such support.
-With Spring Tools, you can use the “reload” button from the console view (as long as your `trigger-file` is named `.reloadtrigger`).
-For IntelliJ IDEA, you can follow the [instructions in their documentation](https://www.jetbrains.com/help/idea/spring-boot.html#application-update-policies).
+一些 IDE 具有可以让您无需手动更新触发器文件的功能。
+[Spring Tools for Eclipse](https://spring.io/tools) 和 [IntelliJ IDEA（旗舰版）](https://www.jetbrains.com/idea/) 都有这样的支持。
+使用 Spring Tools，您可以使用控制台视图中的”reload”按钮（只要您的 `trigger-file` 命名为 `.reloadtrigger`）。
+对于 IntelliJ IDEA，您可以按照[其文档中的说明](https://www.jetbrains.com/help/idea/spring-boot.html#application-update-policies)进行操作。
 
 ### 自定义restart类加载器 {#using.devtools.restart.customizing-the-classload}
 
-As described earlier in the [Restart vs Reload](/spring/spring-boot/reference/using/devtools#using.devtools.restart.restart-vs-reload) section, restart functionality is implemented by using two classloaders.
-If this causes issues, you can diagnose the problem by using the `spring.devtools.restart.enabled` system property, and if the app works with restart switched off, you might need to customize what gets loaded by which classloader.
+如前面[重启与重新加载](/spring/spring-boot/reference/using/devtools#using.devtools.restart.restart-vs-reload)部分所述，重启功能是通过使用两个类加载器实现的。
+如果这导致问题，您可以使用 `spring.devtools.restart.enabled` 系统属性来诊断问题，如果应用程序在关闭重启时正常工作，您可能需要自定义哪个类加载器加载什么内容。
 
-By default, any open project in your IDE is loaded with the “restart” classloader, and any regular `.jar` file is loaded with the “base” classloader.
-The same is true if you use `mvn spring-boot:run` or `gradle bootRun`: the project containing your [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) is loaded with the “restart” classloader, and everything else with the “base” classloader.
-The classpath is printed on the console when you start the app, which can help to identify any problematic entries.
-Classes used reflectively, especially annotations, can be loaded into the parent (fixed) classloader on startup before the application classes which use them, and this might lead to them not being detected by Spring in the application.
+默认情况下，IDE 中任何打开的项目都使用”restart”类加载器加载，任何常规 `.jar` 文件都使用”base”类加载器加载。
+如果您使用 `mvn spring-boot:run` 或 `gradle bootRun` 也是如此：包含您的 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) 的项目使用”restart”类加载器加载，其他所有内容使用”base”类加载器加载。
+启动应用程序时，classpath 会打印在控制台上，这可以帮助识别任何有问题的条目。
+反射使用的类，尤其是注解，可能在启动时加载到父（固定）类加载器中，早于使用它们的应用程序类，这可能导致 Spring 在应用程序中无法检测到它们。
 
-You can instruct Spring Boot to load parts of your project with a different classloader by creating a `META-INF/spring-devtools.properties` file.
-The `spring-devtools.properties` file can contain properties prefixed with `restart.exclude` and `restart.include`.
-The `include` elements are items that should be pulled up into the “restart” classloader, and the `exclude` elements are items that should be pushed down into the “base” classloader.
-The value of the property is a regex pattern that is applied to the classpath passed to the JVM on startup.
-Here is an example where some local class files are excluded and some extra libraries are included in the restart class loader:
+您可以通过创建 `META-INF/spring-devtools.properties` 文件来指示 Spring Boot 使用不同的类加载器加载项目的部分内容。
+`spring-devtools.properties` 文件可以包含以 `restart.exclude` 和 `restart.include` 为前缀的属性。
+`include` 元素是应该提升到”restart”类加载器的项目，`exclude` 元素是应该推到”base”类加载器的项目。
+属性的值是一个正则表达式模式，应用于启动时传递给 JVM 的 classpath。
+以下是一个示例，其中一些本地类文件被排除，一些额外的库被包含在 restart 类加载器中：
 
 ```properties
 restart.exclude.companycommonlibs="/mycorp-common-[\\w\\d-\\.]/(build|bin|out|target)/"
 restart.include.projectcommon="/mycorp-myproj-[\\w\\d-\\.]+\\.jar"
 ```
 
-::: info NOTE
-All property keys must be unique.
-As long as a property starts with `restart.include.` or `restart.exclude.` it is considered.
+::: info 注意
+所有属性键必须是唯一的。
+只要属性以 `restart.include.` 或 `restart.exclude.` 开头就会被考虑。
 :::
 
-::: tip TIP
-All `META-INF/spring-devtools.properties` from the classpath are loaded.
-You can package files inside your project, or in the libraries that the project consumes.
-System properties can not be used, only the properties file.
+::: tip 提示
+classpath 中的所有 `META-INF/spring-devtools.properties` 都会被加载。
+您可以将文件打包在项目中，或者在项目使用的库中。
+不能使用系统属性，只能使用属性文件。
 :::
 
 ### 已知限制 {#using.devtools.restart.limitations}
@@ -304,32 +304,32 @@ System properties can not be used, only the properties file.
 
 ## LiveReload {#using.devtools.livereload}
 
-::: warning WARNING
-Given its decrease in popularity and support, the LiveReload feature is deprecated as of Spring Boot 4.1.0 with no replacement.
+::: warning 警告
+由于其受欢迎程度和支持的下降，LiveReload 功能自 Spring Boot 4.1.0 起已弃用，且没有替代方案。
 :::
 
 `spring-boot-devtools`模块包含一个内嵌的LiveReload服务器，它可以在资源改变时触发浏览器刷新。LiveReload浏览器扩展可以免费从[livereload.com](http://livereload.com/extensions/)站点获取，支持Chrome，Firefox，Safari等浏览器。
 
-If you want to start the LiveReload server when your application runs, you can set the `spring.devtools.livereload.enabled` property to `true`.
+如果您希望在应用程序运行时启动 LiveReload 服务器，可以将 `spring.devtools.livereload.enabled` 属性设置为 `true`。
 
 ::: info NOTE
 每次只能运行一个LiveReload服务器，如果你在IDE中启动多个应用，只有第一个能够获得动态加载功能。
 :::
 
-::: warning WARNING
-To trigger LiveReload when a file changes, [Automatic Restart](/spring/spring-boot/reference/using/devtools#using.devtools.restart) must be enabled.
+::: warning 警告
+要在文件更改时触发 LiveReload，必须启用[自动重启](/spring/spring-boot/reference/using/devtools#using.devtools.restart)。
 :::
 
 ## 全局设置 {#using.devtools.globalsettings}
 
-You can configure global devtools settings by adding any of the following files to the `$HOME/.config/spring-boot` directory:
+您可以通过将以下任一文件添加到 `$HOME/.config/spring-boot` 目录来配置全局 devtools 设置：
 
 1. `spring-boot-devtools.properties`
 2. `spring-boot-devtools.yaml`
 3. `spring-boot-devtools.yml`
 
-Any properties added to these files apply to *all* Spring Boot applications on your machine that use devtools.
-For example, to configure restart to always use a [trigger file](/spring/spring-boot/reference/using/devtools#using.devtools.restart.triggerfile), you would add the following property to your `spring-boot-devtools` file:
+添加到这些文件的任何属性都适用于您机器上使用 devtools 的*所有* Spring Boot 应用程序。
+例如，要配置重启始终使用[触发器文件](/spring/spring-boot/reference/using/devtools#using.devtools.restart.triggerfile)，您需要将以下属性添加到您的 `spring-boot-devtools` 文件中：
 
 ::: code-group
 ```properties [Properties]
@@ -344,26 +344,26 @@ spring:
 ```
 :::
 
-By default, `$HOME` is the user’s home directory.
-To customize this location, set the `SPRING_DEVTOOLS_HOME` environment variable or the `spring.devtools.home` system property.
+默认情况下，`$HOME` 是用户的主目录。
+要自定义此位置，请设置 `SPRING_DEVTOOLS_HOME` 环境变量或 `spring.devtools.home` 系统属性。
 
-::: info NOTE
-If devtools configuration files are not found in `$HOME/.config/spring-boot`, the root of the `$HOME` directory is searched for the presence of a `.spring-boot-devtools.properties` file.
-This allows you to share the devtools global configuration with applications that are on an older version of Spring Boot that does not support the `$HOME/.config/spring-boot` location.
+::: info 注意
+如果在 `$HOME/.config/spring-boot` 中找不到 devtools 配置文件，则会在 `$HOME` 目录的根目录中搜索 `.spring-boot-devtools.properties` 文件。
+这允许您与不支持 `$HOME/.config/spring-boot` 位置的旧版本 Spring Boot 应用程序共享 devtools 全局配置。
 :::
 
-::: info NOTE
-Profiles are not supported in devtools properties/yaml files.
+::: info 注意
+devtools 属性/yaml 文件中不支持 Profiles。
 
-Any profiles activated in `.spring-boot-devtools.properties` will not affect the loading of [profile-specific configuration files](/spring/spring-boot/reference/features/external-config#features.external-config.files.profile-specific).
-Profile specific filenames (of the form `spring-boot-devtools-<profile>.properties`) and `spring.config.activate.on-profile` documents in both YAML and Properties files are not supported.
+在 `.spring-boot-devtools.properties` 中激活的任何 profiles 都不会影响[特定配置文件](/spring/spring-boot/reference/features/external-config#features.external-config.files.profile-specific)的加载。
+不支持特定 profile 的文件名（形式为 `spring-boot-devtools-<profile>.properties`）以及 YAML 和 Properties 文件中的 `spring.config.activate.on-profile` 文档。
 :::
 
-### Configuring File System Watcher {#using.devtools.globalsettings.configuring-file-system-watcher}
+### 配置文件系统监视器 {#using.devtools.globalsettings.configuring-file-system-watcher}
 
-[`FileSystemWatcher`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/devtools/filewatch/FileSystemWatcher.html) works by polling the class changes with a certain time interval, and then waiting for a predefined quiet period to make sure there are no more changes.
-Since Spring Boot relies entirely on the IDE to compile and copy files into the location from where Spring Boot can read them, you might find that there are times when certain changes are not reflected when devtools restarts the application.
-If you observe such problems constantly, try increasing the `spring.devtools.restart.poll-interval` and `spring.devtools.restart.quiet-period` parameters to the values that fit your development environment:
+[`FileSystemWatcher`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/devtools/filewatch/FileSystemWatcher.html) 通过以特定时间间隔轮询类更改来工作，然后等待预定义的静默期以确保没有更多更改。
+由于 Spring Boot 完全依赖 IDE 来编译和复制文件到 Spring Boot 可以读取的位置，您可能会发现有时某些更改在 devtools 重启应用程序时没有反映出来。
+如果您经常观察到此类问题，请尝试将 `spring.devtools.restart.poll-interval` 和 `spring.devtools.restart.quiet-period` 参数增加到适合您开发环境的值：
 
 ::: code-group
 ```properties [Properties]
@@ -380,18 +380,18 @@ spring:
 ```
 :::
 
-The monitored classpath directories are now polled every 2 seconds for changes, and a 1 second quiet period is maintained to make sure there are no additional class changes.
+现在每 2 秒轮询一次受监控的 classpath 目录以检查更改，并保持 1 秒的静默期以确保没有额外的类更改。
 
 ## 远程应用 {#using.devtools.remote-applications}
 
-The Spring Boot developer tools are not limited to local development.
-You can also use several features when running applications remotely.
-Remote support is opt-in as enabling it can be a security risk.
-It should only be enabled when running on a trusted network or when secured with SSL.
-If neither of these options is available to you, you should not use DevTools' remote support.
-You should never enable support on a production deployment.
+Spring Boot 开发者工具不仅限于本地开发。
+您还可以在远程运行应用程序时使用多个功能。
+远程支持是选择性的，因为启用它可能存在安全风险。
+仅应在受信任的网络上运行或使用 SSL 保护时启用它。
+如果这两个选项都不可用，您不应该使用 DevTools 的远程支持。
+您永远不应该在生产部署中启用支持。
 
-To enable it, you need to make sure that `devtools` is included in the repackaged archive, as shown in the following listing:
+要启用它，您需要确保 `devtools` 包含在重新打包的归档文件中，如下列表所示：
 
 ```xml
 <build>
@@ -408,17 +408,17 @@ To enable it, you need to make sure that `devtools` is included in the repackage
 </build>
 ```
 
-::: info NOTE
-Optional dependencies are not included by default, which explains why `includeOptional` is also present.
+::: info 注意
+默认情况下不包含可选依赖项，这就是为什么 `includeOptional` 也存在的原因。
 :::
 
-Then you need to set the `spring.devtools.remote.secret` property.
-Like any important password or secret, the value should be unique and strong such that it cannot be guessed or brute-forced.
+然后您需要设置 `spring.devtools.remote.secret` 属性。
+与任何重要的密码或秘密一样，该值应该是唯一且强的，以便不能被猜测或暴力破解。
 
 远程devtools支持分两部分：一个是接收连接的服务端端点，另一个是运行在IDE里的客户端应用。如果设置`spring.devtools.remote.secret`属性，服务端组件会自动启用，客户端组件必须手动启动。
 
-::: info NOTE
-Remote devtools is not supported for Spring WebFlux applications.
+::: info 注意
+Spring WebFlux 应用程序不支持远程 devtools。
 :::
 
 ### 运行远程客户端应用 {#using.devtools.remote-applications.client}
@@ -435,7 +435,7 @@ For example, if you are using Eclipse or Spring Tools and you have a project nam
 - Use [`RemoteSpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/devtools/RemoteSpringApplication.html) as the main class.
 - Add `0` to the `Program arguments` (or whatever your remote URL is).
 
-A running remote client might resemble the following listing:
+运行中的远程客户端可能类似于以下列表：
 
 ```
 # (generated when building the documentation)
@@ -457,14 +457,14 @@ A running remote client might resemble the following listing:
 
 远程客户端将监听应用的classpath变化，任何更新的资源都会发布到远程应用，并触发重启，这在你使用云服务迭代某个特性时非常有用。通常远程更新和重启比完整rebuild和deploy快多了。
 
-On a slower development environment, it may happen that the quiet period is not enough, and the changes in the classes may be split into batches.
-The server is restarted after the first batch of class changes is uploaded.
-The next batch can’t be sent to the application, since the server is restarting.
+在较慢的开发环境中，可能会发生静默期不够的情况，类中的更改可能会被分成批次。
+服务器在第一批类更改上传后重新启动。
+下一批无法发送到应用程序，因为服务器正在重启。
 
-This is typically manifested by a warning in the [`RemoteSpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/devtools/RemoteSpringApplication.html) logs about failing to upload some of the classes, and a consequent retry.
-But it may also lead to application code inconsistency and failure to restart after the first batch of changes is uploaded.
-If you observe such problems constantly, try increasing the `spring.devtools.restart.poll-interval` and `spring.devtools.restart.quiet-period` parameters to the values that fit your development environment.
-See the [Configuring File System Watcher](/spring/spring-boot/reference/using/devtools#using.devtools.globalsettings.configuring-file-system-watcher) section for configuring these properties.
+这通常表现为 [`RemoteSpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/devtools/RemoteSpringApplication.html) 日志中关于无法上传某些类的警告以及随后的重试。
+但这也可能导致应用程序代码不一致以及在第一批更改上传后无法重启。
+如果您经常观察到此类问题，请尝试将 `spring.devtools.restart.poll-interval` 和 `spring.devtools.restart.quiet-period` 参数增加到适合您开发环境的值。
+请参阅[配置文件系统监视器](/spring/spring-boot/reference/using/devtools#using.devtools.globalsettings.configuring-file-system-watcher)部分来配置这些属性。
 
 ::: info NOTE
 文件只有在远程客户端运行时才监控。如果你在启动远程客户端之前改变一个文件，它是不会被发布到远程server的。

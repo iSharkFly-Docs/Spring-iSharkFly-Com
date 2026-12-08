@@ -1,17 +1,17 @@
 # OAuth2 {#security.oauth2}
 
-[OAuth2](https://oauth.net/2/) is a widely used authorization framework.
+[OAuth2](https://oauth.net/2/) 是一个广泛使用的授权框架。
 
 ## 客户端 {#security.oauth2.client}
 
-If you have `spring-security-oauth2-client` on your classpath, you can take advantage of some auto-configuration to set up OAuth2/Open ID Connect clients.
-This configuration makes use of the properties under [`OAuth2ClientProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/oauth2/client/autoconfigure/OAuth2ClientProperties.html).
-The same properties are applicable to both servlet and reactive web applications.
+如果你的类路径上有 `spring-security-oauth2-client`，你可以利用一些自动配置来设置 OAuth2/Open ID Connect 客户端。
+此配置使用 [`OAuth2ClientProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/oauth2/client/autoconfigure/OAuth2ClientProperties.html) 下的属性。
+相同的属性适用于 servlet 和响应式 Web 应用程序。
 
-Each registration must specify an OAuth 2 provider.
-When set, the value of the `spring.security.oauth2.client.registration.<registration-id>.provider` property is used to specify the registration’s provider.
-If the `provider` property is not set, the registration’s ID is used instead.
-Both approaches are shown in the following example:
+每个注册必须指定一个 OAuth 2 提供者。
+设置后，`spring.security.oauth2.client.registration.<registration-id>.provider` 属性的值用于指定注册的提供者。
+如果未设置 `provider` 属性，则使用注册的 ID。
+以下示例展示了两种方法：
 
 ::: code-group
 ```properties [Properties]
@@ -38,13 +38,13 @@ spring:
 ```
 :::
 
-The registrations `my-client` and `example` will both use the provider with ID `example`.
-The former will do so due to the value of the `spring.security.oauth2.client.registration.my-client.provider` property.
-The latter will do so due to its ID being `example` and there being no `provider` property configured for the registration.
+注册 `my-client` 和 `example` 都将使用 ID 为 `example` 的提供者。
+前者将由于 `spring.security.oauth2.client.registration.my-client.provider` 属性的值而这样做。
+后者将由于其 ID 为 `example` 且未为注册配置 `provider` 属性而这样做。
 
-The specified provider can either be a reference to a provider configured using `spring.security.oauth2.client.provider.<provider-id>.*` properties or one of the [known common providers](/spring/spring-boot/reference/security/oauth2#security.oauth2.client.common-providers).
+指定的提供者可以是使用 `spring.security.oauth2.client.provider.<provider-id>.*` 属性配置的提供者的引用，也可以是[已知常见提供者](/spring/spring-boot/reference/security/oauth2#security.oauth2.client.common-providers)之一。
 
-You can register multiple OAuth2 clients and providers under the `spring.security.oauth2.client` prefix, as shown in the following example:
+你可以在 `spring.security.oauth2.client` 前缀下注册多个 OAuth2 客户端和提供者，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]

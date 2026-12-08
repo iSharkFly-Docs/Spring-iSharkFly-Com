@@ -1,25 +1,25 @@
-# Efficient Container Images {#packaging.container-images.efficient-images}
+# 高效容器镜像 {#packaging.container-images.efficient-images}
 
-It is easily possible to package a Spring Boot uber jar as a Docker image.
-However, there are various downsides to copying and running the uber jar as-is in the Docker image.
-There’s always a certain amount of overhead when running an uber jar without unpacking it, and in a containerized environment this can be noticeable.
-The other issue is that putting your application’s code and all its dependencies in one layer in the Docker image is not optimal.
-Since you probably recompile your code more often than you upgrade the version of Spring Boot you use, it’s often better to separate things a bit more.
-If you put jar files in the layer before your application classes, Docker often only needs to change the very bottom layer and can pick others up from its cache.
+将 Spring Boot uber jar 打包为 Docker 镜像是很容易的。
+但是，在 Docker 镜像中按原样复制和运行 uber jar 有各种缺点。
+在不解压的情况下运行 uber jar 总是会有一定的开销，在容器化环境中这可能很明显。
+另一个问题是将应用程序的代码及其所有依赖项放在 Docker 镜像的一个层中并不是最优的。
+由于您重新编译代码的频率可能比升级所使用的 Spring Boot 版本更高，因此通常最好将内容分开一些。
+如果您将 jar 文件放在应用程序类之前的层中，Docker 通常只需要更改最底层，并可以从其缓存中获取其他层。
 
-## Layering Docker Images {#packaging.container-images.efficient-images.layering}
+## 分层 Docker 镜像 {#packaging.container-images.efficient-images.layering}
 
-To make it easier to create optimized Docker images, Spring Boot supports adding a layer index file to the jar.
-It provides a list of layers and the parts of the jar that should be contained within them.
-The list of layers in the index is ordered based on the order in which the layers should be added to the Docker/OCI image.
-Out-of-the-box, the following layers are supported:
+为了更容易创建优化的 Docker 镜像，Spring Boot 支持向 jar 添加层索引文件。
+它提供了层的列表以及应包含在其中的 jar 部分。
+索引中的层列表根据应将层添加到 Docker/OCI 镜像的顺序进行排序。
+开箱即用，支持以下层：
 
-- `dependencies` (for regular released dependencies)
-- `spring-boot-loader` (for everything under `org/springframework/boot/loader`)
-- `snapshot-dependencies` (for snapshot dependencies)
-- `application` (for application classes and resources)
+- `dependencies`（用于常规发布的依赖项）
+- `spring-boot-loader`（用于 `org/springframework/boot/loader` 下的所有内容）
+- `snapshot-dependencies`（用于快照依赖项）
+- `application`（用于应用程序类和资源）
 
-The following shows an example of a `layers.idx` file:
+以下是 `layers.idx` 文件的示例：
 
 ```yaml
 - "dependencies":
@@ -35,11 +35,11 @@ The following shows an example of a `layers.idx` file:
   - BOOT-INF/classes/a/b/C.class
 ```
 
-This layering is designed to separate code based on how likely it is to change between application builds.
-Library code is less likely to change between builds, so it is placed in its own layers to allow tooling to re-use the layers from cache.
-Application code is more likely to change between builds so it is isolated in a separate layer.
+这种分层设计旨在根据应用程序构建之间更改的可能性来分离代码。
+库代码在构建之间更改的可能性较小，因此将其放在自己的层中，以便工具可以从缓存中重用这些层。
+应用程序代码在构建之间更改的可能性较大，因此将其隔离在单独的层中。
 
-Spring Boot also supports layering for war files with the help of a `layers.idx`.
+Spring Boot 还借助 `layers.idx` 支持 war 文件的分层。
 
-For Maven, see the [packaging layered jar or war section](https://docs.spring.io/spring-boot/4.1/maven-plugin/packaging.html#packaging.layers) for more details on adding a layer index to the archive.
-For Gradle, see the [packaging layered jar or war section](https://docs.spring.io/spring-boot/4.1/gradle-plugin/packaging.html#packaging-executable.configuring.layered-archives) of the Gradle plugin documentation.
+有关向存档添加层索引的更多详细信息，对于 Maven，请参阅[打包分层 jar 或 war 部分](https://docs.spring.io/spring-boot/4.1/maven-plugin/packaging.html#packaging.layers)。
+对于 Gradle，请参阅 Gradle 插件文档的[打包分层 jar 或 war 部分](https://docs.spring.io/spring-boot/4.1/gradle-plugin/packaging.html#packaging-executable.configuring.layered-archives)。

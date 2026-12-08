@@ -1,13 +1,13 @@
 # Spring Security {#web.security}
 
-If [Spring Security](https://spring.io/projects/spring-security) is on the classpath, then web applications are secured by default.
-This includes securing Spring Boot’s `/error` endpoint.
-Spring Boot relies on Spring Security’s content-negotiation strategy to determine whether to use `httpBasic` or `formLogin`.
-To add method-level security to a web application, you can also add [`@EnableMethodSecurity`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/config/annotation/method/configuration/EnableMethodSecurity.html) with your desired settings.
-Additional information can be found in the [Spring Security Reference Guide](https://docs.spring.io/spring-security/reference/7.1/servlet/authorization/method-security.html).
+如果 [Spring Security](https://spring.io/projects/spring-security) 在类路径上，那么 Web 应用程序默认是安全的。
+这包括保护 Spring Boot 的 `/error` 端点。
+Spring Boot 依赖 Spring Security 的内容协商策略来确定是使用 `httpBasic` 还是 `formLogin`。
+要向 Web 应用程序添加方法级安全性，你还可以使用所需的设置添加 [`@EnableMethodSecurity`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/config/annotation/method/configuration/EnableMethodSecurity.html)。
+更多信息可以在 [Spring Security 参考指南](https://docs.spring.io/spring-security/reference/7.1/servlet/authorization/method-security.html)中找到。
 
-The default [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html) has a single user.
-The user name is `user`, and the password is random and is printed at WARN level when the application starts, as shown in the following example:
+默认的 [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html) 有一个用户。
+用户名是 `user`，密码是随机的，在应用程序启动时以 WARN 级别打印，如以下示例所示：
 
 ```
 Using generated security password: 78fa095d-3f4c-48b1-ad50-e24c31d5cf35
@@ -15,48 +15,48 @@ Using generated security password: 78fa095d-3f4c-48b1-ad50-e24c31d5cf35
 This generated password is for development use only. Your security configuration must be updated before running your application in production.
 ```
 
-::: info NOTE
-If you fine-tune your logging configuration, ensure that the `org.springframework.boot.security.autoconfigure` category is set to log `WARN`-level messages.
-Otherwise, the default password is not printed.
+::: info 注意
+如果你调整日志配置，请确保 `org.springframework.boot.security.autoconfigure` 类别设置为记录 `WARN` 级别的消息。
+否则，默认密码不会打印。
 :::
 
-You can change the username and password by providing a `spring.security.user.name` and `spring.security.user.password`.
+你可以通过提供 `spring.security.user.name` 和 `spring.security.user.password` 来更改用户名和密码。
 
-The basic features you get by default in a web application are:
+Web 应用程序中默认获得的基本功能有：
 
-- A [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html) (or [`ReactiveUserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/ReactiveUserDetailsService.html) in case of a WebFlux application) bean with in-memory store and a single user with a generated password (see [`SecurityProperties$User`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/SecurityProperties$User.html) for the properties of the user).
-- Form-based login or HTTP Basic security (depending on the `Accept` header in the request) for the entire application (including actuator endpoints if actuator is on the classpath).
-- A [`DefaultAuthenticationEventPublisher`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/authentication/DefaultAuthenticationEventPublisher.html) for publishing authentication events.
+- 一个 [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html)（或 WebFlux 应用程序的 [`ReactiveUserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/ReactiveUserDetailsService.html)）bean，具有内存存储和一个生成密码的单个用户（有关用户属性，请参阅 [`SecurityProperties$User`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/SecurityProperties$User.html)）。
+- 整个应用程序的基于表单的登录或 HTTP Basic 安全性（取决于请求中的 `Accept` 头）（如果 actuator 在类路径上，则包括 actuator 端点）。
+- 用于发布认证事件的 [`DefaultAuthenticationEventPublisher`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/authentication/DefaultAuthenticationEventPublisher.html)。
 
-You can provide a different [`AuthenticationEventPublisher`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/authentication/AuthenticationEventPublisher.html) by adding a bean for it.
+你可以通过为其添加 bean 来提供不同的 [`AuthenticationEventPublisher`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/authentication/AuthenticationEventPublisher.html)。
 
-## MVC Security {#web.security.spring-mvc}
+## MVC 安全 {#web.security.spring-mvc}
 
-The default security configuration is implemented in [`ServletWebSecurityAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/web/servlet/ServletWebSecurityAutoConfiguration.html) and [`UserDetailsServiceAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/UserDetailsServiceAutoConfiguration.html).
+默认安全配置在 [`ServletWebSecurityAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/web/servlet/ServletWebSecurityAutoConfiguration.html) 和 [`UserDetailsServiceAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/UserDetailsServiceAutoConfiguration.html) 中实现。
 
-To completely switch off the default web application security configuration, including Actuator security, or to combine multiple Spring Security components such as OAuth2 Client and Resource Server, add a bean of type [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html) (doing so does not disable the [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html) configuration).
-To also switch off the [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html) configuration, add a bean of type [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html), [`AuthenticationProvider`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/authentication/AuthenticationProvider.html), or [`AuthenticationManager`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/authentication/AuthenticationManager.html).
+要完全关闭默认的 Web 应用程序安全配置（包括 Actuator 安全），或组合多个 Spring Security 组件（如 OAuth2 Client 和 Resource Server），请添加一个 [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html) 类型的 bean（这样做不会禁用 [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html) 配置）。
+要同时关闭 [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html) 配置，请添加一个 [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html)、[`AuthenticationProvider`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/authentication/AuthenticationProvider.html) 或 [`AuthenticationManager`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/authentication/AuthenticationManager.html) 类型的 bean。
 
-The auto-configuration of a [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html) will also back off when any of the following Spring Security modules is on the classpath:
+当以下任何 Spring Security 模块在类路径上时，[`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html) 的自动配置也会退出：
 
 - `spring-security-oauth2-client`
 - `spring-security-oauth2-resource-server`
 - `spring-security-saml2-service-provider`
 
-To use [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html) in addition to one or more of these dependencies, define your own [`InMemoryUserDetailsManager`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/provisioning/InMemoryUserDetailsManager.html) bean.
+要在使用这些依赖项中的一个或多个的同时使用 [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html)，请定义你自己的 [`InMemoryUserDetailsManager`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/provisioning/InMemoryUserDetailsManager.html) bean。
 
-Access rules can be overridden by adding a custom [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html) bean.
-Spring Boot provides convenience methods that can be used to override access rules for actuator endpoints and static resources.
-[`EndpointRequest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/actuate/web/servlet/EndpointRequest.html) can be used to create a [`RequestMatcher`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/util/matcher/RequestMatcher.html) that is based on the `management.endpoints.web.base-path` property.
-[`PathRequest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/web/servlet/PathRequest.html) can be used to create a [`RequestMatcher`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/util/matcher/RequestMatcher.html) for resources in commonly used locations.
+可以通过添加自定义 [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html) bean 来覆盖访问规则。
+Spring Boot 提供了便捷方法，可用于覆盖 actuator 端点和静态资源的访问规则。
+[`EndpointRequest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/actuate/web/servlet/EndpointRequest.html) 可用于创建基于 `management.endpoints.web.base-path` 属性的 [`RequestMatcher`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/util/matcher/RequestMatcher.html)。
+[`PathRequest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/web/servlet/PathRequest.html) 可用于为常用位置的资源创建 [`RequestMatcher`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/util/matcher/RequestMatcher.html)。
 
-## WebFlux Security {#web.security.spring-webflux}
+## WebFlux 安全 {#web.security.spring-webflux}
 
-Similar to Spring MVC applications, you can secure your WebFlux applications by adding the `spring-boot-starter-security` dependency.
-The default security configuration is implemented in [`ReactiveWebSecurityAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/web/reactive/ReactiveWebSecurityAutoConfiguration.html) and [`ReactiveUserDetailsServiceAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/ReactiveUserDetailsServiceAutoConfiguration.html).
-In addition to reactive web applications, the latter is also auto-configured when RSocket is in use.
-[`ReactiveWebSecurityAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/web/reactive/ReactiveWebSecurityAutoConfiguration.html) imports `WebFluxSecurityConfiguration` for web security.
-[`ReactiveUserDetailsServiceAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/ReactiveUserDetailsServiceAutoConfiguration.html) auto-configures authentication.
+与 Spring MVC 应用程序类似，你可以通过添加 `spring-boot-starter-security` 依赖来保护你的 WebFlux 应用程序。
+默认安全配置在 [`ReactiveWebSecurityAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/web/reactive/ReactiveWebSecurityAutoConfiguration.html) 和 [`ReactiveUserDetailsServiceAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/ReactiveUserDetailsServiceAutoConfiguration.html) 中实现。
+除了响应式 Web 应用程序之外，后者在使用 RSocket 时也会自动配置。
+[`ReactiveWebSecurityAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/web/reactive/ReactiveWebSecurityAutoConfiguration.html) 为 Web 安全导入 `WebFluxSecurityConfiguration`。
+[`ReactiveUserDetailsServiceAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/autoconfigure/ReactiveUserDetailsServiceAutoConfiguration.html) 自动配置认证。
 
 To completely switch off the default web application security configuration, including Actuator security, add a bean of type [`WebFilterChainProxy`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/server/WebFilterChainProxy.html) (doing so does not disable the [`ReactiveUserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/ReactiveUserDetailsService.html) configuration).
 To also switch off the [`ReactiveUserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/ReactiveUserDetailsService.html) configuration, add a bean of type [`ReactiveUserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/ReactiveUserDetailsService.html) or [`ReactiveAuthenticationManager`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/authentication/ReactiveAuthenticationManager.html).

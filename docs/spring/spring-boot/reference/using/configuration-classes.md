@@ -1,13 +1,13 @@
 # 配置类 {#using.configuration-classes}
 
-Spring Boot favors Java-based configuration.
-Although it is possible to use [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) with XML sources, we generally recommend that your primary source be a single [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) class.
-Usually the class that defines the `main` method is a good candidate as the primary [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html).
+Spring Boot 倾向于使用基于 Java 的配置。
+虽然可以将 [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) 与 XML 源一起使用，但我们通常建议您的主要配置源是一个单独的 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类。
+通常，定义 `main` 方法的类是作为主要 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 的良好候选。
 
-::: tip TIP
-Many Spring configuration examples have been published on the Internet that use XML configuration.
-If possible, always try to use the equivalent Java-based configuration.
-Searching for `0` annotations can be a good starting point.
+::: tip 提示
+互联网上发布了许多使用 XML 配置的 Spring 配置示例。
+如果可能的话，尽量使用等效的基于 Java 的配置。
+搜索 `Enable*` 注解可能是一个好的起点。
 :::
 
 ## 导入其他配置类 {#using.configuration-classes.importing-additional-configuration}

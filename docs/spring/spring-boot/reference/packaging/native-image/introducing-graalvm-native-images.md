@@ -1,79 +1,79 @@
-# Introducing GraalVM Native Images {#packaging.native-image.introducing-graalvm-native-images}
+# GraalVM Native Images 介绍 {#packaging.native-image.introducing-graalvm-native-images}
 
-GraalVM Native Images provide a new way to deploy and run Java applications.
-Compared to the Java Virtual Machine, native images can run with a smaller memory footprint and with much faster startup times.
+GraalVM Native Images 提供了一种部署和运行 Java 应用程序的新方式。
+与 Java 虚拟机相比，Native Images 可以以更小的内存占用和更快的启动时间运行。
 
-They are well suited to applications that are deployed using container images and are especially interesting when combined with "Function as a service" (FaaS) platforms.
+它们非常适合使用容器镜像部署的应用程序，尤其是与"函数即服务"（FaaS）平台结合使用时更具吸引力。
 
-Unlike traditional applications written for the JVM, GraalVM Native Image applications require ahead-of-time processing in order to create an executable.
-This ahead-of-time processing involves statically analyzing your application code from its main entry point.
+与为 JVM 编写的传统应用程序不同，GraalVM Native Image 应用程序需要进行提前处理才能创建可执行文件。
+这种提前处理涉及从主入口点静态分析您的应用程序代码。
 
-A GraalVM Native Image is a complete, platform-specific executable.
-You do not need to ship a Java Virtual Machine in order to run a native image.
+GraalVM Native Image 是一个完整的、特定于平台的可执行文件。
+您不需要附带 Java 虚拟机即可运行 Native Image。
 
-::: tip TIP
-If you just want to get started and experiment with GraalVM you can jump to the [Developing Your First GraalVM Native Application](/spring/spring-boot/how-to/native-image/developing-your-first-application) section and return to this section later.
+::: tip 提示
+如果您只是想开始试验 GraalVM，可以跳转到[开发您的第一个 GraalVM Native 应用程序](/spring/spring-boot/how-to/native-image/developing-your-first-application)部分，稍后再返回本节。
 :::
 
-## Key Differences with JVM Deployments {#packaging.native-image.introducing-graalvm-native-images.key-differences-with-jvm-deployments}
+## 与 JVM 部署的主要区别 {#packaging.native-image.introducing-graalvm-native-images.key-differences-with-jvm-deployments}
 
-The fact that GraalVM Native Images are produced ahead-of-time means that there are some key differences between native and JVM based applications.
-The main differences are:
+GraalVM Native Images 是提前生成的这一事实意味着 Native 应用程序和基于 JVM 的应用程序之间存在一些关键区别。
+主要区别包括：
 
-- Static analysis of your application is performed at build-time from the `main` entry point.
-- Code that cannot be reached when the native image is created will be removed and won’t be part of the executable.
-- GraalVM is not directly aware of dynamic elements of your code and must be told about reflection, resources, serialization, and dynamic proxies.
-- The application classpath is fixed at build time and cannot change.
-- There is no lazy class loading, everything shipped in the executables will be loaded in memory on startup.
-- There are some limitations around some aspects of Java applications that are not fully supported.
+- 在构建时从 `main` 入口点对应用程序进行静态分析。
+- 创建 Native Image 时无法访问的代码将被移除，不会成为可执行文件的一部分。
+- GraalVM 不能直接感知代码中的动态元素，必须告知它关于反射、资源、序列化和动态代理的信息。
+- 应用程序类路径在构建时固定，不能更改。
+- 没有延迟类加载，可执行文件中附带的所有内容都会在启动时加载到内存中。
+- Java 应用程序的某些方面存在一些限制，这些方面没有得到完全支持。
 
-On top of those differences, Spring uses a process called [Spring Ahead-of-Time processing](/spring/spring-boot/reference/packaging/native-image/introducing-graalvm-native-images#packaging.native-image.introducing-graalvm-native-images.understanding-aot-processing), which imposes further limitations.
-Please make sure to read at least the beginning of the next section to learn about those.
+除了这些区别之外，Spring 使用了一个称为 [Spring 提前处理](/spring/spring-boot/reference/packaging/native-image/introducing-graalvm-native-images#packaging.native-image.introducing-graalvm-native-images.understanding-aot-processing)的过程，这会带来进一步的限制。
+请确保至少阅读下一节的开头部分以了解这些限制。
 
-::: tip TIP
-The [Native Image Compatibility Guide](https://www.graalvm.org/25/reference-manual/native-image/metadata/Compatibility/) section of the GraalVM reference documentation provides more details about GraalVM limitations.
+::: tip 提示
+GraalVM 参考文档的 [Native Image 兼容性指南](https://www.graalvm.org/25/reference-manual/native-image/metadata/Compatibility/)部分提供了关于 GraalVM 限制的更多详细信息。
 :::
 
-## Understanding Spring Ahead-of-Time Processing {#packaging.native-image.introducing-graalvm-native-images.understanding-aot-processing}
+## 理解 Spring 提前处理 {#packaging.native-image.introducing-graalvm-native-images.understanding-aot-processing}
 
-Typical Spring Boot applications are quite dynamic and configuration is performed at runtime.
-In fact, the concept of Spring Boot auto-configuration depends heavily on reacting to the state of the runtime in order to configure things correctly.
+典型的 Spring Boot 应用程序非常动态，配置在运行时执行。
+事实上，Spring Boot 自动配置的概念在很大程度上依赖于对运行时状态的响应来正确配置各种组件。
 
-Although it would be possible to tell GraalVM about these dynamic aspects of the application, doing so would undo most of the benefit of static analysis.
-So instead, when using Spring Boot to create native images, a closed-world is assumed and the dynamic aspects of the application are restricted.
+虽然可以告诉 GraalVM 应用程序的这些动态方面，但这样做会消除静态分析的大部分好处。
+因此，当使用 Spring Boot 创建 Native Images 时，会假设一个封闭世界，并限制应用程序的动态方面。
 
-A closed-world assumption implies, besides [the limitations created by GraalVM itself](/spring/spring-boot/reference/packaging/native-image/introducing-graalvm-native-images#packaging.native-image.introducing-graalvm-native-images.key-differences-with-jvm-deployments), the following restrictions:
+封闭世界假设除了 [GraalVM 本身创建的限制](/spring/spring-boot/reference/packaging/native-image/introducing-graalvm-native-images#packaging.native-image.introducing-graalvm-native-images.key-differences-with-jvm-deployments)之外，还意味着以下限制：
 
-- The beans defined in your application cannot change at runtime, meaning:
+- 应用程序中定义的 Bean 不能在运行时更改，这意味着：
 
-  - The Spring [`@Profile`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Profile.html) annotation and profile-specific configuration [have limitations](/spring/spring-boot/how-to/aot#howto.aot.conditions).
-  - Properties that change if a bean is created are not supported (for example, [`@ConditionalOnProperty`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/condition/ConditionalOnProperty.html) and `.enabled` properties).
+  - Spring [`@Profile`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Profile.html) 注解和特定于配置文件的配置[存在限制](/spring/spring-boot/how-to/aot#howto.aot.conditions)。
+  - 不支持根据 Bean 是否创建而改变的属性（例如，[`@ConditionalOnProperty`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/condition/ConditionalOnProperty.html) 和 `.enabled` 属性）。
 
-When these restrictions are in place, it becomes possible for Spring to perform ahead-of-time processing during build-time and generate additional assets that GraalVM can use.
-A Spring AOT processed application will typically generate:
+当这些限制到位时，Spring 就可以在构建时执行提前处理并生成 GraalVM 可以使用的额外资源。
+经过 Spring AOT 处理的应用程序通常会生成：
 
-- Java source code
+- Java 源代码
 
-- Bytecode (for dynamic proxies, etc.)
+- 字节码（用于动态代理等）
 
-- GraalVM JSON hint files in `0`:
+- `0` 中的 GraalVM JSON 提示文件：
 
-  - Resource hints (`resource-config.json`)
-  - Reflection hints (`reflect-config.json`)
-  - Serialization hints (`serialization-config.json`)
-  - Java Proxy Hints (`proxy-config.json`)
-  - JNI Hints (`jni-config.json`)
+  - 资源提示（`resource-config.json`）
+  - 反射提示（`reflect-config.json`）
+  - 序列化提示（`serialization-config.json`）
+  - Java 代理提示（`proxy-config.json`）
+  - JNI 提示（`jni-config.json`）
 
-If the generated hints are not sufficient, you can also [provide your own](/spring/spring-boot/reference/packaging/native-image/advanced-topics#packaging.native-image.advanced.custom-hints).
+如果生成的提示不够用，您还可以[提供自己的提示](/spring/spring-boot/reference/packaging/native-image/advanced-topics#packaging.native-image.advanced.custom-hints)。
 
 ### 代码生成 {#packaging.native-image.introducing-graalvm-native-images.understanding-aot-processing.source-code-generation}
 
-Spring applications are composed of Spring Beans.
-Internally, Spring Framework uses two distinct concepts to manage beans.
-There are bean instances, which are the actual instances that have been created and can be injected into other beans.
-There are also bean definitions which are used to define attributes of a bean and how its instance should be created.
+Spring 应用程序由 Spring Bean 组成。
+在内部，Spring Framework 使用两个不同的概念来管理 Bean。
+Bean 实例是已创建并可以注入到其他 Bean 中的实际实例。
+Bean 定义用于定义 Bean 的属性以及如何创建其实例。
 
-If we take a typical [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) class:
+如果我们以一个典型的 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类为例：
 
 ```java
 import org.springframework.context.annotation.Bean;
@@ -90,18 +90,18 @@ public class MyConfiguration {
 }
 ```
 
-The bean definition is created by parsing the [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) class and finding the [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) methods.
-In the above example, we’re defining a [`BeanDefinition`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/config/BeanDefinition.html) for a singleton bean named `myBean`.
-We’re also creating a [`BeanDefinition`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/config/BeanDefinition.html) for the `MyConfiguration` class itself.
+Bean 定义是通过解析 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类并找到 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 方法来创建的。
+在上面的示例中，我们为一个名为 `myBean` 的单例 Bean 定义了一个 [`BeanDefinition`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/config/BeanDefinition.html)。
+我们还为 `MyConfiguration` 类本身创建了一个 [`BeanDefinition`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/config/BeanDefinition.html)。
 
-When the `myBean` instance is required, Spring knows that it must invoke the `myBean()` method and use the result.
-When running on the JVM, [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) class parsing happens when your application starts and [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) methods are invoked using reflection.
+当需要 `myBean` 实例时，Spring 知道它必须调用 `myBean()` 方法并使用结果。
+在 JVM 上运行时，[`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类解析在应用程序启动时发生，[`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 方法使用反射调用。
 
-When creating a native image, Spring operates in a different way.
-Rather than parsing [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) classes and generating bean definitions at runtime, it does it at build-time.
-Once the bean definitions have been discovered, they are processed and converted into source code that can be analyzed by the GraalVM compiler.
+在创建 Native Image 时，Spring 以不同的方式运行。
+它不是在运行时解析 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类并生成 Bean 定义，而是在构建时执行此操作。
+一旦发现了 Bean 定义，它们就会被处理并转换为可以被 GraalVM 编译器分析的源代码。
 
-The Spring AOT process would convert the configuration class above to code like this:
+Spring AOT 过程会将上面的配置类转换为如下代码：
 
 ```java
 import org.springframework.beans.factory.aot.BeanInstanceSupplier;
@@ -145,54 +145,54 @@ public class MyConfiguration__BeanDefinitions {
 }
 ```
 
-::: info NOTE
-The exact code generated may differ depending on the nature of your bean definitions.
+::: info 注意
+生成的确切代码可能会因您的 Bean 定义的性质而有所不同。
 :::
 
-You can see above that the generated code creates equivalent bean definitions to the [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) class, but in a direct way that can be understood by GraalVM.
+您可以看到，上面生成的代码创建了与 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类等效的 Bean 定义，但以 GraalVM 可以理解的直接方式。
 
-There is a bean definition for the `myConfiguration` bean, and one for `myBean`.
-When a `myBean` instance is required, a [`BeanInstanceSupplier`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/aot/BeanInstanceSupplier.html) is called.
-This supplier will invoke the `myBean()` method on the `myConfiguration` bean.
+有一个 `myConfiguration` Bean 的 Bean 定义，还有一个 `myBean` 的 Bean 定义。
+当需要 `myBean` 实例时，会调用 [`BeanInstanceSupplier`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/aot/BeanInstanceSupplier.html)。
+这个 supplier 将在 `myConfiguration` Bean 上调用 `myBean()` 方法。
 
-::: info NOTE
-During Spring AOT processing, your application is started up to the point that bean definitions are available.
-Bean instances are not created during the AOT processing phase.
+::: info 注意
+在 Spring AOT 处理期间，您的应用程序会启动到 Bean 定义可用的程度。
+在 AOT 处理阶段不会创建 Bean 实例。
 :::
 
-Spring AOT will generate code like this for all your bean definitions.
-It will also generate code when bean post-processing is required (for example, to call [`@Autowired`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/annotation/Autowired.html) methods).
-An [`ApplicationContextInitializer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContextInitializer.html) will also be generated which will be used by Spring Boot to initialize the [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) when an AOT processed application is actually run.
+Spring AOT 将为您所有的 Bean 定义生成类似的代码。
+当需要 Bean 后处理时（例如，调用 [`@Autowired`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/annotation/Autowired.html) 方法），它也会生成代码。
+还会生成一个 [`ApplicationContextInitializer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContextInitializer.html)，当 AOT 处理的应用程序实际运行时，Spring Boot 将使用它来初始化 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html)。
 
-::: tip TIP
-Although AOT generated source code can be verbose, it is quite readable and can be helpful when debugging an application.
-Generated source files can be found in `target/spring-aot/main/sources` when using Maven and `build/generated/aotSources` with Gradle.
+::: tip 提示
+虽然 AOT 生成的源代码可能很冗长，但它相当可读，在调试应用程序时会很有帮助。
+使用 Maven 时，生成的源文件可以在 `target/spring-aot/main/sources` 中找到，使用 Gradle 时在 `build/generated/aotSources` 中找到。
 :::
 
-### Hint File Generation {#packaging.native-image.introducing-graalvm-native-images.understanding-aot-processing.hint-file-generation}
+### 提示文件生成 {#packaging.native-image.introducing-graalvm-native-images.understanding-aot-processing.hint-file-generation}
 
-In addition to generating source files, the Spring AOT engine will also generate hint files that are used by GraalVM.
-Hint files contain JSON data that describes how GraalVM should deal with things that it can’t understand by directly inspecting the code.
+除了生成源文件之外，Spring AOT 引擎还会生成 GraalVM 使用的提示文件。
+提示文件包含 JSON 数据，描述 GraalVM 应该如何处理它无法通过直接检查代码来理解的内容。
 
-For example, you might be using a Spring annotation on a private method.
-Spring will need to use reflection in order to invoke private methods, even on GraalVM.
-When such situations arise, Spring can write a reflection hint so that GraalVM knows that even though the private method isn’t called directly, it still needs to be available in the native image.
+例如，您可能在私有方法上使用 Spring 注解。
+即使在 GraalVM 上，Spring 也需要使用反射来调用私有方法。
+当出现这种情况时，Spring 可以编写反射提示，以便 GraalVM 知道即使私有方法没有被直接调用，它仍然需要在 Native Image 中可用。
 
-Hint files are generated under `META-INF/native-image` where they are automatically picked up by GraalVM.
+提示文件生成在 `META-INF/native-image` 下，GraalVM 会自动拾取它们。
 
-::: tip TIP
-Generated hint files can be found in `target/spring-aot/main/resources` when using Maven and `build/generated/aotResources` with Gradle.
+::: tip 提示
+使用 Maven 时，生成的提示文件可以在 `target/spring-aot/main/resources` 中找到，使用 Gradle 时在 `build/generated/aotResources` 中找到。
 :::
 
-### Proxy Class Generation {#packaging.native-image.introducing-graalvm-native-images.understanding-aot-processing.proxy-class-generation}
+### 代理类生成 {#packaging.native-image.introducing-graalvm-native-images.understanding-aot-processing.proxy-class-generation}
 
-Spring sometimes needs to generate proxy classes to enhance the code you’ve written with additional features.
-To do this, it uses the cglib library which directly generates bytecode.
+Spring 有时需要生成代理类来为您编写的代码增强额外的功能。
+为此，它使用 cglib 库直接生成字节码。
 
-When an application is running on the JVM, proxy classes are generated dynamically as the application runs.
-When creating a native image, these proxies need to be created at build-time so that they can be included by GraalVM.
+当应用程序在 JVM 上运行时，代理类会在应用程序运行时动态生成。
+在创建 Native Image 时，这些代理需要在构建时创建，以便 GraalVM 可以包含它们。
 
-::: info NOTE
-Unlike source code generation, generated bytecode isn’t particularly helpful when debugging an application.
-However, if you need to inspect the contents of the `.class` files using a tool such as `javap` you can find them in `target/spring-aot/main/classes` for Maven and `build/generated/aotClasses` for Gradle.
+::: info 注意
+与源代码生成不同，生成的字节码在调试应用程序时并不是特别有用。
+但是，如果您需要使用 `javap` 等工具检查 `.class` 文件的内容，可以在 Maven 的 `target/spring-aot/main/classes` 或 Gradle 的 `build/generated/aotClasses` 中找到它们。
 :::

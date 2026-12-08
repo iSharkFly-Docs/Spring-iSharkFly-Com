@@ -1,26 +1,26 @@
-# 热交换 {#howto.security}
+# 安全 {#howto.security}
 
-This section addresses questions about security when working with Spring Boot, including questions that arise from using Spring Security with Spring Boot.
+本节解答使用 Spring Boot 时关于安全的问题，包括在 Spring Boot 中使用 Spring Security 时出现的问题。
 
-For more about Spring Security, see the [Spring Security project page](https://spring.io/projects/spring-security).
+有关 Spring Security 的更多信息，请参阅 [Spring Security 项目页面](https://spring.io/projects/spring-security)。
 
-## Switch Off the Spring Boot Security Configuration {#howto.security.switch-off-spring-boot-configuration}
+## 关闭 Spring Boot 安全配置 {#howto.security.switch-off-spring-boot-configuration}
 
-If you define a [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) with a [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html) bean in your application, this action switches off the default webapp security settings in Spring Boot.
+如果你在应用程序中定义了一个带有 [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html) bean 的 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html)，此操作将关闭 Spring Boot 中的默认 Web 应用安全设置。
 
-## Change the UserDetailsService and Add User Accounts {#howto.security.change-user-details-service-and-add-user-accounts}
+## 更改 UserDetailsService 并添加用户账户 {#howto.security.change-user-details-service-and-add-user-accounts}
 
-If you provide a [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) of type [`AuthenticationManager`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/authentication/AuthenticationManager.html), [`AuthenticationProvider`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/authentication/AuthenticationProvider.html), or [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html), the default [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) for [`InMemoryUserDetailsManager`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/provisioning/InMemoryUserDetailsManager.html) is not created.
-This means you have the full feature set of Spring Security available (such as [various authentication options](https://docs.spring.io/spring-security/reference/7.1/servlet/authentication/index.html)).
+如果你提供了类型为 [`AuthenticationManager`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/authentication/AuthenticationManager.html)、[`AuthenticationProvider`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/authentication/AuthenticationProvider.html) 或 [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html) 的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)，则不会创建 [`InMemoryUserDetailsManager`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/provisioning/InMemoryUserDetailsManager.html) 的默认 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)。
+这意味着你可以使用 Spring Security 的全部功能集（例如[各种认证选项](https://docs.spring.io/spring-security/reference/7.1/servlet/authentication/index.html)）。
 
-The easiest way to add user accounts is by providing your own [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html) bean.
+添加用户账户的最简单方式是提供你自己的 [`UserDetailsService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/core/userdetails/UserDetailsService.html) bean。
 
-## 应用快速重启 {#howto.security.enable-https}
+## 启用 HTTPS {#howto.security.enable-https}
 
-Ensuring that all your main endpoints are only available over HTTPS is an important chore for any application.
-If you use Tomcat as a servlet container, then Spring Boot adds Tomcat’s own [`RemoteIpValve`](https://tomcat.apache.org/tomcat-11.0-doc/api/org/apache/catalina/valves/RemoteIpValve.html) automatically if it detects some environment settings, allowing you to rely on the [`HttpServletRequest`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/http/HttpServletRequest.html) to report whether it is secure or not (even downstream of a proxy server that handles the real SSL termination).
-The standard behavior is determined by the presence or absence of certain request headers (`x-forwarded-for` and `x-forwarded-proto`), whose names are conventional, so it should work with most front-end proxies.
-You can switch on the valve by adding some entries to `application.properties`, as shown in the following example:
+确保所有主要端点仅通过 HTTPS 可用是任何应用程序的重要任务。
+如果你使用 Tomcat 作为 Servlet 容器，当 Spring Boot 检测到某些环境设置时，会自动添加 Tomcat 自己的 [`RemoteIpValve`](https://tomcat.apache.org/tomcat-11.0-doc/api/org/apache/catalina/valves/RemoteIpValve.html)，允许你依赖 [`HttpServletRequest`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/http/HttpServletRequest.html) 来报告连接是否安全（即使在处理实际 SSL 终止的代理服务器下游）。
+标准行为由某些请求头（`x-forwarded-for` 和 `x-forwarded-proto`）的存在与否决定，它们的名称是约定俗成的，所以应该适用于大多数前端代理。
+你可以通过在 `application.properties` 中添加一些条目来启用该阀门，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -37,10 +37,10 @@ server:
 ```
 :::
 
-(The presence of either of those properties switches on the valve.
-Alternatively, you can add the [`RemoteIpValve`](https://tomcat.apache.org/tomcat-11.0-doc/api/org/apache/catalina/valves/RemoteIpValve.html) by customizing the [`TomcatServletWebServerFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/tomcat/servlet/TomcatServletWebServerFactory.html) using a [`WebServerFactoryCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServerFactoryCustomizer.html) bean.)
+（存在这些属性中的任何一个都会启用该阀门。
+或者，你可以通过使用 [`WebServerFactoryCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServerFactoryCustomizer.html) bean 自定义 [`TomcatServletWebServerFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/tomcat/servlet/TomcatServletWebServerFactory.html) 来添加 [`RemoteIpValve`](https://tomcat.apache.org/tomcat-11.0-doc/api/org/apache/catalina/valves/RemoteIpValve.html)。）
 
-To configure Spring Security to require a secure channel for all (or some) requests, consider adding your own [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html) bean that adds the following [`HttpSecurity`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/config/annotation/web/builders/HttpSecurity.html) configuration:
+要配置 Spring Security 以要求所有（或部分）请求使用安全通道，请考虑添加你自己的 [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html) bean，并添加以下 [`HttpSecurity`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/config/annotation/web/builders/HttpSecurity.html) 配置：
 
 ::: code-group
 ```java [Java]

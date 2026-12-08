@@ -1,3 +1,3 @@
-# Dependency Versions {#appendix.dependency-versions}
+# 依赖版本 {#appendix.dependency-versions}
 
-This appendix provides details of the dependencies that are managed by Spring Boot.
+本附录提供 Spring Boot 管理的依赖的详细信息。

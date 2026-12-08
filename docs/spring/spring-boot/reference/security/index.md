@@ -1,6 +1,6 @@
 # 安全 {#security}
 
-Spring Boot provides helpful support for general purpose security features such as OAuth2 and SAML 2.0.
-This section covers those general purpose security concerns.
+Spring Boot 为通用安全功能（如 OAuth2 和 SAML 2.0）提供了有用的支持。
+本节涵盖这些通用安全问题。
 
-If you’re looking to secure web applications, see the [web security section](/spring/spring-boot/reference/web/spring-security#web.security) instead of this one.
+如果你想保护 Web 应用程序，请参阅 [Web 安全部分](/spring/spring-boot/reference/web/spring-security#web.security)而不是本节。

@@ -1,17 +1,17 @@
-# Traditional Deployment {#howto.traditional-deployment}
+# 传统部署 {#howto.traditional-deployment}
 
-Spring Boot supports traditional deployment as well as more modern forms of deployment.
-This section answers common questions about traditional deployment.
+Spring Boot 支持传统部署方式以及更现代的部署形式。
+本节回答有关传统部署的常见问题。
 
-## Create a Deployable War File {#howto.traditional-deployment.war}
+## 创建可部署的 War 文件 {#howto.traditional-deployment.war}
 
-::: warning WARNING
-Because Spring WebFlux does not strictly depend on the servlet API and applications are deployed by default on an embedded Reactor Netty server, War deployment is not supported for WebFlux applications.
+::: warning 警告
+由于 Spring WebFlux 并不严格依赖 servlet API，且应用程序默认部署在嵌入式 Reactor Netty 服务器上，因此 WebFlux 应用程序不支持 War 部署。
 :::
 
-The first step in producing a deployable war file is to provide a [`SpringBootServletInitializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/support/SpringBootServletInitializer.html) subclass and override its `configure` method.
-Doing so makes use of Spring Framework’s servlet 3.0 support and lets you configure your application when it is launched by the servlet container.
-Typically, you should update your application’s main class to extend [`SpringBootServletInitializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/support/SpringBootServletInitializer.html), as shown in the following example:
+生成可部署 war 文件的第一步是提供一个 [`SpringBootServletInitializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/support/SpringBootServletInitializer.html) 子类并重写其 `configure` 方法。
+这样做可以利用 Spring Framework 的 servlet 3.0 支持，并允许您在 servlet 容器启动应用程序时对其进行配置。
+通常，您应该更新应用程序的主类以扩展 [`SpringBootServletInitializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/support/SpringBootServletInitializer.html)，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -56,23 +56,23 @@ fun main(args: Array<String>) {
 ```
 :::
 
-The next step is to update your build configuration such that your project produces a war file rather than a jar file.
-If you use Maven and `spring-boot-starter-parent` (which configures Maven’s war plugin for you), all you need to do is to modify `pom.xml` to change the packaging to war, as follows:
+下一步是更新您的构建配置，使项目生成 war 文件而不是 jar 文件。
+如果您使用 Maven 和 `spring-boot-starter-parent`（它会为您配置 Maven 的 war 插件），您只需要修改 `pom.xml` 将打包方式更改为 war，如下所示：
 
 ```xml
 <packaging>war</packaging>
 ```
 
-If you use Gradle, you need to modify `build.gradle` to apply the war plugin to the project, as follows:
+如果您使用 Gradle，您需要修改 `build.gradle` 以将 war 插件应用到项目中，如下所示：
 
 ```gradle
 apply plugin: 'war'
 ```
 
-The final step in the process is to ensure that the embedded servlet container does not interfere with the servlet container to which the war file is deployed.
+该过程的最后一步是确保嵌入式 servlet 容器不会干扰 war 文件部署到的 servlet 容器。
 
-For Maven, you need to mark the embedded servlet container dependency as being `provided`.
-For example:
+对于 Maven，您需要将嵌入式 servlet 容器依赖项标记为 `provided`。
+例如：
 
 ```xml
 <dependencies>
@@ -86,8 +86,8 @@ For example:
 </dependencies>
 ```
 
-If you use Gradle, you need to move only the runtime dependencies into the `providedRuntime` configuration.
-For example:
+如果您使用 Gradle，您只需要将运行时依赖项移动到 `providedRuntime` 配置中。
+例如：
 
 ```gradle
 dependencies {
@@ -97,20 +97,20 @@ dependencies {
 }
 ```
 
-::: tip TIP
-`providedRuntime` is preferred to Gradle’s `compileOnly` configuration.
-Among other limitations, `compileOnly` dependencies are not on the test classpath, so any web-based integration tests fail.
+::: tip 提示
+`providedRuntime` 比 Gradle 的 `compileOnly` 配置更可取。
+除其他限制外，`compileOnly` 依赖项不在测试类路径上，因此任何基于 Web 的集成测试都会失败。
 :::
 
-If you use the Spring Boot [Build Tool Plugins](/spring/spring-boot/build-tool-plugin/), marking the embedded servlet container dependency as provided produces an executable war file with the provided dependencies packaged in a `lib-provided` directory.
-This means that, in addition to being deployable to a servlet container, you can also run your application by using `java -jar` on the command line.
+如果您使用 Spring Boot [构建工具插件](/spring/spring-boot/build-tool-plugin/)，将嵌入式 servlet 容器依赖项标记为 provided 会生成一个可执行的 war 文件，其中 provided 依赖项打包在 `lib-provided` 目录中。
+这意味着，除了可以部署到 servlet 容器之外，您还可以在命令行上使用 `java -jar` 运行您的应用程序。
 
-## Convert an Existing Application to Spring Boot {#howto.traditional-deployment.convert-existing-application}
+## 将现有应用程序转换为 Spring Boot {#howto.traditional-deployment.convert-existing-application}
 
-To convert an existing non-web Spring application to a Spring Boot application, replace the code that creates your [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) and replace it with calls to [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) or [`SpringApplicationBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/builder/SpringApplicationBuilder.html).
-Spring MVC web applications are generally amenable to first creating a deployable war application and then migrating it later to an executable war or jar.
+要将现有的非 Web Spring 应用程序转换为 Spring Boot 应用程序，请替换创建 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 的代码，并将其替换为对 [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) 或 [`SpringApplicationBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/builder/SpringApplicationBuilder.html) 的调用。
+Spring MVC Web 应用程序通常适合先创建一个可部署的 war 应用程序，然后再将其迁移为可执行的 war 或 jar。
 
-To create a deployable war by extending [`SpringBootServletInitializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/support/SpringBootServletInitializer.html) (for example, in a class called `Application`) and adding the Spring Boot [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) annotation, use code similar to that shown in the following example:
+要通过扩展 [`SpringBootServletInitializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/support/SpringBootServletInitializer.html)（例如，在名为 `Application` 的类中）并添加 Spring Boot [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) 注解来创建可部署的 war，请使用类似于以下示例所示的代码：
 
 ::: code-group
 ```java [Java]
@@ -122,22 +122,22 @@ To create a deployable war by extending [`SpringBootServletInitializer`](https:/
 ```
 :::
 
-Remember that, whatever you put in the `sources` is merely a Spring [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html).
-Normally, anything that already works should work here.
-There might be some beans you can remove later and let Spring Boot provide its own defaults for them, but it should be possible to get something working before you need to do that.
+请记住，无论您在 `sources` 中放入什么，它都只是一个 Spring [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html)。
+通常，任何已经可以工作的东西在这里也应该可以工作。
+可能有一些 bean 您可以稍后删除，让 Spring Boot 为它们提供自己的默认值，但在您需要这样做之前，应该能够让某些东西先运行起来。
 
-Static resources can be moved to `/public` (or `/static` or `/resources` or `/META-INF/resources`) in the classpath root.
-The same applies to `messages.properties` (which Spring Boot automatically detects in the root of the classpath).
+静态资源可以移动到类路径根目录中的 `/public`（或 `/static` 或 `/resources` 或 `/META-INF/resources`）。
+`messages.properties` 也是如此（Spring Boot 会自动在类路径根目录中检测它）。
 
-Vanilla usage of Spring [`DispatcherServlet`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/DispatcherServlet.html) and Spring Security should require no further changes.
-If you have other features in your application (for instance, using other servlets or filters), you may need to add some configuration to your `Application` context, by replacing those elements from the `web.xml`, as follows:
+Spring [`DispatcherServlet`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/DispatcherServlet.html) 和 Spring Security 的常规使用不需要进一步更改。
+如果您的应用程序有其他功能（例如，使用其他 servlet 或过滤器），您可能需要向 `Application` 上下文添加一些配置，通过从 `web.xml` 中替换这些元素，如下所示：
 
-- A [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) of type [`Servlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Servlet.html) or [`ServletRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistrationBean.html) installs that bean in the container as if it were a `<servlet/>` and `<servlet-mapping/>` in `web.xml`.
-- A [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) of type [`Filter`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Filter.html) or [`FilterRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/FilterRegistrationBean.html) behaves similarly (as a `<filter/>` and `<filter-mapping/>`).
-- An [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) in an XML file can be added through an [`@ImportResource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/ImportResource.html) in your `0`.
-  Alternatively, cases where annotation configuration is heavily used already can be recreated in a few lines as [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) definitions.
+- 类型为 [`Servlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Servlet.html) 或 [`ServletRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistrationBean.html) 的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 会将该 bean 安装到容器中，就像它是 `web.xml` 中的 `<servlet/>` 和 `<servlet-mapping/>` 一样。
+- 类型为 [`Filter`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Filter.html) 或 [`FilterRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/FilterRegistrationBean.html) 的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 的行为类似（作为 `<filter/>` 和 `<filter-mapping/>`）。
+- XML 文件中的 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 可以通过 `0` 中的 [`@ImportResource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/ImportResource.html) 添加。
+  或者，已经大量使用注解配置的情况可以通过几行 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 定义重新创建。
 
-Once the war file is working, you can make it executable by adding a `main` method to your `Application`, as shown in the following example:
+一旦 war 文件可以工作，您可以通过向 `Application` 添加 `main` 方法使其可执行，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -153,8 +153,8 @@ fun main(args: Array<String>) {
 ```
 :::
 
-:::: info NOTE
-If you intend to start your application as a war or as an executable application, you need to share the customizations of the builder in a method that is both available to the [`SpringBootServletInitializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/support/SpringBootServletInitializer.html) callback and in the `main` method in a class similar to the following:
+:::: info 注意
+如果您打算将应用程序作为 war 或可执行应用程序启动，您需要在一个方法中共享构建器的自定义配置，该方法既可用于 [`SpringBootServletInitializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/support/SpringBootServletInitializer.html) 回调，也可用于类似于以下类中的 `main` 方法：
 
 ::: code-group
 ```java [Java]
@@ -213,31 +213,31 @@ class MyApplication : SpringBootServletInitializer() {
 :::
 ::::
 
-Applications can fall into more than one category:
+应用程序可能属于多个类别：
 
-- Servlet 3.0+ applications with no `web.xml`.
-- Applications with a `web.xml`.
-- Applications with a context hierarchy.
-- Applications without a context hierarchy.
+- 没有 `web.xml` 的 Servlet 3.0+ 应用程序。
+- 有 `web.xml` 的应用程序。
+- 有上下文层次结构的应用程序。
+- 没有上下文层次结构的应用程序。
 
-All of these should be amenable to translation, but each might require slightly different techniques.
+所有这些都应该适合转换，但每种可能需要略微不同的技术。
 
-Servlet 3.0+ applications might translate pretty easily if they already use the Spring Servlet 3.0+ initializer support classes.
-Normally, all the code from an existing [`WebApplicationInitializer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/WebApplicationInitializer.html) can be moved into a [`SpringBootServletInitializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/support/SpringBootServletInitializer.html).
-If your existing application has more than one [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) (for example, if it uses [`AbstractDispatcherServletInitializer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/support/AbstractDispatcherServletInitializer.html)) then you might be able to combine all your context sources into a single [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html).
-The main complication you might encounter is if combining does not work and you need to maintain the context hierarchy.
-See the [entry on building a hierarchy](/spring/spring-boot/how-to/application#howto.application.context-hierarchy) for examples.
-An existing parent context that contains web-specific features usually needs to be broken up so that all the [`ServletContextAware`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/context/ServletContextAware.html) components are in the child context.
+如果 Servlet 3.0+ 应用程序已经使用 Spring Servlet 3.0+ 初始化器支持类，它们可能会很容易转换。
+通常，来自现有 [`WebApplicationInitializer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/WebApplicationInitializer.html) 的所有代码都可以移动到 [`SpringBootServletInitializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/support/SpringBootServletInitializer.html) 中。
+如果您现有的应用程序有多个 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html)（例如，如果它使用 [`AbstractDispatcherServletInitializer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/support/AbstractDispatcherServletInitializer.html)），那么您可能能够将所有上下文源合并到单个 [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) 中。
+您可能遇到的主要复杂情况是合并不起作用并且您需要维护上下文层次结构。
+有关示例，请参阅[构建层次结构的条目](/spring/spring-boot/how-to/application#howto.application.context-hierarchy)。
+包含 Web 特定功能的现有父上下文通常需要分解，以便所有 [`ServletContextAware`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/context/ServletContextAware.html) 组件都在子上下文中。
 
-Applications that are not already Spring applications might be convertible to Spring Boot applications, and the previously mentioned guidance may help.
-However, you may yet encounter problems.
-In that case, we suggest [asking questions on Stack Overflow with a tag of `spring-boot`](https://stackoverflow.com/questions/tagged/spring-boot).
+非 Spring 应用程序可能可以转换为 Spring Boot 应用程序，前面提到的指南可能会有所帮助。
+但是，您可能仍会遇到问题。
+在这种情况下，我们建议[在 Stack Overflow 上使用 `spring-boot` 标签提问](https://stackoverflow.com/questions/tagged/spring-boot)。
 
-## Deploying a WAR to WebLogic {#howto.traditional-deployment.weblogic}
+## 将 WAR 部署到 WebLogic {#howto.traditional-deployment.weblogic}
 
-To deploy a Spring Boot application to WebLogic, you must ensure that your servlet initializer **directly** implements [`WebApplicationInitializer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/WebApplicationInitializer.html) (even if you extend from a base class that already implements it).
+要将 Spring Boot 应用程序部署到 WebLogic，您必须确保您的 servlet 初始化器**直接**实现 [`WebApplicationInitializer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/WebApplicationInitializer.html)（即使您是从已经实现它的基类扩展的）。
 
-A typical initializer for WebLogic should resemble the following example:
+WebLogic 的典型初始化器应类似于以下示例：
 
 ::: code-group
 ```java [Java]
@@ -261,8 +261,8 @@ class MyApplication : SpringBootServletInitializer(), WebApplicationInitializer
 ```
 :::
 
-If you use Logback, you also need to tell WebLogic to prefer the packaged version rather than the version that was pre-installed with the server.
-You can do so by adding a `WEB-INF/weblogic.xml` file with the following contents:
+如果您使用 Logback，您还需要告诉 WebLogic 优先使用打包的版本，而不是服务器预装的版本。
+您可以通过添加包含以下内容的 `WEB-INF/weblogic.xml` 文件来实现：
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>

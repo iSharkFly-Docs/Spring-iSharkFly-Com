@@ -1,25 +1,25 @@
 # 调用REST服务 {#io.rest-client}
 
-Spring Boot provides various convenient ways to call remote REST services.
-If you are developing a non-blocking reactive application and you’re using Spring WebFlux, then you can use [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html).
-If you prefer imperative APIs then you can use [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) or [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html).
+Spring Boot 提供了多种便捷方式来调用远程 REST 服务。
+如果你正在开发非阻塞响应式应用程序并使用 Spring WebFlux，那么可以使用 [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html)。
+如果你更喜欢命令式 API，那么可以使用 [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) 或 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html)。
 
 ## WebClient {#io.rest-client.webclient}
 
-If you have Spring WebFlux on your classpath we recommend that you use [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) to call remote REST services.
-The [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) interface provides a functional style API and is fully reactive.
-You can learn more about the [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) in the dedicated [section in the Spring Framework docs](https://docs.spring.io/spring-framework/reference/7.0/web/webflux-webclient.html).
+如果你的类路径上有 Spring WebFlux，我们建议你使用 [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) 来调用远程 REST 服务。
+[`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) 接口提供函数式风格的 API，并且是完全响应式的。
+你可以在 [Spring Framework 文档的专用部分](https://docs.spring.io/spring-framework/reference/7.0/web/webflux-webclient.html)中了解更多关于 [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) 的信息。
 
-::: tip TIP
-If you are not writing a reactive Spring WebFlux application you can use the [`RestClient`](/spring/spring-boot/reference/io/rest-client#io.rest-client.restclient) instead of a [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html).
-This provides a similar functional API, but is imperative rather than reactive.
+::: tip 提示
+如果你不是在编写响应式 Spring WebFlux 应用程序，你可以使用 [`RestClient`](/spring/spring-boot/reference/io/rest-client#io.rest-client.restclient) 代替 [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html)。
+它提供类似的函数式 API，但是是命令式的而不是响应式的。
 :::
 
-Spring Boot creates and pre-configures a prototype [`WebClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient$Builder.html) bean for you.
-It is strongly advised to inject it in your components and use it to create [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) instances.
-Spring Boot is configuring that builder to share HTTP resources and reflect codecs setup in the same fashion as the server ones (see [WebFlux HTTP codecs auto-configuration](/spring/spring-boot/reference/web/reactive#web.reactive.webflux.httpcodecs)), and more.
+Spring Boot 为你创建并预配置了一个原型 [`WebClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient$Builder.html) bean。
+强烈建议将其注入到你的组件中并使用它来创建 [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) 实例。
+Spring Boot 配置该 builder 以共享 HTTP 资源并以与服务器相同的方式反映 codec 设置（参见 [WebFlux HTTP codec 自动配置](/spring/spring-boot/reference/web/reactive#web.reactive.webflux.httpcodecs)）等。
 
-The following code shows a typical example:
+以下代码展示了一个典型示例：
 
 ::: code-group
 ```java [Java]
@@ -67,17 +67,17 @@ class MyService(webClientBuilder: WebClient.Builder) {
 ```
 :::
 
-### WebClient Runtime {#io.rest-client.webclient.runtime}
+### WebClient 运行时 {#io.rest-client.webclient.runtime}
 
-Spring Boot will auto-detect which [`ClientHttpConnector`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/reactive/ClientHttpConnector.html) to use to drive [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) depending on the libraries available on the application classpath.
-In order of preference, the following clients are supported:
+Spring Boot 将根据应用程序类路径上可用的库自动检测使用哪个 [`ClientHttpConnector`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/reactive/ClientHttpConnector.html) 来驱动 [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html)。
+按优先级顺序，支持以下客户端：
 
 1. Reactor Netty
 2. Jetty RS client
 3. Apache HttpClient
 4. JDK HttpClient
 
-If multiple clients are available on the classpath, the most preferred client will be used.
+如果类路径上有多个客户端可用，则使用最优先的客户端。
 
 The `spring-boot-starter-webflux` starter depends on `io.projectreactor.netty:reactor-netty` by default, which brings both server and client implementations.
 If you choose to use Jetty as a reactive server instead, you should add a dependency on the Jetty Reactive HTTP client library, `org.eclipse.jetty:jetty-reactive-httpclient`.

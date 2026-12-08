@@ -1,16 +1,16 @@
 # Dockerfiles {#packaging.container-images.dockerfiles}
 
-While it is possible to convert a Spring Boot uber jar into a Docker image with just a few lines in the `Dockerfile`, using the [layering feature](/spring/spring-boot/reference/packaging/container-images/efficient-images#packaging.container-images.efficient-images.layering) will result in an optimized image.
-When you create a jar containing the layers index file, the `spring-boot-jarmode-tools` jar will be added as a dependency to your jar.
-With this jar on the classpath, you can launch your application in a special mode which allows the bootstrap code to run something entirely different from your application, for example, something that extracts the layers.
+虽然可以仅通过在 `Dockerfile` 中添加几行代码将 Spring Boot uber jar 转换为 Docker 镜像，但使用[分层功能](/spring/spring-boot/reference/packaging/container-images/efficient-images#packaging.container-images.efficient-images.layering)将产生优化的镜像。
+当您创建包含层索引文件的 jar 时，`spring-boot-jarmode-tools` jar 将作为依赖项添加到您的 jar 中。
+将此 jar 放在类路径上后，您可以以特殊模式启动应用程序，该模式允许引导代码运行与应用程序完全不同的内容，例如提取层的操作。
 
-Here’s how you can launch your jar with a `tools` jar mode:
+以下是使用 `tools` jar 模式启动 jar 的方法：
 
 ```shell
 $ java -Djarmode=tools -jar my-app.jar
 ```
 
-This will provide the following output:
+这将提供以下输出：
 
 ```
 Usage:
@@ -22,8 +22,8 @@ Available commands:
   help         Help about any command
 ```
 
-The `extract` command can be used to easily split the application into layers to be added to the `Dockerfile`.
-Here is an example of a `Dockerfile` using `jarmode`.
+`extract` 命令可用于轻松地将应用程序拆分为要添加到 `Dockerfile` 的层。
+以下是使用 `jarmode` 的 `Dockerfile` 示例。
 
 ```dockerfile
 # Perform the extraction in a separate builder container
@@ -57,23 +57,23 @@ COPY --from=builder /builder/extracted/application/ ./
 ENTRYPOINT ["java", "-jar", "application.jar"]
 ```
 
-Assuming the above `Dockerfile` is in the current directory, your Docker image can be built with `docker build .`, or optionally specifying the path to your application jar, as shown in the following example:
+假设上述 `Dockerfile` 位于当前目录中，您可以使用 `docker build .` 构建 Docker 镜像，或者可选地指定应用程序 jar 的路径，如以下示例所示：
 
 ```shell
 $ docker build --build-arg JAR_FILE=path/to/myapp.jar .
 ```
 
-This is a multi-stage `Dockerfile`.
-The builder stage extracts the directories that are needed later.
-Each of the `COPY` commands relates to the layers extracted by the jarmode.
+这是一个多阶段 `Dockerfile`。
+构建器阶段提取稍后需要的目录。
+每个 `COPY` 命令都与 jarmode 提取的层相关。
 
-Of course, a `Dockerfile` can be written without using the `jarmode`.
-You can use some combination of `unzip` and `mv` to move things to the right layer but `jarmode` simplifies that.
-Additionally, the layout created by the `jarmode` is AOT cache (and CDS) friendly out of the box.
+当然，`Dockerfile` 可以在不使用 `jarmode` 的情况下编写。
+您可以使用 `unzip` 和 `mv` 的某种组合将内容移动到正确的层，但 `jarmode` 简化了这一过程。
+此外，`jarmode` 创建的布局开箱即用地对 AOT cache（和 CDS）友好。
 
 ## AOT cache {#packaging.container-images.dockerfiles.aot-cache}
 
-If you are using Java 25 or above, and want to additionally enable the [AOT cache](/spring/spring-boot/reference/packaging/aot-cache#packaging.aot-cache.aot-cache), you can use this `Dockerfile`:
+如果您使用 Java 25 或更高版本，并希望额外启用 [AOT cache](/spring/spring-boot/reference/packaging/aot-cache#packaging.aot-cache.aot-cache)，可以使用此 `Dockerfile`：
 
 ```dockerfile
 # Perform the extraction in a separate builder container
@@ -111,16 +111,16 @@ RUN java -XX:AOTCacheOutput=app.aot -Dspring.context.exit=onRefresh -jar applica
 ENTRYPOINT ["java", "-XX:AOTCache=app.aot", "-jar", "application.jar"]
 ```
 
-This is mostly the same as the above `Dockerfile`.
-As the last steps, it creates the AOT cache file by doing a training run and passes the AOT cache parameter to `java -jar`.
+这与上面的 `Dockerfile` 基本相同。
+作为最后的步骤，它通过执行训练运行来创建 AOT cache 文件，并将 AOT cache 参数传递给 `java -jar`。
 
 ## CDS {#packaging.container-images.dockerfiles.cds}
 
-::: info NOTE
-If you’re using Java 24 or later, please use AOT cache instead of CDS.
+::: info 注意
+如果您使用 Java 24 或更高版本，请使用 AOT cache 而不是 CDS。
 :::
 
-If you want to additionally enable [CDS](/spring/spring-boot/reference/packaging/aot-cache#packaging.aot-cache.cds), you can use this `Dockerfile`:
+如果您想额外启用 [CDS](/spring/spring-boot/reference/packaging/aot-cache#packaging.aot-cache.cds)，可以使用此 `Dockerfile`：
 
 ```dockerfile
 # Perform the extraction in a separate builder container
@@ -158,9 +158,9 @@ RUN java -XX:ArchiveClassesAtExit=application.jsa -Dspring.context.exit=onRefres
 ENTRYPOINT ["java", "-XX:SharedArchiveFile=application.jsa", "-jar", "application.jar"]
 ```
 
-This is mostly the same as the above `Dockerfile`.
-As the last steps, it creates the CDS archive by doing a training run and passes the CDS parameter to `java -jar`.
+这与上面的 `Dockerfile` 基本相同。
+作为最后的步骤，它通过执行训练运行来创建 CDS 存档，并将 CDS 参数传递给 `java -jar`。
 
-::: info NOTE
-If you are using Java 25 or above, we recommend using an AOT cache instead of CDS.
+::: info 注意
+如果您使用 Java 25 或更高版本，我们建议使用 AOT cache 而不是 CDS。
 :::

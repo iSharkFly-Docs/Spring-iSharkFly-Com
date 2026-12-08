@@ -1,18 +1,18 @@
 # 缓存 {#io.caching}
 
-The Spring Framework provides support for transparently adding caching to an application.
-At its core, the abstraction applies caching to methods, thus reducing the number of executions based on the information available in the cache.
-The caching logic is applied transparently, without any interference to the invoker.
-For more details, check the [relevant section](https://docs.spring.io/spring-framework/reference/7.0/integration/cache.html) of the Spring Framework reference documentation.
+Spring Framework 提供了透明地向应用程序添加缓存的支持。
+其核心是将缓存应用于方法，从而根据缓存中可用的信息减少执行次数。
+缓存逻辑透明地应用，不会对调用者产生任何干扰。
+有关更多详情，请查看 Spring Framework 参考文档的[相关部分](https://docs.spring.io/spring-framework/reference/7.0/integration/cache.html)。
 
-Spring Boot auto-configures the cache infrastructure as long as caching support is enabled by using the [`@EnableCaching`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/annotation/EnableCaching.html) annotation.
+只要使用 [`@EnableCaching`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/annotation/EnableCaching.html) 注解启用缓存支持，Spring Boot 就会自动配置缓存基础设施。
 
-::: tip TIP
-Avoid adding [`@EnableCaching`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/annotation/EnableCaching.html) to the main method’s application class.
-Doing so makes caching a mandatory feature, including [when running a test suite](/spring/spring-boot/reference/io/caching#io.caching.testing).
+::: tip 提示
+避免将 [`@EnableCaching`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/annotation/EnableCaching.html) 添加到 main 方法的应用程序类。
+这样做会使缓存成为强制功能，包括[运行测试套件时](/spring/spring-boot/reference/io/caching#io.caching.testing)。
 :::
 
-To add caching to an operation of your service add the relevant annotation to its method, as shown in the following example:
+要为服务的操作添加缓存，请向其方法添加相关注解，如以下示例所示：
 
 ::: code-group
 ```java [Java]
@@ -47,30 +47,30 @@ class MyMathService {
 ```
 :::
 
-This example demonstrates the use of caching on a potentially costly operation.
-Before invoking `computePiDecimal`, the abstraction looks for an entry in the `piDecimals` cache that matches the `precision` argument.
-If an entry is found, the content in the cache is immediately returned to the caller, and the method is not invoked.
-Otherwise, the method is invoked, and the cache is updated before returning the value.
+此示例演示了在可能代价高昂的操作上使用缓存。
+在调用 `computePiDecimal` 之前，抽象层会在 `piDecimals` 缓存中查找与 `precision` 参数匹配的条目。
+如果找到条目，缓存中的内容会立即返回给调用者，并且不会调用该方法。
+否则，调用该方法，并在返回值之前更新缓存。
 
-::: danger CAUTION
-You can also use the standard JSR-107 (JCache) annotations (such as [`@CacheResult`](https://javadoc.io/doc/javax.cache/cache-api/1.1.1/javax/cache/annotation/CacheResult.html)) transparently.
-However, we strongly advise you to not mix and match the Spring Cache and JCache annotations.
+::: danger 注意
+你也可以透明地使用标准 JSR-107（JCache）注解（如 [`@CacheResult`](https://javadoc.io/doc/javax.cache/cache-api/1.1.1/javax/cache/annotation/CacheResult.html)）。
+但是，我们强烈建议你不要混合使用 Spring Cache 和 JCache 注解。
 :::
 
-If you do not add any specific cache library, Spring Boot auto-configures a [simple provider](/spring/spring-boot/reference/io/caching#io.caching.provider.simple) that uses concurrent maps in memory.
-When a cache is required (such as `piDecimals` in the preceding example), this provider creates it for you.
-The simple provider is not really recommended for production usage, but it is great for getting started and making sure that you understand the features.
-When you have made up your mind about the cache provider to use, please make sure to read its documentation to figure out how to configure the caches that your application uses.
-Nearly all providers require you to explicitly configure every cache that you use in the application.
-Some offer a way to customize the default caches defined by the `spring.cache.cache-names` property.
+如果你没有添加任何特定的缓存库，Spring Boot 会自动配置一个使用内存中并发映射的[简单提供者](/spring/spring-boot/reference/io/caching#io.caching.provider.simple)。
+当需要缓存时（如前面示例中的 `piDecimals`），此提供者会为你创建它。
+简单提供者不太推荐用于生产环境，但它非常适合入门并确保你理解这些功能。
+当你决定使用哪个缓存提供者后，请务必阅读其文档以了解如何配置应用程序使用的缓存。
+几乎所有提供者都要求你显式配置应用程序中使用的每个缓存。
+有些提供了一种方法来自定义由 `spring.cache.cache-names` 属性定义的默认缓存。
 
-::: tip TIP
-It is also possible to transparently [update](https://docs.spring.io/spring-framework/reference/7.0/integration/cache/annotations.html#cache-annotations-put) or [evict](https://docs.spring.io/spring-framework/reference/7.0/integration/cache/annotations.html#cache-annotations-evict) data from the cache.
+::: tip 提示
+也可以透明地从缓存中[更新](https://docs.spring.io/spring-framework/reference/7.0/integration/cache/annotations.html#cache-annotations-put)或[驱逐](https://docs.spring.io/spring-framework/reference/7.0/integration/cache/annotations.html#cache-annotations-evict)数据。
 :::
 
 ## 支持的缓存提供商 {#io.caching.provider}
 
-The cache abstraction does not provide an actual store and relies on abstraction materialized by the [`Cache`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/Cache.html) and [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) interfaces.
+缓存抽象不提供实际存储，而是依赖于由 [`Cache`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/Cache.html) 和 [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) 接口具体化的抽象。
 
 如果你还没有定义一个[`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html)类型的bean，或一个名为`cacheResolver`的[`CacheResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/interceptor/CacheResolver.html)（查看[`CachingConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/annotation/CachingConfigurer.html)），Spring Boot将尝试以下提供商（按这个顺序\)：
 

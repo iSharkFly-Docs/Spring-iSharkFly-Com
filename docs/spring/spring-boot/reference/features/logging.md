@@ -1,26 +1,26 @@
 # 日志 {#features.logging}
 
-Spring Boot uses [Commons Logging](https://commons.apache.org/logging) for all internal logging but leaves the underlying log implementation open.
-Default configurations are provided for [Java Util Logging](https://docs.oracle.com/en/java/javase/17/docs/api/java.logging/java/util/logging/package-summary.html), [Log4j2](https://logging.apache.org/log4j/2.x/), and [Logback](https://logback.qos.ch/).
-In each case, loggers are pre-configured to use console output with optional file output also available.
+Spring Boot使用[Commons Logging](https://commons.apache.org/logging)进行所有内部日志记录，但底层日志实现保持开放。
+提供了[Java Util Logging](https://docs.oracle.com/en/java/javase/17/docs/api/java.logging/java/util/logging/package-summary.html)、[Log4j2](https://logging.apache.org/log4j/2.x/)和[Logback](https://logback.qos.ch/)的默认配置。
+在每种情况下，loggers都预配置为使用控制台输出，同时也可选择文件输出。
 
-By default, if you use the starters, Logback is used for logging.
-Appropriate Logback routing is also included to ensure that dependent libraries that use Java Util Logging, Commons Logging, Log4J, or SLF4J all work correctly.
+默认情况下，如果你使用starters，将使用Logback进行日志记录。
+还包括适当的Logback路由，以确保使用Java Util Logging、Commons Logging、Log4J或SLF4J的依赖库都能正常工作。
 
-::: tip TIP
-There are a lot of logging frameworks available for Java.
-Do not worry if the above list seems confusing.
-Generally, you do not need to change your logging dependencies and the Spring Boot defaults work just fine.
+::: tip 提示
+Java有很多可用的日志框架。
+如果上面的列表看起来令人困惑，不要担心。
+通常，你不需要更改日志依赖，Spring Boot的默认设置就能很好地工作。
 :::
 
-::: tip TIP
-When you deploy your application to a servlet container or application server, logging performed with the Java Util Logging API is not routed into your application’s logs.
-This prevents logging performed by the container or other applications that have been deployed to it from appearing in your application’s logs.
+::: tip 提示
+当你将应用部署到servlet容器或应用服务器时，使用Java Util Logging API执行的日志记录不会路由到应用的日志中。
+这可以防止容器或部署到其中的其他应用执行的日志记录出现在应用的日志中。
 :::
 
 ## 日志格式 {#features.logging.log-format}
 
-The default log output from Spring Boot resembles the following example:
+Spring Boot的默认日志输出类似于以下示例：
 
 ```
 # (generated when building the documentation)
@@ -28,52 +28,52 @@ The default log output from Spring Boot resembles the following example:
 
 输出的节点（items）如下：
 
-- Date and Time: Millisecond precision and easily sortable.
-- Log Level: `ERROR`, `WARN`, `INFO`, `DEBUG`, or `TRACE`.
-- Process ID.
-- A `---` separator to distinguish the start of actual log messages.
-- Application name: Enclosed in square brackets (logged by default only if `spring.application.name` is set)
-- Application group: Enclosed in square brackets (logged by default only if `spring.application.group` is set)
-- Thread name: Enclosed in square brackets (may be truncated for console output).
-- Correlation ID: If tracing is enabled (not shown in the sample above)
-- Logger name: This is usually the source class name (often abbreviated).
-- The log message.
+- 日期和时间：毫秒精度且易于排序。
+- 日志级别：`ERROR`、`WARN`、`INFO`、`DEBUG`或`TRACE`。
+- 进程ID。
+- `---`分隔符，用于区分实际日志消息的开始。
+- 应用名称：用方括号括起来（仅当设置了`spring.application.name`时才默认记录）
+- 应用组：用方括号括起来（仅当设置了`spring.application.group`时才默认记录）
+- 线程名称：用方括号括起来（控制台输出可能会被截断）。
+- 关联ID：如果启用了追踪（上面的示例中未显示）
+- Logger名称：这通常是源类名（通常是缩写）。
+- 日志消息。
 
 ::: info NOTE
 Logback没有`FATAL`级别，它会映射到`ERROR`。
 :::
 
-::: tip TIP
-If you have a `spring.application.name` property but don’t want it logged you can set `logging.include-application-name` to `false`.
+::: tip 提示
+如果你有`spring.application.name`属性但不想记录它，可以将`logging.include-application-name`设置为`false`。
 :::
 
-::: tip TIP
-If you have a `spring.application.group` property but don’t want it logged you can set `logging.include-application-group` to `false`.
+::: tip 提示
+如果你有`spring.application.group`属性但不想记录它，可以将`logging.include-application-group`设置为`false`。
 :::
 
-::: tip TIP
-For more details about correlation IDs, please [see this documentation](/spring/spring-boot/reference/actuator/tracing#actuator.micrometer-tracing.logging).
+::: tip 提示
+有关关联ID的更多详细信息，请[参阅此文档](/spring/spring-boot/reference/actuator/tracing#actuator.micrometer-tracing.logging)。
 :::
 
 ## 控制台输出 {#features.logging.console-output}
 
-The default log configuration echoes messages to the console as they are written.
-By default, `ERROR`-level, `WARN`-level, and `INFO`-level messages are logged.
-You can also enable a “debug” mode by starting your application with a `--debug` flag.
+默认日志配置在写入时将消息回显到控制台。
+默认情况下，会记录`ERROR`级别、`WARN`级别和`INFO`级别的消息。
+你也可以通过使用`--debug`标志启动应用来启用”debug”模式。
 
 ```shell
 $ java -jar myapp.jar --debug
 ```
 
-::: info NOTE
-You can also specify `debug=true` in your `application.properties`.
+::: info 注意
+你也可以在`application.properties`中指定`debug=true`。
 :::
 
 当debug模式启用时，一系列核心loggers（内嵌容器，Hibernate，Spring Boot等）记录的日志会变多，但不会输出所有的信息。
 
 相应地，你可以在启动应用时，通过`--trace`（或在`application.properties`设置`trace=true`）启用"trace"模式，该模式能够追踪核心loggers（内嵌容器，Hibernate生成的schema，Spring全部的portfolio）的所有日志信息。
 
-If you want to disable console-based logging, you can set the `logging.console.enabled` property to `false`.
+如果你想禁用基于控制台的日志记录，可以将`logging.console.enabled`属性设置为`false`。
 
 ### Color-coded输出 {#features.logging.console-output.color-coded}
 
@@ -85,25 +85,25 @@ If you want to disable console-based logging, you can set the `logging.console.e
 %clr(%5p)
 ```
 
-The following table describes the mapping of log levels to colors:
+下表描述了日志级别到颜色的映射：
 
-| Level | Color |
+| 级别 | 颜色 |
 | --- | --- |
-| `FATAL` | Red |
-| `ERROR` | Red |
-| `WARN` | Yellow |
-| `INFO` | Green |
-| `DEBUG` | Green |
-| `TRACE` | Green |
+| `FATAL` | 红色 |
+| `ERROR` | 红色 |
+| `WARN` | 黄色 |
+| `INFO` | 绿色 |
+| `DEBUG` | 绿色 |
+| `TRACE` | 绿色 |
 
-Alternatively, you can specify the color and styles that should be used by providing them as options to the conversion.
-For example, to make the text yellow and bold, use the following setting:
+或者，你可以通过将颜色和样式作为选项提供给转换来指定应该使用的颜色和样式。
+例如，要使文本变成黄色和粗体，使用以下设置：
 
 ```
 %clr(%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX}){yellow,bold}
 ```
 
-The following text colors are supported:
+支持以下文本颜色：
 
 - `black`
 - `blue`
@@ -122,7 +122,7 @@ The following text colors are supported:
 - `white`
 - `yellow`
 
-The following background colors are supported:
+支持以下背景颜色：
 
 - `bg_black`
 - `bg_blue`
@@ -152,62 +152,62 @@ The following background colors are supported:
 
 ## 文件输出 {#features.logging.file-output}
 
-By default, Spring Boot logs only to the console and does not write log files.
-If you want to write log files in addition to the console output, you need to set a `logging.file.name` or `logging.file.path` property (for example, in your `application.properties`).
-If both properties are set, `logging.file.path` is ignored and only `logging.file.name` is used.
+默认情况下，Spring Boot只记录到控制台，不写入日志文件。
+如果你想在控制台输出之外还写入日志文件，需要设置`logging.file.name`或`logging.file.path`属性（例如，在`application.properties`中）。
+如果同时设置了两个属性，`logging.file.path`会被忽略，只使用`logging.file.name`。
 
 下表展示如何组合使用`logging.*`：
 
-**Logging properties**
+**日志属性**
 
-| `logging.file.name` | `logging.file.path` | Description |
+| `logging.file.name` | `logging.file.path` | 描述 |
 | --- | --- | --- |
-| *(none)* | *(none)* | Console only logging. |
-| Specific file (for example, `my.log`) | *(none)* | Writes to the location specified by `logging.file.name`.   The location can be absolute or relative to the current directory. |
-| *(none)* | Specific directory (for example, `/var/log`) | Writes `spring.log` to the directory specified by `logging.file.path`.   The directory can be absolute or relative to the current directory. |
-| Specific file | Specific directory | Writes to the location specified by `logging.file.name` and ignores `logging.file.path`.   The location can be absolute or relative to the current directory. |
+| *(无)* | *(无)* | 仅控制台日志记录。 |
+| 特定文件（例如，`my.log`） | *(无)* | 写入到`logging.file.name`指定的位置。位置可以是绝对路径或相对于当前目录的相对路径。 |
+| *(无)* | 特定目录（例如，`/var/log`） | 将`spring.log`写入到`logging.file.path`指定的目录。目录可以是绝对路径或相对于当前目录的相对路径。 |
+| 特定文件 | 特定目录 | 写入到`logging.file.name`指定的位置并忽略`logging.file.path`。位置可以是绝对路径或相对于当前目录的相对路径。 |
 
-Log files rotate when they reach 10 MB and, as with console output, `ERROR`-level, `WARN`-level, and `INFO`-level messages are logged by default.
-Note that Log4J2 requires `logging.file.path` to be set with such configuration.
+日志文件达到10 MB时会轮换，与控制台输出一样，默认记录`ERROR`级别、`WARN`级别和`INFO`级别的消息。
+请注意，Log4J2需要在此配置中设置`logging.file.path`。
 
-::: tip TIP
-Logging properties are independent of the actual logging infrastructure.
-As a result, specific configuration keys (such as `logback.configurationFile` for Logback) are not managed by spring Boot.
+::: tip 提示
+日志属性独立于实际的日志基础设施。
+因此，特定的配置键（如Logback的`logback.configurationFile`）不由Spring Boot管理。
 :::
 
-## File Rotation {#features.logging.file-rotation}
+## 文件轮换 {#features.logging.file-rotation}
 
-If you are using Logback or Log4j2, it is possible to fine-tune log rotation settings using your `application.properties` or `application.yaml` file.
-For all other logging system, you will need to configure rotation settings directly yourself.
+如果你使用Logback或Log4j2，可以使用`application.properties`或`application.yaml`文件微调日志轮换设置。
+对于所有其他日志系统，你需要自己直接配置轮换设置。
 
-The following rotation policy properties are supported for Logback:
+Logback支持以下轮换策略属性：
 
-| Name | Description |
+| 名称 | 描述 |
 | --- | --- |
-| `logging.logback.rollingpolicy.file-name-pattern` | The filename pattern used to create log archives. |
-| `logging.logback.rollingpolicy.clean-history-on-start` | If log archive cleanup should occur when the application starts. |
-| `logging.logback.rollingpolicy.max-file-size` | The maximum size of log file before it is archived. |
-| `logging.logback.rollingpolicy.total-size-cap` | The maximum amount of size log archives can take before being deleted. |
-| `logging.logback.rollingpolicy.max-history` | The maximum number of archive log files to keep (defaults to 7). |
+| `logging.logback.rollingpolicy.file-name-pattern` | 用于创建日志归档的文件名模式。 |
+| `logging.logback.rollingpolicy.clean-history-on-start` | 是否在应用启动时清理日志归档。 |
+| `logging.logback.rollingpolicy.max-file-size` | 日志文件归档前的最大大小。 |
+| `logging.logback.rollingpolicy.total-size-cap` | 日志归档在删除前可以占用的最大大小。 |
+| `logging.logback.rollingpolicy.max-history` | 要保留的归档日志文件的最大数量（默认为7）。 |
 
-If you are using Log4j2, the following rotation policy properties are available:
+如果你使用Log4j2，以下轮换策略属性可用：
 
-| Name | Description |
+| 名称 | 描述 |
 | --- | --- |
-| `logging.log4j2.rollingpolicy.file-name-pattern` | The filename pattern used to create log archives. |
-| `logging.log4j2.rollingpolicy.max-file-size` | The maximum size of log file before it is archived (defaults to 10MB). |
-| `logging.log4j2.rollingpolicy.max-history` | The maximum number of archive log files to keep (defaults to 7). |
-| `logging.log4j2.rollingpolicy.strategy` | Rolling policy strategy (defaults to 'size'). |
-| `logging.log4j2.rollingpolicy.cron` | Cron expression used when the strategy is 'cron' (default to every day at midnight). |
-| `logging.log4j2.rollingpolicy.time-interval` | Time based triggering interval when the strategy is 'time' or 'size-and-time' (default to 1). |
-| `logging.log4j2.rollingpolicy.time-modulate` | Whether to align the next rollover time to occur at the top of the interval when the strategy is time based (defaults to `false`). |
+| `logging.log4j2.rollingpolicy.file-name-pattern` | 用于创建日志归档的文件名模式。 |
+| `logging.log4j2.rollingpolicy.max-file-size` | 日志文件归档前的最大大小（默认为10MB）。 |
+| `logging.log4j2.rollingpolicy.max-history` | 要保留的归档日志文件的最大数量（默认为7）。 |
+| `logging.log4j2.rollingpolicy.strategy` | 轮换策略（默认为'size'）。 |
+| `logging.log4j2.rollingpolicy.cron` | 当策略为'cron'时使用的Cron表达式（默认为每天午夜）。 |
+| `logging.log4j2.rollingpolicy.time-interval` | 当策略为'time'或'size-and-time'时基于时间的触发间隔（默认为1）。 |
+| `logging.log4j2.rollingpolicy.time-modulate` | 当策略基于时间时，是否将下一次轮换时间对齐到间隔的顶部（默认为`false`）。 |
 
 ## 日志级别 {#features.logging.log-levels}
 
-All the supported logging systems can have the logger levels set in the Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) (for example, in `application.properties`) by using `0` where `level` is one of TRACE, DEBUG, INFO, WARN, ERROR, FATAL, or OFF.
-The `root` logger can be configured by using `logging.level.root`.
+所有支持的日志系统都可以在Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html)中（例如，在`application.properties`中）使用`logging.level.<logger-name>=<level>`来设置logger级别，其中`level`是TRACE、DEBUG、INFO、WARN、ERROR、FATAL或OFF之一。
+可以使用`logging.level.root`配置`root` logger。
 
-The following example shows potential logging settings in `application.properties`:
+以下示例展示了`application.properties`中潜在的日志设置：
 
 ::: code-group
 ```properties [Properties]
@@ -225,22 +225,22 @@ logging:
 ```
 :::
 
-It is also possible to set logging levels using environment variables.
-For example, `LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB=DEBUG` will set `org.springframework.web` to `DEBUG`.
+也可以使用环境变量设置日志级别。
+例如，`LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB=DEBUG`会将`org.springframework.web`设置为`DEBUG`。
 
-::: info NOTE
-The above approach will only work for package level logging.
-Since relaxed binding [always converts environment variables to lowercase](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties.relaxed-binding.maps-from-environment-variables), it is not possible to configure logging for an individual class in this way.
-If you need to configure logging for a class, you can use [the `SPRING_APPLICATION_JSON`](/spring/spring-boot/reference/features/external-config#features.external-config.application-json) variable.
+::: info 注意
+上述方法仅适用于包级别的日志记录。
+由于宽松绑定[始终将环境变量转换为小写](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties.relaxed-binding.maps-from-environment-variables)，因此无法以这种方式为单个类配置日志记录。
+如果你需要为类配置日志记录，可以使用[`SPRING_APPLICATION_JSON`](/spring/spring-boot/reference/features/external-config#features.external-config.application-json)变量。
 :::
 
-## Log Groups {#features.logging.log-groups}
+## 日志组 {#features.logging.log-groups}
 
-It is often useful to be able to group related loggers together so that they can all be configured at the same time.
-For example, you might commonly change the logging levels for *all* Tomcat related loggers, but you can not easily remember top level packages.
+能够将相关的loggers组合在一起以便同时配置它们通常很有用。
+例如，你可能经常更改*所有*Tomcat相关loggers的日志级别，但你可能不容易记住顶级包。
 
-To help with this, Spring Boot allows you to define logging groups in your Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html).
-For example, here is how you could define a “tomcat” group by adding it to your `application.properties`:
+为了帮助解决这个问题，Spring Boot允许你在Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html)中定义日志组。
+例如，以下是如何通过将其添加到`application.properties`来定义”tomcat”组：
 
 ::: code-group
 ```properties [Properties]
@@ -254,7 +254,7 @@ logging:
 ```
 :::
 
-Once defined, you can change the level for all the loggers in the group with a single line:
+定义后，你可以用一行代码更改组中所有loggers的级别：
 
 ::: code-group
 ```properties [Properties]
@@ -268,23 +268,23 @@ logging:
 ```
 :::
 
-Spring Boot includes the following pre-defined logging groups that can be used out-of-the-box:
+Spring Boot包含以下可以开箱即用的预定义日志组：
 
-| Name | Loggers |
+| 名称 | Loggers |
 | --- | --- |
-| web | `org.springframework.core.codec`, `org.springframework.http`, `org.springframework.web`, `org.springframework.boot.actuate.endpoint.web`, `org.springframework.boot.web.servlet.ServletContextInitializerBeans` |
-| sql | `org.springframework.jdbc.core`, `org.hibernate.SQL`, [`LoggerListener`](https://www.jooq.org/javadoc/3.21.9/org/jooq/tools/LoggerListener.html) |
+| web | `org.springframework.core.codec`、`org.springframework.http`、`org.springframework.web`、`org.springframework.boot.actuate.endpoint.web`、`org.springframework.boot.web.servlet.ServletContextInitializerBeans` |
+| sql | `org.springframework.jdbc.core`、`org.hibernate.SQL`、[`LoggerListener`](https://www.jooq.org/javadoc/3.21.9/org/jooq/tools/LoggerListener.html) |
 
-## Using a Log Shutdown Hook {#features.logging.shutdown-hook}
+## 使用日志关闭钩子 {#features.logging.shutdown-hook}
 
-In order to release logging resources when your application terminates, a shutdown hook that will trigger log system cleanup when the JVM exits is provided.
-This shutdown hook is registered automatically unless your application is deployed as a war file.
-If your application has complex context hierarchies the shutdown hook may not meet your needs.
-If it does not, disable the shutdown hook and investigate the options provided directly by the underlying logging system.
-For example, Logback offers [context selectors](https://logback.qos.ch/manual/loggingSeparation.html) which allow each Logger to be created in its own context.
-You can use the `logging.register-shutdown-hook` property to disable the shutdown hook.
-Setting it to `false` will disable the registration.
-You can set the property in your `application.properties` or `application.yaml` file:
+为了在应用终止时释放日志资源，提供了一个shutdown钩子，它将在JVM退出时触发日志系统清理。
+除非你的应用部署为war文件，否则此shutdown钩子会自动注册。
+如果你的应用具有复杂的上下文层次结构，shutdown钩子可能无法满足你的需求。
+如果不能满足，请禁用shutdown钩子并调查底层日志系统直接提供的选项。
+例如，Logback提供了[上下文选择器](https://logback.qos.ch/manual/loggingSeparation.html)，允许在其自己的上下文中创建每个Logger。
+你可以使用`logging.register-shutdown-hook`属性来禁用shutdown钩子。
+将其设置为`false`将禁用注册。
+你可以在`application.properties`或`application.yaml`文件中设置该属性：
 
 ::: code-group
 ```properties [Properties]
@@ -303,9 +303,9 @@ logging:
 
 使用`org.springframework.boot.logging.LoggingSystem`系统属性可以强制Spring Boot使用指定的日志系统，该属性值需要是[`LoggingSystem`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/LoggingSystem.html)实现类的全限定名，如果值为`none`，则彻底禁用Spring Boot的日志配置。
 
-::: info NOTE
-Since logging is initialized **before** the [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) is created, it is not possible to control logging from [`@PropertySources`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/PropertySources.html) in Spring [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) files.
-The only way to change the logging system or disable it entirely is through System properties.
+::: info 注意
+由于日志在[`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html)创建**之前**初始化，因此无法从Spring [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html)文件中的[`@PropertySources`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/PropertySources.html)控制日志。
+更改日志系统或完全禁用它的唯一方法是通过系统属性。
 :::
 
 以下文件会根据你选择的日志系统进行加载：
@@ -324,36 +324,36 @@ The only way to change the logging system or disable it entirely is through Syst
 Java Util Logging从可执行jar运行时会导致一些已知的类加载问题，我们建议尽可能不使用它。
 :::
 
-To help with the customization, some other properties are transferred from the Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) to System properties.
-This allows the properties to be consumed by logging system configuration. For example, setting `logging.file.name` in `application.properties` or `LOGGING_FILE_NAME` as an environment variable will result in the `LOG_FILE` System property being set.
-The properties that are transferred are described in the following table:
+为了帮助自定义，一些其他属性会从Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html)传输到系统属性。
+这允许日志系统配置使用这些属性。例如，在`application.properties`中设置`logging.file.name`或将`LOGGING_FILE_NAME`作为环境变量将导致设置`LOG_FILE`系统属性。
+下表描述了传输的属性：
 
-| Spring Environment | System Property | Comments |
+| Spring Environment | 系统属性 | 注释 |
 | --- | --- | --- |
-| `logging.exception-conversion-word` | `LOG_EXCEPTION_CONVERSION_WORD` | The conversion word used when logging exceptions. |
-| `logging.file.name` | `LOG_FILE` | If defined, it is used in the default log configuration. |
-| `logging.file.path` | `LOG_PATH` | If defined, it is used in the default log configuration. |
-| `logging.pattern.console` | `CONSOLE_LOG_PATTERN` | The log pattern to use on the console (stdout). |
-| `logging.pattern.dateformat` | `LOG_DATEFORMAT_PATTERN` | Appender pattern for log date format. |
-| `logging.charset.console` | `CONSOLE_LOG_CHARSET` | The charset to use for console logging. |
-| `logging.threshold.console` | `CONSOLE_LOG_THRESHOLD` | The log level threshold to use for console logging. |
-| `logging.pattern.file` | `FILE_LOG_PATTERN` | The log pattern to use in a file (if `LOG_FILE` is enabled). |
-| `logging.charset.file` | `FILE_LOG_CHARSET` | The charset to use for file logging (if `LOG_FILE` is enabled). |
-| `logging.threshold.file` | `FILE_LOG_THRESHOLD` | The log level threshold to use for file logging. |
-| `logging.pattern.level` | `LOG_LEVEL_PATTERN` | The format to use when rendering the log level (default `%5p`). |
-| `logging.structured.format.console` | `CONSOLE_LOG_STRUCTURED_FORMAT` | The structured logging format to use for console logging. |
-| `logging.structured.format.file` | `FILE_LOG_STRUCTURED_FORMAT` | The structured logging format to use for file logging. |
-| `PID` | `PID` | The current process ID (discovered if possible and when not already defined as an OS environment variable). |
+| `logging.exception-conversion-word` | `LOG_EXCEPTION_CONVERSION_WORD` | 记录异常时使用的转换词。 |
+| `logging.file.name` | `LOG_FILE` | 如果定义，将在默认日志配置中使用。 |
+| `logging.file.path` | `LOG_PATH` | 如果定义，将在默认日志配置中使用。 |
+| `logging.pattern.console` | `CONSOLE_LOG_PATTERN` | 在控制台（stdout）上使用的日志模式。 |
+| `logging.pattern.dateformat` | `LOG_DATEFORMAT_PATTERN` | 日志日期格式的Appender模式。 |
+| `logging.charset.console` | `CONSOLE_LOG_CHARSET` | 控制台日志使用的字符集。 |
+| `logging.threshold.console` | `CONSOLE_LOG_THRESHOLD` | 控制台日志使用的日志级别阈值。 |
+| `logging.pattern.file` | `FILE_LOG_PATTERN` | 文件中使用的日志模式（如果启用了`LOG_FILE`）。 |
+| `logging.charset.file` | `FILE_LOG_CHARSET` | 文件日志使用的字符集（如果启用了`LOG_FILE`）。 |
+| `logging.threshold.file` | `FILE_LOG_THRESHOLD` | 文件日志使用的日志级别阈值。 |
+| `logging.pattern.level` | `LOG_LEVEL_PATTERN` | 渲染日志级别时使用的格式（默认`%5p`）。 |
+| `logging.structured.format.console` | `CONSOLE_LOG_STRUCTURED_FORMAT` | 控制台日志使用的结构化日志格式。 |
+| `logging.structured.format.file` | `FILE_LOG_STRUCTURED_FORMAT` | 文件日志使用的结构化日志格式。 |
+| `PID` | `PID` | 当前进程ID（如果可能发现且尚未定义为OS环境变量）。 |
 
-If you use Logback, the following properties are also transferred:
+如果你使用Logback，以下属性也会被传输：
 
-| Spring Environment | System Property | Comments |
+| Spring Environment | 系统属性 | 注释 |
 | --- | --- | --- |
-| `logging.logback.rollingpolicy.file-name-pattern` | `LOGBACK_ROLLINGPOLICY_FILE_NAME_PATTERN` | Pattern for rolled-over log file names (default `$\{LOG_FILE}.%d\{yyyy-MM-dd}.%i.gz`). |
-| `logging.logback.rollingpolicy.clean-history-on-start` | `LOGBACK_ROLLINGPOLICY_CLEAN_HISTORY_ON_START` | Whether to clean the archive log files on startup. |
-| `logging.logback.rollingpolicy.max-file-size` | `LOGBACK_ROLLINGPOLICY_MAX_FILE_SIZE` | Maximum log file size. |
-| `logging.logback.rollingpolicy.total-size-cap` | `LOGBACK_ROLLINGPOLICY_TOTAL_SIZE_CAP` | Total size of log backups to be kept. |
-| `logging.logback.rollingpolicy.max-history` | `LOGBACK_ROLLINGPOLICY_MAX_HISTORY` | Maximum number of archive log files to keep. |
+| `logging.logback.rollingpolicy.file-name-pattern` | `LOGBACK_ROLLINGPOLICY_FILE_NAME_PATTERN` | 轮换日志文件名的模式（默认`$\{LOG_FILE}.%d\{yyyy-MM-dd}.%i.gz`）。 |
+| `logging.logback.rollingpolicy.clean-history-on-start` | `LOGBACK_ROLLINGPOLICY_CLEAN_HISTORY_ON_START` | 是否在启动时清理归档日志文件。 |
+| `logging.logback.rollingpolicy.max-file-size` | `LOGBACK_ROLLINGPOLICY_MAX_FILE_SIZE` | 最大日志文件大小。 |
+| `logging.logback.rollingpolicy.total-size-cap` | `LOGBACK_ROLLINGPOLICY_TOTAL_SIZE_CAP` | 要保留的日志备份总大小。 |
+| `logging.logback.rollingpolicy.max-history` | `LOGBACK_ROLLINGPOLICY_MAX_HISTORY` | 要保留的归档日志文件的最大数量。 |
 
 所有支持的日志系统在解析配置文件时都能获取系统属性的值，具体可以参考`spring-boot.jar`中的默认配置。
 
@@ -365,9 +365,9 @@ If you use Logback, the following properties are also transferred:
 如果想在日志属性中使用占位符，你需要使用[Spring Boot的语法](/spring/spring-boot/reference/features/external-config#features.external-config.files.property-placeholders)，而不是底层框架的语法。尤其是使用Logback时，你需要使用`:`作为属性名和默认值的分隔符，而不是`:-`。
 :::
 
-::: tip TIP
-You can add MDC and other ad-hoc content to log lines by overriding only the `LOG_LEVEL_PATTERN` (or `logging.pattern.level` with Logback).
-For example, if you use `logging.pattern.level=user:%X\{user} %5p`, then the default log format contains an MDC entry for "user", if it exists, as shown in the following example.
+::: tip 提示
+你可以通过仅覆盖`LOG_LEVEL_PATTERN`（或使用Logback时的`logging.pattern.level`）来向日志行添加MDC和其他临时内容。
+例如，如果你使用`logging.pattern.level=user:%X\{user} %5p`，那么默认日志格式会包含"user"的MDC条目（如果存在），如下例所示。
 
 ```
 2019-08-30 12:30:04.031 user:someone INFO 22174 --- [  nio-8080-exec-0] demo.Controller
@@ -375,19 +375,19 @@ Handling authenticated request
 ```
 :::
 
-## Structured Logging {#features.logging.structured}
+## 结构化日志 {#features.logging.structured}
 
-Structured logging is a technique where the log output is written in a well-defined, often machine-readable format.
-Spring Boot supports structured logging and has support for the following JSON formats out of the box:
+结构化日志是一种技术，日志输出以定义良好、通常是机器可读的格式写入。
+Spring Boot支持结构化日志，并开箱即用地支持以下JSON格式：
 
 - [Elastic Common Schema (ECS)](/spring/spring-boot/reference/features/logging#features.logging.structured.ecs)
 - [Graylog Extended Log Format (GELF)](/spring/spring-boot/reference/features/logging#features.logging.structured.gelf)
 - [Logstash](/spring/spring-boot/reference/features/logging#features.logging.structured.logstash)
 
-To enable structured logging, set the property `logging.structured.format.console` (for console output) or `logging.structured.format.file` (for file output) to the id of the format you want to use.
+要启用结构化日志，请将属性`logging.structured.format.console`（用于控制台输出）或`logging.structured.format.file`（用于文件输出）设置为你要使用的格式的id。
 
-If you are using [Custom Log Configuration](/spring/spring-boot/reference/features/logging#features.logging.custom-log-configuration), update your configuration to respect `CONSOLE_LOG_STRUCTURED_FORMAT` and `FILE_LOG_STRUCTURED_FORMAT` system properties.
-Take `CONSOLE_LOG_STRUCTURED_FORMAT` for example:
+如果你使用[自定义日志配置](/spring/spring-boot/reference/features/logging#features.logging.custom-log-configuration)，请更新你的配置以尊重`CONSOLE_LOG_STRUCTURED_FORMAT`和`FILE_LOG_STRUCTURED_FORMAT`系统属性。
+以`CONSOLE_LOG_STRUCTURED_FORMAT`为例：
 
 **Logback**
 
@@ -399,10 +399,10 @@ Take `CONSOLE_LOG_STRUCTURED_FORMAT` for example:
 </encoder>
 ```
 
-You can also refer to the default configurations included in Spring Boot:
+你也可以参考Spring Boot中包含的默认配置：
 
-- [Logback Structured Console Appender](https://github.com/spring-projects/spring-boot/tree/v4.1.3/core/spring-boot/src/main/resources/org/springframework/boot/logging/logback/structured-console-appender.xml)
-- [Logback Structured File Appender](https://github.com/spring-projects/spring-boot/tree/v4.1.3/core/spring-boot/src/main/resources/org/springframework/boot/logging/logback/structured-file-appender.xml)
+- [Logback结构化控制台Appender](https://github.com/spring-projects/spring-boot/tree/v4.1.3/core/spring-boot/src/main/resources/org/springframework/boot/logging/logback/structured-console-appender.xml)
+- [Logback结构化文件Appender](https://github.com/spring-projects/spring-boot/tree/v4.1.3/core/spring-boot/src/main/resources/org/springframework/boot/logging/logback/structured-file-appender.xml)
 
 **Log4j2**
 
@@ -411,16 +411,16 @@ You can also refer to the default configurations included in Spring Boot:
 <StructuredLogLayout format="${sys:CONSOLE_LOG_STRUCTURED_FORMAT}" charset="${sys:CONSOLE_LOG_CHARSET}"/>
 ```
 
-You can also refer to the default configurations included in Spring Boot:
+你也可以参考Spring Boot中包含的默认配置：
 
-- [Log4j2 Console Appender](https://github.com/spring-projects/spring-boot/tree/v4.1.3/core/spring-boot/src/main/resources/org/springframework/boot/logging/log4j2/log4j2.xml)
-- [Log4j2 Console and File Appender](https://github.com/spring-projects/spring-boot/tree/v4.1.3/core/spring-boot/src/main/resources/org/springframework/boot/logging/log4j2/log4j2-file.xml)
+- [Log4j2控制台Appender](https://github.com/spring-projects/spring-boot/tree/v4.1.3/core/spring-boot/src/main/resources/org/springframework/boot/logging/log4j2/log4j2.xml)
+- [Log4j2控制台和文件Appender](https://github.com/spring-projects/spring-boot/tree/v4.1.3/core/spring-boot/src/main/resources/org/springframework/boot/logging/log4j2/log4j2-file.xml)
 
 ### Elastic Common Schema {#features.logging.structured.ecs}
 
-[Elastic Common Schema](https://www.elastic.co/guide/en/ecs/8.11/ecs-reference.html) is a JSON based logging format.
+[Elastic Common Schema](https://www.elastic.co/guide/en/ecs/8.11/ecs-reference.html)是一种基于JSON的日志格式。
 
-To enable the Elastic Common Schema log format, set the appropriate `format` property to `ecs`:
+要启用Elastic Common Schema日志格式，请将适当的`format`属性设置为`ecs`：
 
 ::: code-group
 ```properties [Properties]
@@ -437,16 +437,16 @@ logging:
 ```
 :::
 
-A log line looks like this:
+日志行看起来像这样：
 
 ```json
 {"@timestamp":"2024-01-01T10:15:00.067462556Z","log":{"level":"INFO","logger":"org.example.Application"},"process":{"pid":39599,"thread":{"name":"main"}},"service":{"name":"simple"},"message":"No active profile set, falling back to 1 default profile: \"default\"","ecs":{"version":"8.11"}}
 ```
 
-This format also adds every key value pair contained in the MDC to the JSON object.
-You can also use the [SLF4J fluent logging API](https://www.slf4j.org/manual.html#fluent) to add key value pairs to the logged JSON object with the [addKeyValue](<https://www.slf4j.org/apidocs/org/slf4j/spi/LoggingEventBuilder.html#addKeyValue(java.lang.String,java.lang.Object)>) method.
+此格式还会将MDC中包含的每个键值对添加到JSON对象中。
+你也可以使用[SLF4J fluent logging API](https://www.slf4j.org/manual.html#fluent)通过[addKeyValue](<https://www.slf4j.org/apidocs/org/slf4j/spi/LoggingEventBuilder.html#addKeyValue(java.lang.String,java.lang.Object)>)方法向记录的JSON对象添加键值对。
 
-The `service` values can be customized using `logging.structured.ecs.service` properties:
+`service`值可以使用`logging.structured.ecs.service`属性自定义：
 
 ::: code-group
 ```properties [Properties]
@@ -468,19 +468,19 @@ logging:
 ```
 :::
 
-::: info NOTE
-`logging.structured.ecs.service.name` will default to `spring.application.name` if not specified.
+::: info 注意
+如果未指定，`logging.structured.ecs.service.name`将默认为`spring.application.name`。
 :::
 
-::: info NOTE
-`logging.structured.ecs.service.version` will default to `spring.application.version` if not specified.
+::: info 注意
+如果未指定，`logging.structured.ecs.service.version`将默认为`spring.application.version`。
 :::
 
-### Graylog Extended Log Format (GELF) {#features.logging.structured.gelf}
+### Graylog扩展日志格式 (GELF) {#features.logging.structured.gelf}
 
-[Graylog Extended Log Format](https://go2docs.graylog.org/current/getting_in_log_data/gelf.html) is a JSON based logging format for the Graylog log analytics platform.
+[Graylog Extended Log Format](https://go2docs.graylog.org/current/getting_in_log_data/gelf.html)是Graylog日志分析平台的基于JSON的日志格式。
 
-To enable the Graylog Extended Log Format, set the appropriate `format` property to `gelf`:
+要启用Graylog扩展日志格式，请将适当的`format`属性设置为`gelf`：
 
 ::: code-group
 ```properties [Properties]
@@ -497,16 +497,16 @@ logging:
 ```
 :::
 
-A log line looks like this:
+日志行看起来像这样：
 
 ```json
 {"version":"1.1","short_message":"No active profile set, falling back to 1 default profile: \"default\"","timestamp":1725958035.857,"level":6,"_level_name":"INFO","_process_pid":47649,"_process_thread_name":"main","_log_logger":"org.example.Application"}
 ```
 
-This format also adds every key value pair contained in the MDC to the JSON object.
-You can also use the [SLF4J fluent logging API](https://www.slf4j.org/manual.html#fluent) to add key value pairs to the logged JSON object with the [addKeyValue](<https://www.slf4j.org/apidocs/org/slf4j/spi/LoggingEventBuilder.html#addKeyValue(java.lang.String,java.lang.Object)>) method.
+此格式还会将MDC中包含的每个键值对添加到JSON对象中。
+你也可以使用[SLF4J fluent logging API](https://www.slf4j.org/manual.html#fluent)通过[addKeyValue](<https://www.slf4j.org/apidocs/org/slf4j/spi/LoggingEventBuilder.html#addKeyValue(java.lang.String,java.lang.Object)>)方法向记录的JSON对象添加键值对。
 
-Several fields can be customized using `logging.structured.gelf` properties:
+可以使用`logging.structured.gelf`属性自定义多个字段：
 
 ::: code-group
 ```properties [Properties]
@@ -524,19 +524,19 @@ logging:
 ```
 :::
 
-::: info NOTE
-`logging.structured.gelf.host` will default to `spring.application.name` if not specified.
+::: info 注意
+如果未指定，`logging.structured.gelf.host`将默认为`spring.application.name`。
 :::
 
-::: info NOTE
-`logging.structured.gelf.service.version` will default to `spring.application.version` if not specified.
+::: info 注意
+如果未指定，`logging.structured.gelf.service.version`将默认为`spring.application.version`。
 :::
 
-### Logstash JSON format {#features.logging.structured.logstash}
+### Logstash JSON格式 {#features.logging.structured.logstash}
 
-The [Logstash JSON format](https://github.com/logfellow/logstash-logback-encoder?tab=readme-ov-file#standard-fields) is a JSON based logging format.
+[Logstash JSON format](https://github.com/logfellow/logstash-logback-encoder?tab=readme-ov-file#standard-fields)是一种基于JSON的日志格式。
 
-To enable the Logstash JSON log format, set the appropriate `format` property to `logstash`:
+要启用Logstash JSON日志格式，请将适当的`format`属性设置为`logstash`：
 
 ::: code-group
 ```properties [Properties]
@@ -553,33 +553,33 @@ logging:
 ```
 :::
 
-A log line looks like this:
+日志行看起来像这样：
 
 ```json
 {"@timestamp":"2024-01-01T10:15:00.111037681+02:00","@version":"1","message":"No active profile set, falling back to 1 default profile: \"default\"","logger_name":"org.example.Application","thread_name":"main","level":"INFO","level_value":20000}
 ```
 
-This format also adds every key value pair contained in the MDC to the JSON object.
-You can also use the [SLF4J fluent logging API](https://www.slf4j.org/manual.html#fluent) to add key value pairs to the logged JSON object with the [addKeyValue](<https://www.slf4j.org/apidocs/org/slf4j/spi/LoggingEventBuilder.html#addKeyValue(java.lang.String,java.lang.Object)>) method.
+此格式还会将MDC中包含的每个键值对添加到JSON对象中。
+你也可以使用[SLF4J fluent logging API](https://www.slf4j.org/manual.html#fluent)通过[addKeyValue](<https://www.slf4j.org/apidocs/org/slf4j/spi/LoggingEventBuilder.html#addKeyValue(java.lang.String,java.lang.Object)>)方法向记录的JSON对象添加键值对。
 
-If you add [markers](https://www.slf4j.org/api/org/slf4j/Marker.html), these will show up in a `tags` string array in the JSON.
+如果你添加[markers](https://www.slf4j.org/api/org/slf4j/Marker.html)，它们将显示在JSON中的`tags`字符串数组中。
 
-### Customizing Structured Logging JSON {#features.logging.structured.customizing-json}
+### 自定义结构化日志JSON {#features.logging.structured.customizing-json}
 
-Spring Boot attempts to pick sensible defaults for the JSON names and values output for structured logging.
-Sometimes, however, you may want to make small adjustments to the JSON for your own needs.
-For example, it’s possible that you might want to change some of the names to match the expectations of your log ingestion system.
-You might also want to filter out certain members since you don’t find them useful.
+Spring Boot尝试为结构化日志的JSON名称和值输出选择合理的默认值。
+但是，有时你可能想根据自己的需求对JSON进行小的调整。
+例如，你可能想更改某些名称以匹配日志摄取系统的期望。
+你也可能想过滤掉某些你认为没用的成员。
 
-The following properties allow you to change the way that structured logging JSON is written:
+以下属性允许你更改结构化日志JSON的写入方式：
 
-| Property | Description |
+| 属性 | 描述 |
 | --- | --- |
-| `logging.structured.json.include` &amp; `logging.structured.json.exclude` | Filters specific paths from the JSON |
-| `logging.structured.json.rename` | Renames a specific member in the JSON |
-| `logging.structured.json.add` | Adds additional members to the JSON |
+| `logging.structured.json.include`和`logging.structured.json.exclude` | 从JSON中过滤特定路径 |
+| `logging.structured.json.rename` | 重命名JSON中的特定成员 |
+| `logging.structured.json.add` | 向JSON添加额外成员 |
 
-For example, the following will exclude `log.level`, rename `process.id` to `procid` and add a fixed `corpname` field:
+例如，以下配置将排除`log.level`，将`process.id`重命名为`procid`并添加一个固定的`corpname`字段：
 
 ::: code-group
 ```properties [Properties]
@@ -600,28 +600,28 @@ logging:
 ```
 :::
 
-::: tip TIP
-For more advanced customizations, you can use the [`StructuredLoggingJsonMembersCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/structured/StructuredLoggingJsonMembersCustomizer.html) interface.
-You can reference one or more implementations using the `logging.structured.json.customizer` property.
-You can also declare implementations by listing them in a `META-INF/spring.factories` file.
+::: tip 提示
+对于更高级的自定义，你可以使用[`StructuredLoggingJsonMembersCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/structured/StructuredLoggingJsonMembersCustomizer.html)接口。
+你可以使用`logging.structured.json.customizer`属性引用一个或多个实现。
+你也可以通过在`META-INF/spring.factories`文件中列出它们来声明实现。
 :::
 
-### Customizing Structured Logging Stack Traces {#features.logging.structured.customizing-stack-traces}
+### 自定义结构化日志堆栈跟踪 {#features.logging.structured.customizing-stack-traces}
 
-Complete stack traces are included in the JSON output whenever a message is logged with an exception.
-This amount of information may be costly to process by your log ingestion system, so you may want to tune the way that stack traces are printed.
+每当记录带有异常的消息时，JSON输出中都会包含完整的堆栈跟踪。
+这些信息量可能对日志摄取系统的处理成本很高，因此你可能想要调整堆栈跟踪的打印方式。
 
-To do this, you can use one or more of the following properties:
+为此，你可以使用以下一个或多个属性：
 
-| Property | Description |
+| 属性 | 描述 |
 | --- | --- |
-| `logging.structured.json.stacktrace.root` | Use `last` to print the root item last (same as Java) or `first` to print the root item first. |
-| `logging.structured.json.stacktrace.max-length` | The maximum length that should be printed |
-| `logging.structured.json.stacktrace.max-throwable-depth` | The maximum number of frames to print per stack trace (including common and suppressed frames) |
-| `logging.structured.json.stacktrace.include-common-frames` | If common frames should be included or removed |
-| `logging.structured.json.stacktrace.include-hashes` | If a hash of the stack trace should be included |
+| `logging.structured.json.stacktrace.root` | 使用`last`将根项打印在最后（与Java相同），或使用`first`将根项打印在最前面。 |
+| `logging.structured.json.stacktrace.max-length` | 应该打印的最大长度 |
+| `logging.structured.json.stacktrace.max-throwable-depth` | 每个堆栈跟踪要打印的最大帧数（包括公共帧和抑制帧） |
+| `logging.structured.json.stacktrace.include-common-frames` | 是否应该包含或删除公共帧 |
+| `logging.structured.json.stacktrace.include-hashes` | 是否应该包含堆栈跟踪的哈希值 |
 
-For example, the following will use root first stack traces, limit their length, and include hashes.
+例如，以下配置将使用根在前面的堆栈跟踪，限制其长度，并包含哈希值。
 
 ::: code-group
 ```properties [Properties]
@@ -643,18 +643,18 @@ logging:
 ```
 :::
 
-::: tip TIP
-If you need complete control over stack trace printing you can set `logging.structured.json.stacktrace.printer` to the name of a [`StackTracePrinter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/StackTracePrinter.html) implementation.
-You can also set it to `logging-system` to force regular logging system stack trace output to be used.
+::: tip 提示
+如果你需要完全控制堆栈跟踪打印，可以将`logging.structured.json.stacktrace.printer`设置为[`StackTracePrinter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/StackTracePrinter.html)实现的名称。
+你也可以将其设置为`logging-system`以强制使用常规日志系统的堆栈跟踪输出。
 
-Your `StackTracePrinter` implementation can also include a constructor argument that accepts a [`StandardStackTracePrinter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/StandardStackTracePrinter.html) if it wishes to apply further customization to the stack trace printer created from the properties.
+如果你的`StackTracePrinter`实现希望对从属性创建的堆栈跟踪打印器进行进一步自定义，它也可以包含一个接受[`StandardStackTracePrinter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/StandardStackTracePrinter.html)的构造函数参数。
 :::
 
-### Supporting Other Structured Logging Formats {#features.logging.structured.other-formats}
+### 支持其他结构化日志格式 {#features.logging.structured.other-formats}
 
-The structured logging support in Spring Boot is extensible, allowing you to define your own custom format.
-To do this, implement the [`StructuredLogFormatter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/structured/StructuredLogFormatter.html) interface. The generic type argument has to be [`ILoggingEvent`](https://logback.qos.ch/apidocs/ch.qos.logback.core/ch/qos/logback/classic/spi/ILoggingEvent.html) when using Logback and [`LogEvent`](https://logging.apache.org/log4j/2.x/javadoc/log4j-core/org/apache/logging/log4j/core/LogEvent.html) when using Log4j2 (that means your implementation is tied to a specific logging system).
-Your implementation is then called with the log event and returns the [`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html) to be logged, as seen in this example:
+Spring Boot中的结构化日志支持是可扩展的，允许你定义自己的自定义格式。
+为此，实现[`StructuredLogFormatter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/structured/StructuredLogFormatter.html)接口。泛型类型参数在使用Logback时必须是[`ILoggingEvent`](https://logback.qos.ch/apidocs/ch.qos.logback.core/ch/qos/logback/classic/spi/ILoggingEvent.html)，在使用Log4j2时必须是[`LogEvent`](https://logging.apache.org/log4j/2.x/javadoc/log4j-core/org/apache/logging/log4j/core/LogEvent.html)（这意味着你的实现与特定的日志系统绑定）。
+然后使用日志事件调用你的实现并返回要记录的[`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html)，如此示例所示：
 
 ::: code-group
 ```java [Java]
@@ -686,25 +686,25 @@ class MyCustomFormat : StructuredLogFormatter<ILoggingEvent> {
 ```
 :::
 
-As you can see in the example, you can return any format, it doesn’t have to be JSON.
+如示例所示，你可以返回任何格式，不一定是JSON。
 
-To enable your custom format, set the property `logging.structured.format.console` or `logging.structured.format.file` to the fully qualified class name of your implementation.
+要启用你的自定义格式，请将属性`logging.structured.format.console`或`logging.structured.format.file`设置为你实现的完全限定类名。
 
-Your implementation can use some constructor parameters, which are injected automatically.
-Please see the JavaDoc of [`StructuredLogFormatter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/structured/StructuredLogFormatter.html) for more details.
+你的实现可以使用一些构造函数参数，这些参数会自动注入。
+更多详情请参见[`StructuredLogFormatter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/structured/StructuredLogFormatter.html)的JavaDoc。
 
 ## Logback扩展 {#features.logging.logback-extensions}
 
 Spring Boot包含很多有用的Logback扩展，你可以在`logback-spring.xml`配置文件中使用它们。
 
-::: info NOTE
-Because the standard `logback.xml` configuration file is loaded too early, you cannot use extensions in it.
-You need to either use `logback-spring.xml` or define a `logging.config` property.
+::: info 注意
+由于标准的`logback.xml`配置文件加载太早，你不能在其中使用扩展。
+你需要使用`logback-spring.xml`或定义`logging.config`属性。
 :::
 
-::: warning WARNING
-The extensions cannot be used with Logback’s [configuration scanning](https://logback.qos.ch/manual/configuration.html#autoScan).
-If you attempt to do so, making changes to the configuration file results in an error similar to one of the following being logged:
+::: warning 警告
+扩展不能与Logback的[配置扫描](https://logback.qos.ch/manual/configuration.html#autoScan)一起使用。
+如果你尝试这样做，对配置文件的更改将导致类似以下的错误被记录：
 :::
 
 ```
@@ -714,25 +714,25 @@ ERROR in ch.qos.logback.core.joran.spi.Interpreter@4:71 - no applicable action f
 
 ### Profile-specific配置 {#features.logging.logback-extensions.profile-specific}
 
-The `<springProfile>` tag lets you optionally include or exclude sections of configuration based on the active Spring profiles.
-Profile sections are supported anywhere within the `<configuration>` element.
-Use the `name` attribute to specify which profile accepts the configuration.
-The `<springProfile>` tag can contain a profile name (for example `staging`) or a profile expression.
-A profile expression allows for more complicated profile logic to be expressed, for example `production & (eu-central | eu-west)`.
-Check the [Spring Framework reference guide](https://docs.spring.io/spring-framework/reference/7.0/core/beans/environment.html#beans-definition-profiles-java) for more details.
-The following listing shows three sample profiles:
+`<springProfile>`标签允许你根据活动的Spring profiles有选择地包含或排除配置部分。
+Profile部分在`<configuration>`元素内的任何位置都受支持。
+使用`name`属性指定哪个profile接受配置。
+`<springProfile>`标签可以包含profile名称（例如`staging`）或profile表达式。
+Profile表达式允许表达更复杂的profile逻辑，例如`production & (eu-central | eu-west)`。
+查看[Spring框架参考指南](https://docs.spring.io/spring-framework/reference/7.0/core/beans/environment.html#beans-definition-profiles-java)了解更多详情。
+以下列表显示了三个示例profiles：
 
 ```xml
 <springProfile name="staging">
-	<!-- configuration to be enabled when the "staging" profile is active -->
+	<!-- 当"staging" profile活动时启用的配置 -->
 </springProfile>
 
 <springProfile name="dev | staging">
-	<!-- configuration to be enabled when the "dev" or "staging" profiles are active -->
+	<!-- 当"dev"或"staging" profiles活动时启用的配置 -->
 </springProfile>
 
 <springProfile name="!production">
-	<!-- configuration to be enabled when the "production" profile is not active -->
+	<!-- 当"production" profile不活动时启用的配置 -->
 </springProfile>
 ```
 
@@ -749,56 +749,56 @@ The following listing shows three sample profiles:
 </appender>
 ```
 
-::: info NOTE
-The `source` must be specified in kebab case (such as `my.property-name`).
-However, properties can be added to the [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) by using the relaxed rules.
+::: info 注意
+`source`必须使用kebab case指定（例如`my.property-name`）。
+但是，可以使用宽松规则将属性添加到[`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html)。
 :::
 
-## Log4j2 Extensions {#features.logging.log4j2-extensions}
+## Log4j2扩展 {#features.logging.log4j2-extensions}
 
-Spring Boot includes a number of extensions to Log4j2 that can help with advanced configuration.
-You can use these extensions in any `log4j2-spring.xml` configuration file.
+Spring Boot包含许多Log4j2扩展，可以帮助进行高级配置。
+你可以在任何`log4j2-spring.xml`配置文件中使用这些扩展。
 
-::: info NOTE
-Because the standard `log4j2.xml` configuration file is loaded too early, you cannot use extensions in it.
-You need to either use `log4j2-spring.xml` or define a `logging.config` property.
+::: info 注意
+由于标准的`log4j2.xml`配置文件加载太早，你不能在其中使用扩展。
+你需要使用`log4j2-spring.xml`或定义`logging.config`属性。
 :::
 
-::: info NOTE
-The extensions supersede the [Spring Boot support](https://logging.apache.org/log4j/2.x/log4j-spring-boot.html) provided by Log4J.
-You should make sure not to include the `org.apache.logging.log4j:log4j-spring-boot` module in your build.
+::: info 注意
+这些扩展取代了Log4J提供的[Spring Boot支持](https://logging.apache.org/log4j/2.x/log4j-spring-boot.html)。
+你应该确保不在构建中包含`org.apache.logging.log4j:log4j-spring-boot`模块。
 :::
 
 ### Profile-specific配置 {#features.logging.log4j2-extensions.profile-specific}
 
-The `<SpringProfile>` tag lets you optionally include or exclude sections of configuration based on the active Spring profiles.
-Profile sections are supported anywhere within the `<Configuration>` element.
-Use the `name` attribute to specify which profile accepts the configuration.
-The `<SpringProfile>` tag can contain a profile name (for example `staging`) or a profile expression.
-A profile expression allows for more complicated profile logic to be expressed, for example `production & (eu-central | eu-west)`.
-Check the [Spring Framework reference guide](https://docs.spring.io/spring-framework/reference/7.0/core/beans/environment.html#beans-definition-profiles-java) for more details.
-The following listing shows three sample profiles:
+`<SpringProfile>`标签允许你根据活动的Spring profiles有选择地包含或排除配置部分。
+Profile部分在`<Configuration>`元素内的任何位置都受支持。
+使用`name`属性指定哪个profile接受配置。
+`<SpringProfile>`标签可以包含profile名称（例如`staging`）或profile表达式。
+Profile表达式允许表达更复杂的profile逻辑，例如`production & (eu-central | eu-west)`。
+查看[Spring框架参考指南](https://docs.spring.io/spring-framework/reference/7.0/core/beans/environment.html#beans-definition-profiles-java)了解更多详情。
+以下列表显示了三个示例profiles：
 
 ```xml
 <SpringProfile name="staging">
-	<!-- configuration to be enabled when the "staging" profile is active -->
+	<!-- 当"staging" profile活动时启用的配置 -->
 </SpringProfile>
 
 <SpringProfile name="dev | staging">
-	<!-- configuration to be enabled when the "dev" or "staging" profiles are active -->
+	<!-- 当"dev"或"staging" profiles活动时启用的配置 -->
 </SpringProfile>
 
 <SpringProfile name="!production">
-	<!-- configuration to be enabled when the "production" profile is not active -->
+	<!-- 当"production" profile不活动时启用的配置 -->
 </SpringProfile>
 ```
 
 ### Environment属性 {#features.logging.log4j2-extensions.environment-properties-lookup}
 
-If you want to refer to properties from your Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) within your Log4j2 configuration you can use `spring:` prefixed [lookups](https://logging.apache.org/log4j/2.x/manual/lookups.html).
-Doing so can be useful if you want to access values from your `application.properties` file in your Log4j2 configuration.
+如果你想在Log4j2配置中引用Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html)的属性，可以使用带`spring:`前缀的[lookups](https://logging.apache.org/log4j/2.x/manual/lookups.html)。
+如果你想在Log4j2配置中访问`application.properties`文件中的值，这样做会很有用。
 
-The following example shows how to set Log4j2 properties named `applicationName` and `applicationGroup` that read `spring.application.name` and `spring.application.group` from the Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html):
+以下示例展示如何设置名为`applicationName`和`applicationGroup`的Log4j2属性，它们从Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html)读取`spring.application.name`和`spring.application.group`：
 
 ```xml
 <Properties>
@@ -807,23 +807,23 @@ The following example shows how to set Log4j2 properties named `applicationName`
 </Properties>
 ```
 
-::: info NOTE
-The lookup key should be specified in kebab case (such as `my.property-name`).
+::: info 注意
+lookup key应该使用kebab case指定（例如`my.property-name`）。
 :::
 
-### Log4j2 System Properties {#features.logging.log4j2-extensions.environment-property-source}
+### Log4j2系统属性 {#features.logging.log4j2-extensions.environment-property-source}
 
-Log4j2 supports a number of [System Properties](https://logging.apache.org/log4j/2.x/manual/systemproperties.html) that can be used to configure various items.
-For example, the `log4j2.skipJansi` system property can be used to configure if the [`ConsoleAppender`](https://logging.apache.org/log4j/2.x/javadoc/log4j-core/org/apache/logging/log4j/core/appender/ConsoleAppender.html) will try to use a [Jansi](https://github.com/fusesource/jansi) output stream on Windows.
+Log4j2支持许多[系统属性](https://logging.apache.org/log4j/2.x/manual/systemproperties.html)，可用于配置各种项目。
+例如，`log4j2.skipJansi`系统属性可用于配置[`ConsoleAppender`](https://logging.apache.org/log4j/2.x/javadoc/log4j-core/org/apache/logging/log4j/core/appender/ConsoleAppender.html)是否尝试在Windows上使用[Jansi](https://github.com/fusesource/jansi)输出流。
 
-All system properties that are loaded after the Log4j2 initialization can be obtained from the Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html).
-For example, you could add `log4j2.skipJansi=false` to your `application.properties` file to have the [`ConsoleAppender`](https://logging.apache.org/log4j/2.x/javadoc/log4j-core/org/apache/logging/log4j/core/appender/ConsoleAppender.html) use Jansi on Windows.
+在Log4j2初始化之后加载的所有系统属性都可以从Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html)获取。
+例如，你可以在`application.properties`文件中添加`log4j2.skipJansi=false`，让[`ConsoleAppender`](https://logging.apache.org/log4j/2.x/javadoc/log4j-core/org/apache/logging/log4j/core/appender/ConsoleAppender.html)在Windows上使用Jansi。
 
-::: info NOTE
-The Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) is only considered when system properties and OS environment variables do not contain the value being loaded.
+::: info 注意
+仅当系统属性和OS环境变量不包含正在加载的值时，才会考虑Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html)。
 :::
 
-::: warning WARNING
-System properties that are loaded during early Log4j2 initialization cannot reference the Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html).
-For example, the property Log4j2 uses to allow the default Log4j2 implementation to be chosen is used before the Spring Environment is available.
+::: warning 警告
+在早期Log4j2初始化期间加载的系统属性不能引用Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html)。
+例如，Log4j2用于允许选择默认Log4j2实现的属性在Spring Environment可用之前就已使用。
 :::

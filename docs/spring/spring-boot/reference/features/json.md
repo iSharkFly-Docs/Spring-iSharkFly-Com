@@ -1,6 +1,6 @@
 # JSON {#features.json}
 
-Spring Boot provides integration with the following JSON mapping libraries:
+Spring Boot 提供了与以下 JSON 映射库的集成：
 
 - Jackson 3
 - Jackson 2
@@ -8,24 +8,24 @@ Spring Boot provides integration with the following JSON mapping libraries:
 - JSON-B
 - Kotlin Serialization
 
-Jackson 3 is the preferred and default library.
+Jackson 3 是首选和默认的库。
 
-Support for Jackson 2 is deprecated and will be removed in a future Spring Boot 4.x release.
-It is provided purely to ease the migration from Jackson 2 to Jackson 3 and should not be relied up in the longer term.
+对 Jackson 2 的支持已弃用，将在未来的 Spring Boot 4.x 版本中删除。
+它纯粹是为了便于从 Jackson 2 迁移到 Jackson 3，不应长期依赖它。
 
 ## Jackson 3 {#features.json.jackson}
 
-Auto-configuration for Jackson 3 is provided and Jackson is part of `spring-boot-starter-json`.
-When Jackson is on the classpath a [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html) bean is automatically configured.
-Several configuration properties are provided for [customizing the configuration of the [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html)](/spring/spring-boot/how-to/spring-mvc#howto.spring-mvc.customize-jackson-jsonmapper).
+提供了 Jackson 3 的自动配置，Jackson 是 `spring-boot-starter-json` 的一部分。
+当 Jackson 在 classpath 上时，会自动配置一个 [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html) bean。
+提供了几个配置属性用于[自定义 [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html) 的配置](/spring/spring-boot/how-to/spring-mvc#howto.spring-mvc.customize-jackson-jsonmapper)。
 
 ### 自定义JSON序列化器和反序列化器 {#features.json.jackson.custom-serializers-and-deserializers}
 
-If you use Jackson to serialize and deserialize JSON data, you might want to write your own [`ValueSerializer`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/ValueSerializer.html) and [`ValueDeserializer`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/ValueDeserializer.html) classes.
-Custom serializers are usually [registered with Jackson through a module](https://github.com/FasterXML/jackson-docs/wiki/JacksonHowToCustomSerializers), but Spring Boot provides an alternative [`@JacksonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonComponent.html) annotation that makes it easier to directly register Spring Beans.
+如果您使用 Jackson 来序列化和反序列化 JSON 数据，您可能想要编写自己的 [`ValueSerializer`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/ValueSerializer.html) 和 [`ValueDeserializer`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/ValueDeserializer.html) 类。
+自定义序列化器通常[通过模块向 Jackson 注册](https://github.com/FasterXML/jackson-docs/wiki/JacksonHowToCustomSerializers)，但 Spring Boot 提供了一个替代的 [`@JacksonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonComponent.html) 注解，使直接注册 Spring Beans 更加容易。
 
-You can use the [`@JacksonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonComponent.html) annotation directly on [`ValueSerializer`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/ValueSerializer.html), [`ValueDeserializer`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/ValueDeserializer.html) or [`KeyDeserializer`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/KeyDeserializer.html) implementations.
-You can also use it on classes that contain serializers/deserializers as inner classes, as shown in the following example:
+您可以直接在 [`ValueSerializer`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/ValueSerializer.html)、[`ValueDeserializer`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/ValueDeserializer.html) 或 [`KeyDeserializer`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/KeyDeserializer.html) 实现上使用 [`@JacksonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonComponent.html) 注解。
+您也可以在包含序列化器/反序列化器作为内部类的类上使用它，如下例所示：
 
 ::: code-group
 ```java [Java]

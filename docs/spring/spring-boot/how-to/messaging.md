@@ -1,13 +1,13 @@
-# 批处理应用 {#howto.messaging}
+# 消息 {#howto.messaging}
 
-Spring Boot offers a number of starters to support messaging.
-This section answers questions that arise from using messaging with Spring Boot.
+Spring Boot 提供了许多 starter 来支持消息传递。
+本节回答在 Spring Boot 中使用消息传递时出现的问题。
 
-## Disable Transacted JMS Session {#howto.messaging.disable-transacted-jms-session}
+## 禁用 JMS 事务会话 {#howto.messaging.disable-transacted-jms-session}
 
-If your JMS broker does not support transacted sessions, you have to disable the support of transactions altogether.
-If you create your own [`JmsListenerContainerFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/config/JmsListenerContainerFactory.html), there is nothing to do, since, by default it cannot be transacted.
-If you want to use the [`DefaultJmsListenerContainerFactoryConfigurer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jms/autoconfigure/DefaultJmsListenerContainerFactoryConfigurer.html) to reuse Spring Boot’s default, you can disable transacted sessions, as follows:
+如果你的 JMS 代理不支持事务会话，你必须完全禁用事务支持。
+如果你创建自己的 [`JmsListenerContainerFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/config/JmsListenerContainerFactory.html)，则不需要做任何事情，因为默认情况下它不能是事务性的。
+如果你想使用 [`DefaultJmsListenerContainerFactoryConfigurer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jms/autoconfigure/DefaultJmsListenerContainerFactoryConfigurer.html) 来重用 Spring Boot 的默认配置，你可以按如下方式禁用事务会话：
 
 ::: code-group
 ```java [Java]
@@ -61,4 +61,4 @@ class MyJmsConfiguration {
 ```
 :::
 
-The preceding example overrides the default factory, and it should be applied to any other factory that your application defines, if any.
+上面的示例覆盖了默认工厂，如果你的应用程序定义了任何其他工厂，也应该应用到它们。

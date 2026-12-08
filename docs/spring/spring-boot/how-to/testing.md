@@ -1,12 +1,12 @@
 # 测试 {#howto.testing}
 
-Spring Boot includes a number of testing utilities and support classes as well as a dedicated starter that provides common test dependencies.
-This section answers common questions about testing.
+Spring Boot 包含许多测试工具和支持类，以及一个提供常见测试依赖的专用 starter。
+本节回答关于测试的常见问题。
 
-## Testing With Spring Security {#howto.testing.with-spring-security}
+## 使用 Spring Security 进行测试 {#howto.testing.with-spring-security}
 
-Spring Security provides support for running tests as a specific user.
-For example, the test in the snippet below will run with an authenticated user that has the `ADMIN` role.
+Spring Security 提供以特定用户身份运行测试的支持。
+例如，下面代码片段中的测试将以具有 `ADMIN` 角色的已认证用户身份运行。
 
 ::: code-group
 ```java [Java]
@@ -56,15 +56,15 @@ class MySecurityTests(@Autowired val mvc: MockMvcTester) {
 ```
 :::
 
-Spring Security provides comprehensive integration with Spring MVC Test, and this can also be used when testing controllers using the [`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) slice and [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html).
+Spring Security 提供了与 Spring MVC Test 的全面集成，这也可以在使用 [`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) 切片和 [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html) 测试控制器时使用。
 
-For additional details on Spring Security’s testing support, see Spring Security’s [reference documentation](https://docs.spring.io/spring-security/reference/7.1/servlet/test/index.html).
+有关 Spring Security 测试支持的更多详情，请参阅 Spring Security 的[参考文档](https://docs.spring.io/spring-security/reference/7.1/servlet/test/index.html)。
 
-## Structure [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) Classes for Inclusion in Slice Tests {#howto.testing.slice-tests}
+## 为切片测试构建 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类 {#howto.testing.slice-tests}
 
-Slice tests work by restricting Spring Framework’s component scanning to a limited set of components based on their type.
-For any beans that are not created through component scanning, for example, beans that are created using the [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) annotation, slice tests will not be able to include/exclude them from the application context.
-Consider this example:
+切片测试通过根据类型将 Spring Framework 的组件扫描限制为有限的一组组件来工作。
+对于不是通过组件扫描创建的任何 bean，例如使用 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 注解创建的 bean，切片测试将无法从应用程序上下文中包含/排除它们。
+考虑这个例子：
 
 ```java
 import com.zaxxer.hikari.HikariDataSource;
@@ -94,11 +94,11 @@ public class MyConfiguration {
 }
 ```
 
-For a [`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) for an application with the above [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) class, you might expect to have the [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html) bean in the application context so that you can test if your controller endpoints are secured properly.
-However, `MyConfiguration` is not picked up by @WebMvcTest’s component scanning filter because it doesn’t match any of the types specified by the filter.
-You can include the configuration explicitly by annotating the test class with `@Import(MyConfiguration.class)`.
-This will load all the beans in `MyConfiguration` including the [`HikariDataSource`](https://javadoc.io/doc/com.zaxxer/HikariCP/7.0.2/com.zaxxer.hikari/com/zaxxer/hikari/HikariDataSource.html) bean which isn’t required when testing the web tier.
-Splitting the configuration class into two will enable importing just the security configuration.
+对于具有上述 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类的应用程序的 [`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html)，你可能期望在应用程序上下文中有 [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html) bean，以便你可以测试控制器端点是否正确保护。
+然而，`MyConfiguration` 不会被 @WebMvcTest 的组件扫描过滤器拾取，因为它不匹配过滤器指定的任何类型。
+你可以通过使用 `@Import(MyConfiguration.class)` 注解测试类来显式包含配置。
+这将加载 `MyConfiguration` 中的所有 bean，包括在测试 Web 层时不需要的 [`HikariDataSource`](https://javadoc.io/doc/com.zaxxer/HikariCP/7.0.2/com.zaxxer.hikari/com/zaxxer/hikari/HikariDataSource.html) bean。
+将配置类拆分为两个将允许仅导入安全配置。
 
 ```java
 import org.springframework.context.annotation.Bean;
@@ -138,5 +138,5 @@ public class MyDatasourceConfiguration {
 }
 ```
 
-Having a single configuration class can be inefficient when beans from a certain domain need to be included in slice tests.
-Instead, structuring the application’s configuration as multiple granular classes with beans for a specific domain can enable importing them only for specific slice tests.
+当需要在切片测试中包含某个领域的 bean 时，使用单个配置类可能效率低下。
+相反，将应用程序的配置构建为多个粒度类，每个类包含特定领域的 bean，可以使它们只在特定的切片测试中导入。

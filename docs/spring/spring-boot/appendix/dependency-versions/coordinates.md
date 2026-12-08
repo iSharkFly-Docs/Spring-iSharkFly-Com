@@ -1,8 +1,8 @@
-# Managed Dependency Coordinates {#appendix.dependency-versions.coordinates}
+# 托管依赖坐标 {#appendix.dependency-versions.coordinates}
 
-The following table provides details of all of the dependency versions that are provided by Spring Boot in its CLI (Command Line Interface), Maven dependency management, and Gradle plugin.
-When you declare a dependency on one of these artifacts without declaring a version, the version listed in the table is used.
+下表提供了 Spring Boot 在其 CLI（命令行界面）、Maven 依赖管理和 Gradle 插件中提供的所有依赖版本的详细信息。
+当你声明对这些构件之一的依赖而不声明版本时，将使用表中列出的版本。
 
-::: info NOTE
-The rest of this page is generated when Spring Boot builds its documentation and is not part of the source repository. See [the published page](https://docs.spring.io/spring-boot/4.1/appendix/dependency-versions/coordinates.html) for the complete content.
+::: info 注意
+此页面的其余部分是在 Spring Boot 构建其文档时生成的，不是源代码库的一部分。请参阅[已发布的页面](https://docs.spring.io/spring-boot/4.1/appendix/dependency-versions/coordinates.html)获取完整内容。
 :::

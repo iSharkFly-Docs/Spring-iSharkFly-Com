@@ -1,32 +1,31 @@
-# Efficient Deployments {#packaging.efficient}
+# 高效部署 {#packaging.efficient}
 
-## Unpacking the Executable jar {#packaging.efficient.unpacking}
+## 解压可执行 jar {#packaging.efficient.unpacking}
 
-You can run your application using the executable jar, but loading the classes from nested jars has a small startup cost.
-Depending on the size of the jar, running the application from an exploded structure is faster and recommended in production.
-Certain PaaS implementations may also choose to extract archives before they run.
-For example, Cloud Foundry operates this way.
+你可以使用可执行 jar 运行应用程序，但从嵌套 jar 加载类会有少量启动成本。
+根据 jar 的大小，从展开的结构运行应用程序更快，推荐在生产环境中使用。
+某些 PaaS 实现也可能选择在运行前提取归档文件。
+例如，Cloud Foundry 就是这样运作的。
 
-Spring Boot supports extracting your application to a directory using different layouts.
-The default layout is the most efficient, and it is [AOT cache](/spring/spring-boot/reference/packaging/aot-cache#packaging.aot-cache.aot-cache) (and [CDS](/spring/spring-boot/reference/packaging/aot-cache#packaging.aot-cache.cds)) friendly.
+Spring Boot 支持使用不同的布局将应用程序提取到目录中。
+默认布局是最高效的，它对 [AOT 缓存](/spring/spring-boot/reference/packaging/aot-cache#packaging.aot-cache.aot-cache)（和 [CDS](/spring/spring-boot/reference/packaging/aot-cache#packaging.aot-cache.cds)）友好。
 
-In this layout, the libraries are extracted to a `lib/` folder, and the application jar
-contains the application classes and a manifest which references the libraries in the `lib/` folder.
+在这种布局中，库被提取到 `lib/` 文件夹，应用程序 jar 包含应用程序类和一个引用 `lib/` 文件夹中库的清单。
 
-To unpack the executable jar, run this command:
+要解压可执行 jar，请运行此命令：
 
 ```shell
 $ java -Djarmode=tools -jar my-app.jar extract
 ```
 
-And then in production, you can run the extracted jar:
+然后在生产环境中，你可以运行提取的 jar：
 
 ```shell
 $ java -jar my-app/my-app.jar
 ```
 
-After startup, you should not expect any differences in execution time between running an executable jar and running an extracted jar.
+启动后，运行可执行 jar 和运行提取的 jar 在执行时间上应该没有任何差异。
 
-::: tip TIP
-Run `java -Djarmode=tools -jar my-app.jar help extract` to see all possible options.
+::: tip 提示
+运行 `java -Djarmode=tools -jar my-app.jar help extract` 查看所有可能的选项。
 :::

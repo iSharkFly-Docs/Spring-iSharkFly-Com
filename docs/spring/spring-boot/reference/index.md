@@ -1,3 +1,3 @@
-# Reference
+# 参考文档 {#reference}
 
-This section provides information on using the features and capabilities of Spring Boot.
+本节提供有关使用 Spring Boot 功能和特性的信息。

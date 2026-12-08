@@ -1,6 +1,6 @@
-# The Executable Jar Format {#appendix.executable-jar}
+# 可执行 Jar 格式 {#appendix.executable-jar}
 
-The `spring-boot-loader` modules lets Spring Boot support executable jar and war files.
-If you use the Maven plugin or the Gradle plugin, executable jars are automatically generated, and you generally do not need to know the details of how they work.
+`spring-boot-loader` 模块允许 Spring Boot 支持可执行 jar 和 war 文件。
+如果你使用 Maven 插件或 Gradle 插件，可执行 jar 会自动生成，通常你不需要了解它们工作原理的细节。
 
-If you need to create executable jars from a different build system or if you are just curious about the underlying technology, this appendix provides some background.
+如果你需要从不同的构建系统创建可执行 jar，或者你只是对底层技术感兴趣，本附录会提供一些背景知识。

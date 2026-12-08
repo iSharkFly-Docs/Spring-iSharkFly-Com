@@ -1,10 +1,10 @@
-# Observability {#actuator.observability}
+# 可观测性 {#actuator.observability}
 
-Observability is the ability to observe the internal state of a running system from the outside.
-It consists of the three pillars: logging, metrics and traces.
+可观测性是指从外部观察运行系统内部状态的能力。
+它由三大支柱组成：日志、度量指标和追踪。
 
-For metrics and traces, Spring Boot uses [Micrometer Observation](https://docs.micrometer.io/micrometer/reference/1.17/observation).
-To create your own observations (which will lead to metrics and traces), you can inject an [`ObservationRegistry`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationRegistry.html).
+对于度量指标和追踪，Spring Boot 使用 [Micrometer Observation](https://docs.micrometer.io/micrometer/reference/1.17/observation)。
+要创建自己的观测（这将产生度量指标和追踪），你可以注入 [`ObservationRegistry`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationRegistry.html)。
 
 ::: code-group
 ```java [Java]
@@ -56,33 +56,33 @@ class MyCustomObservation(private val observationRegistry: ObservationRegistry) 
 ```
 :::
 
-::: info NOTE
-Low cardinality tags will be added to metrics and traces, while high cardinality tags will only be added to traces.
+::: info 注意
+低基数标签会被添加到度量指标和追踪中，而高基数标签只会被添加到追踪中。
 :::
 
-Beans of type [`ObservationPredicate`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationPredicate.html), [`GlobalObservationConvention`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/GlobalObservationConvention.html), [`ObservationFilter`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationFilter.html) and [`ObservationHandler`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationHandler.html) will be automatically registered on the [`ObservationRegistry`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationRegistry.html).
-You can additionally register any number of [`ObservationRegistryCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/observation/autoconfigure/ObservationRegistryCustomizer.html) beans to further configure the registry.
+[`ObservationPredicate`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationPredicate.html)、[`GlobalObservationConvention`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/GlobalObservationConvention.html)、[`ObservationFilter`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationFilter.html) 和 [`ObservationHandler`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationHandler.html) 类型的 Bean 会自动注册到 [`ObservationRegistry`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationRegistry.html) 中。
+你还可以注册任意数量的 [`ObservationRegistryCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/observation/autoconfigure/ObservationRegistryCustomizer.html) Bean 来进一步配置注册表。
 
-::: tip TIP
-Observability for JDBC can be configured using a separate project.
-The [Datasource Micrometer project](https://github.com/jdbc-observations/datasource-micrometer) provides a Spring Boot starter which automatically creates observations when JDBC operations are invoked.
-Read more about it [in the reference documentation](https://jdbc-observations.github.io/datasource-micrometer/docs/current/docs/html/).
+::: tip 提示
+JDBC 的可观测性可以使用单独的项目进行配置。
+[Datasource Micrometer 项目](https://github.com/jdbc-observations/datasource-micrometer) 提供了一个 Spring Boot starter，可以在调用 JDBC 操作时自动创建观测。
+更多信息请参阅[参考文档](https://jdbc-observations.github.io/datasource-micrometer/docs/current/docs/html/)。
 :::
 
-::: tip TIP
-Observability for R2DBC is built into Spring Boot.
-To enable it, add the `io.r2dbc:r2dbc-proxy` dependency to your project.
+::: tip 提示
+R2DBC 的可观测性已内置于 Spring Boot 中。
+要启用它，请将 `io.r2dbc:r2dbc-proxy` 依赖添加到你的项目中。
 :::
 
-## Context Propagation {#actuator.observability.context-propagation}
+## 上下文传播 {#actuator.observability.context-propagation}
 
-Observability support relies on the [Context Propagation library](https://github.com/micrometer-metrics/context-propagation) for forwarding the current observation across threads and reactive pipelines.
-By default, [`ThreadLocal`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ThreadLocal.html) values are not automatically reinstated in reactive operators.
-This behavior is controlled with the `spring.reactor.context-propagation` property, which can be set to `auto` to enable automatic propagation.
+可观测性支持依赖于 [Context Propagation 库](https://github.com/micrometer-metrics/context-propagation) 来跨线程和响应式管道转发当前的观测。
+默认情况下，[`ThreadLocal`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ThreadLocal.html) 值不会在响应式操作符中自动恢复。
+此行为通过 `spring.reactor.context-propagation` 属性控制，可以将其设置为 `auto` 以启用自动传播。
 
-If you’re working with [`@Async`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/scheduling/annotation/Async.html) methods and the [`AsyncTaskExecutor`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/task/AsyncTaskExecutor.html) is auto-configured, you have to opt-in for context propagation using the `spring.task.execution.propagate-context` property.
+如果你使用 [`@Async`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/scheduling/annotation/Async.html) 方法且 [`AsyncTaskExecutor`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/task/AsyncTaskExecutor.html) 是自动配置的，你需要通过 `spring.task.execution.propagate-context` 属性选择启用上下文传播。
 
-If you are configuring the [`AsyncTaskExecutor`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/task/AsyncTaskExecutor.html) yourself, then you need to register a [`ContextPropagatingTaskDecorator`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/task/support/ContextPropagatingTaskDecorator.html) bean, as shown in the following example:
+如果你自己配置 [`AsyncTaskExecutor`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/task/AsyncTaskExecutor.html)，那么你需要注册一个 [`ContextPropagatingTaskDecorator`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/task/support/ContextPropagatingTaskDecorator.html) Bean，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -118,12 +118,12 @@ class ContextPropagationConfiguration {
 ```
 :::
 
-For more details about observations please see the [Micrometer Observation documentation](https://docs.micrometer.io/micrometer/reference/1.17/observation).
+有关观测的更多详细信息，请参阅 [Micrometer Observation 文档](https://docs.micrometer.io/micrometer/reference/1.17/observation)。
 
-## Common Tags {#actuator.observability.common-tags}
+## 通用标签 {#actuator.observability.common-tags}
 
-Common tags are generally used for dimensional drill-down on the operating environment, such as host, instance, region, stack, and others.
-Common tags are applied to all observations as low cardinality tags and can be configured, as the following example shows:
+通用标签通常用于对运行环境进行维度下钻，例如主机、实例、区域、堆栈等。
+通用标签作为低基数标签应用于所有观测，可以按如下示例进行配置：
 
 ::: code-group
 ```properties [Properties]
@@ -140,11 +140,11 @@ management:
 ```
 :::
 
-The preceding example adds `region` and `stack` tags to all observations with a value of `us-east-1` and `prod`, respectively.
+上述示例为所有观测添加了 `region` 和 `stack` 标签，值分别为 `us-east-1` 和 `prod`。
 
-## Preventing Observations {#actuator.observability.preventing-observations}
+## 阻止观测 {#actuator.observability.preventing-observations}
 
-If you’d like to prevent some observations from being reported, you can use the `management.observations.enable` properties:
+如果你想阻止某些观测被报告，可以使用 `management.observations.enable` 属性：
 
 ::: code-group
 ```properties [Properties]
@@ -164,14 +164,14 @@ management:
 ```
 :::
 
-The preceding example will prevent all observations with a name starting with `denied.prefix` or `another.denied.prefix`.
+上述示例将阻止所有名称以 `denied.prefix` 或 `another.denied.prefix` 开头的观测。
 
-::: tip TIP
-If you want to prevent Spring Security from reporting observations, set the property `management.observations.enable.spring.security` to `false`.
+::: tip 提示
+如果你想阻止 Spring Security 报告观测，请将属性 `management.observations.enable.spring.security` 设置为 `false`。
 :::
 
-If you need greater control over the prevention of observations, you can register beans of type [`ObservationPredicate`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationPredicate.html).
-Observations are only reported if all the [`ObservationPredicate`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationPredicate.html) beans return `true` for that observation.
+如果你需要对阻止观测进行更精细的控制，可以注册 [`ObservationPredicate`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationPredicate.html) 类型的 Bean。
+只有当所有 [`ObservationPredicate`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationPredicate.html) Bean 都对该观测返回 `true` 时，观测才会被报告。
 
 ::: code-group
 ```java [Java]
@@ -207,65 +207,65 @@ class MyObservationPredicate : ObservationPredicate {
 ```
 :::
 
-The preceding example will prevent all observations whose name contains "denied".
+上述示例将阻止所有名称包含 "denied" 的观测。
 
-## Micrometer Observation Annotations support {#actuator.observability.annotations}
+## Micrometer Observation 注解支持 {#actuator.observability.annotations}
 
-To enable scanning of observability annotations like [`@Observed`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/annotation/Observed.html), [`@Timed`](https://javadoc.io/doc/io.micrometer/micrometer-core/1.17.3/io/micrometer/core/annotation/Timed.html), [`@Counted`](https://javadoc.io/doc/io.micrometer/micrometer-core/1.17.3/io/micrometer/core/annotation/Counted.html), [`@MeterTag`](https://javadoc.io/doc/io.micrometer/micrometer-core/1.17.3/io/micrometer/core/aop/MeterTag.html) and [`@NewSpan`](https://javadoc.io/doc/io.micrometer/micrometer-tracing/1.7.3/io/micrometer/tracing/annotation/NewSpan.html), set the `management.observations.annotations.enabled` property to `true`.
-A dependency on `org.aspectj:aspectjweaver`, which is part of `spring-boot-starter-aspectj`, is also required.
-This feature is supported by Micrometer directly.
-Please refer to the [Micrometer](https://docs.micrometer.io/micrometer/reference/1.17/concepts/timers.html#_the_timed_annotation), [Micrometer Observation](https://docs.micrometer.io/micrometer/reference/1.17/observation/components.html#micrometer-observation-annotations) and [Micrometer Tracing](https://docs.micrometer.io/tracing/reference/1.7/api.html#_aspect_oriented_programming) reference docs.
+要启用可观测性注解的扫描，如 [`@Observed`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/annotation/Observed.html)、[`@Timed`](https://javadoc.io/doc/io.micrometer/micrometer-core/1.17.3/io/micrometer/core/annotation/Timed.html)、[`@Counted`](https://javadoc.io/doc/io.micrometer/micrometer-core/1.17.3/io/micrometer/core/annotation/Counted.html)、[`@MeterTag`](https://javadoc.io/doc/io.micrometer/micrometer-core/1.17.3/io/micrometer/core/aop/MeterTag.html) 和 [`@NewSpan`](https://javadoc.io/doc/io.micrometer/micrometer-tracing/1.7.3/io/micrometer/tracing/annotation/NewSpan.html)，请将 `management.observations.annotations.enabled` 属性设置为 `true`。
+还需要依赖 `org.aspectj:aspectjweaver`，它是 `spring-boot-starter-aspectj` 的一部分。
+此功能由 Micrometer 直接支持。
+请参阅 [Micrometer](https://docs.micrometer.io/micrometer/reference/1.17/concepts/timers.html#_the_timed_annotation)、[Micrometer Observation](https://docs.micrometer.io/micrometer/reference/1.17/observation/components.html#micrometer-observation-annotations) 和 [Micrometer Tracing](https://docs.micrometer.io/tracing/reference/1.7/api.html#_aspect_oriented_programming) 参考文档。
 
-::: info NOTE
-When you annotate methods or classes which are already instrumented (for example, [Spring Data repositories](/spring/spring-boot/reference/actuator/metrics#actuator.metrics.supported.spring-data-repository) or [Spring MVC controllers](/spring/spring-boot/reference/actuator/metrics#actuator.metrics.supported.spring-mvc)), you will get duplicate observations.
-In that case you can either disable the automatic instrumentation using [properties](/spring/spring-boot/reference/actuator/observability#actuator.observability.preventing-observations) or an [`ObservationPredicate`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationPredicate.html) and rely on your annotations, or you can remove your annotations.
+::: info 注意
+当你对已经被检测的方法或类添加注解时（例如，[Spring Data 仓库](/spring/spring-boot/reference/actuator/metrics#actuator.metrics.supported.spring-data-repository) 或 [Spring MVC 控制器](/spring/spring-boot/reference/actuator/metrics#actuator.metrics.supported.spring-mvc)），你会得到重复的观测。
+在这种情况下，你可以使用[属性](/spring/spring-boot/reference/actuator/observability#actuator.observability.preventing-observations)或 [`ObservationPredicate`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationPredicate.html) 禁用自动检测并依赖你的注解，或者你可以删除你的注解。
 :::
 
-## OpenTelemetry Support {#actuator.observability.opentelemetry}
+## OpenTelemetry 支持 {#actuator.observability.opentelemetry}
 
-::: info NOTE
-There are several ways to support [OpenTelemetry](https://opentelemetry.io/) in your application.
-You can use the [OpenTelemetry Java Agent](https://opentelemetry.io/docs/zero-code/java/agent/) or the [OpenTelemetry Spring Boot Starter](https://opentelemetry.io/docs/zero-code/java/spring-boot-starter/),
-which are supported by the OTel community; the metrics and traces use the semantic conventions defined by OTel libraries.
-This documentation describes OpenTelemetry as officially supported by the Spring team, using Micrometer and the OTLP exporter;
-the metrics and traces use the semantic conventions described in the Spring projects documentation, such as [Spring Framework](https://docs.spring.io/spring-framework/reference/7.0/integration/observability.html).
+::: info 注意
+有多种方式可以在应用程序中支持 [OpenTelemetry](https://opentelemetry.io/)。
+你可以使用 [OpenTelemetry Java Agent](https://opentelemetry.io/docs/zero-code/java/agent/) 或 [OpenTelemetry Spring Boot Starter](https://opentelemetry.io/docs/zero-code/java/spring-boot-starter/)，
+它们由 OTel 社区支持；度量指标和追踪使用 OTel 库定义的语义约定。
+本文档描述的是 Spring 团队官方支持的 OpenTelemetry，使用 Micrometer 和 OTLP 导出器；
+度量指标和追踪使用 Spring 项目文档中描述的语义约定，例如 [Spring Framework](https://docs.spring.io/spring-framework/reference/7.0/integration/observability.html)。
 :::
 
-Spring Boot’s actuator module includes basic support for OpenTelemetry.
+Spring Boot 的 actuator 模块包含对 OpenTelemetry 的基本支持。
 
-It provides a bean of type [`OpenTelemetry`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-api/1.62.0/io/opentelemetry/api/OpenTelemetry.html), and if there are beans of type [`SdkTracerProvider`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/1.62.0/io/opentelemetry/sdk/trace/SdkTracerProvider.html), [`ContextPropagators`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-context/1.62.0/io/opentelemetry/context/propagation/ContextPropagators.html), [`SdkLoggerProvider`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/1.62.0/io/opentelemetry/sdk/logs/SdkLoggerProvider.html) or [`SdkMeterProvider`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-metrics/1.62.0/io/opentelemetry/sdk/metrics/SdkMeterProvider.html) in the application context, they automatically get registered.
-Additionally, it provides a [`Resource`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-common/1.62.0/io/opentelemetry/sdk/resources/Resource.html) bean.
-The attributes of the auto-configured [`Resource`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-common/1.62.0/io/opentelemetry/sdk/resources/Resource.html) can be configured via the `management.opentelemetry.resource-attributes` configuration property.
-Auto-configured attributes will be merged with attributes from the `OTEL_RESOURCE_ATTRIBUTES` and `OTEL_SERVICE_NAME` environment variables, with attributes configured through the configuration property taking precedence over those from the environment variables.
+它提供一个 [`OpenTelemetry`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-api/1.62.0/io/opentelemetry/api/OpenTelemetry.html) 类型的 Bean，如果应用上下文中存在 [`SdkTracerProvider`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/1.62.0/io/opentelemetry/sdk/trace/SdkTracerProvider.html)、[`ContextPropagators`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-context/1.62.0/io/opentelemetry/context/propagation/ContextPropagators.html)、[`SdkLoggerProvider`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/1.62.0/io/opentelemetry/sdk/logs/SdkLoggerProvider.html) 或 [`SdkMeterProvider`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-metrics/1.62.0/io/opentelemetry/sdk/metrics/SdkMeterProvider.html) 类型的 Bean，它们会被自动注册。
+此外，它还提供一个 [`Resource`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-common/1.62.0/io/opentelemetry/sdk/resources/Resource.html) Bean。
+自动配置的 [`Resource`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-common/1.62.0/io/opentelemetry/sdk/resources/Resource.html) 的属性可以通过 `management.opentelemetry.resource-attributes` 配置属性进行配置。
+自动配置的属性将与 `OTEL_RESOURCE_ATTRIBUTES` 和 `OTEL_SERVICE_NAME` 环境变量中的属性合并，通过配置属性配置的属性优先于环境变量中的属性。
 
-If you have defined your own [`Resource`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-common/1.62.0/io/opentelemetry/sdk/resources/Resource.html) bean, this will no longer be the case.
+如果你定义了自己的 [`Resource`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-common/1.62.0/io/opentelemetry/sdk/resources/Resource.html) Bean，情况将不再如此。
 
-::: info NOTE
-Spring Boot does not provide automatic exporting of OpenTelemetry metrics or logs.
-Exporting OpenTelemetry traces is only auto-configured when used together with [Micrometer Tracing](/spring/spring-boot/reference/actuator/tracing).
+::: info 注意
+Spring Boot 不提供 OpenTelemetry 度量指标或日志的自动导出。
+只有与 [Micrometer Tracing](/spring/spring-boot/reference/actuator/tracing) 一起使用时，才会自动配置 OpenTelemetry 追踪的导出。
 :::
 
-### Disabling OpenTelemetry {#actuator.observability.opentelemetry.disabling}
+### 禁用 OpenTelemetry {#actuator.observability.opentelemetry.disabling}
 
-The OpenTelemetry support can be disabled by setting the `management.opentelemetry.enabled` property to `false`.
-This behaves similarly to the [`OTEL_SDK_DISABLED`](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/#general-sdk-configuration) environment variable (but negated): when the SDK is disabled, metrics, traces, and logging will use no-op implementations.
-Context propagators are not affected and continue to function normally.
+可以通过将 `management.opentelemetry.enabled` 属性设置为 `false` 来禁用 OpenTelemetry 支持。
+这与 [`OTEL_SDK_DISABLED`](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/#general-sdk-configuration) 环境变量的行为类似（但取反）：当 SDK 被禁用时，度量指标、追踪和日志将使用空操作实现。
+上下文传播器不受影响，继续正常工作。
 
-::: info NOTE
-Keep in mind that Spring Boot doesn’t use OpenTelemetry’s metrics functionality, so metrics might still be enabled even when disabling OpenTelemetry.
+::: info 注意
+请注意，Spring Boot 不使用 OpenTelemetry 的度量指标功能，因此即使禁用 OpenTelemetry，度量指标可能仍然启用。
 :::
 
-### Environment variables {#actuator.observability.opentelemetry.environment-variables}
+### 环境变量 {#actuator.observability.opentelemetry.environment-variables}
 
-Spring Boot supports a subset of the [OpenTelemetry SDK environment variables](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/).
-These environment variables are automatically mapped to Spring Boot configuration properties at startup.
-When an environment variable has a signal-specific variant (for example, `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`) and a general variant (`OTEL_EXPORTER_OTLP_ENDPOINT`), the signal-specific variant takes precedence and is used as-is.
-When the general variant is used as a fallback, the signal-specific path (`v1/traces`, `v1/metrics`, or `v1/logs`) is appended to it.
-For example, setting `OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318` results in `http://collector:4318/v1/traces` for traces.
+Spring Boot 支持 [OpenTelemetry SDK 环境变量](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/) 的子集。
+这些环境变量在启动时会自动映射到 Spring Boot 配置属性。
+当环境变量有特定信号的变体（例如 `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`）和通用变体（`OTEL_EXPORTER_OTLP_ENDPOINT`）时，特定信号的变体优先并按原样使用。
+当使用通用变体作为后备时，会附加特定信号的路径（`v1/traces`、`v1/metrics` 或 `v1/logs`）。
+例如，设置 `OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318` 将导致追踪使用 `http://collector:4318/v1/traces`。
 
-This mapping can be disabled by setting `management.opentelemetry.map-environment-variables` to `false`.
+可以通过将 `management.opentelemetry.map-environment-variables` 设置为 `false` 来禁用此映射。
 
-#### General {#actuator.observability.opentelemetry.environment-variables.general}
+#### 通用配置 {#actuator.observability.opentelemetry.environment-variables.general}
 
 | Environment Variable | Spring Boot Property |
 | --- | --- |
@@ -275,7 +275,7 @@ This mapping can be disabled by setting `management.opentelemetry.map-environmen
 | `OTEL_TRACES_SAMPLER_ARG` | `management.tracing.sampling.probability` |
 | `OTEL_METRICS_EXEMPLAR_FILTER` | `management.tracing.exemplars.include` |
 
-#### Metrics Exporter {#actuator.observability.opentelemetry.environment-variables.metrics}
+#### 度量指标导出器 {#actuator.observability.opentelemetry.environment-variables.metrics}
 
 | Environment Variable | Spring Boot Property |
 | --- | --- |
@@ -291,7 +291,7 @@ This mapping can be disabled by setting `management.opentelemetry.map-environmen
 | `OTEL_EXPORTER_OTLP_METRICS_CLIENT_KEY` / `OTEL_EXPORTER_OTLP_CLIENT_KEY` | `management.otlp.metrics.export.ssl.bundle` (auto-configured SSL bundle) |
 | `OTEL_EXPORTER_OTLP_METRICS_CLIENT_CERTIFICATE` / `OTEL_EXPORTER_OTLP_CLIENT_CERTIFICATE` | `management.otlp.metrics.export.ssl.bundle` (auto-configured SSL bundle) |
 
-#### Traces Exporter {#actuator.observability.opentelemetry.environment-variables.traces}
+#### 追踪导出器 {#actuator.observability.opentelemetry.environment-variables.traces}
 
 | Environment Variable | Spring Boot Property |
 | --- | --- |
@@ -315,7 +315,7 @@ This mapping can be disabled by setting `management.opentelemetry.map-environmen
 | `OTEL_EXPORTER_OTLP_TRACES_CLIENT_KEY` / `OTEL_EXPORTER_OTLP_CLIENT_KEY` | `management.opentelemetry.tracing.export.otlp.ssl.bundle` (auto-configured SSL bundle) |
 | `OTEL_EXPORTER_OTLP_TRACES_CLIENT_CERTIFICATE` / `OTEL_EXPORTER_OTLP_CLIENT_CERTIFICATE` | `management.opentelemetry.tracing.export.otlp.ssl.bundle` (auto-configured SSL bundle) |
 
-#### Logs Exporter {#actuator.observability.opentelemetry.environment-variables.logs}
+#### 日志导出器 {#actuator.observability.opentelemetry.environment-variables.logs}
 
 | Environment Variable | Spring Boot Property |
 | --- | --- |
@@ -335,30 +335,30 @@ This mapping can be disabled by setting `management.opentelemetry.map-environmen
 | `OTEL_EXPORTER_OTLP_LOGS_CLIENT_KEY` / `OTEL_EXPORTER_OTLP_CLIENT_KEY` | `management.opentelemetry.logging.export.otlp.ssl.bundle` (auto-configured SSL bundle) |
 | `OTEL_EXPORTER_OTLP_LOGS_CLIENT_CERTIFICATE` / `OTEL_EXPORTER_OTLP_CLIENT_CERTIFICATE` | `management.opentelemetry.logging.export.otlp.ssl.bundle` (auto-configured SSL bundle) |
 
-#### Resource {#actuator.observability.opentelemetry.environment-variables.resource}
+#### 资源 {#actuator.observability.opentelemetry.environment-variables.resource}
 
-The following environment variables configure the OpenTelemetry resource:
+以下环境变量配置 OpenTelemetry 资源：
 
 - [`OTEL_RESOURCE_ATTRIBUTES`](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/#general-sdk-configuration)
 - [`OTEL_SERVICE_NAME`](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/#general-sdk-configuration)
 
-::: info NOTE
-The `OTEL_RESOURCE_ATTRIBUTES` environment variable consists of a list of key-value pairs.
-For example: `key1=value1,key2=value2,key3=spring%20boot`.
-All attribute values are treated as strings, and any characters outside the baggage-octet range must be **percent-encoded**.
+::: info 注意
+`OTEL_RESOURCE_ATTRIBUTES` 环境变量由键值对列表组成。
+例如：`key1=value1,key2=value2,key3=spring%20boot`。
+所有属性值都被视为字符串，任何超出 baggage-octet 范围的字符必须进行**百分号编码**。
 :::
 
-#### Unsupported Environment Variables {#actuator.observability.opentelemetry.environment-variables.unsupported}
+#### 不支持的环境变量 {#actuator.observability.opentelemetry.environment-variables.unsupported}
 
-Other environment variables as described in [the OpenTelemetry documentation](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/) are not supported.
+[OpenTelemetry 文档](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/) 中描述的其他环境变量不受支持。
 
-If you want all environment variables specified by OpenTelemetry’s SDK to be effective, you have to supply your own `OpenTelemetry` bean.
+如果你希望 OpenTelemetry SDK 指定的所有环境变量都生效，你必须提供自己的 `OpenTelemetry` Bean。
 
-::: warning WARNING
-Doing this will switch off Spring Boot’s OpenTelemetry auto-configuration and may break the built-in observability functionality.
+::: warning 警告
+这样做将关闭 Spring Boot 的 OpenTelemetry 自动配置，并可能破坏内置的可观测性功能。
 :::
 
-First, add a dependency to `io.opentelemetry:opentelemetry-sdk-extension-autoconfigure` to get [OpenTelemetry’s zero-code SDK autoconfigure module](https://opentelemetry.io/docs/languages/java/configuration/#zero-code-sdk-autoconfigure), then add this configuration:
+首先，添加 `io.opentelemetry:opentelemetry-sdk-extension-autoconfigure` 依赖以获取 [OpenTelemetry 的零代码 SDK 自动配置模块](https://opentelemetry.io/docs/languages/java/configuration/#zero-code-sdk-autoconfigure)，然后添加以下配置：
 
 ```java
 import io.opentelemetry.api.OpenTelemetry;
@@ -380,35 +380,35 @@ class AutoConfiguredOpenTelemetrySdkConfiguration {
 
 ### 日志 {#actuator.observability.opentelemetry.logging}
 
-The [`OpenTelemetryLoggingAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/opentelemetry/autoconfigure/logging/OpenTelemetryLoggingAutoConfiguration.html) configures OpenTelemetry’s [`SdkLoggerProvider`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/1.62.0/io/opentelemetry/sdk/logs/SdkLoggerProvider.html).
-Exporting logs via OTLP is supported through the [`OtlpLoggingAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/opentelemetry/autoconfigure/logging/otlp/OtlpLoggingAutoConfiguration.html), which enables OTLP log exporting over HTTP or gRPC.
+[`OpenTelemetryLoggingAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/opentelemetry/autoconfigure/logging/OpenTelemetryLoggingAutoConfiguration.html) 配置 OpenTelemetry 的 [`SdkLoggerProvider`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/1.62.0/io/opentelemetry/sdk/logs/SdkLoggerProvider.html)。
+通过 [`OtlpLoggingAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/opentelemetry/autoconfigure/logging/otlp/OtlpLoggingAutoConfiguration.html) 支持通过 OTLP 导出日志，它启用通过 HTTP 或 gRPC 的 OTLP 日志导出。
 
-::: info NOTE
-If you need to apply advanced customizations to OTLP log record exporters, consider registering [`OtlpHttpLogRecordExporterBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/opentelemetry/autoconfigure/logging/otlp/OtlpHttpLogRecordExporterBuilderCustomizer.html) or [`OtlpGrpcLogRecordExporterBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/opentelemetry/autoconfigure/logging/otlp/OtlpGrpcLogRecordExporterBuilderCustomizer.html) beans.
-These will be invoked before the creation of the [`OtlpHttpLogRecordExporter`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-exporter-otlp/1.62.0/io/opentelemetry/exporter/otlp/http/logs/OtlpHttpLogRecordExporter.html) or [`OtlpGrpcLogRecordExporter`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-exporter-otlp/1.62.0/io/opentelemetry/exporter/otlp/logs/OtlpGrpcLogRecordExporter.html).
-The customizers take precedence over anything applied by the auto-configuration.
+::: info 注意
+如果你需要对 OTLP 日志记录导出器应用高级自定义，请考虑注册 [`OtlpHttpLogRecordExporterBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/opentelemetry/autoconfigure/logging/otlp/OtlpHttpLogRecordExporterBuilderCustomizer.html) 或 [`OtlpGrpcLogRecordExporterBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/opentelemetry/autoconfigure/logging/otlp/OtlpGrpcLogRecordExporterBuilderCustomizer.html) Bean。
+这些将在创建 [`OtlpHttpLogRecordExporter`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-exporter-otlp/1.62.0/io/opentelemetry/exporter/otlp/http/logs/OtlpHttpLogRecordExporter.html) 或 [`OtlpGrpcLogRecordExporter`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-exporter-otlp/1.62.0/io/opentelemetry/exporter/otlp/logs/OtlpGrpcLogRecordExporter.html) 之前被调用。
+自定义器优先于自动配置应用的任何内容。
 :::
 
-However, while there is a `SdkLoggerProvider` bean, Spring Boot doesn’t support bridging logs to this bean out of the box.
-This can be done with 3rd-party log bridges, as described in the [Logging with OpenTelemetry](/spring/spring-boot/reference/actuator/loggers#actuator.loggers.opentelemetry) section.
+然而，虽然有 `SdkLoggerProvider` Bean，但 Spring Boot 不支持开箱即用地将日志桥接到此 Bean。
+这可以通过第三方日志桥接器来完成，如[使用 OpenTelemetry 进行日志记录](/spring/spring-boot/reference/actuator/loggers#actuator.loggers.opentelemetry)部分所述。
 
 ### 度量指标 {#actuator.observability.opentelemetry.metrics}
 
-The choice of metrics in the Spring portfolio is Micrometer, which means that metrics are not collected and exported through the OpenTelemetry’s [`SdkMeterProvider`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-metrics/1.62.0/io/opentelemetry/sdk/metrics/SdkMeterProvider.html).
-Spring Boot doesn’t provide a `SdkMeterProvider` bean.
+Spring 产品组合中的度量指标选择是 Micrometer，这意味着度量指标不是通过 OpenTelemetry 的 [`SdkMeterProvider`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-metrics/1.62.0/io/opentelemetry/sdk/metrics/SdkMeterProvider.html) 收集和导出的。
+Spring Boot 不提供 `SdkMeterProvider` Bean。
 
-However, Micrometer metrics can be exported via OTLP to any OpenTelemetry capable backend using the [`OtlpMeterRegistry`](https://javadoc.io/doc/io.micrometer/micrometer-registry-otlp/1.17.3/io/micrometer/registry/otlp/OtlpMeterRegistry.html), as described in the [Metrics with OTLP](/spring/spring-boot/reference/actuator/metrics#actuator.metrics.export.otlp) section.
+然而，可以使用 [`OtlpMeterRegistry`](https://javadoc.io/doc/io.micrometer/micrometer-registry-otlp/1.17.3/io/micrometer/registry/otlp/OtlpMeterRegistry.html) 通过 OTLP 将 Micrometer 度量指标导出到任何支持 OpenTelemetry 的后端，如[使用 OTLP 的度量指标](/spring/spring-boot/reference/actuator/metrics#actuator.metrics.export.otlp)部分所述。
 
-::: info NOTE
-Micrometer’s OTLP registry doesn’t use the `Resource` bean, but setting `OTEL_RESOURCE_ATTRIBUTES`, `OTEL_SERVICE_NAME` or `management.opentelemetry.resource-attributes` works.
+::: info 注意
+Micrometer 的 OTLP 注册表不使用 `Resource` Bean，但设置 `OTEL_RESOURCE_ATTRIBUTES`、`OTEL_SERVICE_NAME` 或 `management.opentelemetry.resource-attributes` 可以工作。
 :::
 
-#### Metrics via the OpenTelemetry API and SDK {#actuator.observability.opentelemetry.metrics.api-and-sdk}
+#### 通过 OpenTelemetry API 和 SDK 的度量指标 {#actuator.observability.opentelemetry.metrics.api-and-sdk}
 
-If you or a dependency you include make use of OpenTelemetry’s [`MeterProvider`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-api/1.62.0/io/opentelemetry/api/metrics/MeterProvider.html), those metrics are not exported.
+如果你或你包含的依赖使用 OpenTelemetry 的 [`MeterProvider`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-api/1.62.0/io/opentelemetry/api/metrics/MeterProvider.html)，这些度量指标不会被导出。
 
-We strongly recommend that you report your metrics with Micrometer.
-If a dependency you include uses OpenTelemetry’s `MeterProvider`, you can include this configuration in your application to configure a `MeterProvider` bean, which you then have to wire into your dependency:
+我们强烈建议你使用 Micrometer 报告度量指标。
+如果你包含的依赖使用 OpenTelemetry 的 `MeterProvider`，你可以在应用程序中包含以下配置来配置 `MeterProvider` Bean，然后你必须将其连接到你的依赖中：
 
 ```java
 import java.time.Duration;
@@ -446,11 +446,11 @@ class OpenTelemetryMetricsConfiguration {
 }
 ```
 
-This configuration also enables metrics export via OTLP over HTTP.
+此配置还启用通过 HTTP 的 OTLP 度量指标导出。
 
 ### 追踪 {#actuator.observability.opentelemetry.tracing}
 
-If Micrometer tracing is used, the [`OpenTelemetryTracingAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/opentelemetry/autoconfigure/OpenTelemetryTracingAutoConfiguration.html) configures OpenTelemetry’s [`SdkTracerProvider`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/1.62.0/io/opentelemetry/sdk/trace/SdkTracerProvider.html).
-Exporting traces through OTLP is enabled by the [`OtlpTracingAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/opentelemetry/autoconfigure/otlp/OtlpTracingAutoConfiguration.html), which supports exporting traces with OTLP over HTTP or gRPC.
+如果使用 Micrometer 追踪，[`OpenTelemetryTracingAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/opentelemetry/autoconfigure/OpenTelemetryTracingAutoConfiguration.html) 会配置 OpenTelemetry 的 [`SdkTracerProvider`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/1.62.0/io/opentelemetry/sdk/trace/SdkTracerProvider.html)。
+通过 [`OtlpTracingAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/opentelemetry/autoconfigure/otlp/OtlpTracingAutoConfiguration.html) 启用通过 OTLP 导出追踪，它支持通过 HTTP 或 gRPC 使用 OTLP 导出追踪。
 
-We strongly recommend using the Micrometer Observation or Tracing API instead of using the OpenTelemetry API directly.
+我们强烈建议使用 Micrometer Observation 或 Tracing API，而不是直接使用 OpenTelemetry API。

@@ -1,4 +1,4 @@
-# 安装CLI {#cli.installation}
+# 安装 CLI {#cli.installation}
 
-The Spring Boot CLI (Command-Line Interface) can be installed manually by using SDKMAN! (the SDK Manager) or by using Homebrew or MacPorts if you are an OSX user.
-See [Installing the Spring Boot CLI](/spring/spring-boot/installing#getting-started.installing.cli) in the “Getting Started” section for comprehensive installation instructions.
+Spring Boot CLI（命令行界面）可以使用 SDKMAN!（SDK 管理器）手动安装，如果你是 OSX 用户也可以使用 Homebrew 或 MacPorts 安装。
+请参阅”入门”部分中的[安装 Spring Boot CLI](/spring/spring-boot/installing#getting-started.installing.cli) 获取完整的安装说明。

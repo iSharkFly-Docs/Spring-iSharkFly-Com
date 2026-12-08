@@ -1,20 +1,20 @@
-# Development-time Services {#features.dev-services}
+# 开发时服务 {#features.dev-services}
 
-Development-time services provide external dependencies needed to run the application while developing it.
-They are only supposed to be used while developing and are disabled when the application is deployed.
+开发时服务提供在开发应用程序时运行所需的外部依赖。
+它们仅用于开发期间，在应用程序部署时会被禁用。
 
-Spring Boot offers support for two development time services, Docker Compose and Testcontainers.
-The next sections will provide more details about them.
+Spring Boot 为两种开发时服务提供支持：Docker Compose 和 Testcontainers。
+下面的章节将提供更多关于它们的详细信息。
 
-## Docker Compose Support {#features.dev-services.docker-compose}
+## Docker Compose 支持 {#features.dev-services.docker-compose}
 
-Docker Compose is a popular technology that can be used to define and manage multiple containers for services that your application needs.
-A `compose.yml` file is typically created next to your application which defines and configures service containers.
+Docker Compose 是一种流行的技术，可用于定义和管理应用程序所需的多个服务容器。
+通常在应用程序旁边创建一个 `compose.yml` 文件来定义和配置服务容器。
 
-A typical workflow with Docker Compose is to run `docker compose up`, work on your application with it connecting to started services, then run `docker compose down` when you are finished.
+使用 Docker Compose 的典型工作流程是运行 `docker compose up`，让应用程序连接到已启动的服务进行开发，完成后运行 `docker compose down`。
 
-The `spring-boot-docker-compose` module can be included in a project to provide support for working with containers using Docker Compose.
-Add the module dependency to your build, as shown in the following listings for Maven and Gradle:
+`spring-boot-docker-compose` 模块可以包含在项目中，以提供使用 Docker Compose 处理容器的支持。
+将模块依赖添加到你的构建中，如以下 Maven 和 Gradle 的示例所示：
 
 **Maven**
 
@@ -36,44 +36,44 @@ dependencies {
 }
 ```
 
-When this module is included as a dependency Spring Boot will do the following:
+当此模块作为依赖包含时，Spring Boot 将执行以下操作：
 
-- Search for a `compose.yml` and other common compose filenames in your working directory
-- Call `docker compose up` with the discovered `compose.yml`
-- Create service connection beans for each supported container
-- Call `docker compose stop` when the application is shutdown
+- 在工作目录中搜索 `compose.yml` 和其他常见的 compose 文件名
+- 使用发现的 `compose.yml` 调用 `docker compose up`
+- 为每个支持的容器创建服务连接 Bean
+- 在应用程序关闭时调用 `docker compose stop`
 
-If the Docker Compose services are already running when starting the application, Spring Boot will only create the service connection beans for each supported container.
-It will not call `docker compose up` again and it will not call `docker compose stop` when the application is shutdown.
+如果启动应用程序时 Docker Compose 服务已经在运行，Spring Boot 将只为每个支持的容器创建服务连接 Bean。
+它不会再次调用 `docker compose up`，也不会在应用程序关闭时调用 `docker compose stop`。
 
-::: tip TIP
-Repackaged archives do not contain Spring Boot’s Docker Compose by default.
-If you want to use this support, you need to include it.
-When using the Maven plugin, set the `excludeDockerCompose` property to `false`.
-When using the Gradle plugin, [configure the task’s classpath to include the `developmentOnly` configuration](https://docs.spring.io/spring-boot/4.1/gradle-plugin/packaging.html#packaging-executable.configuring.including-development-only-dependencies).
+::: tip 提示
+重新打包的归档文件默认不包含 Spring Boot 的 Docker Compose。
+如果你想使用此支持，需要包含它。
+使用 Maven 插件时，将 `excludeDockerCompose` 属性设置为 `false`。
+使用 Gradle 插件时，[配置任务的 classpath 以包含 `developmentOnly` 配置](https://docs.spring.io/spring-boot/4.1/gradle-plugin/packaging.html#packaging-executable.configuring.including-development-only-dependencies)。
 :::
 
-### Prerequisites {#features.dev-services.docker-compose.prerequisites}
+### 先决条件 {#features.dev-services.docker-compose.prerequisites}
 
-You need to have the `docker` and `docker compose` (or `docker-compose`) CLI applications on your path.
-The minimum supported Docker Compose version is 2.2.0.
+你需要在 path 中有 `docker` 和 `docker compose`（或 `docker-compose`）CLI 应用程序。
+支持的最低 Docker Compose 版本是 2.2.0。
 
-### Service Connections {#features.dev-services.docker-compose.service-connections}
+### 服务连接 {#features.dev-services.docker-compose.service-connections}
 
-A service connection is a connection to any remote service.
-Spring Boot’s auto-configuration can consume the details of a service connection and use them to establish a connection to a remote service.
-When doing so, the connection details take precedence over any connection-related configuration properties.
+服务连接是与任何远程服务的连接。
+Spring Boot 的自动配置可以使用服务连接的详细信息来建立与远程服务的连接。
+这样做时，连接详细信息优先于任何与连接相关的配置属性。
 
-When using Spring Boot’s Docker Compose support, service connections are established to the port mapped by the container.
+使用 Spring Boot 的 Docker Compose 支持时，服务连接建立到容器映射的端口。
 
-::: info NOTE
-Docker compose is usually used in such a way that the ports inside the container are mapped to ephemeral ports on your computer.
-For example, a Postgres server may run inside the container using port 5432 but be mapped to a totally different port locally.
-The service connection will always discover and use the locally mapped port.
+::: info 注意
+Docker Compose 通常以这样的方式使用：容器内的端口映射到你计算机上的临时端口。
+例如，Postgres 服务器可能在容器内使用端口 5432 运行，但在本地映射到完全不同的端口。
+服务连接将始终发现并使用本地映射的端口。
 :::
 
-Service connections are established by using the image name of the container.
-The following service connections are currently supported:
+服务连接是通过使用容器的镜像名称建立的。
+目前支持以下服务连接：
 
 | Connection Details | Matched on |
 | --- | --- |
@@ -96,13 +96,13 @@ The following service connections are currently supported:
 | [`DataRedisConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/autoconfigure/DataRedisConnectionDetails.html) | Containers named "redis", "redis/redis-stack" or "redis/redis-stack-server" |
 | [`ZipkinConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/zipkin/autoconfigure/ZipkinConnectionDetails.html) | Containers named "openzipkin/zipkin". |
 
-### SSL support {#features.dev-services.docker-compose.ssl}
+### SSL 支持 {#features.dev-services.docker-compose.ssl}
 
-Some images come with SSL enabled out of the box, or maybe you want to enable SSL for the container to mirror your production setup.
-Spring Boot supports SSL configuration for supported service connections.
-Please note that you still have to enable SSL on the service which is running inside the container yourself, this feature only configures SSL on the client side in your application.
+一些镜像开箱即用地启用了 SSL，或者你可能想为容器启用 SSL 以镜像你的生产设置。
+Spring Boot 支持为受支持的服务连接配置 SSL。
+请注意，你仍然需要自己在容器内运行的服务上启用 SSL，此功能仅在你的应用程序的客户端配置 SSL。
 
-SSL is supported for the following service connections:
+以下服务连接支持 SSL：
 
 - Cassandra
 - Elasticsearch
@@ -112,9 +112,9 @@ SSL is supported for the following service connections:
 - RabbitMQ Streams
 - Redis
 
-To enable SSL support for a service, you can use [service labels](https://docs.docker.com/reference/compose-file/services/#labels).
+要为服务启用 SSL 支持，你可以使用[服务标签](https://docs.docker.com/reference/compose-file/services/#labels)。
 
-For JKS based keystores and truststores, you can use the following container labels:
+对于基于 JKS 的 keystore 和 truststore，你可以使用以下容器标签：
 
 - `org.springframework.boot.sslbundle.jks.key.alias`
 - `org.springframework.boot.sslbundle.jks.key.password`
@@ -130,9 +130,9 @@ For JKS based keystores and truststores, you can use the following container lab
 - `org.springframework.boot.sslbundle.jks.truststore.location`
 - `org.springframework.boot.sslbundle.jks.truststore.password`
 
-These labels mirror the properties available for [SSL bundles](/spring/spring-boot/reference/features/ssl#features.ssl.jks).
+这些标签与 [SSL bundles](/spring/spring-boot/reference/features/ssl#features.ssl.jks) 可用的属性相对应。
 
-For PEM based keystores and truststores, you can use the following container labels:
+对于基于 PEM 的 keystore 和 truststore，你可以使用以下容器标签：
 
 - `org.springframework.boot.sslbundle.pem.key.alias`
 - `org.springframework.boot.sslbundle.pem.key.password`
@@ -148,9 +148,9 @@ For PEM based keystores and truststores, you can use the following container lab
 - `org.springframework.boot.sslbundle.pem.truststore.private-key`
 - `org.springframework.boot.sslbundle.pem.truststore.private-key-password`
 
-These labels mirror the properties available for [SSL bundles](/spring/spring-boot/reference/features/ssl#features.ssl.pem).
+这些标签与 [SSL bundles](/spring/spring-boot/reference/features/ssl#features.ssl.pem) 可用的属性相对应。
 
-The following example enables SSL for a redis container:
+以下示例为 redis 容器启用 SSL：
 
 ```yaml
 services:
@@ -176,16 +176,16 @@ secrets:
     file: 'server.crt'
 ```
 
-### Custom Images {#features.dev-services.docker-compose.custom-images}
+### 自定义镜像 {#features.dev-services.docker-compose.custom-images}
 
-Sometimes you may need to use your own version of an image to provide a service.
-You can use any custom image as long as it behaves in the same way as the standard image.
-Specifically, any environment variables that the standard image supports must also be used in your custom image.
+有时你可能需要使用自己版本的镜像来提供服务。
+只要自定义镜像的行为方式与标准镜像相同，你就可以使用任何自定义镜像。
+具体来说，标准镜像支持的任何环境变量也必须在你的自定义镜像中使用。
 
-If your image uses a different name, you can use a label in your `compose.yml` file so that Spring Boot can provide a service connection.
-Use a label named `org.springframework.boot.service-connection` to provide the service name.
+如果你的镜像使用不同的名称，你可以在 `compose.yml` 文件中使用标签，以便 Spring Boot 可以提供服务连接。
+使用名为 `org.springframework.boot.service-connection` 的标签来提供服务名称。
 
-For example:
+例如：
 
 ```yaml
 services:
@@ -197,12 +197,12 @@ services:
       org.springframework.boot.service-connection: redis
 ```
 
-### Skipping Specific Containers {#features.dev-services.docker-compose.skipping}
+### 跳过特定容器 {#features.dev-services.docker-compose.skipping}
 
-If you have a container image defined in your `compose.yml` that you don’t want connected to your application you can use a label to ignore it.
-Any container with labeled with `org.springframework.boot.ignore` will be ignored by Spring Boot.
+如果你在 `compose.yml` 中定义了一个不想连接到应用程序的容器镜像，你可以使用标签来忽略它。
+任何带有 `org.springframework.boot.ignore` 标签的容器都将被 Spring Boot 忽略。
 
-For example:
+例如：
 
 ```yaml
 services:
@@ -214,12 +214,12 @@ services:
       org.springframework.boot.ignore: true
 ```
 
-### Using a Specific Compose File {#features.dev-services.docker-compose.specific-file}
+### 使用特定的 Compose 文件 {#features.dev-services.docker-compose.specific-file}
 
-If your compose file is not in the same directory as your application, or if it’s named differently, you can use `spring.docker.compose.file` in your `application.properties` or `application.yaml` to point to a different file.
-Properties can be defined as an exact path or a path that’s relative to your application.
+如果你的 compose 文件不在与应用程序相同的目录中，或者名称不同，你可以在 `application.properties` 或 `application.yaml` 中使用 `spring.docker.compose.file` 来指向不同的文件。
+属性可以定义为精确路径或相对于应用程序的路径。
 
-For example:
+例如：
 
 ::: code-group
 ```properties [Properties]
@@ -234,17 +234,17 @@ spring:
 ```
 :::
 
-### Waiting for Container Readiness {#features.dev-services.docker-compose.readiness}
+### 等待容器就绪 {#features.dev-services.docker-compose.readiness}
 
-Containers started by Docker Compose may take some time to become fully ready.
-The recommended way of checking for readiness is to add a `healthcheck` section under the service definition in your `compose.yml` file.
+Docker Compose 启动的容器可能需要一些时间才能完全就绪。
+检查就绪状态的推荐方法是在 `compose.yml` 文件中的服务定义下添加 `healthcheck` 部分。
 
-Since it’s not uncommon for `healthcheck` configuration to be omitted from `compose.yml` files, Spring Boot also checks directly for service readiness.
-By default, a container is considered ready when a TCP/IP connection can be established to its mapped port.
+由于 `compose.yml` 文件中省略 `healthcheck` 配置并不少见，Spring Boot 也会直接检查服务就绪状态。
+默认情况下，当可以建立到其映射端口的 TCP/IP 连接时，容器被认为是就绪的。
 
-You can disable this on a per-container basis by adding a `org.springframework.boot.readiness-check.tcp.disable` label in your `compose.yml` file.
+你可以通过在 `compose.yml` 文件中添加 `org.springframework.boot.readiness-check.tcp.disable` 标签来按容器禁用此功能。
 
-For example:
+例如：
 
 ```yaml
 services:
@@ -256,7 +256,7 @@ services:
       org.springframework.boot.readiness-check.tcp.disable: true
 ```
 
-You can also change timeout values in your `application.properties` or `application.yaml` file:
+你也可以在 `application.properties` 或 `application.yaml` 文件中更改超时值：
 
 ::: code-group
 ```properties [Properties]
@@ -275,27 +275,27 @@ spring:
 ```
 :::
 
-The overall timeout can be configured using `spring.docker.compose.readiness.timeout`.
+可以使用 `spring.docker.compose.readiness.timeout` 配置总体超时时间。
 
-### Controlling the Docker Compose Lifecycle {#features.dev-services.docker-compose.lifecycle}
+### 控制 Docker Compose 生命周期 {#features.dev-services.docker-compose.lifecycle}
 
-By default Spring Boot calls `docker compose up` when your application starts and `docker compose stop` when it’s shut down.
-If you prefer to have different lifecycle management you can use the `spring.docker.compose.lifecycle-management` property.
+默认情况下，Spring Boot 在你的应用程序启动时调用 `docker compose up`，在关闭时调用 `docker compose stop`。
+如果你希望使用不同的生命周期管理，可以使用 `spring.docker.compose.lifecycle-management` 属性。
 
-The following values are supported:
+支持以下值：
 
-- `none` - Do not start or stop Docker Compose
-- `start-only` - Start Docker Compose when the application starts and leave it running
-- `start-and-stop` - Start Docker Compose when the application starts and stop it when the JVM exits
+- `none` - 不启动或停止 Docker Compose
+- `start-only` - 在应用程序启动时启动 Docker Compose 并保持运行
+- `start-and-stop` - 在应用程序启动时启动 Docker Compose，并在 JVM 退出时停止
 
-In addition you can use the `spring.docker.compose.start.command` property to change whether `docker compose up` or `docker compose start` is used.
-The `spring.docker.compose.stop.command` allows you to configure if `docker compose down` or `docker compose stop` is used.
+此外，你可以使用 `spring.docker.compose.start.command` 属性来更改使用 `docker compose up` 还是 `docker compose start`。
+`spring.docker.compose.stop.command` 允许你配置使用 `docker compose down` 还是 `docker compose stop`。
 
-You can also pass additional arguments to Docker Compose commands.
-The `spring.docker.compose.arguments` property allows you to specify arguments that are passed to all Docker Compose commands.
-The `spring.docker.compose.start.arguments` property allows you to specify arguments that are passed only to the up (or start) command, while the `spring.docker.compose.stop.arguments` property allows you to specify arguments that are passed only to the down (or stop) command.
+你还可以向 Docker Compose 命令传递额外的参数。
+`spring.docker.compose.arguments` 属性允许你指定传递给所有 Docker Compose 命令的参数。
+`spring.docker.compose.start.arguments` 属性允许你指定仅传递给 up（或 start）命令的参数，而 `spring.docker.compose.stop.arguments` 属性允许你指定仅传递给 down（或 stop）命令的参数。
 
-The following example shows how lifecycle management can be configured:
+以下示例展示了如何配置生命周期管理：
 
 ::: code-group
 ```properties [Properties]
@@ -333,10 +333,10 @@ spring:
 ```
 :::
 
-### Activating Docker Compose Profiles {#features.dev-services.docker-compose.profiles}
+### 激活 Docker Compose Profiles {#features.dev-services.docker-compose.profiles}
 
-Docker Compose profiles are similar to Spring profiles in that they let you adjust your Docker Compose configuration for specific environments.
-If you want to activate a specific Docker Compose profile you can use the `spring.docker.compose.profiles.active` property in your `application.properties` or `application.yaml` file:
+Docker Compose profiles 类似于 Spring profiles，它们允许你为特定环境调整 Docker Compose 配置。
+如果你想激活特定的 Docker Compose profile，可以在 `application.properties` 或 `application.yaml` 文件中使用 `spring.docker.compose.profiles.active` 属性：
 
 ::: code-group
 ```properties [Properties]
@@ -352,13 +352,13 @@ spring:
 ```
 :::
 
-### Using Docker Compose in Tests {#features.dev-services.docker-compose.tests}
+### 在测试中使用 Docker Compose {#features.dev-services.docker-compose.tests}
 
-By default, Spring Boot’s Docker Compose support is disabled when running tests.
+默认情况下，运行测试时 Spring Boot 的 Docker Compose 支持是禁用的。
 
-To enable Docker Compose support in tests, set `spring.docker.compose.skip.in-tests` to `false`.
+要在测试中启用 Docker Compose 支持，请将 `spring.docker.compose.skip.in-tests` 设置为 `false`。
 
-When using Gradle, you also need to change the configuration of the `spring-boot-docker-compose` dependency from `developmentOnly` to `testAndDevelopmentOnly`:
+使用 Gradle 时，你还需要将 `spring-boot-docker-compose` 依赖的配置从 `developmentOnly` 更改为 `testAndDevelopmentOnly`：
 
 **Gradle**
 
@@ -368,23 +368,23 @@ dependencies {
 }
 ```
 
-## Testcontainers Support {#features.dev-services.testcontainers}
+## Testcontainers 支持 {#features.dev-services.testcontainers}
 
-As well as [using Testcontainers for integration testing](/spring/spring-boot/reference/testing/testcontainers#testing.testcontainers), it’s also possible to use them at development time.
-The next sections will provide more details about that.
+除了[使用 Testcontainers 进行集成测试](/spring/spring-boot/reference/testing/testcontainers#testing.testcontainers)之外，还可以在开发时使用它们。
+下面的章节将提供更多相关详细信息。
 
-### Using Testcontainers at Development Time {#features.dev-services.testcontainers.at-development-time}
+### 在开发时使用 Testcontainers {#features.dev-services.testcontainers.at-development-time}
 
-This approach allows developers to quickly start containers for the services that the application depends on, removing the need to manually provision things like database servers.
-Using Testcontainers in this way provides functionality similar to Docker Compose, except that your container configuration is in Java rather than YAML.
+这种方法允许开发人员快速启动应用程序依赖的服务容器，无需手动配置数据库服务器等内容。
+以这种方式使用 Testcontainers 提供了类似于 Docker Compose 的功能，只是你的容器配置是用 Java 而不是 YAML 编写的。
 
-To use Testcontainers at development time you need to launch your application using your “test” classpath rather than “main”.
-This will allow you to access all declared test dependencies and give you a natural place to write your test configuration.
+要在开发时使用 Testcontainers，你需要使用 “test” classpath 而不是 “main” 来启动应用程序。
+这将允许你访问所有声明的测试依赖，并为你提供一个编写测试配置的自然位置。
 
-To create a test launchable version of your application you should create an “Application” class in the `src/test` directory.
-For example, if your main application is in `src/main/java/com/example/MyApplication.java`, you should create `src/test/java/com/example/TestMyApplication.java`
+要创建应用程序的可测试启动版本，你应该在 `src/test` 目录中创建一个 “Application” 类。
+例如，如果你的主应用程序在 `src/main/java/com/example/MyApplication.java`，你应该创建 `src/test/java/com/example/TestMyApplication.java`
 
-The `TestMyApplication` class can use the `SpringApplication.from(...)` method to launch the real application:
+`TestMyApplication` 类可以使用 `SpringApplication.from(...)` 方法来启动真正的应用程序：
 
 ::: code-group
 ```java [Java]
@@ -408,14 +408,14 @@ fun main(args: Array<String>) {
 ```
 :::
 
-You’ll also need to define the [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) instances that you want to start along with your application.
-To do this, you need to make sure that the `spring-boot-testcontainers` module has been added as a `test` dependency.
-Once that has been done, you can create a [`@TestConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/TestConfiguration.html) class that declares [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) methods for the containers you want to start.
+你还需要定义要与应用程序一起启动的 [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) 实例。
+要做到这一点，你需要确保 `spring-boot-testcontainers` 模块已作为 `test` 依赖添加。
+完成后，你可以创建一个 [`@TestConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/TestConfiguration.html) 类，为你要启动的容器声明 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 方法。
 
-You can also annotate your [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) methods with [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html) in order to create [`ConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/service/connection/ConnectionDetails.html) beans.
-See [the service connections](/spring/spring-boot/reference/testing/testcontainers#testing.testcontainers.service-connections) section for details of the supported technologies.
+你还可以在 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 方法上添加 [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html) 注解，以创建 [`ConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/service/connection/ConnectionDetails.html) Bean。
+有关支持的技术的详细信息，请参阅[服务连接](/spring/spring-boot/reference/testing/testcontainers#testing.testcontainers.service-connections)部分。
 
-A typical Testcontainers configuration would look like this:
+典型的 Testcontainers 配置如下所示：
 
 ::: code-group
 ```java [Java]
@@ -456,17 +456,17 @@ class MyContainersConfiguration {
 ```
 :::
 
-::: info NOTE
-The lifecycle of [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) beans is automatically managed by Spring Boot.
-Containers will be started and stopped automatically.
+::: info 注意
+[`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) Bean 的生命周期由 Spring Boot 自动管理。
+容器将自动启动和停止。
 :::
 
-::: tip TIP
-You can use the `spring.testcontainers.beans.startup` property to change how containers are started.
-By default `sequential` startup is used, but you may also choose `parallel` if you wish to start multiple containers in parallel.
+::: tip 提示
+你可以使用 `spring.testcontainers.beans.startup` 属性来更改容器的启动方式。
+默认使用 `sequential`（顺序）启动，但如果你希望并行启动多个容器，也可以选择 `parallel`（并行）。
 :::
 
-Once you have defined your test configuration, you can use the `with(...)` method to attach it to your test launcher:
+定义好测试配置后，你可以使用 `with(...)` 方法将其附加到测试启动器：
 
 ::: code-group
 ```java [Java]
@@ -491,19 +491,19 @@ fun main(args: Array<String>) {
 ```
 :::
 
-You can now launch `TestMyApplication` as you would any regular Java `main` method application to start your application and the containers that it needs to run.
+你现在可以像启动任何常规 Java `main` 方法应用程序一样启动 `TestMyApplication`，以启动你的应用程序及其运行所需的容器。
 
-::: tip TIP
-You can use the Maven goal `spring-boot:test-run` or the Gradle task `bootTestRun` to do this from the command line.
+::: tip 提示
+你可以使用 Maven 目标 `spring-boot:test-run` 或 Gradle 任务 `bootTestRun` 从命令行执行此操作。
 :::
 
-#### Contributing Dynamic Properties at Development Time {#features.dev-services.testcontainers.at-development-time.dynamic-properties}
+#### 在开发时贡献动态属性 {#features.dev-services.testcontainers.at-development-time.dynamic-properties}
 
-If you want to contribute dynamic properties at development time from your [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) methods, define an additional [`DynamicPropertyRegistrar`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/DynamicPropertyRegistrar.html) bean.
-The registrar should be defined using a [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) method that injects the container from which the properties will be sourced as a parameter.
-This arrangement ensures that container has been started before the properties are used.
+如果你想在开发时从你的 [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 方法贡献动态属性，请定义一个额外的 [`DynamicPropertyRegistrar`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/DynamicPropertyRegistrar.html) Bean。
+注册器应该使用 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 方法定义，该方法注入属性来源的容器作为参数。
+这种安排确保在使用属性之前容器已经启动。
 
-A typical configuration would look like this:
+典型的配置如下所示：
 
 ::: code-group
 ```java [Java]
@@ -558,17 +558,17 @@ class MyContainersConfiguration {
 ```
 :::
 
-::: info NOTE
-Using a [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html) is recommended whenever possible, however, dynamic properties can be a useful fallback for technologies that don’t yet have [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html) support.
+::: info 注意
+建议尽可能使用 [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html)，但是，对于尚不支持 [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html) 的技术，动态属性可以作为有用的后备方案。
 :::
 
-#### Importing Testcontainers Declaration Classes {#features.dev-services.testcontainers.at-development-time.importing-container-declarations}
+#### 导入 Testcontainers 声明类 {#features.dev-services.testcontainers.at-development-time.importing-container-declarations}
 
-A common pattern when using Testcontainers is to declare [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) instances as static fields.
-Often these fields are defined directly on the test class.
-They can also be declared on a parent class or on an interface that the test implements.
+使用 Testcontainers 时的一个常见模式是将 [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) 实例声明为静态字段。
+这些字段通常直接定义在测试类上。
+它们也可以在父类或测试实现的接口上声明。
 
-For example, the following `MyContainers` interface declares `mongo` and `neo4j` containers:
+例如，以下 `MyContainers` 接口声明了 `mongo` 和 `neo4j` 容器：
 
 ::: code-group
 ```java [Java]
@@ -617,8 +617,8 @@ interface MyContainers {
 ```
 :::
 
-If you already have containers defined in this way, or you just prefer this style, you can import these declaration classes rather than defining your containers as [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) methods.
-To do so, add the [`@ImportTestcontainers`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/context/ImportTestcontainers.html) annotation to your test configuration class:
+如果你已经以这种方式定义了容器，或者你只是喜欢这种风格，你可以导入这些声明类，而不是将容器定义为 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 方法。
+要做到这一点，请将 [`@ImportTestcontainers`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/context/ImportTestcontainers.html) 注解添加到你的测试配置类：
 
 ::: code-group
 ```java [Java]
@@ -642,16 +642,16 @@ class MyContainersConfiguration
 ```
 :::
 
-::: tip TIP
-If you don’t intend to use the [service connections feature](/spring/spring-boot/reference/testing/testcontainers#testing.testcontainers.service-connections) but want to use [`@DynamicPropertySource`](/spring/spring-boot/reference/testing/testcontainers#testing.testcontainers.dynamic-properties) instead, remove the [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html) annotation from the [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) fields.
-You can also add [`@DynamicPropertySource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/DynamicPropertySource.html) annotated methods to your declaration class.
+::: tip 提示
+如果你不打算使用[服务连接功能](/spring/spring-boot/reference/testing/testcontainers#testing.testcontainers.service-connections)，而想使用 [`@DynamicPropertySource`](/spring/spring-boot/reference/testing/testcontainers#testing.testcontainers.dynamic-properties)，请从 [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) 字段中移除 [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html) 注解。
+你还可以将 [`@DynamicPropertySource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/DynamicPropertySource.html) 注解的方法添加到你的声明类中。
 :::
 
-#### Using DevTools with Testcontainers at Development Time {#features.dev-services.testcontainers.at-development-time.devtools}
+#### 在开发时与 Testcontainers 一起使用 DevTools {#features.dev-services.testcontainers.at-development-time.devtools}
 
-When using devtools, you can annotate beans and bean methods with [`@RestartScope`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/devtools/restart/RestartScope.html).
-Such beans won’t be recreated when the devtools restart the application.
-This is especially useful for [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) beans, as they keep their state despite the application restart.
+使用 devtools 时，你可以用 [`@RestartScope`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/devtools/restart/RestartScope.html) 注解 Bean 和 Bean 方法。
+当 devtools 重启应用程序时，这些 Bean 不会被重新创建。
+这对于 [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) Bean 特别有用，因为它们在应用程序重启后仍保持其状态。
 
 ::: code-group
 ```java [Java]
@@ -696,7 +696,7 @@ class MyContainersConfiguration {
 ```
 :::
 
-::: warning WARNING
-If you’re using Gradle and want to use this feature, you need to change the configuration of the `spring-boot-devtools` dependency from `developmentOnly` to `testAndDevelopmentOnly`.
-With the default scope of `developmentOnly`, the `bootTestRun` task will not pick up changes in your code, as the devtools are not active.
+::: warning 警告
+如果你使用 Gradle 并想使用此功能，你需要将 `spring-boot-devtools` 依赖的配置从 `developmentOnly` 更改为 `testAndDevelopmentOnly`。
+使用默认的 `developmentOnly` 作用域，`bootTestRun` 任务将不会捕获代码中的更改，因为 devtools 未激活。
 :::

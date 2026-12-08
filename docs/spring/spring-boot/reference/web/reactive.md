@@ -1,14 +1,14 @@
-# Reactive Web Applications {#web.reactive}
+# 响应式 Web 应用程序 {#web.reactive}
 
-Spring Boot simplifies development of reactive web applications by providing auto-configuration for Spring Webflux.
+Spring Boot 通过为 Spring WebFlux 提供自动配置来简化响应式 Web 应用程序的开发。
 
-## The “Spring WebFlux Framework” {#web.reactive.webflux}
+## “Spring WebFlux 框架” {#web.reactive.webflux}
 
-Spring WebFlux is the new reactive web framework introduced in Spring Framework 5.0.
-Unlike Spring MVC, it does not require the servlet API, is fully asynchronous and non-blocking, and implements the [Reactive Streams](https://www.reactive-streams.org/) specification through [the Reactor project](https://projectreactor.io/).
+Spring WebFlux 是 Spring Framework 5.0 中引入的新响应式 Web 框架。
+与 Spring MVC 不同，它不需要 servlet API，是完全异步和非阻塞的，并通过 [Reactor 项目](https://projectreactor.io/)实现 [Reactive Streams](https://www.reactive-streams.org/) 规范。
 
-Spring WebFlux comes in two flavors: functional and annotation-based.
-The annotation-based one is quite close to the Spring MVC model, as shown in the following example:
+Spring WebFlux 有两种风格：函数式和基于注解。
+基于注解的风格与 Spring MVC 模型非常接近，如以下示例所示：
 
 ::: code-group
 ```java [Java]

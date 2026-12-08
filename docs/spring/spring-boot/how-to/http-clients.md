@@ -1,20 +1,20 @@
-# HTTP Clients {#howto.http-clients}
+# HTTP 客户端 {#howto.http-clients}
 
-Spring Boot offers a number of starters that work with HTTP clients.
-This section answers questions related to using them.
+Spring Boot 提供了许多与 HTTP 客户端配合使用的 starter。
+本节回答与使用它们相关的问题。
 
-## Configure RestTemplate to Use a Proxy {#howto.http-clients.rest-template-proxy-configuration}
+## 配置 RestTemplate 使用代理 {#howto.http-clients.rest-template-proxy-configuration}
 
-As described in [RestTemplate Customization](/spring/spring-boot/reference/io/rest-client#io.rest-client.resttemplate.customization), you can use a [`RestTemplateCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateCustomizer.html) with [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) to build a customized [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html).
-This is the recommended approach for creating a [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) configured to use a proxy.
+如 [RestTemplate 自定义](/spring/spring-boot/reference/io/rest-client#io.rest-client.resttemplate.customization)中所述，你可以使用 [`RestTemplateCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateCustomizer.html) 与 [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) 来构建自定义的 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html)。
+这是创建配置为使用代理的 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) 的推荐方法。
 
-The exact details of the proxy configuration depend on the underlying client request factory that is being used.
+代理配置的确切细节取决于所使用的底层客户端请求工厂。
 
-## Configure the TcpClient used by a Reactor Netty-based WebClient {#howto.http-clients.webclient-reactor-netty-customization}
+## 配置 Reactor Netty WebClient 使用的 TcpClient {#howto.http-clients.webclient-reactor-netty-customization}
 
-When Reactor Netty is on the classpath a Reactor Netty-based [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) is auto-configured.
-To customize the client’s handling of network connections, provide a [`ClientHttpConnector`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/reactive/ClientHttpConnector.html) bean.
-The following example configures a 60 second connect timeout and adds a [`ReadTimeoutHandler`](https://netty.io/4.2/api/io/netty/handler/timeout/ReadTimeoutHandler.html):
+当 Reactor Netty 在类路径上时，会自动配置基于 Reactor Netty 的 [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html)。
+要自定义客户端的网络连接处理，请提供一个 [`ClientHttpConnector`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/reactive/ClientHttpConnector.html) bean。
+以下示例配置了 60 秒连接超时并添加了 [`ReadTimeoutHandler`](https://netty.io/4.2/api/io/netty/handler/timeout/ReadTimeoutHandler.html)：
 
 ::: code-group
 ```java [Java]
@@ -71,7 +71,7 @@ class MyReactorNettyClientConfiguration {
 ```
 :::
 
-::: tip TIP
-Note the use of [`ReactorResourceFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/ReactorResourceFactory.html) for the connection provider and event loop resources.
-This ensures efficient sharing of resources for the server receiving requests and the client making requests.
+::: tip 提示
+注意使用 [`ReactorResourceFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/ReactorResourceFactory.html) 来获取连接提供者和事件循环资源。
+这确保了接收请求的服务器和发出请求的客户端之间高效地共享资源。
 :::

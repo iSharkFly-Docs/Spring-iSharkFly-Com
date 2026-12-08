@@ -1,6 +1,6 @@
 # 属性&配置 {#howto.properties-and-configuration}
 
-This section includes topics about setting and reading properties and configuration settings and their interaction with Spring Boot applications.
+本节包含有关设置和读取属性和配置设置及其与 Spring Boot 应用程序交互的主题。
 
 ## 运行时暴露属性 {#howto.properties-and-configuration.expand-properties}
 
@@ -24,15 +24,15 @@ app:
 ```
 :::
 
-::: info NOTE
-Only production configuration is filtered that way (in other words, no filtering is applied on `src/test/resources`).
+::: info 注意
+只有生产配置会以这种方式过滤（换句话说，不会对 `src/test/resources` 应用过滤）。
 :::
 
 ::: tip TIP
 如果启用`addResources`标识，`spring-boot:run`可以将`src/main/resources`直接添加到classpath（出于热加载目的），这就绕过了资源过滤和本特性。你可以使用`exec:java`目标进行替代，或自定义该插件的配置，具体查看[插件使用页面](https://docs.spring.io/spring-boot/4.1/maven-plugin/using.html)。
 :::
 
-If you do not use the starter parent, you need to include the following  element inside the `<build/>` element of your `pom.xml`:
+如果您不使用 starter parent，您需要在 `pom.xml` 的 `<build/>` 元素内包含以下元素：
 
 ```xml
 <resources>
@@ -43,7 +43,7 @@ If you do not use the starter parent, you need to include the following  element
 </resources>
 ```
 
-You also need to include the following element inside `<plugins/>`:
+您还需要在 `<plugins/>` 内包含以下元素：
 
 ```xml
 <plugin>
@@ -59,9 +59,9 @@ You also need to include the following element inside `<plugins/>`:
 </plugin>
 ```
 
-::: info NOTE
-The `useDefaultDelimiters` property is important if you use standard Spring placeholders (such as `$\{placeholder}`) in your configuration.
-If that property is not set to `false`, these may be expanded by the build.
+::: info 注意
+如果您在配置中使用标准的 Spring 占位符（如 `$\{placeholder}`），`useDefaultDelimiters` 属性就很重要。
+如果该属性未设置为 `false`，这些占位符可能会被构建展开。
 :::
 
 ### 使用Gradle自动暴露属性 {#howto.properties-and-configuration.expand-properties.gradle}
@@ -74,7 +74,7 @@ tasks.named('processResources') {
 }
 ```
 
-You can then refer to your Gradle project’s properties by using placeholders, as shown in the following example:
+然后您可以使用占位符引用 Gradle 项目的属性，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -95,9 +95,9 @@ Gradle的`expand`方法使用Groovy的`SimpleTemplateEngine`转换`${..}`占位�
 
 ## 外部化SpringApplication配置 {#howto.properties-and-configuration.externalize-configuration}
 
-A [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) has bean property setters, so you can use its Java API as you create the application to modify its behavior.
-Alternatively, you can externalize the configuration by setting properties in `0`.
-For example, in `application.properties`, you might have the following settings:
+[`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) 有 bean 属性设置器，因此您可以在创建应用程序时使用其 Java API 来修改其行为。
+或者，您可以通过在 `spring.main.*` 中设置属性来外部化配置。
+例如，在 `application.properties` 中，您可能有以下设置：
 
 ::: code-group
 ```properties [Properties]
@@ -113,10 +113,10 @@ spring:
 ```
 :::
 
-Then the Spring Boot banner is not printed on startup, and the application is not starting an embedded web server.
+这样 Spring Boot 横幅在启动时不会打印，应用程序也不会启动嵌入式 Web 服务器。
 
-Properties defined in external configuration override and replace the values specified with the Java API, with the notable exception of the primary sources.
-Primary sources are those provided to the [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) constructor:
+在外部配置中定义的属性会覆盖和替换使用 Java API 指定的值，但主要源除外。
+主要源是提供给 [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) 构造函数的那些：
 
 ::: code-group
 ```java [Java]
@@ -155,7 +155,7 @@ object MyApplication {
 ```
 :::
 
-Or to `sources(...)` method of a [`SpringApplicationBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/builder/SpringApplicationBuilder.html):
+或者提供给 [`SpringApplicationBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/builder/SpringApplicationBuilder.html) 的 `sources(...)` 方法：
 
 ::: code-group
 ```java [Java]
@@ -192,7 +192,7 @@ object MyApplication {
 ```
 :::
 
-Given the examples above, if we have the following configuration:
+根据上面的示例，如果我们有以下配置：
 
 ::: code-group
 ```properties [Properties]
@@ -208,16 +208,16 @@ spring:
 ```
 :::
 
-The actual application will show the banner (as overridden by configuration) and use three sources for the [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html).
-The application sources are:
+实际应用程序将显示横幅（被配置覆盖）并为 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 使用三个源。
+应用程序源是：
 
-1. `MyApplication` (from the code)
-2. `MyDatabaseConfig` (from the external config)
-3. `MyJmsConfig`(from the external config)
+1. `MyApplication`（来自代码）
+2. `MyDatabaseConfig`（来自外部配置）
+3. `MyJmsConfig`（来自外部配置）
 
 ## 改变应用程序外部配置文件的位置 {#howto.properties-and-configuration.external-properties-location}
 
-By default, properties from different sources are added to the Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) in a defined order (see [Externalized Configuration](/spring/spring-boot/reference/features/external-config) in the “Spring Boot Features” section for the exact order).
+默认情况下，来自不同源的属性按照定义的顺序添加到 Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html)（有关确切顺序，请参阅”Spring Boot 特性”部分的[外部化配置](/spring/spring-boot/reference/features/external-config)）。
 
 你也可以提供系统属性（或环境变量）来改变该行为：
 
@@ -226,8 +226,8 @@ By default, properties from different sources are added to the Spring [`Environm
 
 不管你在environment设置什么，Spring Boot都将加载上面讨论过的`application.properties`。如果使用YAML，那具有`.yml`扩展的文件默认也会被添加到该列表，详情参考[ConfigFileApplicationListener](http://github.com/spring-projects/spring-boot/tree/master/spring-boot/src/main/java/org/springframework/boot/context/config/ConfigFileApplicationListener.java)
 
-::: tip TIP
-If you want detailed information about the files that are being loaded you can [set the logging level](/spring/spring-boot/reference/features/logging#features.logging.log-levels) of `org.springframework.boot.context.config` to `trace`.
+::: tip 提示
+如果您想要有关正在加载的文件的详细信息，可以将 `org.springframework.boot.context.config` 的[日志级别设置](/spring/spring-boot/reference/features/logging#features.logging.log-levels)为 `trace`。
 :::
 
 ## 使用'short'命令行参数 {#howto.properties-and-configuration.short-command-line-arguments}
@@ -245,9 +245,9 @@ server:
 ```
 :::
 
-::: tip TIP
-If you inherit from the `spring-boot-starter-parent` POM, the default filter token of the `maven-resources-plugins` has been changed from `0` to `@` (that is, `@maven.token@` instead of `${maven.token}`) to prevent conflicts with Spring-style placeholders.
-If you have enabled Maven filtering for the `application.properties` directly, you may want to also change the default filter token to use [other delimiters](https://maven.apache.org/plugins/maven-resources-plugin/resources-mojo.html#delimiters).
+::: tip 提示
+如果您继承自 `spring-boot-starter-parent` POM，`maven-resources-plugins` 的默认过滤标记已从 `${..}` 更改为 `@`（即 `@maven.token@` 而不是 `${maven.token}`），以防止与 Spring 风格的占位符冲突。
+如果您直接为 `application.properties` 启用了 Maven 过滤，您可能还需要将默认过滤标记更改为使用[其他分隔符](https://maven.apache.org/plugins/maven-resources-plugin/resources-mojo.html#delimiters)。
 :::
 
 ::: info NOTE
@@ -269,11 +269,11 @@ server:
   port: 9000
 ```
 
-Create a file called `application.yaml` and put it in the root of your classpath.
-Then add `snakeyaml` to your dependencies (Maven coordinates `org.yaml:snakeyaml`, already included if you use the `spring-boot-starter`).
-A YAML file is parsed to a Java `Map<String,Object>` (like a JSON object), and Spring Boot flattens the map so that it is one level deep and has period-separated keys, as many people are used to with [`Properties`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Properties.html) files in Java.
+创建一个名为 `application.yaml` 的文件并将其放在类路径的根目录中。
+然后将 `snakeyaml` 添加到您的依赖项中（Maven 坐标 `org.yaml:snakeyaml`，如果您使用 `spring-boot-starter` 则已包含）。
+YAML 文件被解析为 Java `Map<String,Object>`（类似于 JSON 对象），Spring Boot 将映射扁平化，使其只有一层深度并具有以点号分隔的键，就像许多人习惯在 Java 中使用的 [`Properties`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Properties.html) 文件一样。
 
-The preceding example YAML corresponds to the following `application.properties` file:
+前面的 YAML 示例对应于以下 `application.properties` 文件：
 
 ```properties
 spring.application.name=cruncher
@@ -282,7 +282,7 @@ spring.datasource.url=jdbc:mysql://localhost/test
 server.port=9000
 ```
 
-See [Working With YAML](/spring/spring-boot/reference/features/external-config#features.external-config.yaml) in the “Spring Boot Features” section for more information about YAML.
+有关 YAML 的更多信息，请参阅”Spring Boot 特性”部分的[使用 YAML](/spring/spring-boot/reference/features/external-config#features.external-config.yaml)。
 
 ## 设置生效的Spring profiles {#howto.properties-and-configuration.set-active-spring-profiles}
 
@@ -292,7 +292,7 @@ Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javado
 $ java -jar -Dspring.profiles.active=production demo-0.0.1-SNAPSHOT.jar
 ```
 
-In Spring Boot, you can also set the active profile in `application.properties`, as shown in the following example:
+在 Spring Boot 中，您也可以在 `application.properties` 中设置活动的 profile，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -308,14 +308,14 @@ spring:
 
 通过这种方式设置的值会被系统属性或环境变量替换，但不会被`SpringApplicationBuilder.profiles()`方法替换。因此，后面的Java API可用来在不改变默认设置的情况下增加profiles。
 
-See [Profiles](/spring/spring-boot/reference/features/profiles) in the “Spring Boot Features” section for more information.
+有关更多信息，请参阅”Spring Boot 特性”部分的 [Profiles](/spring/spring-boot/reference/features/profiles)。
 
-## Set the Default Profile Name {#howto.properties-and-configuration.set-default-spring-profile-name}
+## 设置默认 Profile 名称 {#howto.properties-and-configuration.set-default-spring-profile-name}
 
-The default profile is a profile that is enabled if no profile is active.
-By default, the name of the default profile is `default`, but it could be changed using a System property (`spring.profiles.default`) or an OS environment variable (`SPRING_PROFILES_DEFAULT`).
+默认 profile 是在没有激活任何 profile 时启用的 profile。
+默认情况下，默认 profile 的名称是 `default`，但可以使用系统属性（`spring.profiles.default`）或 OS 环境变量（`SPRING_PROFILES_DEFAULT`）来更改。
 
-In Spring Boot, you can also set the default profile name in `application.properties`, as shown in the following example:
+在 Spring Boot 中，您也可以在 `application.properties` 中设置默认 profile 名称，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -329,14 +329,14 @@ spring:
 ```
 :::
 
-See [Profiles](/spring/spring-boot/reference/features/profiles) in the “Spring Boot Features” section for more information.
+有关更多信息，请参阅”Spring Boot 特性”部分的 [Profiles](/spring/spring-boot/reference/features/profiles)。
 
 ## 根据环境改变配置 {#howto.properties-and-configuration.change-configuration-depending-on-the-environment}
 
-Spring Boot supports multi-document YAML and Properties files (see [Working With Multi-Document Files](/spring/spring-boot/reference/features/external-config#features.external-config.files.multi-document) for details) which can be activated conditionally based on the active profiles.
+Spring Boot 支持多文档 YAML 和 Properties 文件（详见[使用多文档文件](/spring/spring-boot/reference/features/external-config#features.external-config.files.multi-document)），可以根据活动的 profiles 有条件地激活。
 
-If a document contains a `spring.config.activate.on-profile` key, then the profiles value (a comma-separated list of profiles or a profile expression) is fed into the Spring `Environment.acceptsProfiles()` method.
-If the profile expression matches, then that document is included in the final merge (otherwise, it is not), as shown in the following example:
+如果文档包含 `spring.config.activate.on-profile` 键，则 profiles 值（以逗号分隔的 profiles 列表或 profile 表达式）将被传递给 Spring 的 `Environment.acceptsProfiles()` 方法。
+如果 profile 表达式匹配，则该文档将包含在最终合并中（否则不包含），如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -369,22 +369,22 @@ server:
 ```
 :::
 
-In the preceding example, the default port is 9000.
-However, if the Spring profile called ‘development’ is active, then the port is 9001.
-If ‘production’ is active, then the port is 0.
+在前面的示例中，默认端口是 9000。
+但是，如果名为 ‘development’ 的 Spring profile 处于活动状态，则端口是 9001。
+如果 ‘production’ 处于活动状态，则端口是 0。
 
-::: info NOTE
-The documents are merged in the order in which they are encountered.
-Later values override earlier values.
+::: info 注意
+文档按照遇到的顺序合并。
+后面的值覆盖前面的值。
 :::
 
 ## 发现外部属性的内置选项 {#howto.properties-and-configuration.discover-build-in-options-for-external-properties}
 
-Spring Boot binds external properties from `application.properties` (or YAML files and other places) into an application at runtime.
-There is not (and technically cannot be) an exhaustive list of all supported properties in a single location, because contributions can come from additional jar files on your classpath.
+Spring Boot 在运行时将外部属性从 `application.properties`（或 YAML 文件和其他地方）绑定到应用程序。
+由于贡献可能来自类路径上的额外 jar 文件，因此在单一位置不存在（技术上也不可能存在）所有支持属性的详尽列表。
 
 每个运行中且有Actuator特性的应用都会有一个`configprops`端点，它能够展示所有边界和可通过[`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html)绑定的属性。
 
-The appendix includes an [`application.properties`](/spring/spring-boot/appendix/application-properties/) example with a list of the most common properties supported by Spring Boot.
-The definitive list comes from searching the source code for [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) and [`@Value`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/annotation/Value.html) annotations as well as the occasional use of [`Binder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/bind/Binder.html).
-For more about the exact ordering of loading properties, see [Externalized Configuration](/spring/spring-boot/reference/features/external-config).
+附录包含一个 [`application.properties`](/spring/spring-boot/appendix/application-properties/) 示例，其中列出了 Spring Boot 支持的最常见属性。
+权威列表来自搜索源代码中的 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) 和 [`@Value`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/annotation/Value.html) 注解以及偶尔使用的 [`Binder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/bind/Binder.html)。
+有关加载属性的确切顺序的更多信息，请参阅[外部化配置](/spring/spring-boot/reference/features/external-config)。

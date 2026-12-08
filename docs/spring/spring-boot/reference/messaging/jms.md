@@ -1,25 +1,25 @@
 # JMS {#messaging.jms}
 
-The [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html) interface provides a standard method of creating a [`Connection`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/Connection.html) for interacting with a JMS broker.
-Although Spring needs a [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html) to work with JMS, you generally need not use it directly yourself and can instead rely on higher level messaging abstractions.
-(See the [relevant section](https://docs.spring.io/spring-framework/reference/7.0/integration/jms.html) of the Spring Framework reference documentation for details.)
-Spring Boot also auto-configures the necessary infrastructure to send and receive messages.
+[`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html) 接口提供了创建 [`Connection`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/Connection.html) 以与 JMS broker 交互的标准方法。
+虽然 Spring 需要 [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html) 来使用 JMS，但通常你不需要直接使用它，而是可以依赖更高级别的消息抽象。
+（详情请参阅 Spring Framework 参考文档的[相关章节](https://docs.spring.io/spring-framework/reference/7.0/integration/jms.html)。）
+Spring Boot 还自动配置发送和接收消息所需的基础设施。
 
-## ActiveQ支持 {#messaging.jms.activemq}
+## ActiveMQ 支持 {#messaging.jms.activemq}
 
-When [ActiveMQ "Classic"](https://activemq.apache.org/components/classic) is available on the classpath, Spring Boot can configure a [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html).
-If the broker is present, an embedded broker is automatically started and configured (provided no broker URL is specified through configuration and the embedded broker is not disabled in the configuration).
+当 [ActiveMQ "Classic"](https://activemq.apache.org/components/classic) 在 classpath 上可用时，Spring Boot 可以配置一个 [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html)。
+如果 broker 存在，将自动启动并配置一个嵌入式 broker（前提是没有通过配置指定 broker URL，且配置中没有禁用嵌入式 broker）。
 
-::: info NOTE
-If you use `spring-boot-starter-activemq`, the necessary dependencies to connect to an ActiveMQ "Classic" instance are provided, as is the Spring infrastructure to integrate with JMS.
-Adding `org.apache.activemq:activemq-broker` to your application lets you use the embedded broker.
+::: info 注意
+如果使用 `spring-boot-starter-activemq`，将提供连接到 ActiveMQ "Classic" 实例所需的依赖项，以及与 JMS 集成的 Spring 基础设施。
+将 `org.apache.activemq:activemq-broker` 添加到应用程序可以让你使用嵌入式 broker。
 :::
 
-ActiveMQ "Classic" configuration is controlled by external configuration properties in `0`.
+ActiveMQ "Classic" 配置由 `0` 中的外部配置属性控制。
 
-If `activemq-broker` is on the classpath, ActiveMQ "Classic" is auto-configured to use the [VM transport](https://activemq.apache.org/vm-transport-reference.html), which starts a broker embedded in the same JVM instance.
+如果 `activemq-broker` 在 classpath 上，ActiveMQ "Classic" 将自动配置使用 [VM 传输](https://activemq.apache.org/vm-transport-reference.html)，这会在同一个 JVM 实例中启动一个嵌入式 broker。
 
-You can disable the embedded broker by configuring the `spring.activemq.embedded.enabled` property, as shown in the following example:
+你可以通过配置 `spring.activemq.embedded.enabled` 属性来禁用嵌入式 broker，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -34,7 +34,7 @@ spring:
 ```
 :::
 
-The embedded broker will also be disabled if you configure the broker URL, as shown in the following example:
+如果配置了 broker URL，嵌入式 broker 也会被禁用，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -52,9 +52,9 @@ spring:
 ```
 :::
 
-If you want to take full control over the embedded broker, see [the ActiveMQ "Classic" documentation](https://activemq.apache.org/how-do-i-embed-a-broker-inside-a-connection.html) for further information.
+如果想完全控制嵌入式 broker，请参阅 [ActiveMQ "Classic" 文档](https://activemq.apache.org/how-do-i-embed-a-broker-inside-a-connection.html) 获取更多信息。
 
-By default, a [`CachingConnectionFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/connection/CachingConnectionFactory.html) wraps the native [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html) with sensible settings that you can control by external configuration properties in `0`:
+默认情况下，[`CachingConnectionFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/connection/CachingConnectionFactory.html) 使用合理的设置包装原生 [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html)，你可以通过 `0` 中的外部配置属性来控制：
 
 ::: code-group
 ```properties [Properties]
@@ -69,7 +69,7 @@ spring:
 ```
 :::
 
-If you’d rather use native pooling, you can do so by adding a dependency to `org.messaginghub:pooled-jms` and configuring the [`JmsPoolConnectionFactory`](https://javadoc.io/doc/org.messaginghub/pooled-jms/3.2.6/org/messaginghub/pooled/jms/JmsPoolConnectionFactory.html) accordingly, as shown in the following example:
+如果你更愿意使用原生连接池，可以通过添加 `org.messaginghub:pooled-jms` 依赖并相应地配置 [`JmsPoolConnectionFactory`](https://javadoc.io/doc/org.messaginghub/pooled-jms/3.2.6/org/messaginghub/pooled/jms/JmsPoolConnectionFactory.html) 来实现，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -86,27 +86,27 @@ spring:
 ```
 :::
 
-::: tip TIP
-See [`ActiveMQProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/activemq/autoconfigure/ActiveMQProperties.html) for more of the supported options.
-You can also register an arbitrary number of beans that implement [`ActiveMQConnectionFactoryCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/activemq/autoconfigure/ActiveMQConnectionFactoryCustomizer.html) for more advanced customizations.
+::: tip 提示
+请参阅 [`ActiveMQProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/activemq/autoconfigure/ActiveMQProperties.html) 了解更多支持的选项。
+你还可以注册任意数量的实现 [`ActiveMQConnectionFactoryCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/activemq/autoconfigure/ActiveMQConnectionFactoryCustomizer.html) 的 Bean 进行更高级的自定义。
 :::
 
-By default, ActiveMQ "Classic" creates a destination if it does not yet exist so that destinations are resolved against their provided names.
+默认情况下，如果目标不存在，ActiveMQ "Classic" 会创建目标，以便根据提供的名称解析目标。
 
-## Artemis支持 {#messaging.jms.artemis}
+## Artemis 支持 {#messaging.jms.artemis}
 
-Spring Boot can auto-configure a [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html) when it detects that [ActiveMQ Artemis](https://activemq.apache.org/components/artemis/) is available on the classpath.
-If the broker is present, an embedded broker is automatically started and configured (unless the mode property has been explicitly set).
-The supported modes are `embedded` (to make explicit that an embedded broker is required and that an error should occur if the broker is not available on the classpath) and `native` (to connect to a broker using the `netty` transport protocol).
-When the latter is configured, Spring Boot configures a [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html) that connects to a broker running on the local machine with the default settings.
+当 Spring Boot 检测到 [ActiveMQ Artemis](https://activemq.apache.org/components/artemis/) 在 classpath 上可用时，可以自动配置一个 [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html)。
+如果 broker 存在，将自动启动并配置一个嵌入式 broker（除非显式设置了 mode 属性）。
+支持的模式有 `embedded`（明确要求嵌入式 broker，如果 broker 在 classpath 上不可用则应发生错误）和 `native`（使用 `netty` 传输协议连接到 broker）。
+当配置为后者时，Spring Boot 将配置一个 [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html)，使用默认设置连接到本地机器上运行的 broker。
 
-::: info NOTE
-If you use `spring-boot-starter-artemis`, the necessary dependencies to connect to an existing ActiveMQ Artemis instance are provided, as well as the Spring infrastructure to integrate with JMS.
-Adding `org.apache.activemq:artemis-jakarta-server` to your application lets you use embedded mode.
+::: info 注意
+如果使用 `spring-boot-starter-artemis`，将提供连接到现有 ActiveMQ Artemis 实例所需的依赖项，以及与 JMS 集成的 Spring 基础设施。
+将 `org.apache.activemq:artemis-jakarta-server` 添加到应用程序可以让你使用嵌入式模式。
 :::
 
-ActiveMQ Artemis configuration is controlled by external configuration properties in `0`.
-For example, you might declare the following section in `application.properties`:
+ActiveMQ Artemis 配置由 `0` 中的外部配置属性控制。
+例如，你可以在 `application.properties` 中声明以下部分：
 
 ::: code-group
 ```properties [Properties]
@@ -126,10 +126,10 @@ spring:
 ```
 :::
 
-When embedding the broker, you can choose if you want to enable persistence and list the destinations that should be made available.
-These can be specified as a comma-separated list to create them with the default options, or you can define bean(s) of type [`JMSQueueConfiguration`](https://javadoc.io/doc/org.apache.activemq/artemis-jms-server/2.53.0/org/apache/activemq/artemis/jms/server/config/JMSQueueConfiguration.html) or [`TopicConfiguration`](https://javadoc.io/doc/org.apache.activemq/artemis-jms-server/2.53.0/org/apache/activemq/artemis/jms/server/config/TopicConfiguration.html), for advanced queue and topic configurations, respectively.
+嵌入 broker 时，你可以选择是否启用持久化并列出应该可用的目标。
+这些可以指定为逗号分隔的列表以使用默认选项创建它们，或者你可以分别定义 [`JMSQueueConfiguration`](https://javadoc.io/doc/org.apache.activemq/artemis-jms-server/2.53.0/org/apache/activemq/artemis/jms/server/config/JMSQueueConfiguration.html) 或 [`TopicConfiguration`](https://javadoc.io/doc/org.apache.activemq/artemis-jms-server/2.53.0/org/apache/activemq/artemis/jms/server/config/TopicConfiguration.html) 类型的 Bean 进行高级队列和主题配置。
 
-By default, a [`CachingConnectionFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/connection/CachingConnectionFactory.html) wraps the native [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html) with sensible settings that you can control by external configuration properties in `0`:
+默认情况下，[`CachingConnectionFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/connection/CachingConnectionFactory.html) 使用合理的设置包装原生 [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html)，你可以通过 `0` 中的外部配置属性来控制：
 
 ::: code-group
 ```properties [Properties]
@@ -144,7 +144,7 @@ spring:
 ```
 :::
 
-If you’d rather use native pooling, you can do so by adding a dependency on `org.messaginghub:pooled-jms` and configuring the [`JmsPoolConnectionFactory`](https://javadoc.io/doc/org.messaginghub/pooled-jms/3.2.6/org/messaginghub/pooled/jms/JmsPoolConnectionFactory.html) accordingly, as shown in the following example:
+如果你更愿意使用原生连接池，可以通过添加 `org.messaginghub:pooled-jms` 依赖并相应地配置 [`JmsPoolConnectionFactory`](https://javadoc.io/doc/org.messaginghub/pooled-jms/3.2.6/org/messaginghub/pooled/jms/JmsPoolConnectionFactory.html) 来实现，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -161,15 +161,15 @@ spring:
 ```
 :::
 
-See [`ArtemisProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/artemis/autoconfigure/ArtemisProperties.html) for more supported options.
+请参阅 [`ArtemisProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/artemis/autoconfigure/ArtemisProperties.html) 了解更多支持的选项。
 
-No JNDI lookup is involved, and destinations are resolved against their names, using either the `name` attribute in the ActiveMQ Artemis configuration or the names provided through configuration.
+不涉及 JNDI 查找，目标根据其名称解析，使用 ActiveMQ Artemis 配置中的 `name` 属性或通过配置提供的名称。
 
-## 使用JNDI ConnectionFactory {#messaging.jms.jndi}
+## 使用 JNDI ConnectionFactory {#messaging.jms.jndi}
 
-If you are running your application in an application server, Spring Boot tries to locate a JMS [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html) by using JNDI.
-By default, the `java:/JmsXA` and `java:/XAConnectionFactory` location are checked.
-You can use the `spring.jms.jndi-name` property if you need to specify an alternative location, as shown in the following example:
+如果你在应用服务器中运行应用程序，Spring Boot 会尝试使用 JNDI 定位 JMS [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html)。
+默认情况下，会检查 `java:/JmsXA` 和 `java:/XAConnectionFactory` 位置。
+如果需要指定其他位置，可以使用 `spring.jms.jndi-name` 属性，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -185,7 +185,7 @@ spring:
 
 ## 发送消息 {#messaging.jms.sending}
 
-Spring’s [`JmsClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/core/JmsClient.html) is auto-configured, and you can autowire it directly into your own beans, as shown in the following example:
+Spring 的 [`JmsClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/core/JmsClient.html) 会被自动配置，你可以直接将其自动注入到你自己的 Bean 中，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -223,28 +223,28 @@ class MyBean(private val jmsClient: JmsClient) {
 ```
 :::
 
-::: info NOTE
-[`JmsMessagingTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/core/JmsMessagingTemplate.html) can be injected in a similar manner, and both use the traditional [`JmsTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/core/JmsTemplate.html) that can be injected as well.
-If a [`DestinationResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/support/destination/DestinationResolver.html) or a [`MessageConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/support/converter/MessageConverter.html) bean is defined, it is associated automatically to the auto-configured [`JmsTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/core/JmsTemplate.html).
+::: info 注意
+[`JmsMessagingTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/core/JmsMessagingTemplate.html) 可以以类似的方式注入，两者都使用传统的 [`JmsTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/core/JmsTemplate.html)，该模板也可以注入。
+如果定义了 [`DestinationResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/support/destination/DestinationResolver.html) 或 [`MessageConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/support/converter/MessageConverter.html) Bean，它会自动关联到自动配置的 [`JmsTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/core/JmsTemplate.html)。
 :::
 
 ## 接收消息 {#messaging.jms.receiving}
 
-When the JMS infrastructure is present, any bean can be annotated with [`@JmsListener`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/annotation/JmsListener.html) to create a listener endpoint.
-If no [`JmsListenerContainerFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/config/JmsListenerContainerFactory.html) has been defined, a default one is configured automatically.
-If a [`DestinationResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/support/destination/DestinationResolver.html), a [`MessageConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/support/converter/MessageConverter.html), or a [`ExceptionListener`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ExceptionListener.html) beans are defined, they are associated automatically with the default factory.
+当 JMS 基础设施存在时，任何 Bean 都可以使用 [`@JmsListener`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/annotation/JmsListener.html) 注解来创建监听器端点。
+如果没有定义 [`JmsListenerContainerFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/config/JmsListenerContainerFactory.html)，会自动配置一个默认的。
+如果定义了 [`DestinationResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/support/destination/DestinationResolver.html)、[`MessageConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/support/converter/MessageConverter.html) 或 [`ExceptionListener`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ExceptionListener.html) Bean，它们会自动关联到默认工厂。
 
-In most scenarios, message listener containers should be configured against the native [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html).
-This way each listener container has its own connection and this gives full responsibility to it in terms of local recovery.
-The auto-configuration uses [`ConnectionFactoryUnwrapper`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jms/ConnectionFactoryUnwrapper.html) to unwrap the native connection factory from the auto-configured one.
+在大多数场景中，消息监听器容器应该针对原生 [`ConnectionFactory`](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/ConnectionFactory.html) 配置。
+这样每个监听器容器都有自己的连接，在本地恢复方面完全由它负责。
+自动配置使用 [`ConnectionFactoryUnwrapper`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jms/ConnectionFactoryUnwrapper.html) 从自动配置的连接工厂中解包原生连接工厂。
 
-::: info NOTE
-The auto-configuration only unwraps `CachedConnectionFactory`.
+::: info 注意
+自动配置只解包 `CachedConnectionFactory`。
 :::
 
-默认factory是事务性的，如果运行的设施出现[`JtaTransactionManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/jta/JtaTransactionManager.html)，它默认将关联到监听器容器。如果没有，`sessionTransacted`标记将启用。在后一场景中，你可以通过在监听器方法上添加[`@Transactional`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/annotation/Transactional.html)，以本地数据存储事务处理接收的消息，这可以确保接收的消息在本地事务完成后只确认一次。
+默认 factory 是事务性的，如果运行的设施出现 [`JtaTransactionManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/jta/JtaTransactionManager.html)，它默认将关联到监听器容器。如果没有，`sessionTransacted` 标记将启用。在后一场景中，你可以通过在监听器方法上添加 [`@Transactional`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/annotation/Transactional.html)，以本地数据存储事务处理接收的消息，这可以确保接收的消息在本地事务完成后只确认一次。
 
-下面的组件创建了一个以`someQueue`为目标的监听器端点：
+下面的组件创建了一个以 `someQueue` 为目标的监听器端点：
 
 ::: code-group
 ```java [Java]
@@ -279,13 +279,13 @@ class MyBean {
 ```
 :::
 
-::: tip TIP
-See the [`@EnableJms`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/annotation/EnableJms.html) API documentation for more details.
+::: tip 提示
+请参阅 [`@EnableJms`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/annotation/EnableJms.html) API 文档了解更多详情。
 :::
 
-如果想创建多个[`JmsListenerContainerFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/config/JmsListenerContainerFactory.html)实例或覆盖默认实例，你可以使用Spring Boot提供的[`DefaultJmsListenerContainerFactoryConfigurer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jms/autoconfigure/DefaultJmsListenerContainerFactoryConfigurer.html)，通过它可以使用跟自动配置的实例相同配置来初始化一个[`DefaultJmsListenerContainerFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/config/DefaultJmsListenerContainerFactory.html)。
+如果想创建多个 [`JmsListenerContainerFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/config/JmsListenerContainerFactory.html) 实例或覆盖默认实例，你可以使用 Spring Boot 提供的 [`DefaultJmsListenerContainerFactoryConfigurer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jms/autoconfigure/DefaultJmsListenerContainerFactoryConfigurer.html)，通过它可以使用跟自动配置的实例相同配置来初始化一个 [`DefaultJmsListenerContainerFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/config/DefaultJmsListenerContainerFactory.html)。
 
-例如，以下使用一个特殊的[`MessageConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/support/converter/MessageConverter.html)创建另一个factory：
+例如，以下使用一个特殊的 [`MessageConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/support/converter/MessageConverter.html) 创建另一个 factory：
 
 ::: code-group
 ```java [Java]
@@ -336,11 +336,11 @@ class MyJmsConfiguration {
 ```
 :::
 
-::: info NOTE
-In the example above, the customization uses [`ConnectionFactoryUnwrapper`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jms/ConnectionFactoryUnwrapper.html) to associate the native connection factory to the message listener container the same way the auto-configured factory does.
+::: info 注意
+在上面的示例中，自定义使用 [`ConnectionFactoryUnwrapper`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jms/ConnectionFactoryUnwrapper.html) 将原生连接工厂关联到消息监听器容器，方式与自动配置的工厂相同。
 :::
 
-然后，你可以像下面那样在任何[`@JmsListener`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/annotation/JmsListener.html)注解中使用：
+然后，你可以像下面那样在任何 [`@JmsListener`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/annotation/JmsListener.html) 注解中使用：
 
 ::: code-group
 ```java [Java]
@@ -375,9 +375,9 @@ class MyBean {
 ```
 :::
 
-Analogous to `DefaultJmsListenerContainerFactoryConfigurer`, Spring Boot also provides a [`SimpleJmsListenerContainerFactoryConfigurer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jms/autoconfigure/SimpleJmsListenerContainerFactoryConfigurer.html) that you can use to initialize a [`SimpleJmsListenerContainerFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/config/SimpleJmsListenerContainerFactory.html) and apply the related settings that auto-configuration provides.
+类似于 `DefaultJmsListenerContainerFactoryConfigurer`，Spring Boot 还提供了 [`SimpleJmsListenerContainerFactoryConfigurer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jms/autoconfigure/SimpleJmsListenerContainerFactoryConfigurer.html)，你可以使用它来初始化 [`SimpleJmsListenerContainerFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/config/SimpleJmsListenerContainerFactory.html) 并应用自动配置提供的相关设置。
 
-::: tip TIP
-In contrast to [`DefaultMessageListenerContainer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/listener/DefaultMessageListenerContainer.html) that uses a pull-based mechanism (polling) to process messages, [`SimpleMessageListenerContainer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/listener/SimpleMessageListenerContainer.html) uses a push-based mechanism that’s very close to the spirit of the standalone JMS specification.
-To learn more about the differences between the two listener containers, consult their respective javadocs and [Spring Framework reference documentation](https://docs.spring.io/spring-framework/reference/7.0/integration/jms/using.html#jms-mdp).
+::: tip 提示
+与使用基于拉取机制（轮询）处理消息的 [`DefaultMessageListenerContainer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/listener/DefaultMessageListenerContainer.html) 相比，[`SimpleMessageListenerContainer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jms/listener/SimpleMessageListenerContainer.html) 使用基于推送的机制，这与独立 JMS 规范的精神非常接近。
+要了解两个监听器容器之间的更多差异，请参阅它们各自的 javadoc 和 [Spring Framework 参考文档](https://docs.spring.io/spring-framework/reference/7.0/integration/jms/using.html#jms-mdp)。
 :::

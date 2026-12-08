@@ -1,47 +1,46 @@
-# Kotlin Support {#features.kotlin}
+# Kotlin 支持 {#features.kotlin}
 
-[Kotlin](https://kotlinlang.org) is a statically-typed language targeting the JVM (and other platforms) which allows writing concise and elegant code while providing [interoperability](https://kotlinlang.org/docs/reference/java-interop.html) with existing libraries written in Java.
+[Kotlin](https://kotlinlang.org) 是一种面向 JVM（以及其他平台）的静态类型语言，它允许编写简洁优雅的代码，同时提供与现有 Java 库的[互操作性](https://kotlinlang.org/docs/reference/java-interop.html)。
 
-Spring Boot provides Kotlin support by leveraging the support in other Spring projects such as Spring Framework, Spring Data, and Reactor.
-See the [Spring Framework Kotlin support documentation](https://docs.spring.io/spring-framework/reference/7.0/languages/kotlin.html) for more information.
+Spring Boot 通过利用 Spring Framework、Spring Data 和 Reactor 等其他 Spring 项目中的支持来提供 Kotlin 支持。
+更多信息请参阅 [Spring Framework Kotlin 支持文档](https://docs.spring.io/spring-framework/reference/7.0/languages/kotlin.html)。
 
-The easiest way to start with Spring Boot and Kotlin is to follow [this comprehensive tutorial](https://spring.io/guides/tutorials/spring-boot-kotlin/).
-You can create new Kotlin projects by using [start.spring.io](https://start.spring.io/#!language=kotlin).
-Feel free to join the #spring channel of [Kotlin Slack](https://slack.kotlinlang.org/) or ask a question with the `spring` and `kotlin` tags on [Stack Overflow](https://stackoverflow.com/questions/tagged/spring+kotlin) if you need support.
+开始使用 Spring Boot 和 Kotlin 的最简单方法是遵循[这个综合教程](https://spring.io/guides/tutorials/spring-boot-kotlin/)。
+你可以使用 [start.spring.io](https://start.spring.io/#!language=kotlin) 创建新的 Kotlin 项目。
+如果你需要支持，可以加入 [Kotlin Slack](https://slack.kotlinlang.org/) 的 #spring 频道，或者在 [Stack Overflow](https://stackoverflow.com/questions/tagged/spring+kotlin) 上使用 `spring` 和 `kotlin` 标签提问。
 
-## Requirements {#features.kotlin.requirements}
+## 要求 {#features.kotlin.requirements}
 
-Spring Boot requires at least Kotlin 2.2.x and manages a suitable Kotlin version through dependency management.
-To use Kotlin, `org.jetbrains.kotlin:kotlin-stdlib` and `org.jetbrains.kotlin:kotlin-reflect` must be present on the classpath.
+Spring Boot 至少需要 Kotlin 2.2.x，并通过依赖管理来管理合适的 Kotlin 版本。
+要使用 Kotlin，`org.jetbrains.kotlin:kotlin-stdlib` 和 `org.jetbrains.kotlin:kotlin-reflect` 必须存在于 classpath 中。
 
-Kotlin 2.2.x introduces [new defaulting rules for propagating annotations to parameters, fields, and properties](https://kotlinlang.org/docs/whatsnew22.html#new-defaulting-rules-for-use-site-annotation-targets). In order to avoid related warnings and use what will likely become the Kotlin default behavior in an upcoming version, it is recommended to configure the `-Xannotation-default-target=param-property` compiler flag.
+Kotlin 2.2.x 引入了[将注解传播到参数、字段和属性的新默认规则](https://kotlinlang.org/docs/whatsnew22.html#new-defaulting-rules-for-use-site-annotation-targets)。为了避免相关警告并使用可能在未来版本中成为 Kotlin 默认行为的内容，建议配置 `-Xannotation-default-target=param-property` 编译器标志。
 
-Since [Kotlin classes are final by default](https://discuss.kotlinlang.org/t/classes-final-by-default/166), you are likely to want to configure [kotlin-spring](https://kotlinlang.org/docs/reference/compiler-plugins.html#spring-support) plugin in order to automatically open Spring-annotated classes so that they can be proxied.
+由于 [Kotlin 类默认是 final 的](https://discuss.kotlinlang.org/t/classes-final-by-default/166)，你可能需要配置 [kotlin-spring](https://kotlinlang.org/docs/reference/compiler-plugins.html#spring-support) 插件，以便自动打开 Spring 注解的类使其可以被代理。
 
-[Jackson’s Kotlin module](https://github.com/FasterXML/jackson-module-kotlin) is required for serializing / deserializing JSON data in Kotlin.
-It is automatically registered when found on the classpath.
+在 Kotlin 中序列化/反序列化 JSON 数据需要 [Jackson 的 Kotlin 模块](https://github.com/FasterXML/jackson-module-kotlin)。
+当在 classpath 中找到时，它会自动注册。
 
-::: tip TIP
-These dependencies and plugins are provided by default if one bootstraps a Kotlin project on [start.spring.io](https://start.spring.io/#!language=kotlin).
+::: tip 提示
+如果在 [start.spring.io](https://start.spring.io/#!language=kotlin) 上启动 Kotlin 项目，这些依赖和插件会默认提供。
 :::
 
-## Null-safety {#features.kotlin.null-safety}
+## 空安全 {#features.kotlin.null-safety}
 
-One of Kotlin’s key features is [null-safety](https://kotlinlang.org/docs/reference/null-safety.html).
-It deals with `null` values at compile time rather than deferring the problem to runtime and encountering a [`NullPointerException`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/NullPointerException.html).
-This helps to eliminate a common source of bugs without paying the cost of wrappers like [`Optional`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html).
-Kotlin also allows using functional constructs with nullable values as described in this [comprehensive guide to null-safety in Kotlin](https://www.baeldung.com/kotlin-null-safety).
+Kotlin 的关键特性之一是[空安全](https://kotlinlang.org/docs/reference/null-safety.html)。
+它在编译时处理 `null` 值，而不是将问题推迟到运行时并遇到 [`NullPointerException`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/NullPointerException.html)。
+这有助于消除常见的 bug 来源，而无需付出像 [`Optional`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html) 这样的包装器的代价。
+Kotlin 还允许对可空值使用函数式结构，如这篇 [Kotlin 空安全综合指南](https://www.baeldung.com/kotlin-null-safety)中所述。
 
-Although Java does not let you express null-safety in its type-system, most Spring projects
-provide [null-safety](https://docs.spring.io/spring-framework/reference/7.0/core/null-safety.html) via [JSpecify](https://jspecify.dev/) annotations.
+虽然 Java 不允许在其类型系统中表达空安全，但大多数 Spring 项目通过 [JSpecify](https://jspecify.dev/) 注解提供[空安全](https://docs.spring.io/spring-framework/reference/7.0/core/null-safety.html)。
 
-As of Kotlin 2.1, Kotlin enforces strict handling of nullability annotations from the `org.jspecify.annotations` package.
+从 Kotlin 2.1 开始，Kotlin 对来自 `org.jspecify.annotations` 包的可空性注解强制执行严格处理。
 
 ## Kotlin API {#features.kotlin.api}
 
 ### runApplication {#features.kotlin.api.run-application}
 
-Spring Boot provides an idiomatic way to run an application with `runApplication<MyApplication>(*args)` as shown in the following example:
+Spring Boot 提供了一种惯用的方式来使用 `runApplication<MyApplication>(*args)` 运行应用程序，如下例所示：
 
 ```kotlin
 import org.springframework.boot.autoconfigure.SpringBootApplication
@@ -55,8 +54,8 @@ fun main(args: Array<String>) {
 }
 ```
 
-This is a drop-in replacement for `SpringApplication.run(MyApplication::class.java, *args)`.
-It also allows customization of the application as shown in the following example:
+这是 `SpringApplication.run(MyApplication::class.java, *args)` 的直接替代。
+它还允许自定义应用程序，如下例所示：
 
 ```kotlin
 runApplication<MyApplication>(*args) {
@@ -64,31 +63,31 @@ runApplication<MyApplication>(*args) {
 }
 ```
 
-### Extensions {#features.kotlin.api.extensions}
+### 扩展 {#features.kotlin.api.extensions}
 
-Kotlin [extensions](https://kotlinlang.org/docs/reference/extensions.html) provide the ability to extend existing classes with additional functionality.
-The Spring Boot Kotlin API makes use of these extensions to add new Kotlin specific conveniences to existing APIs.
+Kotlin [扩展](https://kotlinlang.org/docs/reference/extensions.html)提供了用额外功能扩展现有类的能力。
+Spring Boot Kotlin API 利用这些扩展为现有 API 添加新的 Kotlin 特定便利功能。
 
-[`TestRestTemplate`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/TestRestTemplate.html) extensions, similar to those provided by Spring Framework for [`RestOperations`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestOperations.html) in Spring Framework, are provided.
-Among other things, the extensions make it possible to take advantage of Kotlin reified type parameters.
+提供了 [`TestRestTemplate`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/TestRestTemplate.html) 扩展，类似于 Spring Framework 为 [`RestOperations`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestOperations.html) 提供的扩展。
+除其他功能外，这些扩展使得可以利用 Kotlin 具体化类型参数。
 
 ## 依赖管理 {#features.kotlin.dependency-management}
 
-In order to avoid mixing different versions of Kotlin dependencies on the classpath, Spring Boot imports the Kotlin BOM.
+为了避免在 classpath 上混合不同版本的 Kotlin 依赖，Spring Boot 导入了 Kotlin BOM。
 
-With Maven, the Kotlin version can be customized by setting the `kotlin.version` property and plugin management is provided for `kotlin-maven-plugin`.
-With Gradle, the Spring Boot plugin automatically aligns the `kotlin.version` with the version of the Kotlin plugin.
+使用 Maven 时，可以通过设置 `kotlin.version` 属性来自定义 Kotlin 版本，并为 `kotlin-maven-plugin` 提供了插件管理。
+使用 Gradle 时，Spring Boot 插件会自动将 `kotlin.version` 与 Kotlin 插件的版本对齐。
 
-Spring Boot also manages the version of Coroutines dependencies by importing the Kotlin Coroutines BOM.
-The version can be customized by setting the `kotlin-coroutines.version` property.
+Spring Boot 还通过导入 Kotlin Coroutines BOM 来管理 Coroutines 依赖的版本。
+可以通过设置 `kotlin-coroutines.version` 属性来自定义版本。
 
-::: tip TIP
-`org.jetbrains.kotlinx:kotlinx-coroutines-reactor` dependency is provided by default if one bootstraps a Kotlin project with at least one reactive dependency on [start.spring.io](https://start.spring.io/#!language=kotlin).
+::: tip 提示
+如果在 [start.spring.io](https://start.spring.io/#!language=kotlin) 上启动一个至少有一个响应式依赖的 Kotlin 项目，`org.jetbrains.kotlinx:kotlinx-coroutines-reactor` 依赖会默认提供。
 :::
 
 ## @ConfigurationProperties {#features.kotlin.configuration-properties}
 
-[`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) when used in combination with [constructor binding](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties.constructor-binding) supports data classes with immutable `val` properties as shown in the following example:
+[`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) 与[构造器绑定](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties.constructor-binding)结合使用时，支持具有不可变 `val` 属性的 data class，如下例所示：
 
 ```kotlin
 @ConfigurationProperties("example.kotlin")
@@ -105,39 +104,39 @@ data class KotlinExampleProperties(
 }
 ```
 
-Due to the limitations of their interoperability with Java, support for value classes is limited.
-In particular, relying upon a value class’s default value will not work with configuration property binding.
-In such cases, a data class should be used instead.
+由于与 Java 互操作性的限制，对值类的支持是有限的。
+特别是，依赖值类的默认值不能用于配置属性绑定。
+在这种情况下，应该使用 data class 代替。
 
-::: tip TIP
-To generate [your own metadata](/spring/spring-boot/specification/configuration-metadata/annotation-processor) using the annotation processor, [`kapt` should be configured](https://kotlinlang.org/docs/reference/kapt.html) with the `spring-boot-configuration-processor` dependency.
-Note that some features (such as detecting the default value or deprecated items) are not working due to limitations in the model kapt provides.
+::: tip 提示
+要使用注解处理器[生成你自己的元数据](/spring/spring-boot/specification/configuration-metadata/annotation-processor)，需要用 `spring-boot-configuration-processor` 依赖[配置 `kapt`](https://kotlinlang.org/docs/reference/kapt.html)。
+注意，由于 kapt 提供的模型的限制，某些功能（如检测默认值或已弃用的项）不能工作。
 :::
 
 ## 测试 {#features.kotlin.testing}
 
-While it is possible to use JUnit 4 to test Kotlin code, JUnit 6 is provided by default and is recommended.
-JUnit 6 enables a test class to be instantiated once and reused for all of the class’s tests.
-This makes it possible to use [`@BeforeAll`](https://docs.junit.org/6.0.3/api/org/junit/jupiter/api/BeforeAll.html) and [`@AfterAll`](https://docs.junit.org/6.0.3/api/org/junit/jupiter/api/AfterAll.html) annotations on non-static methods, which is a good fit for Kotlin.
+虽然可以使用 JUnit 4 来测试 Kotlin 代码，但默认提供 JUnit 6 且推荐使用。
+JUnit 6 允许测试类只实例化一次并在该类的所有测试中重用。
+这使得可以在非静态方法上使用 [`@BeforeAll`](https://docs.junit.org/6.0.3/api/org/junit/jupiter/api/BeforeAll.html) 和 [`@AfterAll`](https://docs.junit.org/6.0.3/api/org/junit/jupiter/api/AfterAll.html) 注解，这非常适合 Kotlin。
 
-To mock Kotlin classes, [MockK](https://mockk.io/) is recommended.
-If you need the `MockK` equivalent of the Mockito specific [Mocking and Spying Beans](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.mocking-beans) annotations], you can use [SpringMockK](https://github.com/Ninja-Squad/springmockk) which provides similar `@MockkBean` and `@SpykBean` annotations.
+推荐使用 [MockK](https://mockk.io/) 来模拟 Kotlin 类。
+如果你需要 Mockito 特定的 [Mocking and Spying Beans](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.mocking-beans) 注解的 `MockK` 等效项，可以使用 [SpringMockK](https://github.com/Ninja-Squad/springmockk)，它提供类似的 `@MockkBean` 和 `@SpykBean` 注解。
 
-## Resources {#features.kotlin.resources}
+## 资源 {#features.kotlin.resources}
 
-### Further Reading {#features.kotlin.resources.further-reading}
+### 延伸阅读 {#features.kotlin.resources.further-reading}
 
-- [Kotlin language reference](https://kotlinlang.org/docs/reference)
-- [Kotlin Slack](https://kotlinlang.slack.com/) (with a dedicated #spring channel)
-- [Stack Overflow with `spring` and `kotlin` tags](https://stackoverflow.com/questions/tagged/spring+kotlin)
-- [Try Kotlin in your browser](https://try.kotlinlang.org/)
-- [Kotlin blog](https://blog.jetbrains.com/kotlin/)
+- [Kotlin 语言参考](https://kotlinlang.org/docs/reference)
+- [Kotlin Slack](https://kotlinlang.slack.com/)（有专门的 #spring 频道）
+- [Stack Overflow 上的 `spring` 和 `kotlin` 标签](https://stackoverflow.com/questions/tagged/spring+kotlin)
+- [在浏览器中尝试 Kotlin](https://try.kotlinlang.org/)
+- [Kotlin 博客](https://blog.jetbrains.com/kotlin/)
 - [Awesome Kotlin](https://kotlin.link/)
-- [Tutorial: building web applications with Spring Boot and Kotlin](https://spring.io/guides/tutorials/spring-boot-kotlin/)
-- [Developing Spring Boot applications with Kotlin](https://spring.io/blog/2016/02/15/developing-spring-boot-applications-with-kotlin)
-- [A Geospatial Messenger with Kotlin, Spring Boot and PostgreSQL](https://spring.io/blog/2016/03/20/a-geospatial-messenger-with-kotlin-spring-boot-and-postgresql)
-- [Introducing Kotlin support in Spring Framework 5.0](https://spring.io/blog/2017/01/04/introducing-kotlin-support-in-spring-framework-5-0)
-- [Spring Framework 5 Kotlin APIs, the functional way](https://spring.io/blog/2017/08/01/spring-framework-5-kotlin-apis-the-functional-way)
+- [教程：使用 Spring Boot 和 Kotlin 构建 Web 应用程序](https://spring.io/guides/tutorials/spring-boot-kotlin/)
+- [使用 Kotlin 开发 Spring Boot 应用程序](https://spring.io/blog/2016/02/15/developing-spring-boot-applications-with-kotlin)
+- [使用 Kotlin、Spring Boot 和 PostgreSQL 的地理空间消息应用](https://spring.io/blog/2016/03/20/a-geospatial-messenger-with-kotlin-spring-boot-and-postgresql)
+- [介绍 Spring Framework 5.0 中的 Kotlin 支持](https://spring.io/blog/2017/01/04/introducing-kotlin-support-in-spring-framework-5-0)
+- [Spring Framework 5 Kotlin API，函数式方式](https://spring.io/blog/2017/08/01/spring-framework-5-kotlin-apis-the-functional-way)
 
 ### 示例 {#features.kotlin.resources.examples}
 

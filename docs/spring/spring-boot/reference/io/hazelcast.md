@@ -1,20 +1,20 @@
 # Hazelcast {#io.hazelcast}
 
-If [Hazelcast](https://hazelcast.com/) is on the classpath and a suitable configuration is found, Spring Boot auto-configures a [`HazelcastInstance`](https://docs.hazelcast.org/docs/5.5.0/javadoc/com/hazelcast/core/HazelcastInstance.html) that you can inject in your application.
+如果 [Hazelcast](https://hazelcast.com/) 在类路径上并且找到合适的配置，Spring Boot 会自动配置一个 [`HazelcastInstance`](https://docs.hazelcast.org/docs/5.5.0/javadoc/com/hazelcast/core/HazelcastInstance.html)，您可以在应用程序中注入它。
 
-Spring Boot first attempts to create a client by checking the following configuration options:
+Spring Boot 首先尝试通过检查以下配置选项来创建客户端：
 
-- The presence of a [`ClientConfig`](https://docs.hazelcast.org/docs/5.5.0/javadoc/com/hazelcast/client/config/ClientConfig.html) bean.
-- A configuration file defined by the `spring.hazelcast.config` property.
-- The presence of the `hazelcast.client.config` system property.
-- A `hazelcast-client.xml` in the working directory or at the root of the classpath.
-- A `hazelcast-client.yaml` (or `hazelcast-client.yml`) in the working directory or at the root of the classpath.
+- 存在 [`ClientConfig`](https://docs.hazelcast.org/docs/5.5.0/javadoc/com/hazelcast/client/config/ClientConfig.html) Bean。
+- 由 `spring.hazelcast.config` 属性定义的配置文件。
+- 存在 `hazelcast.client.config` 系统属性。
+- 工作目录或类路径根目录中的 `hazelcast-client.xml`。
+- 工作目录或类路径根目录中的 `hazelcast-client.yaml`（或 `hazelcast-client.yml`）。
 
-If a client can not be created, Spring Boot attempts to configure an embedded server.
-If you define a [`Config`](https://docs.hazelcast.org/docs/5.5.0/javadoc/com/hazelcast/config/Config.html) bean, Spring Boot uses it at is.
-If your configuration defines an instance name, Spring Boot tries to locate an existing instance rather than creating a new one.
+如果无法创建客户端，Spring Boot 会尝试配置嵌入式服务器。
+如果您定义了 [`Config`](https://docs.hazelcast.org/docs/5.5.0/javadoc/com/hazelcast/config/Config.html) Bean，Spring Boot 将直接使用它。
+如果您的配置定义了实例名称，Spring Boot 会尝试查找现有实例而不是创建新实例。
 
-You could also specify the Hazelcast configuration file to use through configuration, as shown in the following example:
+您还可以通过配置指定要使用的 Hazelcast 配置文件，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -28,13 +28,13 @@ spring:
 ```
 :::
 
-Otherwise, Spring Boot tries to find the Hazelcast configuration from the default locations: `hazelcast.xml` in the working directory or at the root of the classpath, or a YAML counterpart in the same locations.
-We also check if the `hazelcast.config` system property is set.
-See the [Hazelcast documentation](https://docs.hazelcast.org/docs/latest/manual/html-single/) for more details.
+否则，Spring Boot 会尝试从默认位置查找 Hazelcast 配置：工作目录或类路径根目录中的 `hazelcast.xml`，或相同位置的 YAML 对应文件。
+我们还会检查是否设置了 `hazelcast.config` 系统属性。
+更多详情请参阅 [Hazelcast 文档](https://docs.hazelcast.org/docs/latest/manual/html-single/)。
 
-::: tip TIP
-By default, [`@SpringAware`](https://docs.hazelcast.org/docs/5.5.0/javadoc/com/hazelcast/spring/context/SpringAware.html) on Hazelcast components is supported.
-The [`ManagedContext`](https://docs.hazelcast.org/docs/5.5.0/javadoc/com/hazelcast/core/ManagedContext.html) can be overridden by declaring a [`HazelcastConfigCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/hazelcast/autoconfigure/HazelcastConfigCustomizer.html) bean with an [`@Order`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/annotation/Order.html) higher than zero.
+::: tip 提示
+默认情况下，支持 Hazelcast 组件上的 [`@SpringAware`](https://docs.hazelcast.org/docs/5.5.0/javadoc/com/hazelcast/spring/context/SpringAware.html)。
+可以通过声明一个 [`@Order`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/annotation/Order.html) 大于零的 [`HazelcastConfigCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/hazelcast/autoconfigure/HazelcastConfigCustomizer.html) Bean 来覆盖 [`ManagedContext`](https://docs.hazelcast.org/docs/5.5.0/javadoc/com/hazelcast/core/ManagedContext.html)。
 :::
 
 ::: info NOTE

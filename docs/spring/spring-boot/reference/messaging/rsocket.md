@@ -1,34 +1,34 @@
 # RSocket {#messaging.rsocket}
 
-[RSocket](https://rsocket.io) is a binary protocol for use on byte stream transports.
-It enables symmetric interaction models through async message passing over a single connection.
+[RSocket](https://rsocket.io) 是一种用于字节流传输的二进制协议。
+它通过单个连接上的异步消息传递实现对称交互模型。
 
-The `spring-messaging` module of the Spring Framework provides support for RSocket requesters and responders, both on the client and on the server side.
-See the [RSocket section](https://docs.spring.io/spring-framework/reference/7.0/rsocket.html#rsocket-spring) of the Spring Framework reference for more details, including an overview of the RSocket protocol.
+Spring Framework 的 `spring-messaging` 模块在客户端和服务器端都为 RSocket 请求者和响应者提供支持。
+请参阅 Spring Framework 参考文档的 [RSocket 章节](https://docs.spring.io/spring-framework/reference/7.0/rsocket.html#rsocket-spring) 了解更多详情，包括 RSocket 协议概述。
 
-## RSocket Strategies Auto-configuration {#messaging.rsocket.strategies-auto-configuration}
+## RSocket 策略自动配置 {#messaging.rsocket.strategies-auto-configuration}
 
-Spring Boot auto-configures an [`RSocketStrategies`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/rsocket/RSocketStrategies.html) bean that provides all the required infrastructure for encoding and decoding RSocket payloads.
-By default, the auto-configuration will try to configure the following (in order):
+Spring Boot 自动配置一个 [`RSocketStrategies`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/rsocket/RSocketStrategies.html) Bean，提供编码和解码 RSocket 负载所需的所有基础设施。
+默认情况下，自动配置将尝试按以下顺序配置：
 
-1. [CBOR](https://cbor.io/) codecs with Jackson
-2. JSON codecs with Jackson
+1. 使用 Jackson 的 [CBOR](https://cbor.io/) 编解码器
+2. 使用 Jackson 的 JSON 编解码器
 
-The `spring-boot-starter-rsocket` starter provides both dependencies.
-See the [Jackson support section](/spring/spring-boot/reference/features/json#features.json.jackson) to know more about customization possibilities.
+`spring-boot-starter-rsocket` starter 提供了这两个依赖项。
+请参阅 [Jackson 支持章节](/spring/spring-boot/reference/features/json#features.json.jackson) 了解更多自定义可能性。
 
-Developers can customize the [`RSocketStrategies`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/rsocket/RSocketStrategies.html) component by creating beans that implement the [`RSocketStrategiesCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/rsocket/messaging/RSocketStrategiesCustomizer.html) interface.
-Note that their [`@Order`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/annotation/Order.html) is important, as it determines the order of codecs.
+开发人员可以通过创建实现 [`RSocketStrategiesCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/rsocket/messaging/RSocketStrategiesCustomizer.html) 接口的 Bean 来自定义 [`RSocketStrategies`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/rsocket/RSocketStrategies.html) 组件。
+请注意，它们的 [`@Order`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/annotation/Order.html) 很重要，因为它决定了编解码器的顺序。
 
-## RSocket Server Auto-configuration {#messaging.rsocket.server-auto-configuration}
+## RSocket 服务器自动配置 {#messaging.rsocket.server-auto-configuration}
 
-Spring Boot provides RSocket server auto-configuration.
-The required dependencies are provided by the `spring-boot-starter-rsocket`.
+Spring Boot 提供 RSocket 服务器自动配置。
+`spring-boot-starter-rsocket` 提供了所需的依赖项。
 
-Spring Boot allows exposing RSocket over WebSocket from a WebFlux server, or standing up an independent RSocket server.
-This depends on the type of application and its configuration.
+Spring Boot 允许从 WebFlux 服务器通过 WebSocket 暴露 RSocket，或者建立一个独立的 RSocket 服务器。
+这取决于应用程序的类型及其配置。
 
-For WebFlux application (that is of type [`WebApplicationType.REACTIVE`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/WebApplicationType.html#REACTIVE)), the RSocket server will be plugged into the Web Server only if the following properties match:
+对于 WebFlux 应用程序（即 [`WebApplicationType.REACTIVE`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/WebApplicationType.html#REACTIVE) 类型），只有在以下属性匹配时，RSocket 服务器才会插入到 Web 服务器中：
 
 ::: code-group
 ```properties [Properties]
@@ -45,12 +45,12 @@ spring:
 ```
 :::
 
-::: warning WARNING
-Plugging RSocket into a web server is only supported with Reactor Netty, as RSocket itself is built with that library.
+::: warning 警告
+将 RSocket 插入 Web 服务器仅在 Reactor Netty 中受支持，因为 RSocket 本身就是使用该库构建的。
 :::
 
-Alternatively, an RSocket TCP or websocket server is started as an independent, embedded server.
-Besides the dependency requirements, the only required configuration is to define a port for that server:
+或者，RSocket TCP 或 websocket 服务器会作为独立的嵌入式服务器启动。
+除了依赖要求外，唯一需要的配置是为该服务器定义端口：
 
 ::: code-group
 ```properties [Properties]
@@ -65,28 +65,28 @@ spring:
 ```
 :::
 
-## Spring Messaging RSocket Support {#messaging.rsocket.messaging}
+## Spring Messaging RSocket 支持 {#messaging.rsocket.messaging}
 
-Spring Boot will auto-configure the Spring Messaging infrastructure for RSocket.
+Spring Boot 将自动配置 RSocket 的 Spring Messaging 基础设施。
 
-This means that Spring Boot will create a [`RSocketMessageHandler`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/rsocket/annotation/support/RSocketMessageHandler.html) bean that will handle RSocket requests to your application.
+这意味着 Spring Boot 将创建一个 [`RSocketMessageHandler`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/rsocket/annotation/support/RSocketMessageHandler.html) Bean，用于处理应用程序的 RSocket 请求。
 
-::: tip TIP
-You can use [`@ControllerAdvice`](https://docs.spring.io/spring-framework/reference/7.0/web/webmvc/mvc-controller/ann-advice.html) to handle exceptions.
+::: tip 提示
+你可以使用 [`@ControllerAdvice`](https://docs.spring.io/spring-framework/reference/7.0/web/webmvc/mvc-controller/ann-advice.html) 来处理异常。
 :::
 
-## Calling RSocket Services with RSocketRequester {#messaging.rsocket.requester}
+## 使用 RSocketRequester 调用 RSocket 服务 {#messaging.rsocket.requester}
 
-Once the [`RSocket`](https://javadoc.io/doc/io.rsocket/rsocket-core/1.1.5/io/rsocket/RSocket.html) channel is established between server and client, any party can send or receive requests to the other.
+一旦服务器和客户端之间建立了 [`RSocket`](https://javadoc.io/doc/io.rsocket/rsocket-core/1.1.5/io/rsocket/RSocket.html) 通道，任何一方都可以向另一方发送或接收请求。
 
-As a server, you can get injected with an [`RSocketRequester`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/rsocket/RSocketRequester.html) instance on any handler method of an RSocket [`@Controller`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Controller.html).
-As a client, you need to configure and establish an RSocket connection first.
-Spring Boot auto-configures an [`RSocketRequester$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/rsocket/RSocketRequester$Builder.html) for such cases with the expected codecs and applies any [`RSocketConnectorConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/rsocket/RSocketConnectorConfigurer.html) bean.
+作为服务器，你可以在 RSocket [`@Controller`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Controller.html) 的任何处理方法上注入 [`RSocketRequester`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/rsocket/RSocketRequester.html) 实例。
+作为客户端，你需要先配置并建立 RSocket 连接。
+Spring Boot 为此类情况自动配置了一个带有预期编解码器的 [`RSocketRequester$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/rsocket/RSocketRequester$Builder.html)，并应用任何 [`RSocketConnectorConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/rsocket/RSocketConnectorConfigurer.html) Bean。
 
-The [`RSocketRequester$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/rsocket/RSocketRequester$Builder.html) instance is a prototype bean, meaning each injection point will provide you with a new instance .
-This is done on purpose since this builder is stateful and you should not create requesters with different setups using the same instance.
+[`RSocketRequester$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/rsocket/RSocketRequester$Builder.html) 实例是原型 Bean，意味着每个注入点都会为你提供一个新实例。
+这是有意为之的，因为这个构建器是有状态的，你不应该使用同一个实例创建具有不同设置的请求者。
 
-The following code shows a typical example:
+以下代码展示了一个典型示例：
 
 ::: code-group
 ```java [Java]
