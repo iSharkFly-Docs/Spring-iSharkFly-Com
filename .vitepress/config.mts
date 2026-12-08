@@ -11,6 +11,7 @@ const SITE_URL = 'https://spring.isharkfly.com/';
 const FORUM_URL = 'https://www.isharkfly.com';
 const REPO_URL = 'https://src.sharkdat.com/iSharkFly-Docs/Spring';
 const DOCS_PORTAL_URL = 'https://docs.isharkfly.com/';
+const SPRING_BOOT_BASE = '/spring/spring-boot';
 
 // iSharkFly links shown as a dropdown at the end of the nav bar.
 function isharkflyNav(zh: boolean): DefaultTheme.NavItem {
@@ -71,7 +72,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     text: 'Spring 文档和手册',
     link: '/spring/',
     items: [
-      { text: 'Spring Boot', link: '/spring/spring-boot' },
+      { text: 'Spring Boot', link: `${SPRING_BOOT_BASE}/` },
       { text: 'Spring Data JPA', link: '/spring/spring-data-jpa' },
       { text: 'Spring Security', link: '/spring/spring-security' },
     ],
@@ -79,6 +80,45 @@ const sidebar: DefaultTheme.SidebarItem[] = [
   { text: '联系我们', link: '/CONTACT' },
   { text: '快速导航', link: '/LINKS' },
 ];
+
+// Spring Boot 参考指南（原 GitBook 项目 Spring-Boot-Reference-Guide）的侧边栏，
+// 在构建时由 docs/spring/spring-boot/SUMMARY.md 生成，目录只需维护 SUMMARY.md 一处。
+function springBootSidebar(): DefaultTheme.SidebarItem[] {
+  const summaryFile = path.join(srcDir, SPRING_BOOT_BASE, 'SUMMARY.md');
+  if (!fs.existsSync(summaryFile))
+    return [];
+
+  type Node = DefaultTheme.SidebarItem & { items: Node[] };
+  const root: Node = { items: [] };
+  const stack: { indent: number; node: Node }[] = [{ indent: -1, node: root }];
+
+  for (const line of fs.readFileSync(summaryFile, 'utf-8').split(/\r?\n/)) {
+    const match = line.match(/^(\s*)[*-] \[(.*)\]\(([^)]+\.md)\)\s*$/);
+    if (!match)
+      continue;
+    const [, spaces, rawText, file] = match;
+    // GitBook 导入时个别标题变成了 “\[标题\]\(旧路径\)”，只保留标题。
+    const text = rawText.replace(/^\\\[(.*?)\\\]\\\(.*$/, '$1').replace(/\\(.)/g, '$1');
+    const link = `${SPRING_BOOT_BASE}/${file}`
+      .replace(/(^|\/)(README|index)\.md$/, '$1')
+      .replace(/\.md$/, '');
+    const node: Node = { text, link, items: [] };
+
+    while (stack[stack.length - 1].indent >= spaces.length)
+      stack.pop();
+    stack[stack.length - 1].node.items.push(node);
+    stack.push({ indent: spaces.length, node });
+  }
+
+  const finish = (nodes: Node[]): DefaultTheme.SidebarItem[] => nodes.map(({ items, ...item }) =>
+    items.length ? { ...item, collapsed: true, items: finish(items) } : item);
+
+  return [
+    { text: '← Spring 文档和手册', link: '/spring/' },
+    ...finish(root.items).map(item =>
+      item.link === `${SPRING_BOOT_BASE}/` ? { ...item, text: 'Spring Boot 参考指南' } : item),
+  ];
+}
 
 const enThemeText: DefaultTheme.Config = {
   outline: { level: [2, 3], label: 'On this page' },
@@ -163,9 +203,13 @@ export default defineConfig({
         nav: [
           { text: '主页', link: '/' },
           { text: 'Spring', link: '/spring/' },
+          { text: 'Spring Boot', link: `${SPRING_BOOT_BASE}/` },
           isharkflyNav(true),
         ],
-        sidebar,
+        sidebar: {
+          [`${SPRING_BOOT_BASE}/`]: springBootSidebar(),
+          '/': sidebar,
+        },
       },
     },
     en: {
@@ -185,6 +229,11 @@ export default defineConfig({
       },
     },
   },
+  // SUMMARY.md 只用来生成侧边栏；大写开头的目录是 GitBook 早期遗留的草稿，没有被 SUMMARY.md 引用。
+  srcExclude: [
+    'spring/spring-boot/SUMMARY.md',
+    'spring/spring-boot/{IV,IX,V,VI}. */**',
+  ],
   cleanUrls: true,
   lastUpdated: false,
   ignoreDeadLinks: true,
@@ -224,6 +273,8 @@ export default defineConfig({
   ],
   markdown: {
     theme: { light: 'github-light', dark: 'github-dark' },
+    // GitBook 导出的代码块用 markup 表示 XML（多为 Maven pom.xml）。
+    languageAlias: { markup: 'xml' },
   },
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
