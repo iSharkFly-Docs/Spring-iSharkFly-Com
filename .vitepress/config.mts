@@ -81,8 +81,21 @@ const sidebar: DefaultTheme.SidebarItem[] = [
   { text: '快速导航', link: '/LINKS' },
 ];
 
-// Spring Boot 参考指南（原 GitBook 项目 Spring-Boot-Reference-Guide）的侧边栏，
-// 在构建时由 docs/spring/spring-boot/SUMMARY.md 生成，目录只需维护 SUMMARY.md 一处。
+function slugifyKeepingDots(str: string): string {
+  return str
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0000-\u001F]/g, '')
+    .replace(/[\s~`!@#$%^&*()\-_+=[\]{}|\\;:"'“”‘’<>,?/]+/g, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/^(\d)/, '_$1')
+    .toLowerCase();
+}
+
+// Spring Boot 参考指南的侧边栏，在构建时由 docs/spring/spring-boot/SUMMARY.md 生成。
+// SUMMARY.md 由 scripts/spring-boot-docs 根据上游 Antora 的 nav 文件生成，目录结构与上游一致。
+// 每行一项：“* [标题](页面.md)”、“* [标题](https://外部链接)” 或只有文字的分组 “* 标题”。
 function springBootSidebar(): DefaultTheme.SidebarItem[] {
   const summaryFile = path.join(srcDir, SPRING_BOOT_BASE, 'SUMMARY.md');
   if (!fs.existsSync(summaryFile))
@@ -93,16 +106,19 @@ function springBootSidebar(): DefaultTheme.SidebarItem[] {
   const stack: { indent: number; node: Node }[] = [{ indent: -1, node: root }];
 
   for (const line of fs.readFileSync(summaryFile, 'utf-8').split(/\r?\n/)) {
-    const match = line.match(/^(\s*)[*-] \[(.*)\]\(([^)]+\.md)\)\s*$/);
+    const match = line.match(/^(\s*)[*-] (?:\[(.*)\]\(([^)]+)\)|(.+?))\s*$/);
     if (!match)
       continue;
-    const [, spaces, rawText, file] = match;
-    // GitBook 导入时个别标题变成了 “\[标题\]\(旧路径\)”，只保留标题。
-    const text = rawText.replace(/^\\\[(.*?)\\\]\\\(.*$/, '$1').replace(/\\(.)/g, '$1');
-    const link = `${SPRING_BOOT_BASE}/${file}`
-      .replace(/(^|\/)(README|index)\.md$/, '$1')
-      .replace(/\.md$/, '');
-    const node: Node = { text, link, items: [] };
+    const [, spaces, rawText, target, label] = match;
+    const text = (rawText ?? label).replace(/\\(.)/g, '$1');
+    let link: string | undefined;
+    if (target && /^https?:/.test(target))
+      link = target;
+    else if (target)
+      link = `${SPRING_BOOT_BASE}/${target}`
+        .replace(/(^|\/)(README|index)\.md(?=#|$)/, '$1')
+        .replace(/\.md(?=#|$)/, '');
+    const node: Node = { text, ...(link ? { link } : {}), items: [] };
 
     while (stack[stack.length - 1].indent >= spaces.length)
       stack.pop();
@@ -115,8 +131,7 @@ function springBootSidebar(): DefaultTheme.SidebarItem[] {
 
   return [
     { text: '← Spring 文档和手册', link: '/spring/' },
-    ...finish(root.items).map(item =>
-      item.link === `${SPRING_BOOT_BASE}/` ? { ...item, text: 'Spring Boot 参考指南' } : item),
+    ...finish(root.items),
   ];
 }
 
@@ -273,8 +288,11 @@ export default defineConfig({
   ],
   markdown: {
     theme: { light: 'github-light', dark: 'github-dark' },
-    // GitBook 导出的代码块用 markup 表示 XML（多为 Maven pom.xml）。
-    languageAlias: { markup: 'xml' },
+    // Spring Boot 文档里 Gradle 脚本标为 gradle，MANIFEST.MF 标为 manifest。
+    languageAlias: { gradle: 'groovy', manifest: 'properties' },
+    // 与默认的 slugify 相同，只是保留点号：Spring Boot 文档的锚点形如 features.logging.log-levels，
+    // 默认规则会把链接里的点号换成连字符，导致跳转不到对应的小节。
+    anchor: { slugify: slugifyKeepingDots },
   },
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config

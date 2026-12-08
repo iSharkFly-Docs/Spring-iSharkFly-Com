@@ -1,6 +1,8 @@
 {
   "packageManager": "pnpm@12.23.0",
   "devDependencies": {
+    "@asciidoctor/core": "^3.0.4",
+    "js-yaml": "^4.3.3",
     "vitepress": "^2.0.0-alpha.17",
     "vue": "^3.5.38",
     "wrangler": "^4.164.0"
