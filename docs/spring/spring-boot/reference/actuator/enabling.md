@@ -2,7 +2,7 @@
 
 [spring-boot-actuator](http://github.com/spring-projects/spring-boot/tree/master/spring-boot-actuator)模块提供Spring Boot所有的production-ready特性，启用该特性的最简单方式是添加`spring-boot-starter-actuator` ‘Starter’依赖。
 
-::: info Definition of Actuator
+::: info 执行器的定义
 **执行器（Actuator）的定义**：执行器是一个制造业术语，指的是用于移动或控制东西的一个机械装置，一个很小的改变就能让执行器产生大量的运动。
 :::
 

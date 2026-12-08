@@ -1,16 +1,16 @@
 # 外化配置 {#features.external-config}
 
-Spring Boot lets you externalize your configuration so that you can work with the same application code in different environments.
-You can use a variety of external configuration sources including Java properties files, YAML files, environment variables, and command-line arguments.
+Spring Boot 允许你外化配置，以便你可以在不同环境中使用相同的应用程序代码。
+你可以使用各种外部配置源，包括 Java 属性文件、YAML 文件、环境变量和命令行参数。
 
-Property values can be injected directly into your beans by using the [`@Value`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/annotation/Value.html) annotation, accessed through Spring’s [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) abstraction, or be [bound to structured objects](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties) through [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html).
+属性值可以使用 [`@Value`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/annotation/Value.html) 注解直接注入到你的 bean 中，通过 Spring 的 [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) 抽象访问，或者通过 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) [绑定到结构化对象](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties)。
 
-Spring Boot uses a very particular [`PropertySource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/PropertySource.html) order that is designed to allow sensible overriding of values.
-Later property sources can override the values defined in earlier ones.
+Spring Boot 使用非常特定的 [`PropertySource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/PropertySource.html) 顺序，旨在允许合理地覆盖值。
+后面的属性源可以覆盖前面属性源中定义的值。
 
 <a id="features.external-config.order"></a>
 
-Sources are considered in the following order:
+属性源按以下顺序考虑：
 
 1. Default properties (specified by setting [`SpringApplication.setDefaultProperties(Map)`](<https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html#setDefaultProperties(java.util.Map)>)).
 2. [`@PropertySource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/PropertySource.html) annotations on your [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) classes.
@@ -31,21 +31,21 @@ Sources are considered in the following order:
 14. [`@TestPropertySource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/TestPropertySource.html) annotations on your tests.
 15. [Devtools global settings properties](/spring/spring-boot/reference/using/devtools#using.devtools.globalsettings) in the `$HOME/.config/spring-boot` directory when devtools is active.
 
-Config data files are considered in the following order:
+配置数据文件按以下顺序考虑：
 
 1. [Application properties](/spring/spring-boot/reference/features/external-config#features.external-config.files) packaged inside your jar (`application.properties` and YAML variants).
 2. [Profile-specific application properties](/spring/spring-boot/reference/features/external-config#features.external-config.files.profile-specific) packaged inside your jar (`application-\{profile}.properties` and YAML variants).
 3. [Application properties](/spring/spring-boot/reference/features/external-config#features.external-config.files) outside of your packaged jar (`application.properties` and YAML variants).
 4. [Profile-specific application properties](/spring/spring-boot/reference/features/external-config#features.external-config.files.profile-specific) outside of your packaged jar (`application-\{profile}.properties` and YAML variants).
 
-::: info NOTE
-It is recommended to stick with one format for your entire application.
-If you have configuration files with both `.properties` and YAML format in the same location, `.properties` takes precedence.
+::: info 注意
+建议在整个应用程序中坚持使用一种格式。
+如果你在同一位置同时有 `.properties` 和 YAML 格式的配置文件，`.properties` 优先。
 :::
 
-::: info NOTE
-If you use environment variables rather than system properties, most operating systems disallow period-separated key names, but you can use underscores instead (for example, `SPRING_CONFIG_NAME` instead of `spring.config.name`).
-See [Binding From Environment Variables](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties.relaxed-binding.environment-variables) for details.
+::: info 注意
+如果你使用环境变量而不是系统属性，大多数操作系统不允许句点分隔的键名，但你可以使用下划线代替（例如，`SPRING_CONFIG_NAME` 而不是 `spring.config.name`）。
+有关详细信息，请参阅[从环境变量绑定](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties.relaxed-binding.environment-variables)。
 :::
 
 ::: info NOTE
@@ -88,66 +88,66 @@ class MyBean {
 
 你可以将一个`application.properties`放到应用的classpath下，为`name`提供一个合适的默认属性值。当在新的环境中运行时，可以在jar包外提供一个`application.properties`覆盖`name`属性。对于一次性的测试，你可以使用特定的命令行开关启动应用（比如，`java -jar app.jar --name="Spring"`）。
 
-::: tip TIP
-The `env` and `configprops` endpoints can be useful in determining why a property has a particular value.
-You can use these two endpoints to diagnose unexpected property values.
-See the [Production ready features](/spring/spring-boot/reference/actuator/endpoints) section for details.
+::: tip 提示
+`env` 和 `configprops` 端点对于确定属性为何具有特定值很有用。
+你可以使用这两个端点来诊断意外的属性值。
+有关详细信息，请参阅[生产就绪功能](/spring/spring-boot/reference/actuator/endpoints)部分。
 :::
 
 ## 访问命令行属性 {#features.external-config.command-line-args}
 
-By default, [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) converts any command line option arguments (that is, arguments starting with `--`, such as `--server.port=9000`) to a `property` and adds them to the Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html).
-As mentioned previously, command line properties always take precedence over file-based property sources.
+默认情况下，[`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) 会将任何命令行选项参数（即以 `--` 开头的参数，如 `--server.port=9000`）转换为 `property` 并将它们添加到 Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) 中。
+如前所述，命令行属性始终优先于基于文件的属性源。
 
 如果不想将命令行属性添加到[`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html)，你可以使用`SpringApplication.setAddCommandLineProperties(false)`来禁用它们。
 
-## JSON Application Properties {#features.external-config.application-json}
+## JSON 应用程序属性 {#features.external-config.application-json}
 
-Environment variables and system properties often have restrictions that mean some property names cannot be used.
-To help with this, Spring Boot allows you to encode a block of properties into a single JSON structure.
+环境变量和系统属性通常有一些限制，这意味着某些属性名称不能使用。
+为了帮助解决这个问题，Spring Boot 允许你将一组属性编码为单个 JSON 结构。
 
-When your application starts, any `spring.application.json` or `SPRING_APPLICATION_JSON` properties will be parsed and added to the [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html).
+当你的应用程序启动时，任何 `spring.application.json` 或 `SPRING_APPLICATION_JSON` 属性都将被解析并添加到 [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) 中。
 
-For example, the `SPRING_APPLICATION_JSON` property can be supplied on the command line in a UN\*X shell as an environment variable:
+例如，`SPRING_APPLICATION_JSON` 属性可以在 UN\*X shell 中作为环境变量在命令行上提供：
 
 ```shell
 $ SPRING_APPLICATION_JSON='{"my":{"name":"test"}}' java -jar myapp.jar
 ```
 
-In the preceding example, you end up with `my.name=test` in the Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html).
+在前面的示例中，你最终在 Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) 中得到 `my.name=test`。
 
-The same JSON can also be provided as a system property:
+相同的 JSON 也可以作为系统属性提供：
 
 ```shell
 $ java -Dspring.application.json='{"my":{"name":"test"}}' -jar myapp.jar
 ```
 
-Or you could supply the JSON by using a command line argument:
+或者你可以使用命令行参数提供 JSON：
 
 ```shell
 $ java -jar myapp.jar --spring.application.json='{"my":{"name":"test"}}'
 ```
 
-If you are deploying to a classic Application Server, you could also use a JNDI variable named `java:comp/env/spring.application.json`.
+如果你部署到经典的应用程序服务器，你也可以使用名为 `java:comp/env/spring.application.json` 的 JNDI 变量。
 
-::: info NOTE
-Although `null` values from the JSON will be added to the resulting property source, the [`PropertySourcesPropertyResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/PropertySourcesPropertyResolver.html) treats `null` properties as missing values.
-This means that the JSON cannot override properties from lower order property sources with a `null` value.
+::: info 注意
+虽然 JSON 中的 `null` 值会被添加到结果属性源中，但 [`PropertySourcesPropertyResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/PropertySourcesPropertyResolver.html) 将 `null` 属性视为缺失值。
+这意味着 JSON 无法使用 `null` 值覆盖来自较低优先级属性源的属性。
 :::
 
-## External Application Properties {#features.external-config.files}
+## 外部应用程序属性 {#features.external-config.files}
 
-Spring Boot will automatically find and load `application.properties` and `application.yaml` files from the following locations when your application starts:
+当你的应用程序启动时，Spring Boot 会自动从以下位置查找并加载 `application.properties` 和 `application.yaml` 文件：
 
-1. From the classpath
+1. 从类路径
 
-   1. The classpath root
-   2. The classpath `/config` package
+   1. 类路径根目录
+   2. 类路径 `/config` 包
 
-2. From the current directory
+2. 从当前目录
 
-   1. The current directory
-   2. The `config/` subdirectory in the current directory
+   1. 当前目录
+   2. 当前目录中的 `config/` 子目录
    3. Immediate child directories of the `config/` subdirectory
 
 The list is ordered by precedence (with values from lower items overriding earlier ones).

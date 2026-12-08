@@ -1,5 +1,5 @@
-# Core Features {#features}
+# 核心特性 {#features}
 
-This section dives into the details of Spring Boot.
-Here you can learn about the key features that you may want to use and customize.
-If you have not already done so, you might want to read the [Tutorials](/spring/spring-boot/tutorial/) and [Developing with Spring Boot](/spring/spring-boot/reference/using/) sections, so that you have a good grounding of the basics.
+本节深入介绍 Spring Boot 的细节。
+在这里您可以了解可能想要使用和自定义的关键特性。
+如果您还没有这样做，可能需要先阅读[教程](/spring/spring-boot/tutorial/)和[使用 Spring Boot 开发](/spring/spring-boot/reference/using/)部分，以便对基础知识有一个良好的了解。

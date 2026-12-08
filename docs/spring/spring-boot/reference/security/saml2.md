@@ -1,14 +1,14 @@
 # SAML 2.0 {#security.saml2}
 
-[SAML v2.0](https://docs.oasis-open.org/security/saml/Post2.0/sstc-saml-tech-overview-2.0.html) is a widely adopted framework for exchanging security information between online business partners.
+[SAML v2.0](https://docs.oasis-open.org/security/saml/Post2.0/sstc-saml-tech-overview-2.0.html) 是一个广泛采用的框架，用于在线业务伙伴之间交换安全信息。
 
-## Build Configuration {#security.saml2.build}
+## 构建配置 {#security.saml2.build}
 
-SAML 2.0 support builds off of the OpenSAML library that [requires an extra repository](https://shibboleth.atlassian.net/wiki/spaces/DEV/pages/1123844333/Use+of+Maven+Central#Publishing-to-Maven-Central) configuration.
+SAML 2.0 支持建立在 OpenSAML 库之上，该库[需要额外的仓库](https://shibboleth.atlassian.net/wiki/spaces/DEV/pages/1123844333/Use+of+Maven+Central#Publishing-to-Maven-Central)配置。
 
-### Using Maven {#security.saml2.build.maven}
+### 使用 Maven {#security.saml2.build.maven}
 
-With Maven, you need to add an extra `repository` element to your POM as follows:
+使用 Maven，你需要在 POM 中添加额外的 `repository` 元素，如下所示：
 
 ```xml
 <repositories>
@@ -23,9 +23,9 @@ With Maven, you need to add an extra `repository` element to your POM as follows
 </repositories>
 ```
 
-### Using Gradle {#security.saml2.build.gradle}
+### 使用 Gradle {#security.saml2.build.gradle}
 
-With Gradle, a repository element should be added to your build script:
+使用 Gradle，应该在构建脚本中添加一个 repository 元素：
 
 ```gradle
 repositories {
@@ -33,13 +33,13 @@ repositories {
 }
 ```
 
-## Relying Party {#security.saml2.relying-party}
+## 依赖方 {#security.saml2.relying-party}
 
-If you have `spring-security-saml2-service-provider` on your classpath, you can take advantage of some auto-configuration to set up a SAML 2.0 Relying Party.
-This configuration makes use of the properties under [`Saml2RelyingPartyProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/saml2/autoconfigure/Saml2RelyingPartyProperties.html).
+如果你的类路径上有 `spring-security-saml2-service-provider`，你可以利用一些自动配置来设置 SAML 2.0 依赖方。
+此配置使用 [`Saml2RelyingPartyProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/saml2/autoconfigure/Saml2RelyingPartyProperties.html) 下的属性。
 
-A relying party registration represents a paired configuration between an Identity Provider, IDP, and a Service Provider, SP.
-You can register multiple relying parties under the `spring.security.saml2.relyingparty` prefix, as shown in the following example:
+依赖方注册表示身份提供者（IDP）和服务提供者（SP）之间的配对配置。
+你可以在 `spring.security.saml2.relyingparty` 前缀下注册多个依赖方，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -113,9 +113,9 @@ spring:
 ```
 :::
 
-For SAML2 logout, by default, Spring Security’s [`Saml2LogoutRequestFilter`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/saml2/provider/service/web/authentication/logout/Saml2LogoutRequestFilter.html) and [`Saml2LogoutResponseFilter`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/saml2/provider/service/web/authentication/logout/Saml2LogoutResponseFilter.html) only process URLs matching `/logout/saml2/slo`.
-If you want to customize the `url` to which AP-initiated logout requests get sent to or the `response-url` to which an AP sends logout responses to, to use a different pattern, you need to provide configuration to process that custom pattern.
-For example, for servlet applications, you can add your own [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html) that resembles the following:
+对于 SAML2 注销，默认情况下，Spring Security 的 [`Saml2LogoutRequestFilter`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/saml2/provider/service/web/authentication/logout/Saml2LogoutRequestFilter.html) 和 [`Saml2LogoutResponseFilter`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/saml2/provider/service/web/authentication/logout/Saml2LogoutResponseFilter.html) 仅处理匹配 `/logout/saml2/slo` 的 URL。
+如果你想自定义 AP 发起的注销请求发送到的 `url` 或 AP 发送注销响应的 `response-url` 以使用不同的模式，你需要提供配置来处理该自定义模式。
+例如，对于 servlet 应用程序，你可以添加自己的 [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html)，如下所示：
 
 ```java
 import org.springframework.context.annotation.Bean;

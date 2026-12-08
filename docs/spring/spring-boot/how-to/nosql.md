@@ -1,15 +1,15 @@
 # NoSQL {#howto.nosql}
 
-Spring Boot offers a number of starters that support NoSQL technologies.
-This section answers questions that arise from using NoSQL with Spring Boot.
+Spring Boot 提供了许多支持 NoSQL 技术的 starter。
+本节回答在 Spring Boot 中使用 NoSQL 时出现的问题。
 
-## Use Jedis Instead of Lettuce {#howto.nosql.jedis-instead-of-lettuce}
+## 使用 Jedis 代替 Lettuce {#howto.nosql.jedis-instead-of-lettuce}
 
-By default, the Spring Boot starter (`spring-boot-starter-data-redis`) uses [Lettuce](https://github.com/redis/lettuce/).
-You need to exclude that dependency and include the [Jedis](https://github.com/redis/jedis/) one instead.
-Spring Boot manages both of these dependencies, allowing you to switch to Jedis without specifying a version.
+默认情况下，Spring Boot starter（`spring-boot-starter-data-redis`）使用 [Lettuce](https://github.com/redis/lettuce/)。
+你需要排除该依赖并改为包含 [Jedis](https://github.com/redis/jedis/)。
+Spring Boot 管理这两个依赖，允许你切换到 Jedis 而无需指定版本。
 
-The following example shows how to accomplish this in Maven:
+以下示例展示了如何在 Maven 中完成此操作：
 
 ```xml
 <dependency>
@@ -28,7 +28,7 @@ The following example shows how to accomplish this in Maven:
 </dependency>
 ```
 
-The following example shows how to accomplish this in Gradle:
+以下示例展示了如何在 Gradle 中完成此操作：
 
 ```gradle
 dependencies {

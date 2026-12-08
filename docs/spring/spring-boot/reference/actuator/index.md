@@ -1,5 +1,5 @@
-# 开启production-ready特性 {#actuator}
+# 开启生产就绪特性 {#actuator}
 
-Spring Boot includes a number of additional features to help you monitor and manage your application when you push it to production.
-You can choose to manage and monitor your application by using HTTP endpoints or with JMX.
-Auditing, health, and metrics gathering can also be automatically applied to your application.
+Spring Boot 包含许多附加特性，可以帮助你在将应用程序部署到生产环境时对其进行监控和管理。
+你可以选择使用 HTTP 端点或 JMX 来管理和监控应用程序。
+审计、健康检查和指标收集也可以自动应用于你的应用程序。

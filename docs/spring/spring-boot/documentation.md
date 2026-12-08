@@ -1,11 +1,11 @@
-# Documentation Overview {#documentation}
+# 文档概览 {#documentation}
 
-This section provides a brief overview of Spring Boot reference documentation.
-It serves as a map for the rest of the document.
+本节提供 Spring Boot 参考文档的简要概述。
+它可以作为阅读文档其余部分的地图。
 
 ## 第一步 {#documentation.first-steps}
 
-If you are getting started with Spring Boot or 'Spring' in general, start with the following topics:
+如果你刚开始使用 Spring Boot 或 Spring，请从以下主题开始：
 
 * 从零开始：[概述](/spring/spring-boot/)｜[要求](/spring/spring-boot/system-requirements)｜[安装](/spring/spring-boot/installing)
 * 教程：[第一部分](/spring/spring-boot/tutorial/first-application/)｜[第二部分](/spring/spring-boot/tutorial/first-application/#getting-started.first-application.code)
@@ -13,9 +13,9 @@ If you are getting started with Spring Boot or 'Spring' in general, start with t
 
 ## 从Spring Boot早期版本升级 {#documentation.upgrading}
 
-You should always ensure that you are running a [supported version](https://github.com/spring-projects/spring-boot/wiki/Supported-Versions) of Spring Boot.
+你应该始终确保运行的是 Spring Boot 的[受支持版本](https://github.com/spring-projects/spring-boot/wiki/Supported-Versions)。
 
-Depending on the version that you are upgrading to, you can find some additional tips here:
+根据你要升级到的版本，可以在这里找到一些额外的提示：
 
 - **From 1.x to 2.x:** [Upgrading from 1.x](/spring/spring-boot/upgrading#upgrading.from-1x)
 - **From 2.x:** [Upgrading from 2.x](/spring/spring-boot/upgrading#upgrading.from-2x)
@@ -35,8 +35,8 @@ Depending on the version that you are upgrading to, you can find some additional
 
 ## 了解Spring Boot特性 {#documentation.features}
 
-Need more details about Spring Boot’s core features?
-[The following content is for you](/spring/spring-boot/reference/features/):
+需要了解更多关于 Spring Boot 核心特性的详情？
+[以下内容适合你](/spring/spring-boot/reference/features/)：
 
 - **Spring Application:** [SpringApplication](/spring/spring-boot/reference/features/spring-application)
 - **External Configuration:** [External Configuration](/spring/spring-boot/reference/features/external-config)
@@ -45,7 +45,7 @@ Need more details about Spring Boot’s core features?
 
 ## Web {#documentation.web}
 
-If you develop Spring Boot web applications, take a look at the following content:
+如果你开发 Spring Boot Web 应用程序，请查看以下内容：
 
 - **Servlet Web Applications:** [Spring MVC](/spring/spring-boot/reference/web/servlet)
 - **Reactive Web Applications:** [Spring Webflux](/spring/spring-boot/reference/web/reactive)
@@ -56,14 +56,14 @@ If you develop Spring Boot web applications, take a look at the following conten
 
 ## Data {#documentation.data}
 
-If your application deals with a datastore, you can see how to configure that here:
+如果你的应用程序需要处理数据存储，可以在这里了解如何配置：
 
 - **SQL:** [Configuring a SQL Datastore](/spring/spring-boot/reference/data/sql)
 - **NOSQL:** [Auto-configuration for NOSQL stores such as Redis](/spring/spring-boot/reference/data/nosql)
 
 ## 消息 {#documentation.messaging}
 
-If your application uses any messaging protocol, see one or more of the following sections:
+如果你的应用程序使用任何消息协议，请参阅以下一个或多个章节：
 
 - **JMS:** [Auto-configuration for ActiveMQ and Artemis](/spring/spring-boot/reference/messaging/jms)
 - **AMQP:** [Auto-configuration for RabbitMQ](/spring/spring-boot/reference/messaging/amqp)
@@ -74,7 +74,7 @@ If your application uses any messaging protocol, see one or more of the followin
 
 ## IO {#documentation.io}
 
-If your application needs IO capabilities, see one or more of the following sections:
+如果你的应用程序需要 IO 功能，请参阅以下一个或多个章节：
 
 - **Caching:** [Caching support with EhCache](/spring/spring-boot/reference/io/caching)
 - **Quartz:** [Quartz Scheduling](/spring/spring-boot/reference/io/quartz)
@@ -84,9 +84,9 @@ If your application needs IO capabilities, see one or more of the following sect
 - **Webservices:** [Auto-configuration for Spring Web Services](/spring/spring-boot/reference/io/webservices)
 - **JTA:** [Distributed Transactions with JTA](/spring/spring-boot/reference/io/jta)
 
-## Container Images {#documentation.container-images}
+## 容器镜像 {#documentation.container-images}
 
-Spring Boot provides first-class support for building efficient container images. You can read more about it here:
+Spring Boot 为构建高效的容器镜像提供了一流的支持。你可以在这里了解更多：
 
 - **Efficient Container Images:** [Tips to optimize container images such as Docker images](/spring/spring-boot/reference/packaging/container-images/efficient-images)
 - **Dockerfiles:** [Building container images using dockerfiles](/spring/spring-boot/reference/packaging/container-images/dockerfiles)
@@ -100,9 +100,9 @@ Spring Boot provides first-class support for building efficient container images
 - **Connection options:** [HTTP](/spring/spring-boot/reference/actuator/monitoring) | [JMX](/spring/spring-boot/reference/actuator/jmx)
 - **Monitoring:** [Metrics](/spring/spring-boot/reference/actuator/metrics) | [Auditing](/spring/spring-boot/reference/actuator/auditing) | [HTTP Exchanges](/spring/spring-boot/reference/actuator/http-exchanges) | [Process](/spring/spring-boot/reference/actuator/process-monitoring)
 
-## Optimizing for Production {#documentation.packaging}
+## 生产优化 {#documentation.packaging}
 
-Spring Boot applications can be optimized for production using technologies described in these sections:
+Spring Boot 应用程序可以使用以下章节中描述的技术进行生产优化：
 
 - **Efficient Deployments:** [Unpacking the Executable JAR](/spring/spring-boot/reference/packaging/efficient#packaging.efficient.unpacking)
 - **GraalVM Native Images:** [Introduction](/spring/spring-boot/reference/packaging/native-image/introducing-graalvm-native-images) | [Advanced Topics](/spring/spring-boot/reference/packaging/native-image/advanced-topics) | [Getting Started](/spring/spring-boot/how-to/native-image/developing-your-first-application) | [Testing](/spring/spring-boot/how-to/native-image/testing-native-applications)
@@ -111,7 +111,7 @@ Spring Boot applications can be optimized for production using technologies desc
 
 ## 高级主题 {#documentation.advanced}
 
-Finally, we have a few topics for more advanced users:
+最后，我们为更高级的用户准备了一些主题：
 
 - **Spring Boot Applications Deployment:** [Cloud Deployment](/spring/spring-boot/how-to/deployment/cloud) | [OS Service](/spring/spring-boot/how-to/deployment/installing)
 - **Build tool plugins:** [Maven](https://docs.spring.io/spring-boot/4.1/maven-plugin/index.html) | [Gradle](https://docs.spring.io/spring-boot/4.1/gradle-plugin/index.html)

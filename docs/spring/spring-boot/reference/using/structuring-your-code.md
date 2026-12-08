@@ -2,15 +2,15 @@
 
 Spring Boot不要求使用任何特殊的代码结构，不过，遵循以下的一些最佳实践还是挺有帮助的。
 
-::: tip TIP
-If you wish to enforce a structure based on domains, take a look at [Spring Modulith](https://spring.io/projects/spring-modulith#overview).
+::: tip 提示
+如果您想要强制执行基于领域的结构，请查看 [Spring Modulith](https://spring.io/projects/spring-modulith#overview)。
 :::
 
 ## 使用"default"包 {#using.structuring-your-code.using-the-default-package}
 
-When a class does not include a `package` declaration, it is considered to be in the “default package”.
-The use of the “default package” is generally discouraged and should be avoided.
-It can cause particular problems for Spring Boot applications that use the [`@ComponentScan`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/ComponentScan.html), [`@ConfigurationPropertiesScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationPropertiesScan.html), [`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html), or [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) annotations, since every class from every jar is read.
+当一个类没有包含 `package` 声明时，它被认为是在”默认包”中。
+通常不建议使用”默认包”，应该避免使用。
+对于使用 [`@ComponentScan`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/ComponentScan.html)、[`@ConfigurationPropertiesScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationPropertiesScan.html)、[`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html) 或 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) 注解的 Spring Boot 应用程序，这可能会导致特定问题，因为每个 jar 中的每个类都会被读取。
 
 ::: tip TIP
 我们建议你遵循Java推荐的包命名规范，使用一个反转的域名（例如`com.example.project`）。
@@ -18,16 +18,16 @@ It can cause particular problems for Spring Boot applications that use the [`@Co
 
 ## 放置应用的main类 {#using.structuring-your-code.locating-the-main-class}
 
-We generally recommend that you locate your main application class in a root package above other classes.
-The [`@SpringBootApplication` annotation](/spring/spring-boot/reference/using/using-the-springbootapplication-annotation) is often placed on your main class, and it implicitly defines a base “search package” for certain items.
-For example, if you are writing a JPA application, the package of the [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) annotated class is used to search for [`@Entity`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Entity.html) items.
-Using a root package also allows component scan to apply only on your project.
+我们通常建议将主应用程序类放在其他类之上的根包中。
+[`@SpringBootApplication` 注解](/spring/spring-boot/reference/using/using-the-springbootapplication-annotation)通常放在主类上，它隐式地为某些项目定义了一个基础”搜索包”。
+例如，如果您正在编写一个 JPA 应用程序，带有 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) 注解的类所在的包将用于搜索 [`@Entity`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Entity.html) 项目。
+使用根包还允许组件扫描仅应用于您的项目。
 
-::: tip TIP
-If you do not want to use [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html), the [`@EnableAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/EnableAutoConfiguration.html) and [`@ComponentScan`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/ComponentScan.html) annotations that it imports defines that behavior so you can also use those instead.
+::: tip 提示
+如果您不想使用 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html)，它导入的 [`@EnableAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/EnableAutoConfiguration.html) 和 [`@ComponentScan`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/ComponentScan.html) 注解定义了相同的行为，因此您也可以使用这些注解来代替。
 :::
 
-The following listing shows a typical layout:
+以下是一个典型的目录结构：
 
 ```
 com
@@ -48,7 +48,7 @@ com
              +- OrderRepository.java
 ```
 
-The `MyApplication.java` file would declare the `main` method, along with the basic [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html), as follows:
+`MyApplication.java` 文件将声明 `main` 方法，以及基本的 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html)，如下所示：
 
 ::: code-group
 ```java [Java]

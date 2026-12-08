@@ -1,3 +1,3 @@
-# Spring Boot CLI安装 {#cli}
+# Spring Boot CLI {#cli}
 
-The Spring Boot CLI is a command line tool that you can use to bootstrap a new project from <https://start.spring.io> or encode a password.
+Spring Boot CLI 是一个命令行工具，你可以使用它从 <https://start.spring.io> 引导创建新项目或编码密码。

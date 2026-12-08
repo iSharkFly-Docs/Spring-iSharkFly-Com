@@ -1,6 +1,6 @@
-# Test Modules {#testing.test-modules}
+# 测试模块 {#testing.test-modules}
 
-Spring Boot offers several focused, feature-specific `-test` modules:
+Spring Boot 提供了几个专门的、功能特定的 `-test` 模块：
 
 | Module | Purpose |
 | --- | --- |

@@ -1,15 +1,15 @@
 # Spring Batch {#io.spring-batch}
 
-Spring Boot offers several conveniences for working with [Spring Batch](https://spring.io/projects/spring-batch), including running a Job on startup.
+Spring Boot 为使用 [Spring Batch](https://spring.io/projects/spring-batch) 提供了多种便利，包括在启动时运行 Job。
 
-When building a batch application, the following stores can be auto-configured:
+在构建批处理应用程序时，可以自动配置以下存储：
 
-- In-memory
+- 内存
 - JDBC
 - MongoDB
 
-Each store has specific additional settings.
-For instance, it is possible to customize the tables prefix for the JDBC store, as shown in the following example:
+每个存储都有特定的附加设置。
+例如，可以自定义 JDBC 存储的表前缀，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -24,7 +24,7 @@ spring:
 ```
 :::
 
-When using the MongoDB store, you can enable initialization of the Spring Batch job repository schema (collections and indexes):
+使用 MongoDB 存储时，您可以启用 Spring Batch job repository schema（集合和索引）的初始化：
 
 ::: code-group
 ```properties [Properties]
@@ -41,28 +41,28 @@ spring:
 ```
 :::
 
-By default, the database type is detected from the [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html), which requires a database connection when the job repository is created.
-If your application should not connect to the database at that point, for instance when using [ahead-of-time processing](/spring/spring-boot/reference/packaging/aot) or when performing the training run of an [AOT cache](/spring/spring-boot/reference/packaging/aot-cache), set the `spring.batch.jdbc.database-type` property to the type of your database.
+默认情况下，数据库类型从 [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) 检测，这要求在创建 job repository 时有数据库连接。
+如果您的应用程序在那时不应该连接到数据库，例如在使用[提前处理](/spring/spring-boot/reference/packaging/aot)或执行 [AOT 缓存](/spring/spring-boot/reference/packaging/aot-cache)的训练运行时，请将 `spring.batch.jdbc.database-type` 属性设置为您的数据库类型。
 
-To disable Spring Boot’s auto-configuration and take complete control of Spring Batch’s configuration, add [`@EnableBatchProcessing`](https://docs.spring.io/spring-batch/docs/6.0.x/api/org/springframework/batch/core/configuration/annotation/EnableBatchProcessing.html) to one of your [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) classes or extend [`DefaultBatchConfiguration`](https://docs.spring.io/spring-batch/docs/6.0.x/api/org/springframework/batch/core/configuration/support/DefaultBatchConfiguration.html).
-This will cause the auto-configuration to back off, including initialization of Spring Batch’s database schema (JDBC or MongoDB).
-Spring Batch can then be configured using the `@Enable*JobRepository` annotation’s attributes rather than the previously described configuration properties.
+要禁用 Spring Boot 的自动配置并完全控制 Spring Batch 的配置，请将 [`@EnableBatchProcessing`](https://docs.spring.io/spring-batch/docs/6.0.x/api/org/springframework/batch/core/configuration/annotation/EnableBatchProcessing.html) 添加到您的某个 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类或扩展 [`DefaultBatchConfiguration`](https://docs.spring.io/spring-batch/docs/6.0.x/api/org/springframework/batch/core/configuration/support/DefaultBatchConfiguration.html)。
+这将导致自动配置回退，包括 Spring Batch 数据库 schema（JDBC 或 MongoDB）的初始化。
+然后可以使用 `@Enable*JobRepository` 注解的属性而不是前面描述的配置属性来配置 Spring Batch。
 
-To learn more about manually configuring Spring Batch, see the API documentation of:
+要了解有关手动配置 Spring Batch 的更多信息，请参阅以下 API 文档：
 
 - [`DefaultBatchConfiguration`](https://docs.spring.io/spring-batch/docs/6.0.x/api/org/springframework/batch/core/configuration/support/DefaultBatchConfiguration.html)
 - [`@EnableBatchProcessing`](https://docs.spring.io/spring-batch/docs/6.0.x/api/org/springframework/batch/core/configuration/annotation/EnableBatchProcessing.html)
 - [`@EnableJdbcJobRepository`](https://docs.spring.io/spring-batch/docs/6.0.x/api/org/springframework/batch/core/configuration/annotation/EnableJdbcJobRepository.html)
 - [`@EnableMongoJobRepository`](https://docs.spring.io/spring-batch/docs/6.0.x/api/org/springframework/batch/core/configuration/annotation/EnableMongoJobRepository.html)
 
-For more information about Spring Batch, see the [Spring Batch project page](https://spring.io/projects/spring-batch).
+有关 Spring Batch 的更多信息，请参阅 [Spring Batch 项目页面](https://spring.io/projects/spring-batch)。
 
-## 改变HTTP端口或执行器端点的地址 {#io.spring-batch.running-jobs-on-startup}
+## 在启动时运行 Job {#io.spring-batch.running-jobs-on-startup}
 
-When Spring Boot auto-configures Spring Batch, and if a single [`Job`](https://docs.spring.io/spring-batch/docs/6.0.x/api/org/springframework/batch/core/job/Job.html) bean is found in the application context, it is executed on startup (see [`JobLauncherApplicationRunner`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/batch/autoconfigure/JobLauncherApplicationRunner.html) for details).
-If multiple [`Job`](https://docs.spring.io/spring-batch/docs/6.0.x/api/org/springframework/batch/core/job/Job.html) beans are found, the job that should be executed must be specified using `spring.batch.job.name`.
+当 Spring Boot 自动配置 Spring Batch 时，如果在应用程序上下文中找到单个 [`Job`](https://docs.spring.io/spring-batch/docs/6.0.x/api/org/springframework/batch/core/job/Job.html) Bean，它将在启动时执行（有关详细信息，请参阅 [`JobLauncherApplicationRunner`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/batch/autoconfigure/JobLauncherApplicationRunner.html)）。
+如果找到多个 [`Job`](https://docs.spring.io/spring-batch/docs/6.0.x/api/org/springframework/batch/core/job/Job.html) Bean，则必须使用 `spring.batch.job.name` 指定应执行的 Job。
 
-You can disable running a [`Job`](https://docs.spring.io/spring-batch/docs/6.0.x/api/org/springframework/batch/core/job/Job.html) found in the application context, as shown in the following example:
+您可以禁用运行在应用程序上下文中找到的 [`Job`](https://docs.spring.io/spring-batch/docs/6.0.x/api/org/springframework/batch/core/job/Job.html)，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -77,4 +77,4 @@ spring:
 ```
 :::
 
-See [`BatchAutoConfiguration`](https://github.com/spring-projects/spring-boot/tree/v4.1.3/module/spring-boot-batch/src/main/java/org/springframework/boot/batch/autoconfigure/BatchAutoConfiguration.java), [`BatchJdbcAutoConfiguration`](https://github.com/spring-projects/spring-boot/tree/v4.1.3/module/spring-boot-batch-jdbc/src/main/java/org/springframework/boot/batch/jdbc/autoconfigure/BatchJdbcAutoConfiguration.java), and [`BatchDataMongoAutoConfiguration`](https://github.com/spring-projects/spring-boot/tree/v4.1.3/module/spring-boot-batch-data-mongodb/src/main/java/org/springframework/boot/batch/mongodb/autoconfigure/BatchDataMongoAutoConfiguration.java) for more details.
+有关更多详细信息，请参阅 [`BatchAutoConfiguration`](https://github.com/spring-projects/spring-boot/tree/v4.1.3/module/spring-boot-batch/src/main/java/org/springframework/boot/batch/autoconfigure/BatchAutoConfiguration.java)、[`BatchJdbcAutoConfiguration`](https://github.com/spring-projects/spring-boot/tree/v4.1.3/module/spring-boot-batch-jdbc/src/main/java/org/springframework/boot/batch/jdbc/autoconfigure/BatchJdbcAutoConfiguration.java) 和 [`BatchDataMongoAutoConfiguration`](https://github.com/spring-projects/spring-boot/tree/v4.1.3/module/spring-boot-batch-data-mongodb/src/main/java/org/springframework/boot/batch/mongodb/autoconfigure/BatchDataMongoAutoConfiguration.java)。

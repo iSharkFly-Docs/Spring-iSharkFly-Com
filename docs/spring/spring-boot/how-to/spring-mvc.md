@@ -1,12 +1,12 @@
 # Spring MVC {#howto.spring-mvc}
 
-Spring Boot has a number of starters that include Spring MVC.
-Note that some starters include a dependency on Spring MVC rather than include it directly.
-This section answers common questions about Spring MVC and Spring Boot.
+Spring Boot 有许多包含 Spring MVC 的 starter。
+请注意，某些 starter 包含对 Spring MVC 的依赖，而不是直接包含它。
+本节回答有关 Spring MVC 和 Spring Boot 的常见问题。
 
-## 编写JSON REST服务 {#howto.spring-mvc.write-json-rest-service}
+## 编写 JSON REST 服务 {#howto.spring-mvc.write-json-rest-service}
 
-Any Spring [`@RestController`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/RestController.html) in a Spring Boot application should render JSON response by default as long as Jackson 3 is on the classpath, as shown in the following example:
+只要 Jackson 3 在类路径上，Spring Boot 应用程序中的任何 Spring [`@RestController`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/RestController.html) 默认都应该渲染 JSON 响应，如以下示例所示：
 
 ::: code-group
 ```java [Java]
@@ -40,8 +40,8 @@ class MyController {
 ```
 :::
 
-As long as `MyThing` can be serialized by Jackson 3 (true for a normal POJO or Groovy object), then `http://localhost:8080/thing` serves a JSON representation of it by default.
-Note that, in a browser, you might sometimes see XML responses, because browsers tend to send accept headers that prefer XML.
+只要 `MyThing` 可以被 Jackson 3 序列化（对于普通 POJO 或 Groovy 对象为 true），那么 `http://localhost:8080/thing` 默认会提供它的 JSON 表示。
+请注意，在浏览器中，你有时可能会看到 XML 响应，因为浏览器倾向于发送偏好 XML 的 accept 头。
 
 ## 编写XML REST服务 {#howto.spring-mvc.write-xml-rest-service}
 
@@ -54,7 +54,7 @@ Note that, in a browser, you might sometimes see XML responses, because browsers
 </dependency>
 ```
 
-If Jackson’s XML extension is not available and JAXB is available, XML can be rendered with the additional requirement of having `MyThing` annotated as [`@XmlRootElement`](https://jakarta.ee/specifications/xml-binding/4.0/apidocs/jakarta.xml.bind/jakarta/xml/bind/annotation/XmlRootElement.html), as shown in the following example:
+如果 Jackson 的 XML 扩展不可用而 JAXB 可用，则可以渲染 XML，但需要额外将 `MyThing` 注解为 [`@XmlRootElement`](https://jakarta.ee/specifications/xml-binding/4.0/apidocs/jakarta.xml.bind/jakarta/xml/bind/annotation/XmlRootElement.html)，如以下示例所示：
 
 ::: code-group
 ```java [Java]
@@ -88,7 +88,7 @@ class MyThing {
 ```
 :::
 
-You will need to ensure that the JAXB library is part of your project, for example by adding:
+你需要确保 JAXB 库是项目的一部分，例如通过添加：
 
 ```xml
 <dependency>
@@ -103,9 +103,9 @@ You will need to ensure that the JAXB library is part of your project, for examp
 
 ## 自定义Jackson ObjectMapper {#howto.spring-mvc.customize-jackson-jsonmapper}
 
-You can configure the [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html) by using the environment.
-Jackson provides an extensive suite of on/off features that can be used to configure various aspects of its processing.
-These features are described in several enums (in Jackson) that map onto properties in the environment:
+你可以使用环境配置 [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html)。
+Jackson 提供了大量的开/关功能，可用于配置其处理的各个方面。
+这些功能在 Jackson 的几个枚举中描述，它们映射到环境中的属性：
 
 | Enum | Property | Values |
 | --- | --- | --- |
@@ -121,62 +121,62 @@ These features are described in several enums (in Jackson) that map onto propert
 
 例如，设置`spring.jackson.serialization.indent_output=true`可以美化打印输出（pretty print）。注意，由于[松散绑定](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties.relaxed-binding)的使用，`indent_output`不必匹配对应的枚举常量`INDENT_OUTPUT`。
 
-This environment-based configuration is applied to the auto-configured [`JsonMapper$Builder`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper$Builder.html) bean and applies to any mappers created by using the builder, including the auto-configured [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html) bean.
+这种基于环境的配置应用于自动配置的 [`JsonMapper$Builder`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper$Builder.html) bean，并应用于使用该 builder 创建的任何 mapper，包括自动配置的 [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html) bean。
 
-To ease the migration when working on an application that previously used Jackson 2, the auto-configured `JsonMapper` can be configured to use defaults that are as close as possible to those that Spring Boot used for Jackson 2. To enable these defaults, set `spring.jackson.use-jackson2-defaults` to `true`.
+为了在处理以前使用 Jackson 2 的应用程序时简化迁移，可以将自动配置的 `JsonMapper` 配置为使用尽可能接近 Spring Boot 用于 Jackson 2 的默认值。要启用这些默认值，请将 `spring.jackson.use-jackson2-defaults` 设置为 `true`。
 
-The context’s [`JsonMapper$Builder`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper$Builder.html) can be customized by one or more [`JsonMapperBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/autoconfigure/JsonMapperBuilderCustomizer.html) beans.
-Such customizer beans can be ordered (Boot’s own customizer has an order of 0), letting additional customization be applied both before and after Boot’s customization.
-Furthermore, the `JsonFactory` used by the builder and the mapper that it creates can be customized by one or more [`JsonFactoryBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/autoconfigure/JsonFactoryBuilderCustomizer.html) beans.
-Various `spring.jackson.factory` properties can also be used to configure the factory.
+上下文的 [`JsonMapper$Builder`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper$Builder.html) 可以通过一个或多个 [`JsonMapperBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/autoconfigure/JsonMapperBuilderCustomizer.html) bean 来自定义。
+这些 customizer bean 可以排序（Boot 自己的 customizer 顺序为 0），允许在 Boot 自定义之前和之后应用额外的自定义。
+此外，builder 使用的 `JsonFactory` 以及它创建的 mapper 可以通过一个或多个 [`JsonFactoryBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/autoconfigure/JsonFactoryBuilderCustomizer.html) bean 来自定义。
+还可以使用各种 `spring.jackson.factory` 属性来配置工厂。
 
-Any beans of type [`JacksonModule`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/JacksonModule.html) are automatically registered with the auto-configured [`JsonMapper$Builder`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper$Builder.html) and are applied to any [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html) instances that it creates.
-This provides an application-wide mechanism for contributing custom modules when you add new features to your application.
+任何 [`JacksonModule`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/JacksonModule.html) 类型的 bean 都会自动注册到自动配置的 [`JsonMapper$Builder`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper$Builder.html)，并应用于它创建的任何 [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html) 实例。
+这提供了一种应用程序范围的机制，用于在向应用程序添加新功能时贡献自定义模块。
 
-Any modules that participate in the Java `ServiceLoader` mechanism are, by default, found and added to the auto-configured [`JsonMapper$Builder`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper$Builder.html). To disable this behavior, set `spring.jackson.find-and-add-modules` to `false`.
+默认情况下，任何参与 Java `ServiceLoader` 机制的模块都会被找到并添加到自动配置的 [`JsonMapper$Builder`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper$Builder.html)。要禁用此行为，请将 `spring.jackson.find-and-add-modules` 设置为 `false`。
 
-If you want to replace the default [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html) completely, either define a [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) of that type or, if you prefer the builder-based approach, define a [`JsonMapper$Builder`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper$Builder.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html).
-When defining an [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html) bean, marking it as [`@Primary`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Primary.html) is recommended as the auto-configuration’s [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html) that it will replace is [`@Primary`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Primary.html).
-Note that, in either case, doing so disables all auto-configuration of the [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html).
+如果你想完全替换默认的 [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html)，可以定义该类型的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)，或者如果你更喜欢基于 builder 的方法，可以定义 [`JsonMapper$Builder`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper$Builder.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)。
+定义 [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html) bean 时，建议将其标记为 [`@Primary`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Primary.html)，因为它将替换的自动配置的 [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html) 是 [`@Primary`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Primary.html) 的。
+请注意，无论哪种情况，这样做都会禁用 [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html) 的所有自动配置。
 
-If you provide any [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)s of type [`JacksonJsonHttpMessageConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/converter/json/JacksonJsonHttpMessageConverter.html), they replace the default value in the MVC configuration.
-You can also declare [`ServerHttpMessageConvertersCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/converter/autoconfigure/ServerHttpMessageConvertersCustomizer.html) beans to add converters or to override a specific default converter, as described in [HttpMessageConverters](/spring/spring-boot/reference/web/servlet#web.servlet.spring-mvc.message-converters).
+如果你提供任何 [`JacksonJsonHttpMessageConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/converter/json/JacksonJsonHttpMessageConverter.html) 类型的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)，它们会替换 MVC 配置中的默认值。
+你还可以声明 [`ServerHttpMessageConvertersCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/converter/autoconfigure/ServerHttpMessageConvertersCustomizer.html) bean 来添加转换器或覆盖特定的默认转换器，如 [HttpMessageConverters](/spring/spring-boot/reference/web/servlet#web.servlet.spring-mvc.message-converters) 中所述。
 
-See the [Customize the @ResponseBody Rendering](/spring/spring-boot/how-to/spring-mvc#howto.spring-mvc.customize-responsebody-rendering) section and the [`WebMvcAutoConfiguration`](https://github.com/spring-projects/spring-boot/tree/v4.1.3/module/spring-boot-webmvc/src/main/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration.java) source code for more details.
+有关更多详情，请参阅[自定义 @ResponseBody 渲染](/spring/spring-boot/how-to/spring-mvc#howto.spring-mvc.customize-responsebody-rendering)部分和 [`WebMvcAutoConfiguration`](https://github.com/spring-projects/spring-boot/tree/v4.1.3/module/spring-boot-webmvc/src/main/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration.java) 源代码。
 
 ## 自定义@ResponseBody渲染 {#howto.spring-mvc.customize-responsebody-rendering}
 
-Spring uses [`HttpMessageConverters`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/converter/HttpMessageConverters.html) to render [`@ResponseBody`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/ResponseBody.html) (or responses from [`@RestController`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/RestController.html)).
-You can contribute additional converters by adding beans of the appropriate type in a Spring Boot context.
-If a bean you add is of a type that would have been included by default anyway (such as [`JacksonJsonHttpMessageConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/converter/json/JacksonJsonHttpMessageConverter.html) for JSON conversions), it replaces the default value.
-For more control, declare [`ServerHttpMessageConvertersCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/converter/autoconfigure/ServerHttpMessageConvertersCustomizer.html) beans, which let you choose whether a converter is added before the default ones or overrides a specific default converter.
-The converters used by clients are configured separately, using [`ClientHttpMessageConvertersCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/converter/autoconfigure/ClientHttpMessageConvertersCustomizer.html) beans.
+Spring 使用 [`HttpMessageConverters`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/converter/HttpMessageConverters.html) 来渲染 [`@ResponseBody`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/ResponseBody.html)（或来自 [`@RestController`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/RestController.html) 的响应）。
+你可以通过在 Spring Boot 上下文中添加适当类型的 bean 来贡献额外的转换器。
+如果你添加的 bean 是默认情况下本来就会包含的类型（例如用于 JSON 转换的 [`JacksonJsonHttpMessageConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/converter/json/JacksonJsonHttpMessageConverter.html)），它会替换默认值。
+要获得更多控制，请声明 [`ServerHttpMessageConvertersCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/converter/autoconfigure/ServerHttpMessageConvertersCustomizer.html) bean，它允许你选择是在默认转换器之前添加转换器还是覆盖特定的默认转换器。
+客户端使用的转换器是单独配置的，使用 [`ClientHttpMessageConvertersCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/converter/autoconfigure/ClientHttpMessageConvertersCustomizer.html) bean。
 
-As in normal MVC usage, any [`WebMvcConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/config/annotation/WebMvcConfigurer.html) beans that you provide can also contribute converters by overriding the `configureMessageConverters` method.
-However, unlike with normal MVC, you can supply only additional converters that you need (because Spring Boot uses the same mechanism to contribute its defaults).
-Finally, if you opt out of the default Spring Boot MVC configuration by providing your own [`@EnableWebMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/config/annotation/EnableWebMvc.html) configuration, you can take control completely and do everything manually by using `getMessageConverters` from [`WebMvcConfigurationSupport`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/config/annotation/WebMvcConfigurationSupport.html).
+与普通 MVC 用法一样，你提供的任何 [`WebMvcConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/config/annotation/WebMvcConfigurer.html) bean 也可以通过覆盖 `configureMessageConverters` 方法来贡献转换器。
+但是，与普通 MVC 不同，你只能提供你需要的额外转换器（因为 Spring Boot 使用相同的机制来贡献其默认值）。
+最后，如果你通过提供自己的 [`@EnableWebMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/config/annotation/EnableWebMvc.html) 配置来选择退出默认的 Spring Boot MVC 配置，你可以完全控制并使用 [`WebMvcConfigurationSupport`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/config/annotation/WebMvcConfigurationSupport.html) 的 `getMessageConverters` 手动完成所有操作。
 
 更多详情可参考WebMvcAutoConfiguration源码。
 
 ## 处理Multipart文件上传 {#howto.spring-mvc.multipart-file-uploads}
 
-Spring Boot embraces the servlet 5 [`Part`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/http/Part.html) API to support uploading files.
-By default, Spring Boot configures Spring MVC with a maximum size of 1MB per file and a maximum of 10MB of file data in a single request.
-You may override these values, the location to which intermediate data is stored (for example, to the `/tmp` directory), and the threshold past which data is flushed to disk by using the properties exposed in the [`MultipartProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/servlet/autoconfigure/MultipartProperties.html) class.
-For example, if you want to specify that files be unlimited, set the `spring.servlet.multipart.max-file-size` property to `-1`.
+Spring Boot 采用 servlet 5 [`Part`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/http/Part.html) API 来支持文件上传。
+默认情况下，Spring Boot 配置 Spring MVC 每个文件最大 1MB，单个请求中文件数据最大 10MB。
+你可以通过使用 [`MultipartProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/servlet/autoconfigure/MultipartProperties.html) 类中暴露的属性来覆盖这些值、中间数据存储的位置（例如 `/tmp` 目录）以及数据刷新到磁盘的阈值。
+例如，如果你想指定文件大小不受限制，请将 `spring.servlet.multipart.max-file-size` 属性设置为 `-1`。
 
 当你想要接收multipart编码文件数据作为Spring MVC控制器（controller）处理方法中被[`@RequestParam`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/RequestParam.html)注解的[`MultipartFile`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/multipart/MultipartFile.html)类型的参数时，multipart支持就非常有用了。
 
 更多详情可参考MultipartAutoConfiguration源码。
 
-::: info NOTE
-It is recommended to use the container’s built-in support for multipart uploads rather than introduce an additional dependency such as Apache Commons File Upload.
+::: info 注意
+建议使用容器内置的 multipart 上传支持，而不是引入额外的依赖如 Apache Commons File Upload。
 :::
 
 ## 关闭Spring MVC DispatcherServlet {#howto.spring-mvc.switch-off-dispatcherservlet}
 
-By default, all content is served from the root of your application (`/`).
-If you would rather map to a different path, you can configure one as follows:
+默认情况下，所有内容都从应用程序的根目录（`/`）提供。
+如果你想映射到不同的路径，可以按如下方式配置：
 
 ::: code-group
 ```properties [Properties]
@@ -191,11 +191,11 @@ spring:
 ```
 :::
 
-If you have additional servlets you can declare a [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) of type [`Servlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Servlet.html) or [`ServletRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistrationBean.html) for each and Spring Boot will register them transparently to the container.
-It is also possible to use [`@ServletRegistration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistration.html) as an annotation-based alternative to [`ServletRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistrationBean.html).
-Because servlets are registered that way, they can be mapped to a sub-context of the [`DispatcherServlet`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/DispatcherServlet.html) without invoking it.
+如果你有额外的 servlet，你可以为每个 servlet 声明一个 [`Servlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Servlet.html) 或 [`ServletRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistrationBean.html) 类型的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)，Spring Boot 会将它们透明地注册到容器。
+也可以使用 [`@ServletRegistration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistration.html) 作为基于注解的 [`ServletRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistrationBean.html) 替代方案。
+因为 servlet 是以这种方式注册的，它们可以映射到 [`DispatcherServlet`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/DispatcherServlet.html) 的子上下文而不调用它。
 
-Configuring the [`DispatcherServletPath`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/autoconfigure/DispatcherServletPath.html) yourself is unusual but if you really need to do it, a [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) of type [`DispatcherServletPath`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/autoconfigure/DispatcherServletPath.html) must be provided as well to provide the path of your custom [`DispatcherServlet`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/DispatcherServlet.html).
+自己配置 [`DispatcherServletPath`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/autoconfigure/DispatcherServletPath.html) 是不常见的，但如果你确实需要这样做，还必须提供 [`DispatcherServletPath`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/autoconfigure/DispatcherServletPath.html) 类型的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 来提供自定义 [`DispatcherServlet`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/DispatcherServlet.html) 的路径。
 
 ## 关闭默认的MVC配置 {#howto.spring-mvc.switch-off-default-configuration}
 
@@ -203,48 +203,48 @@ Configuring the [`DispatcherServletPath`](https://docs.spring.io/spring-boot/4.1
 
 ## 自定义ViewResolvers {#howto.spring-mvc.customize-view-resolvers}
 
-A [`ViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/ViewResolver.html) is a core component of Spring MVC, translating view names in [`@Controller`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Controller.html) to actual [`View`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/View.html) implementations.
-Note that view resolvers are mainly used in UI applications, rather than REST-style services (a [`View`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/View.html) is not used to render a [`@ResponseBody`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/ResponseBody.html)).
-There are many implementations of [`ViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/ViewResolver.html) to choose from, and Spring on its own is not opinionated about which ones you should use.
-Spring Boot, on the other hand, installs one or two for you, depending on what it finds on the classpath and in the application context.
-The [`DispatcherServlet`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/DispatcherServlet.html) uses all the resolvers it finds in the application context, trying each one in turn until it gets a result.
-If you add your own, you have to be aware of the order and in which position your resolver is added.
+[`ViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/ViewResolver.html) 是 Spring MVC 的核心组件，它将 [`@Controller`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Controller.html) 中的视图名称转换为实际的 [`View`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/View.html) 实现。
+请注意，视图解析器主要用于 UI 应用程序，而不是 REST 风格的服务（[`View`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/View.html) 不用于渲染 [`@ResponseBody`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/ResponseBody.html)）。
+有许多 [`ViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/ViewResolver.html) 实现可供选择，Spring 本身并不限定你应该使用哪些。
+另一方面，Spring Boot 会根据它在类路径和应用程序上下文中找到的内容为你安装一个或两个。
+[`DispatcherServlet`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/DispatcherServlet.html) 使用它在应用程序上下文中找到的所有解析器，依次尝试每个解析器直到获得结果。
+如果你添加自己的解析器，你必须注意顺序以及你的解析器添加在哪个位置。
 
-[`WebMvcAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration.html) adds the following [`ViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/ViewResolver.html) beans to your context:
+[`WebMvcAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration.html) 将以下 [`ViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/ViewResolver.html) bean 添加到你的上下文：
 
-- An [`InternalResourceViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/InternalResourceViewResolver.html) named ‘defaultViewResolver’.
-  This one locates physical resources that can be rendered by using the `DefaultServlet` (including static resources and JSP pages, if you use those).
-  It applies a prefix and a suffix to the view name and then looks for a physical resource with that path in the servlet context (the defaults are both empty but are accessible for external configuration through `spring.mvc.view.prefix` and `spring.mvc.view.suffix`).
-  You can override it by providing a bean of the same type.
-- A [`BeanNameViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/BeanNameViewResolver.html) named ‘beanNameViewResolver’.
-  This is a useful member of the view resolver chain and picks up any beans with the same name as the [`View`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/View.html) being resolved.
-  It should not be necessary to override or replace it.
-- A [`ContentNegotiatingViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/ContentNegotiatingViewResolver.html) named ‘viewResolver’ is added only if there **are** actually beans of type [`View`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/View.html) present.
-  This is a composite resolver, delegating to all the others and attempting to find a match to the ‘Accept’ HTTP header sent by the client.
-  There is a useful [blog about [`ContentNegotiatingViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/ContentNegotiatingViewResolver.html)](https://spring.io/blog/2013/06/03/content-negotiation-using-views) that you might like to study to learn more, and you might also look at the source code for detail.
-  You can switch off the auto-configured [`ContentNegotiatingViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/ContentNegotiatingViewResolver.html) by defining a bean named ‘viewResolver’.
-- If you use Thymeleaf, you also have a [`ThymeleafViewResolver`](https://www.thymeleaf.org/apidocs/thymeleaf-spring6/3.1.7.RELEASE/org/thymeleaf/spring6/view/ThymeleafViewResolver.html) named ‘thymeleafViewResolver’.
-  It looks for resources by surrounding the view name with a prefix and suffix.
-  The prefix is `spring.thymeleaf.prefix`, and the suffix is `spring.thymeleaf.suffix`.
-  The values of the prefix and suffix default to ‘classpath:/templates/’ and ‘.html’, respectively.
-  You can override [`ThymeleafViewResolver`](https://www.thymeleaf.org/apidocs/thymeleaf-spring6/3.1.7.RELEASE/org/thymeleaf/spring6/view/ThymeleafViewResolver.html) by providing a bean of the same name.
-- If you use FreeMarker, you also have a [`FreeMarkerViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/freemarker/FreeMarkerViewResolver.html) named ‘freeMarkerViewResolver’.
-  It looks for resources in a loader path (which is externalized to `spring.freemarker.templateLoaderPath` and has a default value of ‘classpath:/templates/’) by surrounding the view name with a prefix and a suffix.
-  The prefix is externalized to `spring.freemarker.prefix`, and the suffix is externalized to `spring.freemarker.suffix`.
-  The default values of the prefix and suffix are empty and ‘.ftlh’, respectively.
-  You can override [`FreeMarkerViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/freemarker/FreeMarkerViewResolver.html) by providing a bean of the same name.
-  FreeMarker variables can be customized by defining a bean of type [`FreeMarkerVariablesCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/freemarker/autoconfigure/FreeMarkerVariablesCustomizer.html).
-- If you use Groovy templates (actually, if `groovy-templates` is on your classpath), you also have a [`GroovyMarkupViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/groovy/GroovyMarkupViewResolver.html) named ‘groovyMarkupViewResolver’.
-  It looks for resources in a loader path by surrounding the view name with a prefix and suffix (externalized to `spring.groovy.template.prefix` and `spring.groovy.template.suffix`).
-  The prefix and suffix have default values of ‘classpath:/templates/’ and ‘.tpl’, respectively.
-  You can override [`GroovyMarkupViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/groovy/GroovyMarkupViewResolver.html) by providing a bean of the same name.
-- If you use Mustache, you also have a [`MustacheViewResolver`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/mustache/servlet/view/MustacheViewResolver.html) named ‘mustacheViewResolver’.
-  It looks for resources by surrounding the view name with a prefix and suffix.
-  The prefix is `spring.mustache.prefix`, and the suffix is `spring.mustache.suffix`.
-  The values of the prefix and suffix default to ‘classpath:/templates/’ and ‘.mustache’, respectively.
-  You can override [`MustacheViewResolver`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/mustache/servlet/view/MustacheViewResolver.html) by providing a bean of the same name.
+- 名为 ‘defaultViewResolver’ 的 [`InternalResourceViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/InternalResourceViewResolver.html)。
+  它定位可以使用 `DefaultServlet` 渲染的物理资源（包括静态资源和 JSP 页面，如果你使用它们）。
+  它对视图名称应用前缀和后缀，然后在 servlet 上下文中查找具有该路径的物理资源（默认值都是空的，但可以通过 `spring.mvc.view.prefix` 和 `spring.mvc.view.suffix` 进行外部配置）。
+  你可以通过提供相同类型的 bean 来覆盖它。
+- 名为 ‘beanNameViewResolver’ 的 [`BeanNameViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/BeanNameViewResolver.html)。
+  这是视图解析器链中的一个有用成员，它获取与正在解析的 [`View`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/View.html) 同名的任何 bean。
+  不需要覆盖或替换它。
+- 名为 ‘viewResolver’ 的 [`ContentNegotiatingViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/ContentNegotiatingViewResolver.html) 仅在实际存在 [`View`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/View.html) 类型的 bean 时才添加。
+  这是一个复合解析器，委托给所有其他解析器并尝试找到与客户端发送的 ‘Accept’ HTTP 头匹配的结果。
+  有一篇关于 [`ContentNegotiatingViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/ContentNegotiatingViewResolver.html) 的有用[博客](https://spring.io/blog/2013/06/03/content-negotiation-using-views)，你可能想学习以了解更多，你也可以查看源代码了解详情。
+  你可以通过定义名为 ‘viewResolver’ 的 bean 来关闭自动配置的 [`ContentNegotiatingViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/ContentNegotiatingViewResolver.html)。
+- 如果你使用 Thymeleaf，你还有一个名为 ‘thymeleafViewResolver’ 的 [`ThymeleafViewResolver`](https://www.thymeleaf.org/apidocs/thymeleaf-spring6/3.1.7.RELEASE/org/thymeleaf/spring6/view/ThymeleafViewResolver.html)。
+  它通过在视图名称周围添加前缀和后缀来查找资源。
+  前缀是 `spring.thymeleaf.prefix`，后缀是 `spring.thymeleaf.suffix`。
+  前缀和后缀的默认值分别是 ‘classpath:/templates/’ 和 ‘.html’。
+  你可以通过提供同名的 bean 来覆盖 [`ThymeleafViewResolver`](https://www.thymeleaf.org/apidocs/thymeleaf-spring6/3.1.7.RELEASE/org/thymeleaf/spring6/view/ThymeleafViewResolver.html)。
+- 如果你使用 FreeMarker，你还有一个名为 ‘freeMarkerViewResolver’ 的 [`FreeMarkerViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/freemarker/FreeMarkerViewResolver.html)。
+  它通过在视图名称周围添加前缀和后缀在加载器路径（外部化为 `spring.freemarker.templateLoaderPath`，默认值为 ‘classpath:/templates/’）中查找资源。
+  前缀外部化为 `spring.freemarker.prefix`，后缀外部化为 `spring.freemarker.suffix`。
+  前缀和后缀的默认值分别是空和 ‘.ftlh’。
+  你可以通过提供同名的 bean 来覆盖 [`FreeMarkerViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/freemarker/FreeMarkerViewResolver.html)。
+  可以通过定义 [`FreeMarkerVariablesCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/freemarker/autoconfigure/FreeMarkerVariablesCustomizer.html) 类型的 bean 来自定义 FreeMarker 变量。
+- 如果你使用 Groovy 模板（实际上，如果 `groovy-templates` 在你的类路径上），你还有一个名为 ‘groovyMarkupViewResolver’ 的 [`GroovyMarkupViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/groovy/GroovyMarkupViewResolver.html)。
+  它通过在视图名称周围添加前缀和后缀（外部化为 `spring.groovy.template.prefix` 和 `spring.groovy.template.suffix`）在加载器路径中查找资源。
+  前缀和后缀的默认值分别是 ‘classpath:/templates/’ 和 ‘.tpl’。
+  你可以通过提供同名的 bean 来覆盖 [`GroovyMarkupViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/groovy/GroovyMarkupViewResolver.html)。
+- 如果你使用 Mustache，你还有一个名为 ‘mustacheViewResolver’ 的 [`MustacheViewResolver`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/mustache/servlet/view/MustacheViewResolver.html)。
+  它通过在视图名称周围添加前缀和后缀来查找资源。
+  前缀是 `spring.mustache.prefix`，后缀是 `spring.mustache.suffix`。
+  前缀和后缀的默认值分别是 ‘classpath:/templates/’ 和 ‘.mustache’。
+  你可以通过提供同名的 bean 来覆盖 [`MustacheViewResolver`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/mustache/servlet/view/MustacheViewResolver.html)。
 
-For more detail, see the following sections:
+更多详情可参考以下部分：
 
 - [`WebMvcAutoConfiguration`](https://github.com/spring-projects/spring-boot/tree/v4.1.3/module/spring-boot-webmvc/src/main/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration.java)
 - [`ThymeleafAutoConfiguration`](https://github.com/spring-projects/spring-boot/tree/v4.1.3/module/spring-boot-thymeleaf/src/main/java/org/springframework/boot/thymeleaf/autoconfigure/ThymeleafAutoConfiguration.java)
@@ -253,19 +253,19 @@ For more detail, see the following sections:
 
 ## 改变AuthenticationManager并添加用户账号 {#howto.spring-mvc.customize-whitelabel-error-page}
 
-Spring Boot installs a ‘whitelabel’ error page that you see in a browser client if you encounter a server error (machine clients consuming JSON and other media types should see a sensible response with the right error code).
+如果你在浏览器客户端遇到服务器错误，Spring Boot 会安装一个 ‘whitelabel’ 错误页面供你查看（消费 JSON 和其他媒体类型的机器客户端应该会看到带有正确错误代码的合理响应）。
 
-::: info NOTE
-Set `spring.web.error.whitelabel.enabled` to `false` to switch the default error page off.
-Doing so restores the default of the servlet container that you are using.
-Note that Spring Boot still tries to resolve the error view, so you should probably add your own error page rather than disabling it completely.
+::: info 注意
+将 `spring.web.error.whitelabel.enabled` 设置为 `false` 可以关闭默认错误页面。
+这样做会恢复你正在使用的 servlet 容器的默认值。
+请注意，Spring Boot 仍然会尝试解析错误视图，所以你可能应该添加自己的错误页面而不是完全禁用它。
 :::
 
-Overriding the error page with your own depends on the templating technology that you use.
-For example, if you use Thymeleaf, you can add an `error.html` template.
-If you use FreeMarker, you can add an `error.ftlh` template.
-In general, you need a [`View`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/View.html) that resolves with a name of `error` or a [`@Controller`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Controller.html) that handles the `/error` path.
-Unless you replaced some of the default configuration, you should find a [`BeanNameViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/BeanNameViewResolver.html) in your [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html), so a [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) named `error` would be one way of doing that.
-See [`ErrorMvcAutoConfiguration`](https://github.com/spring-projects/spring-boot/tree/v4.1.3/module/spring-boot-webmvc/src/main/java/org/springframework/boot/webmvc/autoconfigure/error/ErrorMvcAutoConfiguration.java) for more options.
+用你自己的页面覆盖错误页面取决于你使用的模板技术。
+例如，如果你使用 Thymeleaf，可以添加一个 `error.html` 模板。
+如果你使用 FreeMarker，可以添加一个 `error.ftlh` 模板。
+通常，你需要一个以 `error` 名称解析的 [`View`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/View.html)，或者一个处理 `/error` 路径的 [`@Controller`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Controller.html)。
+除非你替换了某些默认配置，否则你应该在 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 中找到一个 [`BeanNameViewResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/view/BeanNameViewResolver.html)，所以一个名为 `error` 的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 是实现这一点的一种方式。
+更多选项可参考 [`ErrorMvcAutoConfiguration`](https://github.com/spring-projects/spring-boot/tree/v4.1.3/module/spring-boot-webmvc/src/main/java/org/springframework/boot/webmvc/autoconfigure/error/ErrorMvcAutoConfiguration.java)。
 
-See also the section on [Error Handling](/spring/spring-boot/reference/web/servlet#web.servlet.spring-mvc.error-handling) for details of how to register handlers in the servlet container.
+另请参阅[错误处理](/spring/spring-boot/reference/web/servlet#web.servlet.spring-mvc.error-handling)部分，了解如何在 servlet 容器中注册处理程序的详细信息。

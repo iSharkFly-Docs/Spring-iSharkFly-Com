@@ -1,15 +1,15 @@
-# 传统部署 {#howto.build}
+# 构建 {#howto.build}
 
-Spring Boot includes build plugins for Maven and Gradle.
-This section answers common questions about these plugins.
+Spring Boot 包含用于 Maven 和 Gradle 的构建插件。
+本节回答关于这些插件的常见问题。
 
-## 创建可部署的war文件 {#howto.build.generate-info}
+## 生成构建信息 {#howto.build.generate-info}
 
-Both the Maven plugin and the Gradle plugin allow generating build information containing the coordinates, name, and version of the project.
-The plugins can also be configured to add additional properties through configuration.
-When such a file is present, Spring Boot auto-configures a [`BuildProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/info/BuildProperties.html) bean.
+Maven 插件和 Gradle 插件都允许生成包含项目坐标、名称和版本的构建信息。
+这些插件也可以通过配置添加额外的属性。
+当存在这样的文件时，Spring Boot 会自动配置一个 [`BuildProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/info/BuildProperties.html) bean。
 
-To generate build information with Maven, add an execution for the `build-info` goal, as shown in the following example:
+要使用 Maven 生成构建信息，请为 `build-info` 目标添加一个执行，如以下示例所示：
 
 ```xml
 <build>
@@ -30,11 +30,11 @@ To generate build information with Maven, add an execution for the `build-info` 
 </build>
 ```
 
-::: tip TIP
-See the [Spring Boot Maven Plugin documentation](https://docs.spring.io/spring-boot/4.1/maven-plugin/build-info.html) for more details.
+::: tip 提示
+有关更多详情，请参阅 [Spring Boot Maven 插件文档](https://docs.spring.io/spring-boot/4.1/maven-plugin/build-info.html)。
 :::
 
-The following example does the same with Gradle:
+以下示例使用 Gradle 实现相同的效果：
 
 ```gradle
 springBoot {
@@ -42,16 +42,16 @@ springBoot {
 }
 ```
 
-::: tip TIP
-See the [Spring Boot Gradle Plugin documentation](https://docs.spring.io/spring-boot/4.1/gradle-plugin/integrating-with-actuator.html) for more details.
+::: tip 提示
+有关更多详情，请参阅 [Spring Boot Gradle 插件文档](https://docs.spring.io/spring-boot/4.1/gradle-plugin/integrating-with-actuator.html)。
 :::
 
-## 为老的servlet容器创建可部署的war文件 {#howto.build.generate-git-info}
+## 生成 Git 信息 {#howto.build.generate-git-info}
 
-Both Maven and Gradle allow generating a `git.properties` file containing information about the state of your `git` source code repository when the project was built.
+Maven 和 Gradle 都允许生成一个 `git.properties` 文件，其中包含项目构建时 `git` 源代码仓库状态的信息。
 
-For Maven users, the `spring-boot-starter-parent` POM includes a pre-configured plugin to generate a `git.properties` file.
-To use it, add the following declaration for the [`Git Commit Id Plugin`](https://github.com/git-commit-id/git-commit-id-maven-plugin) to your POM:
+对于 Maven 用户，`spring-boot-starter-parent` POM 包含一个预配置的插件来生成 `git.properties` 文件。
+要使用它，请在你的 POM 中添加以下 [`Git Commit Id Plugin`](https://github.com/git-commit-id/git-commit-id-maven-plugin) 声明：
 
 ```xml
 <build>
@@ -64,7 +64,7 @@ To use it, add the following declaration for the [`Git Commit Id Plugin`](https:
 </build>
 ```
 
-Gradle users can achieve the same result by using the [`gradle-git-properties`](https://plugins.gradle.org/plugin/com.gorylenko.gradle-git-properties) plugin, as shown in the following example:
+Gradle 用户可以通过使用 [`gradle-git-properties`](https://plugins.gradle.org/plugin/com.gorylenko.gradle-git-properties) 插件来实现相同的结果，如以下示例所示：
 
 ```gradle
 plugins {
@@ -72,20 +72,20 @@ plugins {
 }
 ```
 
-Both the Maven and Gradle plugins allow the properties that are included in `git.properties` to be configured.
+Maven 和 Gradle 插件都允许配置包含在 `git.properties` 中的属性。
 
-::: tip TIP
-The commit time in `git.properties` is expected to match the following format: `yyyy-MM-dd'T'HH:mm:ssZ`.
-This is the default format for both plugins listed above.
-Using this format lets the time be parsed into a [`Date`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Date.html) and its format, when serialized to JSON, to be controlled by Jackson’s date serialization configuration settings.
+::: tip 提示
+`git.properties` 中的提交时间应该匹配以下格式：`yyyy-MM-dd'T'HH:mm:ssZ`。
+这是上面列出的两个插件的默认格式。
+使用此格式可以将时间解析为 [`Date`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Date.html)，并且当序列化为 JSON 时，其格式由 Jackson 的日期序列化配置设置控制。
 :::
 
-## Generate a CycloneDX SBOM {#howto.build.generate-cyclonedx-sbom}
+## 生成 CycloneDX SBOM {#howto.build.generate-cyclonedx-sbom}
 
-Both Maven and Gradle allow generating a CycloneDX SBOM at project build time.
+Maven 和 Gradle 都允许在项目构建时生成 CycloneDX SBOM。
 
-For Maven users, the `spring-boot-starter-parent` POM includes a pre-configured plugin to generate the SBOM.
-To use it, add the following declaration for the [`cyclonedx-maven-plugin`](https://github.com/CycloneDX/cyclonedx-maven-plugin) to your POM:
+对于 Maven 用户，`spring-boot-starter-parent` POM 包含一个预配置的插件来生成 SBOM。
+要使用它，请在你的 POM 中添加以下 [`cyclonedx-maven-plugin`](https://github.com/CycloneDX/cyclonedx-maven-plugin) 声明：
 
 ```xml
 <build>
@@ -98,7 +98,7 @@ To use it, add the following declaration for the [`cyclonedx-maven-plugin`](http
 </build>
 ```
 
-Gradle users can achieve the same result by using the [`cyclonedx-gradle-plugin`](https://github.com/CycloneDX/cyclonedx-gradle-plugin) plugin, as shown in the following example:
+Gradle 用户可以通过使用 [`cyclonedx-gradle-plugin`](https://github.com/CycloneDX/cyclonedx-gradle-plugin) 插件来实现相同的结果，如以下示例所示：
 
 ```gradle
 plugins {
@@ -106,24 +106,24 @@ plugins {
 }
 ```
 
-## 将现有的应用转换为Spring Boot {#howto.build.customize-dependency-versions}
+## 自定义依赖版本 {#howto.build.customize-dependency-versions}
 
-The `spring-boot-dependencies` POM manages the versions of common dependencies.
-The Spring Boot plugins for Maven and Gradle allow these managed dependency versions to be customized using build properties.
+`spring-boot-dependencies` POM 管理常见依赖的版本。
+Spring Boot 的 Maven 和 Gradle 插件允许使用构建属性自定义这些托管的依赖版本。
 
-::: warning WARNING
-Each Spring Boot release is designed and tested against this specific set of third-party dependencies.
-Overriding versions may cause compatibility issues.
+::: warning 警告
+每个 Spring Boot 版本都是针对这组特定的第三方依赖进行设计和测试的。
+覆盖版本可能会导致兼容性问题。
 :::
 
-To override dependency versions with Maven, see [maven-plugin:using.adoc](https://docs.spring.io/spring-boot/4.1/maven-plugin/using.html) in the Maven plugin’s documentation.
+要使用 Maven 覆盖依赖版本，请参阅 Maven 插件文档中的 [maven-plugin:using.adoc](https://docs.spring.io/spring-boot/4.1/maven-plugin/using.html)。
 
-To override dependency versions in Gradle, see [managing-dependencies.dependency-management-plugin.customizing](https://docs.spring.io/spring-boot/4.1/gradle-plugin/managing-dependencies.html#managing-dependencies.dependency-management-plugin.customizing) in the Gradle plugin’s documentation.
+要在 Gradle 中覆盖依赖版本，请参阅 Gradle 插件文档中的 [managing-dependencies.dependency-management-plugin.customizing](https://docs.spring.io/spring-boot/4.1/gradle-plugin/managing-dependencies.html#managing-dependencies.dependency-management-plugin.customizing)。
 
-## 部署WAR到Weblogic {#howto.build.create-an-executable-jar-with-maven}
+## 使用 Maven 创建可执行 JAR {#howto.build.create-an-executable-jar-with-maven}
 
-The `spring-boot-maven-plugin` can be used to create an executable “fat” JAR.
-If you use the `spring-boot-starter-parent` POM, you can declare the plugin and your jars are repackaged as follows:
+`spring-boot-maven-plugin` 可用于创建可执行的 "fat" JAR。
+如果你使用 `spring-boot-starter-parent` POM，你可以声明插件，你的 jar 将按以下方式重新打包：
 
 ```xml
 <build>
@@ -136,8 +136,8 @@ If you use the `spring-boot-starter-parent` POM, you can declare the plugin and 
 </build>
 ```
 
-If you do not use the parent POM, you can still use the plugin.
-However, you must additionally add an `<executions>` section, as follows:
+如果你不使用父 POM，你仍然可以使用该插件。
+但是，你必须额外添加一个 `<executions>` 部分，如下所示：
 
 ```xml
 <build>
@@ -158,22 +158,22 @@ However, you must additionally add an `<executions>` section, as follows:
 </build>
 ```
 
-See the [plugin documentation](https://docs.spring.io/spring-boot/4.1/maven-plugin/packaging.html#packaging.repackage-goal) for full usage details.
+有关完整使用详情，请参阅[插件文档](https://docs.spring.io/spring-boot/4.1/maven-plugin/packaging.html#packaging.repackage-goal)。
 
-## Use a Spring Boot Application as a Dependency {#howto.build.use-a-spring-boot-application-as-dependency}
+## 将 Spring Boot 应用程序用作依赖 {#howto.build.use-a-spring-boot-application-as-dependency}
 
-Like a war file, a Spring Boot application is not intended to be used as a dependency.
-If your application contains classes that you want to share with other projects, the recommended approach is to move that code into a separate module.
-The separate module can then be depended upon by your application and other projects.
+与 war 文件一样，Spring Boot 应用程序并不旨在用作依赖。
+如果你的应用程序包含想要与其他项目共享的类，推荐的方法是将该代码移动到一个单独的模块中。
+然后，你的应用程序和其他项目都可以依赖这个单独的模块。
 
-If you cannot rearrange your code as recommended above, Spring Boot’s Maven and Gradle plugins must be configured to produce a separate artifact that is suitable for use as a dependency.
-The executable archive cannot be used as a dependency as the [executable jar format](/spring/spring-boot/specification/executable-jar/nested-jars#appendix.executable-jar.nested-jars.jar-structure) packages application classes in `BOOT-INF/classes`.
-This means that they cannot be found when the executable jar is used as a dependency.
+如果你无法按照上述建议重新组织代码，则必须配置 Spring Boot 的 Maven 和 Gradle 插件以生成一个适合用作依赖的单独构件。
+可执行归档文件不能用作依赖，因为[可执行 jar 格式](/spring/spring-boot/specification/executable-jar/nested-jars#appendix.executable-jar.nested-jars.jar-structure)将应用程序类打包在 `BOOT-INF/classes` 中。
+这意味着当可执行 jar 用作依赖时，这些类无法被找到。
 
-To produce the two artifacts, one that can be used as a dependency and one that is executable, a classifier must be specified.
-This classifier is applied to the name of the executable archive, leaving the default archive for use as a dependency.
+要生成两个构件，一个可用作依赖，另一个是可执行的，必须指定一个分类器。
+此分类器应用于可执行归档文件的名称，保留默认归档文件用作依赖。
 
-To configure a classifier of `exec` in Maven, you can use the following configuration:
+要在 Maven 中配置 `exec` 分类器，你可以使用以下配置：
 
 ```xml
 <build>
@@ -189,20 +189,20 @@ To configure a classifier of `exec` in Maven, you can use the following configur
 </build>
 ```
 
-## Extract Specific Libraries When an Executable Jar Runs {#howto.build.extract-specific-libraries-when-an-executable-jar-runs}
+## 在可执行 JAR 运行时提取特定库 {#howto.build.extract-specific-libraries-when-an-executable-jar-runs}
 
-Most nested libraries in an executable jar do not need to be unpacked in order to run.
-However, certain libraries can have problems.
-For example, JRuby includes its own nested jar support, which assumes that the `jruby-complete.jar` is always directly available as a file in its own right.
+可执行 jar 中的大多数嵌套库不需要解压即可运行。
+但是，某些库可能会有问题。
+例如，JRuby 包含自己的嵌套 jar 支持，它假定 `jruby-complete.jar` 始终作为独立文件直接可用。
 
-To deal with any problematic libraries, you can flag that specific nested jars should be automatically unpacked when the executable jar first runs.
-Such nested jars are written beneath the temporary directory identified by the `java.io.tmpdir` system property.
+为了处理任何有问题的库，你可以标记特定的嵌套 jar，使其在可执行 jar 首次运行时自动解压。
+这些嵌套 jar 将被写入由 `java.io.tmpdir` 系统属性标识的临时目录下。
 
-::: warning WARNING
-Care should be taken to ensure that your operating system is configured so that it will not delete the jars that have been unpacked to the temporary directory while the application is still running.
+::: warning 警告
+应注意确保你的操作系统已配置为不会在应用程序仍在运行时删除已解压到临时目录的 jar。
 :::
 
-For example, to indicate that JRuby should be flagged for unpacking by using the Maven Plugin, you would add the following configuration:
+例如，要使用 Maven 插件指示 JRuby 应该被标记为解压，你可以添加以下配置：
 
 ```xml
 <build>
@@ -223,12 +223,12 @@ For example, to indicate that JRuby should be flagged for unpacking by using the
 </build>
 ```
 
-## Create a Non-executable JAR with Exclusions {#howto.build.create-a-nonexecutable-jar}
+## 创建带有排除项的非可执行 JAR {#howto.build.create-a-nonexecutable-jar}
 
-Often, if you have an executable and a non-executable jar as two separate build products, the executable version has additional configuration files that are not needed in a library jar.
-For example, the `application.yaml` configuration file might be excluded from the non-executable JAR.
+通常，如果你有一个可执行和一个非可执行 jar 作为两个独立的构建产物，可执行版本会包含库 jar 中不需要的额外配置文件。
+例如，`application.yaml` 配置文件可能会从非可执行 JAR 中排除。
 
-In Maven, the executable jar must be the main artifact and you can add a classified jar for the library, as follows:
+在 Maven 中，可执行 jar 必须是主构件，你可以为库添加一个带分类器的 jar，如下所示：
 
 ```xml
 <build>
@@ -259,27 +259,27 @@ In Maven, the executable jar must be the main artifact and you can add a classif
 </build>
 ```
 
-## Remote Debug a Spring Boot Application Started with Maven {#howto.build.remote-debug-maven}
+## 远程调试使用 Maven 启动的 Spring Boot 应用程序 {#howto.build.remote-debug-maven}
 
-To attach a remote debugger to a Spring Boot application that was started with Maven, you can use the `jvmArguments` property of the [maven plugin](https://docs.spring.io/spring-boot/4.1/maven-plugin/index.html).
+要将远程调试器附加到使用 Maven 启动的 Spring Boot 应用程序，你可以使用 [maven 插件](https://docs.spring.io/spring-boot/4.1/maven-plugin/index.html)的 `jvmArguments` 属性。
 
-See [this example](https://docs.spring.io/spring-boot/4.1/maven-plugin/run.html#run.examples.debug) for more details.
+有关更多详情，请参阅[此示例](https://docs.spring.io/spring-boot/4.1/maven-plugin/run.html#run.examples.debug)。
 
-## Build an Executable Archive From Ant without Using spring-boot-antlib {#howto.build.build-an-executable-archive-with-ant-without-using-spring-boot-antlib}
+## 在不使用 spring-boot-antlib 的情况下使用 Ant 构建可执行归档文件 {#howto.build.build-an-executable-archive-with-ant-without-using-spring-boot-antlib}
 
-To build with Ant, you need to grab dependencies, compile, and then create a jar or war archive.
-To make it executable, you can either use the `spring-boot-antlib` module or you can follow these instructions:
+要使用 Ant 构建，你需要获取依赖、编译，然后创建一个 jar 或 war 归档文件。
+要使其可执行，你可以使用 `spring-boot-antlib` 模块，或者按照以下说明操作：
 
-1. If you are building a jar, package the application’s classes and resources in a nested `BOOT-INF/classes` directory.
-   If you are building a war, package the application’s classes in a nested `WEB-INF/classes` directory as usual.
-2. Add the runtime dependencies in a nested `BOOT-INF/lib` directory for a jar or `WEB-INF/lib` for a war.
-   Remember **not** to compress the entries in the archive.
-3. Add the `provided` (embedded container) dependencies in a nested `BOOT-INF/lib` directory for a jar or `WEB-INF/lib-provided` for a war.
-   Remember **not** to compress the entries in the archive.
-4. Add the `spring-boot-loader` classes at the root of the archive (so that the `Main-Class` is available).
-5. Use the appropriate launcher (such as [`JarLauncher`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/loader/launch/JarLauncher.html) for a jar file) as a `Main-Class` attribute in the manifest and specify the other properties it needs as manifest entries — principally, by setting a `Start-Class` property.
+1. 如果你正在构建 jar，请将应用程序的类和资源打包在嵌套的 `BOOT-INF/classes` 目录中。
+   如果你正在构建 war，请像往常一样将应用程序的类打包在嵌套的 `WEB-INF/classes` 目录中。
+2. 对于 jar，将运行时依赖添加到嵌套的 `BOOT-INF/lib` 目录中；对于 war，添加到 `WEB-INF/lib` 中。
+   记住**不要**压缩归档文件中的条目。
+3. 对于 jar，将 `provided`（嵌入式容器）依赖添加到嵌套的 `BOOT-INF/lib` 目录中；对于 war，添加到 `WEB-INF/lib-provided` 中。
+   记住**不要**压缩归档文件中的条目。
+4. 在归档文件的根目录添加 `spring-boot-loader` 类（以便 `Main-Class` 可用）。
+5. 在清单中使用适当的启动器（例如 [`JarLauncher`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/loader/launch/JarLauncher.html) 用于 jar 文件）作为 `Main-Class` 属性，并指定它需要的其他属性作为清单条目——主要是通过设置 `Start-Class` 属性。
 
-The following example shows how to build an executable archive with Ant:
+以下示例展示了如何使用 Ant 构建可执行归档文件：
 
 ```xml
 <target name="build" depends="compile">

@@ -1,11 +1,11 @@
-# Deprecated Application Properties {#appendix.deprecated-application-properties}
+# 已弃用的应用程序属性 {#appendix.deprecated-application-properties}
 
-The following deprecated properties can be specified inside your `application.properties` file, inside your `application.yaml` file, or as command line switches.
-Support for these properties will be removed in a future release and you should migrate away from them.
+以下已弃用的属性可以在 `application.properties` 文件、`application.yaml` 文件中或作为命令行开关指定。
+对这些属性的支持将在未来版本中移除，你应该迁移使用其他属性。
 
-:::: tip TIP
-Spring Boot includes a useful `spring-boot-properties-migrator` tool to help you migrate away from deprecated properties.
-To use the property migrator tool, add the following dependency to your project:
+:::: tip 提示
+Spring Boot 包含一个有用的 `spring-boot-properties-migrator` 工具来帮助你从已弃用的属性迁移。
+要使用属性迁移工具，请将以下依赖添加到你的项目中：
 
 ::: code-group
 ```xml [Maven]
@@ -21,11 +21,11 @@ runtimeOnly("org.springframework.boot:spring-boot-properties-migrator")
 ```
 :::
 
-Once added as a dependency to your project, the tool will not only analyze your application’s environment and print diagnostics at startup, but also temporarily migrate properties at runtime for you.
+一旦将其作为依赖添加到项目中，该工具不仅会分析你的应用程序环境并在启动时打印诊断信息，还会在运行时为你临时迁移属性。
 
-Remember to remove the dependency when your migration is complete.
+迁移完成后记得移除该依赖。
 ::::
 
-::: info NOTE
-The rest of this page is generated when Spring Boot builds its documentation and is not part of the source repository. See [the published page](https://docs.spring.io/spring-boot/4.1/appendix/deprecated-application-properties/.html) for the complete content.
+::: info 注意
+本页的其余部分是在 Spring Boot 构建其文档时生成的，不是源代码仓库的一部分。请参阅[已发布的页面](https://docs.spring.io/spring-boot/4.1/appendix/deprecated-application-properties/.html)获取完整内容。
 :::

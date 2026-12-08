@@ -1,11 +1,11 @@
 # Web Services {#io.webservices}
 
-Spring Boot provides Web Services auto-configuration so that all you must do is define your [`@Endpoint`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/server/endpoint/annotation/Endpoint.html) beans.
+Spring Boot 提供了 Web Services 自动配置，因此您只需定义 [`@Endpoint`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/server/endpoint/annotation/Endpoint.html) Bean。
 
-The [Spring Web Services features](https://docs.spring.io/spring-ws/docs/5.0.4/reference/html) can be easily accessed with the `spring-boot-starter-webservices` module.
+可以通过 `spring-boot-starter-webservices` 模块轻松访问 [Spring Web Services 功能](https://docs.spring.io/spring-ws/docs/5.0.4/reference/html)。
 
-[`SimpleWsdl11Definition`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/wsdl/wsdl11/SimpleWsdl11Definition.html) and [`SimpleXsdSchema`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/xml/xsd/SimpleXsdSchema.html) beans can be automatically created for your WSDLs and XSDs respectively.
-To do so, configure their location, as shown in the following example:
+[`SimpleWsdl11Definition`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/wsdl/wsdl11/SimpleWsdl11Definition.html) 和 [`SimpleXsdSchema`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/xml/xsd/SimpleXsdSchema.html) Bean 可以分别为您的 WSDL 和 XSD 自动创建。
+为此，请配置它们的位置，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -19,13 +19,13 @@ spring:
 ```
 :::
 
-## Calling Web Services with WebServiceTemplate {#io.webservices.template}
+## 使用 WebServiceTemplate 调用 Web Services {#io.webservices.template}
 
-If you need to call remote Web services from your application, you can use the [`WebServiceTemplate`](https://docs.spring.io/spring-ws/docs/5.0.4/reference/html#client-web-service-template) class.
-Since [`WebServiceTemplate`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/client/core/WebServiceTemplate.html) instances often need to be customized before being used, Spring Boot does not provide any single auto-configured [`WebServiceTemplate`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/client/core/WebServiceTemplate.html) bean.
-It does, however, auto-configure a [`WebServiceTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/client/WebServiceTemplateBuilder.html), which can be used to create [`WebServiceTemplate`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/client/core/WebServiceTemplate.html) instances when needed.
+如果需要从应用程序调用远程 Web Services，可以使用 [`WebServiceTemplate`](https://docs.spring.io/spring-ws/docs/5.0.4/reference/html#client-web-service-template) 类。
+由于 [`WebServiceTemplate`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/client/core/WebServiceTemplate.html) 实例在使用前通常需要自定义，因此 Spring Boot 不提供任何单独的自动配置 [`WebServiceTemplate`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/client/core/WebServiceTemplate.html) Bean。
+但是，它会自动配置 [`WebServiceTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/client/WebServiceTemplateBuilder.html)，可用于在需要时创建 [`WebServiceTemplate`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/client/core/WebServiceTemplate.html) 实例。
 
-The following code shows a typical example:
+以下代码显示了一个典型示例：
 
 ::: code-group
 ```java [Java]
@@ -77,8 +77,8 @@ class MyService(webServiceTemplateBuilder: WebServiceTemplateBuilder) {
 ```
 :::
 
-By default, [`WebServiceTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/client/WebServiceTemplateBuilder.html) detects a suitable HTTP-based [`WebServiceMessageSender`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/transport/WebServiceMessageSender.html) using the available HTTP client libraries on the classpath.
-You can also customize read and connection timeouts for an individual builder as follows:
+默认情况下，[`WebServiceTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/client/WebServiceTemplateBuilder.html) 使用类路径上可用的 HTTP 客户端库检测合适的基于 HTTP 的 [`WebServiceMessageSender`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/transport/WebServiceMessageSender.html)。
+您还可以为单个构建器自定义读取和连接超时，如下所示：
 
 ::: code-group
 ```java [Java]
@@ -131,6 +131,6 @@ class MyWebServiceTemplateConfiguration {
 ```
 :::
 
-::: tip TIP
-You can also change the [global HTTP client configuration](/spring/spring-boot/reference/io/rest-client#io.rest-client.clienthttprequestfactory.configuration) used if not specific template customization code is applied.
+::: tip 提示
+如果未应用特定的模板自定义代码，您还可以更改使用的[全局 HTTP 客户端配置](/spring/spring-boot/reference/io/rest-client#io.rest-client.clienthttprequestfactory.configuration)。
 :::

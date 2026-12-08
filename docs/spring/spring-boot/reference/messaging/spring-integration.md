@@ -1,15 +1,15 @@
-# Spring集成 {#messaging.spring-integration}
+# Spring 集成 {#messaging.spring-integration}
 
-Spring Boot offers several conveniences for working with [Spring Integration](https://spring.io/projects/spring-integration), including the `spring-boot-starter-integration` starter.
-Spring Integration provides abstractions over messaging and also other transports such as HTTP, TCP, and others.
-If Spring Integration is available on your classpath, it is initialized through the [`@EnableIntegration`](https://docs.spring.io/spring-integration/docs/7.1.x/api/org/springframework/integration/config/EnableIntegration.html) annotation.
+Spring Boot 为使用 [Spring Integration](https://spring.io/projects/spring-integration) 提供了多项便利，包括 `spring-boot-starter-integration` starter。
+Spring Integration 提供了消息传递以及其他传输（如 HTTP、TCP 等）的抽象。
+如果 Spring Integration 在你的 classpath 上可用，它会通过 [`@EnableIntegration`](https://docs.spring.io/spring-integration/docs/7.1.x/api/org/springframework/integration/config/EnableIntegration.html) 注解进行初始化。
 
-Spring Integration polling logic relies [on the auto-configured [`TaskScheduler`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/scheduling/TaskScheduler.html)](/spring/spring-boot/reference/features/task-execution-and-scheduling).
-The default [`PollerMetadata`](https://docs.spring.io/spring-integration/docs/7.1.x/api/org/springframework/integration/scheduling/PollerMetadata.html) (poll unbounded number of messages every second) can be customized with `spring.integration.poller.*` configuration properties.
+Spring Integration 轮询逻辑依赖于[自动配置的 `TaskScheduler`](/spring/spring-boot/reference/features/task-execution-and-scheduling)。
+默认的 [`PollerMetadata`](https://docs.spring.io/spring-integration/docs/7.1.x/api/org/springframework/integration/scheduling/PollerMetadata.html)（每秒轮询无限数量的消息）可以使用 `spring.integration.poller.*` 配置属性进行自定义。
 
-Spring Boot also configures some features that are triggered by the presence of additional Spring Integration modules.
-If `spring-integration-jmx` is also on the classpath, message processing statistics are published over JMX.
-If `spring-integration-jdbc` is available, the default database schema can be created on startup, as shown in the following line:
+Spring Boot 还配置了一些由额外 Spring Integration 模块存在触发的功能。
+如果 `spring-integration-jmx` 也在 classpath 上，消息处理统计信息会通过 JMX 发布。
+如果 `spring-integration-jdbc` 可用，可以在启动时创建默认数据库模式，如下行所示：
 
 ::: code-group
 ```properties [Properties]
@@ -24,10 +24,10 @@ spring:
 ```
 :::
 
-If `spring-integration-rsocket` is available, developers can configure an RSocket server using `spring.rsocket.server.*` properties and let it use [`IntegrationRSocketEndpoint`](https://docs.spring.io/spring-integration/docs/7.1.x/api/org/springframework/integration/rsocket/IntegrationRSocketEndpoint.html) or [`RSocketOutboundGateway`](https://docs.spring.io/spring-integration/docs/7.1.x/api/org/springframework/integration/rsocket/outbound/RSocketOutboundGateway.html) components to handle incoming RSocket messages.
-This infrastructure can handle Spring Integration RSocket channel adapters and [`@MessageMapping`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/handler/annotation/MessageMapping.html) handlers (given `spring.integration.rsocket.server.message-mapping-enabled` is configured).
+如果 `spring-integration-rsocket` 可用，开发人员可以使用 `spring.rsocket.server.*` 属性配置 RSocket 服务器，并让它使用 [`IntegrationRSocketEndpoint`](https://docs.spring.io/spring-integration/docs/7.1.x/api/org/springframework/integration/rsocket/IntegrationRSocketEndpoint.html) 或 [`RSocketOutboundGateway`](https://docs.spring.io/spring-integration/docs/7.1.x/api/org/springframework/integration/rsocket/outbound/RSocketOutboundGateway.html) 组件来处理传入的 RSocket 消息。
+此基础设施可以处理 Spring Integration RSocket 通道适配器和 [`@MessageMapping`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/messaging/handler/annotation/MessageMapping.html) 处理器（需要配置 `spring.integration.rsocket.server.message-mapping-enabled`）。
 
-Spring Boot can also auto-configure an [`ClientRSocketConnector`](https://docs.spring.io/spring-integration/docs/7.1.x/api/org/springframework/integration/rsocket/ClientRSocketConnector.html) using configuration properties:
+Spring Boot 也可以使用配置属性自动配置 [`ClientRSocketConnector`](https://docs.spring.io/spring-integration/docs/7.1.x/api/org/springframework/integration/rsocket/ClientRSocketConnector.html)：
 
 ::: code-group
 ```properties [Properties]
@@ -36,7 +36,7 @@ spring.integration.rsocket.client.port=9898
 ```
 
 ```yaml [YAML]
-# Connecting to a RSocket server over TCP
+# 通过 TCP 连接到 RSocket 服务器
 spring:
   integration:
     rsocket:
@@ -52,7 +52,7 @@ spring.integration.rsocket.client.uri=ws://example.org
 ```
 
 ```yaml [YAML]
-# Connecting to a RSocket Server over WebSocket
+# 通过 WebSocket 连接到 RSocket 服务器
 spring:
   integration:
     rsocket:
@@ -61,4 +61,4 @@ spring:
 ```
 :::
 
-See the [`IntegrationAutoConfiguration`](https://github.com/spring-projects/spring-boot/tree/v4.1.3/module/spring-boot-integration/src/main/java/org/springframework/boot/integration/autoconfigure/IntegrationAutoConfiguration.java) and [`IntegrationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/integration/autoconfigure/IntegrationProperties.html) classes for more details.
+请参阅 [`IntegrationAutoConfiguration`](https://github.com/spring-projects/spring-boot/tree/v4.1.3/module/spring-boot-integration/src/main/java/org/springframework/boot/integration/autoconfigure/IntegrationAutoConfiguration.java) 和 [`IntegrationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/integration/autoconfigure/IntegrationProperties.html) 类了解更多详情。

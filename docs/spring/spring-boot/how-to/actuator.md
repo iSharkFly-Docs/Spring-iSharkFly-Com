@@ -1,31 +1,31 @@
-# 安全 {#howto.actuator}
+# Actuator {#howto.actuator}
 
-Spring Boot includes the Spring Boot Actuator.
-This section answers questions that often arise from its use.
+Spring Boot 包含 Spring Boot Actuator。
+本节回答使用它时经常出现的问题。
 
-## 关闭Spring Boot安全配置 {#howto.actuator.change-http-port-or-address}
+## 更改 HTTP 端口或地址 {#howto.actuator.change-http-port-or-address}
 
-In a standalone application, the Actuator HTTP port defaults to the same as the main HTTP port.
-To make the application listen on a different port, set the external property: `management.server.port`.
-To listen on a completely different network address (such as when you have an internal network for management and an external one for user applications), you can also set `management.server.address` to a valid IP address to which the server is able to bind.
+在独立应用程序中，Actuator HTTP 端口默认与主 HTTP 端口相同。
+要使应用程序监听不同的端口，请设置外部属性：`management.server.port`。
+要监听完全不同的网络地址（例如当你有一个用于管理的内部网络和一个用于用户应用程序的外部网络时），你还可以将 `management.server.address` 设置为服务器能够绑定的有效 IP 地址。
 
-For more detail, see the [`ManagementServerProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/autoconfigure/web/server/ManagementServerProperties.html) source code and [Customizing the Management Server Port](/spring/spring-boot/reference/actuator/monitoring#actuator.monitoring.customizing-management-server-port) in the “Production-Ready Features” section.
+有关更多详情，请参阅 [`ManagementServerProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/autoconfigure/web/server/ManagementServerProperties.html) 源代码和”生产就绪功能”部分中的[自定义管理服务器端口](/spring/spring-boot/reference/actuator/monitoring#actuator.monitoring.customizing-management-server-port)。
 
-## Customizing Sanitization {#howto.actuator.customizing-sanitization}
+## 自定义脱敏 {#howto.actuator.customizing-sanitization}
 
-To take control over the sanitization, define a [`SanitizingFunction`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/endpoint/SanitizingFunction.html) bean.
-The [`SanitizableData`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/endpoint/SanitizableData.html) with which the function is called provides access to the key and value as well as the [`PropertySource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/PropertySource.html) from which they came.
-This allows you to, for example, sanitize every value that comes from a particular property source.
-Each [`SanitizingFunction`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/endpoint/SanitizingFunction.html) is called in order until a function changes the value of the sanitizable data.
+要控制脱敏，请定义一个 [`SanitizingFunction`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/endpoint/SanitizingFunction.html) bean。
+调用该函数时传入的 [`SanitizableData`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/endpoint/SanitizableData.html) 提供对键和值以及它们来源的 [`PropertySource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/PropertySource.html) 的访问。
+这允许你例如脱敏来自特定属性源的每个值。
+每个 [`SanitizingFunction`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/endpoint/SanitizingFunction.html) 按顺序调用，直到某个函数更改了可脱敏数据的值。
 
-## Map Health Indicators to Micrometer Metrics {#howto.actuator.map-health-indicators-to-metrics}
+## 将健康指标映射到 Micrometer 指标 {#howto.actuator.map-health-indicators-to-metrics}
 
-Spring Boot health indicators return a [`Status`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/contributor/Status.html) type to indicate the overall system health.
-If you want to monitor or alert on levels of health for a particular application, you can export these statuses as metrics with Micrometer.
-By default, the status codes “UP”, “DOWN”, “OUT_OF_SERVICE” and “UNKNOWN” are used by Spring Boot.
-To export these, you will need to convert these states to some set of numbers so that they can be used with a Micrometer [`Gauge`](https://javadoc.io/doc/io.micrometer/micrometer-core/1.17.3/io/micrometer/core/instrument/Gauge.html).
+Spring Boot 健康指标返回 [`Status`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/contributor/Status.html) 类型来指示整体系统健康状况。
+如果你想监控或针对特定应用程序的健康级别发出警报，你可以使用 Micrometer 将这些状态导出为指标。
+默认情况下，Spring Boot 使用状态码 “UP”、”DOWN”、”OUT_OF_SERVICE” 和 “UNKNOWN”。
+要导出这些状态，你需要将这些状态转换为某组数字，以便它们可以与 Micrometer [`Gauge`](https://javadoc.io/doc/io.micrometer/micrometer-core/1.17.3/io/micrometer/core/instrument/Gauge.html) 一起使用。
 
-The following example shows one way to write such an exporter:
+以下示例展示了编写这样一个导出器的一种方式：
 
 ::: code-group
 ```java [Java]
@@ -40,7 +40,7 @@ import org.springframework.context.annotation.Configuration;
 public class MyHealthMetricsExportConfiguration {
 
 	public MyHealthMetricsExportConfiguration(MeterRegistry registry, HealthEndpoint healthEndpoint) {
-		// This example presumes common tags (such as the app) are applied elsewhere
+		// 此示例假设通用标签（例如应用程序名称）在其他地方应用
 		Gauge.builder("health", healthEndpoint, this::getStatusCode).strongReference(true).register(registry);
 	}
 
@@ -72,7 +72,7 @@ import org.springframework.context.annotation.Configuration
 class MyHealthMetricsExportConfiguration(registry: MeterRegistry, healthEndpoint: HealthEndpoint) {
 
 	init {
-		// This example presumes common tags (such as the app) are applied elsewhere
+		// 此示例假设通用标签（例如应用程序名称）在其他地方应用
 		Gauge.builder("health", healthEndpoint) { health ->
 			getStatusCode(health).toDouble()
 		}.strongReference(true).register(registry)

@@ -2,24 +2,24 @@
 
 Spring Boot Actuator provides dependency management and auto-configuration for [Micrometer Tracing](https://docs.micrometer.io/tracing/reference/1.7), a facade for popular tracer libraries.
 
-::: tip TIP
-To learn more about Micrometer Tracing capabilities, see its [reference documentation](https://docs.micrometer.io/tracing/reference/1.7).
+::: tip 提示
+要了解更多关于 Micrometer Tracing 功能的信息，请参阅其[参考文档](https://docs.micrometer.io/tracing/reference/1.7)。
 :::
 
-## Supported Tracers {#actuator.micrometer-tracing.tracers}
+## 支持的追踪器 {#actuator.micrometer-tracing.tracers}
 
-Spring Boot ships auto-configuration for the following tracers:
+Spring Boot 为以下追踪器提供了自动配置：
 
-- [OpenTelemetry](https://opentelemetry.io/) with [OTLP](https://opentelemetry.io/docs/reference/specification/protocol/).
-- [OpenZipkin Brave](https://github.com/openzipkin/brave) with [Zipkin](https://zipkin.io/).
+- [OpenTelemetry](https://opentelemetry.io/) 配合 [OTLP](https://opentelemetry.io/docs/reference/specification/protocol/)。
+- [OpenZipkin Brave](https://github.com/openzipkin/brave) 配合 [Zipkin](https://zipkin.io/)。
 
-## Getting Started {#actuator.micrometer-tracing.getting-started}
+## 入门 {#actuator.micrometer-tracing.getting-started}
 
-We need an example application that we can use to get started with tracing.
-For our purposes, the simple “Hello World!” web application that’s covered in the [Developing Your First Spring Boot Application](/spring/spring-boot/tutorial/first-application/) section will suffice.
-We’re going to use the Brave tracer with Zipkin as trace backend.
+我们需要一个示例应用程序来开始使用追踪。
+对于我们的目的，[开发你的第一个 Spring Boot 应用程序](/spring/spring-boot/tutorial/first-application/)部分介绍的简单 “Hello World!” Web 应用程序就足够了。
+我们将使用 Brave 追踪器，以 Zipkin 作为追踪后端。
 
-To recap, our main application code looks like this:
+回顾一下，我们的主要应用程序代码如下所示：
 
 ::: code-group
 ```java [Java]
@@ -78,13 +78,13 @@ fun main(args: Array<String>) {
 ```
 :::
 
-::: info NOTE
-There’s an added logger statement in the `home()` method, which will be important later.
+::: info 注意
+`home()` 方法中添加了一个日志语句，这在后面会很重要。
 :::
 
-Now we have to add the `org.springframework.boot:spring-boot-starter-zipkin` dependency.
+现在我们需要添加 `org.springframework.boot:spring-boot-starter-zipkin` 依赖。
 
-Then add the following application properties:
+然后添加以下应用程序属性：
 
 ::: code-group
 ```properties [Properties]
@@ -99,14 +99,14 @@ management:
 ```
 :::
 
-By default, Spring Boot samples only 10% of requests to prevent overwhelming the trace backend.
-This property switches it to 100% so that every request is sent to the trace backend.
+默认情况下，Spring Boot 仅采样 10% 的请求，以防止追踪后端负载过重。
+此属性将其切换为 100%，以便每个请求都发送到追踪后端。
 
-To collect and visualize the traces, we need a running trace backend.
-We use Zipkin as our trace backend here.
-The [Zipkin Quickstart guide](https://zipkin.io/pages/quickstart) provides instructions how to start Zipkin locally.
+要收集和可视化追踪信息，我们需要一个运行中的追踪后端。
+这里我们使用 Zipkin 作为追踪后端。
+[Zipkin 快速入门指南](https://zipkin.io/pages/quickstart)提供了如何在本地启动 Zipkin 的说明。
 
-After Zipkin is running, you can start your application.
+Zipkin 运行后，你可以启动你的应用程序。
 
 如果使用浏览器打开[localhost:8080](http://localhost:8080)，你应该可以看到如下输出：
 
@@ -114,22 +114,22 @@ After Zipkin is running, you can start your application.
 Hello World!
 ```
 
-Behind the scenes, an observation has been created for the HTTP request, which in turn gets bridged to Brave, which reports a new trace to Zipkin.
+在幕后，为 HTTP 请求创建了一个观察，然后桥接到 Brave，Brave 向 Zipkin 报告一个新的追踪。
 
-Now open the Zipkin UI at `http://localhost:9411` and press the "Run Query" button to list all collected traces.
-You should see one trace.
-Press the "Show" button to see the details of that trace.
+现在打开 Zipkin UI（`http://localhost:9411`）并点击"Run Query"按钮列出所有收集的追踪。
+你应该能看到一个追踪。
+点击"Show"按钮查看该追踪的详细信息。
 
-## Logging Correlation IDs {#actuator.micrometer-tracing.logging}
+## 日志关联 ID {#actuator.micrometer-tracing.logging}
 
-Correlation IDs provide a helpful way to link lines in your log files to spans/traces.
-If you are using Micrometer Tracing, Spring Boot will include correlation IDs in your logs by default.
+关联 ID 提供了一种有用的方式，可以将日志文件中的行与 span/trace 关联起来。
+如果你使用 Micrometer Tracing，Spring Boot 将默认在日志中包含关联 ID。
 
-The default correlation ID is built from `traceId` and `spanId` [MDC](https://logback.qos.ch/manual/mdc.html) values.
-For example, if Micrometer Tracing has added an MDC `traceId` of `803B448A0489F84084905D3093480352` and an MDC `spanId` of `3425F23BB2432450` the log output will include the correlation ID `[803B448A0489F84084905D3093480352-3425F23BB2432450]`.
+默认的关联 ID 由 `traceId` 和 `spanId` [MDC](https://logback.qos.ch/manual/mdc.html) 值构建。
+例如，如果 Micrometer Tracing 添加了 MDC `traceId` 为 `803B448A0489F84084905D3093480352` 和 MDC `spanId` 为 `3425F23BB2432450`，日志输出将包含关联 ID `[803B448A0489F84084905D3093480352-3425F23BB2432450]`。
 
-If you prefer to use a different format for your correlation ID, you can use the `logging.pattern.correlation` property to define one.
-For example, the following will provide a correlation ID for Logback in format previously used by Spring Cloud Sleuth:
+如果你希望使用不同格式的关联 ID，可以使用 `logging.pattern.correlation` 属性定义一个。
+例如，以下将为 Logback 提供 Spring Cloud Sleuth 以前使用的格式的关联 ID：
 
 ::: code-group
 ```properties [Properties]
@@ -145,91 +145,91 @@ logging:
 ```
 :::
 
-::: info NOTE
-In the example above, `logging.include-application-name` is set to `false` to avoid the application name being duplicated in the log messages (`logging.pattern.correlation` already contains it).
-It’s also worth mentioning that `logging.pattern.correlation` contains a trailing space so that it is separated from the logger name that comes right after it by default.
+::: info 注意
+在上面的示例中，`logging.include-application-name` 设置为 `false`，以避免应用程序名称在日志消息中重复（`logging.pattern.correlation` 已经包含它）。
+还值得一提的是，`logging.pattern.correlation` 包含一个尾随空格，以便默认情况下与紧随其后的日志记录器名称分隔开。
 :::
 
-::: tip TIP
-Correlation IDs rely on context propagation.
-Please read [this documentation for more details](/spring/spring-boot/reference/actuator/observability#actuator.observability.context-propagation).
+::: tip 提示
+关联 ID 依赖于上下文传播。
+请阅读[此文档了解更多详情](/spring/spring-boot/reference/actuator/observability#actuator.observability.context-propagation)。
 :::
 
-## Propagating Traces {#actuator.micrometer-tracing.propagating-traces}
+## 传播追踪 {#actuator.micrometer-tracing.propagating-traces}
 
-To automatically propagate traces over the network, use the auto-configured [`RestTemplateBuilder`](/spring/spring-boot/reference/io/rest-client#io.rest-client.resttemplate), [`RestClient.Builder`](/spring/spring-boot/reference/io/rest-client#io.rest-client.restclient) or [`WebClient.Builder`](/spring/spring-boot/reference/io/rest-client#io.rest-client.webclient) to construct the client.
+要自动通过网络传播追踪，请使用自动配置的 [`RestTemplateBuilder`](/spring/spring-boot/reference/io/rest-client#io.rest-client.resttemplate)、[`RestClient.Builder`](/spring/spring-boot/reference/io/rest-client#io.rest-client.restclient) 或 [`WebClient.Builder`](/spring/spring-boot/reference/io/rest-client#io.rest-client.webclient) 来构造客户端。
 
-::: warning WARNING
-If you create the [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html), the [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) or the [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) without using the auto-configured builders, automatic trace propagation won’t work!
+::: warning 警告
+如果不使用自动配置的构建器创建 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html)、[`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) 或 [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html)，自动追踪传播将不起作用！
 :::
 
-## Tracer Implementations {#actuator.micrometer-tracing.tracer-implementations}
+## 追踪器实现 {#actuator.micrometer-tracing.tracer-implementations}
 
-As Micrometer Tracer supports multiple tracer implementations, there are multiple dependency combinations possible with Spring Boot.
-The combinations OpenTelemetry with OTLP and Brave with Zipkin are common and have dedicated starters.
+由于 Micrometer Tracer 支持多种追踪器实现，因此在 Spring Boot 中存在多种依赖组合。
+OpenTelemetry 配合 OTLP 以及 Brave 配合 Zipkin 是常见的组合，并且有专用的 starter。
 
-### OpenTelemetry With OTLP {#actuator.micrometer-tracing.tracer-implementations.otel-otlp}
+### OpenTelemetry 配合 OTLP {#actuator.micrometer-tracing.tracer-implementations.otel-otlp}
 
-Tracing with OpenTelemetry and reporting using OTLP requires the following dependencies:
+使用 OpenTelemetry 进行追踪并使用 OTLP 报告需要以下依赖：
 
 - `org.springframework.boot:spring-boot-starter-opentelemetry`
 
-Use the `management.opentelemetry.tracing.export.otlp.*` configuration properties to configure reporting using OTLP.
+使用 `management.opentelemetry.tracing.export.otlp.*` 配置属性来配置 OTLP 报告。
 
-::: info NOTE
-If you need to apply advanced customizations to OTLP span exporters, consider registering [`OtlpHttpSpanExporterBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/opentelemetry/autoconfigure/otlp/OtlpHttpSpanExporterBuilderCustomizer.html) or [`OtlpGrpcSpanExporterBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/opentelemetry/autoconfigure/otlp/OtlpGrpcSpanExporterBuilderCustomizer.html) beans.
-These will be invoked before the creation of the `OtlpHttpSpanExporter` or `OtlpGrpcSpanExporter`.
-The customizers take precedence over anything applied by the auto-configuration.
+::: info 注意
+如果你需要对 OTLP span 导出器应用高级自定义，请考虑注册 [`OtlpHttpSpanExporterBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/opentelemetry/autoconfigure/otlp/OtlpHttpSpanExporterBuilderCustomizer.html) 或 [`OtlpGrpcSpanExporterBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/opentelemetry/autoconfigure/otlp/OtlpGrpcSpanExporterBuilderCustomizer.html) Bean。
+这些将在创建 `OtlpHttpSpanExporter` 或 `OtlpGrpcSpanExporter` 之前被调用。
+自定义器优先于自动配置应用的任何内容。
 :::
 
-### OpenTelemetry With Zipkin {#actuator.micrometer-tracing.tracer-implementations.otel-zipkin}
+### OpenTelemetry 配合 Zipkin {#actuator.micrometer-tracing.tracer-implementations.otel-zipkin}
 
-::: warning WARNING
-OpenTelemetry has [deprecated their Zipkin support](https://opentelemetry.io/docs/specs/otel/trace/sdk_exporters/zipkin/).
-The auto-configuration for it will be removed in Spring Boot 4.2.
-Either switch to Brave or consider using [the Zipkin OTel module](https://github.com/openzipkin-contrib/zipkin-otel) for ingesting OTLP directly.
+::: warning 警告
+OpenTelemetry 已[弃用其 Zipkin 支持](https://opentelemetry.io/docs/specs/otel/trace/sdk_exporters/zipkin/)。
+其自动配置将在 Spring Boot 4.2 中移除。
+请切换到 Brave 或考虑使用 [Zipkin OTel 模块](https://github.com/openzipkin-contrib/zipkin-otel)直接摄取 OTLP。
 :::
 
-Tracing with OpenTelemetry and reporting to Zipkin requires the following dependencies:
+使用 OpenTelemetry 进行追踪并报告到 Zipkin 需要以下依赖：
 
-- `org.springframework.boot:spring-boot-micrometer-tracing-opentelemetry` - Spring Boot’s support for Micrometer Tracing over OpenTelemetry.
-- `io.micrometer:micrometer-tracing-bridge-otel` - bridges the Micrometer Observation API to OpenTelemetry.
-- `org.springframework.boot:spring-boot-zipkin` - Spring Boot’s support for Zipkin.
-- `io.opentelemetry:opentelemetry-exporter-zipkin` - OpenTelemetry exporter that reports traces to Zipkin.
+- `org.springframework.boot:spring-boot-micrometer-tracing-opentelemetry` - Spring Boot 对基于 OpenTelemetry 的 Micrometer Tracing 的支持。
+- `io.micrometer:micrometer-tracing-bridge-otel` - 将 Micrometer Observation API 桥接到 OpenTelemetry。
+- `org.springframework.boot:spring-boot-zipkin` - Spring Boot 对 Zipkin 的支持。
+- `io.opentelemetry:opentelemetry-exporter-zipkin` - 向 Zipkin 报告追踪的 OpenTelemetry 导出器。
 
-Use the `management.tracing.export.zipkin.*` configuration properties to configure reporting to Zipkin.
+使用 `management.tracing.export.zipkin.*` 配置属性来配置向 Zipkin 报告。
 
-### OpenZipkin Brave With Zipkin {#actuator.micrometer-tracing.tracer-implementations.brave-zipkin}
+### OpenZipkin Brave 配合 Zipkin {#actuator.micrometer-tracing.tracer-implementations.brave-zipkin}
 
-Tracing with OpenZipkin Brave and reporting to Zipkin requires the following dependencies:
+使用 OpenZipkin Brave 进行追踪并报告到 Zipkin 需要以下依赖：
 
 - `org.springframework.boot:spring-boot-starter-zipkin`
 
-Use the `management.tracing.export.zipkin.*` configuration properties to configure reporting to Zipkin.
+使用 `management.tracing.export.zipkin.*` 配置属性来配置向 Zipkin 报告。
 
-## Sampling {#actuator.micrometer-tracing.sampling}
+## 采样 {#actuator.micrometer-tracing.sampling}
 
-By default, Spring Boot samples only 10% of requests to prevent overwhelming the trace backend.
-The `management.tracing.sampling.probability` property can be used to configure this.
+默认情况下，Spring Boot 仅采样 10% 的请求，以防止追踪后端负载过重。
+可以使用 `management.tracing.sampling.probability` 属性来配置此设置。
 
-When using OpenTelemetry, you can also configure which sampler is used via the `management.opentelemetry.tracing.sampler` property.
-The following samplers are supported:
+使用 OpenTelemetry 时，你还可以通过 `management.opentelemetry.tracing.sampler` 属性配置使用哪个采样器。
+支持以下采样器：
 
-| Sampler | Description |
+| 采样器 | 描述 |
 | --- | --- |
-| `always-on` | Samples every trace. |
-| `always-off` | Discards every trace. |
-| `trace-id-ratio` | Samples a fraction of traces based on `management.tracing.sampling.probability`. |
-| `parent-based-always-on` | If the parent span is sampled, samples the child span. If there is no parent, samples every trace. |
-| `parent-based-always-off` | If the parent span is sampled, samples the child span. If there is no parent, discards every trace. |
-| `parent-based-trace-id-ratio` (default) | If the parent span is sampled, samples the child span. If there is no parent, samples a fraction of traces based on `management.tracing.sampling.probability`. |
+| `always-on` | 采样每个追踪。 |
+| `always-off` | 丢弃每个追踪。 |
+| `trace-id-ratio` | 根据 `management.tracing.sampling.probability` 采样一部分追踪。 |
+| `parent-based-always-on` | 如果父 span 被采样，则采样子 span。如果没有父级，则采样每个追踪。 |
+| `parent-based-always-off` | 如果父 span 被采样，则采样子 span。如果没有父级，则丢弃每个追踪。 |
+| `parent-based-trace-id-ratio`（默认） | 如果父 span 被采样，则采样子 span。如果没有父级，则根据 `management.tracing.sampling.probability` 采样一部分追踪。 |
 
-## Span Limits {#actuator.micrometer-tracing.span-limits}
+## Span 限制 {#actuator.micrometer-tracing.span-limits}
 
-When using OpenTelemetry, you can configure span limits via the `management.opentelemetry.tracing.limits.*` configuration properties.
-These allow you to control the maximum number of attributes, events, and links per span, as well as the maximum length of string attribute values.
+使用 OpenTelemetry 时，你可以通过 `management.opentelemetry.tracing.limits.*` 配置属性配置 span 限制。
+这些允许你控制每个 span 的最大属性数、事件数和链接数，以及字符串属性值的最大长度。
 
-For example, to limit the number of attributes per span to 64 and the maximum attribute value length to 256 characters:
+例如，要将每个 span 的属性数限制为 64，最大属性值长度限制为 256 个字符：
 
 ::: code-group
 ```properties [Properties]
@@ -247,16 +247,16 @@ management:
 ```
 :::
 
-If you need full control, you can register a custom [`SpanLimits`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/1.62.0/io/opentelemetry/sdk/trace/SpanLimits.html) bean.
+如果你需要完全控制，可以注册一个自定义的 [`SpanLimits`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/1.62.0/io/opentelemetry/sdk/trace/SpanLimits.html) Bean。
 
-## Integration with Micrometer Observation {#actuator.micrometer-tracing.micrometer-observation}
+## 与 Micrometer Observation 集成 {#actuator.micrometer-tracing.micrometer-observation}
 
-A [`TracingAwareMeterObservationHandler`](https://javadoc.io/doc/io.micrometer/micrometer-tracing/1.7.3/io/micrometer/tracing/handler/TracingAwareMeterObservationHandler.html) is automatically registered on the [`ObservationRegistry`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationRegistry.html), which creates spans for every completed observation.
+[`TracingAwareMeterObservationHandler`](https://javadoc.io/doc/io.micrometer/micrometer-tracing/1.7.3/io/micrometer/tracing/handler/TracingAwareMeterObservationHandler.html) 会自动注册到 [`ObservationRegistry`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationRegistry.html) 上，它会为每个完成的观察创建 span。
 
-## Creating Custom Spans {#actuator.micrometer-tracing.creating-spans}
+## 创建自定义 Span {#actuator.micrometer-tracing.creating-spans}
 
-You can create your own spans by starting an observation.
-For this, inject [`ObservationRegistry`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationRegistry.html) into your component:
+你可以通过启动一个观察来创建自己的 span。
+为此，将 [`ObservationRegistry`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationRegistry.html) 注入到你的组件中：
 
 ::: code-group
 ```java [Java]
@@ -305,15 +305,15 @@ class CustomObservation(private val observationRegistry: ObservationRegistry) {
 ```
 :::
 
-This will create an observation named "some-operation" with the tag "some-tag=some-value".
+这将创建一个名为"some-operation"的观察，带有标签"some-tag=some-value"。
 
-::: tip TIP
-If you want to create a span without creating a metric, you need to use the [lower-level `Tracer` API](https://docs.micrometer.io/tracing/reference/1.7/api) from Micrometer.
+::: tip 提示
+如果你想创建一个 span 而不创建指标，你需要使用 Micrometer 的[低级 `Tracer` API](https://docs.micrometer.io/tracing/reference/1.7/api)。
 :::
 
 ## Baggage {#actuator.micrometer-tracing.baggage}
 
-You can create baggage with the [`Tracer`](https://javadoc.io/doc/io.micrometer/micrometer-tracing/1.7.3/io/micrometer/tracing/Tracer.html) API:
+你可以使用 [`Tracer`](https://javadoc.io/doc/io.micrometer/micrometer-tracing/1.7.3/io/micrometer/tracing/Tracer.html) API 创建 baggage：
 
 ::: code-group
 ```java [Java]
@@ -357,17 +357,17 @@ class CreatingBaggage(private val tracer: Tracer) {
 ```
 :::
 
-This example creates baggage named `baggage1` with the value `value1`.
-The baggage is automatically propagated over the network if you’re using W3C propagation.
-If you’re using B3 propagation, baggage is not automatically propagated.
-To manually propagate baggage over the network, use the `management.tracing.baggage.remote-fields` configuration property (this works for W3C, too).
-For the example above, setting this property to `baggage1` results in an HTTP header `baggage1: value1`.
-Baggage is propagated wherever Micrometer Observation instruments the transport, for example [gRPC metadata](/spring/spring-boot/reference/io/grpc#io.grpc.server.observability) as well as HTTP headers.
+此示例创建了名为 `baggage1`、值为 `value1` 的 baggage。
+如果你使用 W3C 传播，baggage 会自动通过网络传播。
+如果你使用 B3 传播，baggage 不会自动传播。
+要手动通过网络传播 baggage，请使用 `management.tracing.baggage.remote-fields` 配置属性（这对 W3C 也适用）。
+对于上面的示例，将此属性设置为 `baggage1` 会产生一个 HTTP 头 `baggage1: value1`。
+Baggage 会在 Micrometer Observation 对传输进行检测的任何地方传播，例如 [gRPC 元数据](/spring/spring-boot/reference/io/grpc#io.grpc.server.observability)以及 HTTP 头。
 
-If you want to propagate the baggage to the MDC, use the `management.tracing.baggage.correlation.fields` configuration property.
-For the example above, setting this property to `baggage1` results in an MDC entry named `baggage1`.
+如果你想将 baggage 传播到 MDC，请使用 `management.tracing.baggage.correlation.fields` 配置属性。
+对于上面的示例，将此属性设置为 `baggage1` 会产生一个名为 `baggage1` 的 MDC 条目。
 
-## Tests {#actuator.micrometer-tracing.tests}
+## 测试 {#actuator.micrometer-tracing.tests}
 
-Tracing components which are reporting data are not auto-configured when using [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html).
-See [Using Tracing](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.tracing) for more details.
+使用 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 时，不会自动配置报告数据的追踪组件。
+有关更多详情，请参阅[使用追踪](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.tracing)。

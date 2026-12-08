@@ -1,12 +1,12 @@
-# Servlet Web Applications {#web.servlet}
+# Servlet Web 应用程序 {#web.servlet}
 
-If you want to build servlet-based web applications, you can take advantage of Spring Boot’s auto-configuration for Spring MVC or Jersey.
+如果你想构建基于 servlet 的 Web 应用程序，可以利用 Spring Boot 对 Spring MVC 或 Jersey 的自动配置。
 
 ## Spring Web MVC框架 {#web.servlet.spring-mvc}
 
 Spring Web MVC框架（通常简称为"Spring MVC"）是一个富“模型，视图，控制器”web框架， 允许用户创建特定的[`@Controller`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Controller.html)或[`@RestController`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/RestController.html) beans来处理传入的HTTP请求，通过[`@RequestMapping`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/RequestMapping.html)注解可以将控制器中的方法映射到相应的HTTP请求。
 
-The following code shows a typical [`@RestController`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/RestController.html) that serves JSON data:
+以下代码展示了一个提供 JSON 数据的典型 [`@RestController`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/RestController.html)：
 
 ::: code-group
 ```java [Java]
@@ -79,7 +79,7 @@ class MyRestController(private val userRepository: UserRepository, private val c
 ```
 :::
 
-“WebMvc.fn”, the functional variant, separates the routing configuration from the actual handling of the requests, as shown in the following example:
+“WebMvc.fn” 是函数式变体，将路由配置与请求的实际处理分离，如以下示例所示：
 
 ::: code-group
 ```java [Java]

@@ -1,10 +1,10 @@
 # 日志 {#howto.logging}
 
-Spring Boot has no mandatory logging dependency, except for the Commons Logging API, which is typically provided by Spring Framework’s `spring-jcl` module.
-To use [Logback](https://logback.qos.ch), you need to include it and `spring-jcl` on the classpath.
-The recommended way to do that is through the starters, which all depend on `spring-boot-starter-logging`.
-For a web application, you only need `spring-boot-starter-web`, since it depends transitively on the logging starter.
-If you use Maven, the following dependency adds logging for you:
+Spring Boot 除了 Commons Logging API（通常由 Spring Framework 的 `spring-jcl` 模块提供）外，没有强制的日志依赖。
+要使用 [Logback](https://logback.qos.ch)，你需要在类路径中包含它和 `spring-jcl`。
+推荐的方式是通过 starters，它们都依赖于 `spring-boot-starter-logging`。
+对于 Web 应用程序，你只需要 `spring-boot-starter-web`，因为它传递性地依赖于日志 starter。
+如果你使用 Maven，以下依赖会为你添加日志支持：
 
 ```xml
 <dependency>
@@ -13,10 +13,10 @@ If you use Maven, the following dependency adds logging for you:
 </dependency>
 ```
 
-Spring Boot has a [`LoggingSystem`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/LoggingSystem.html) abstraction that attempts to configure logging based on the content of the classpath.
-If Logback is available, it is the first choice.
+Spring Boot 有一个 [`LoggingSystem`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/LoggingSystem.html) 抽象，尝试根据类路径的内容配置日志。
+如果 Logback 可用，它是首选。
 
-If the only change you need to make to logging is to set the levels of various loggers, you can do so in `application.properties` by using the "logging.level" prefix, as shown in the following example:
+如果你需要对日志进行的唯一更改是设置各种 logger 的级别，你可以在 `application.properties` 中使用 "logging.level" 前缀来完成，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -32,34 +32,34 @@ logging:
 ```
 :::
 
-You can also set the location of a file to which the log will be written (in addition to the console) by using `logging.file.name`.
+你还可以使用 `logging.file.name` 设置日志文件的位置（除了控制台之外）。
 
 想要对日志系统进行更细粒度的配置，你需要使用[`LoggingSystem`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/LoggingSystem.html)支持的原生配置格式。默认情况下，Spring Boot从系统的默认位置加载原生配置（比如对于Logback为`classpath:logback.xml`），但你可以使用`logging.config`属性设置配置文件的位置。
 
 ## 配置Logback {#howto.logging.logback}
 
-If you need to apply customizations to logback beyond those that can be achieved with `application.properties`, you will need to add a standard logback configuration file.
-You can add a `logback.xml` file to the root of your classpath for logback to find.
-You can also use `logback-spring.xml` if you want to use the Spring Boot [Logback Extensions](/spring/spring-boot/reference/features/logging#features.logging.logback-extensions).
+如果你需要对 logback 进行超出 `application.properties` 所能实现的自定义，你需要添加一个标准的 logback 配置文件。
+你可以在类路径的根目录添加一个 `logback.xml` 文件供 logback 查找。
+如果你想使用 Spring Boot 的 [Logback 扩展](/spring/spring-boot/reference/features/logging#features.logging.logback-extensions)，也可以使用 `logback-spring.xml`。
 
-::: tip TIP
-The Logback documentation has a [dedicated section that covers configuration](https://logback.qos.ch/manual/configuration.html) in some detail.
+::: tip 提示
+Logback 文档有一个[专门介绍配置的部分](https://logback.qos.ch/manual/configuration.html)，包含相当多的细节。
 :::
 
-Spring Boot provides a number of logback configurations that can be `included` in your own configuration.
-These includes are designed to allow certain common Spring Boot conventions to be re-applied.
+Spring Boot 提供了许多 logback 配置，可以在你自己的配置中 `include`。
+这些 include 设计用于允许重新应用某些常见的 Spring Boot 约定。
 
-The following files are provided under `org/springframework/boot/logging/logback/`:
+以下文件在 `org/springframework/boot/logging/logback/` 下提供：
 
-- `defaults.xml` - Provides conversion rules, pattern properties and common logger configurations.
-- `console-appender.xml` - Adds a [`ConsoleAppender`](https://logback.qos.ch/apidocs/ch.qos.logback.core/ch/qos/logback/core/ConsoleAppender.html) using the `CONSOLE_LOG_PATTERN`.
-- `structured-console-appender.xml` - Adds a [`ConsoleAppender`](https://logback.qos.ch/apidocs/ch.qos.logback.core/ch/qos/logback/core/ConsoleAppender.html) using structured logging in the `CONSOLE_LOG_STRUCTURED_FORMAT`.
-- `file-appender.xml` - Adds a [`RollingFileAppender`](https://logback.qos.ch/apidocs/ch.qos.logback.core/ch/qos/logback/core/rolling/RollingFileAppender.html) using the `FILE_LOG_PATTERN` and `ROLLING_FILE_NAME_PATTERN` with appropriate settings.
-- `structured-file-appender.xml` - Adds a [`RollingFileAppender`](https://logback.qos.ch/apidocs/ch.qos.logback.core/ch/qos/logback/core/rolling/RollingFileAppender.html) using the `ROLLING_FILE_NAME_PATTERN` with structured logging in the `FILE_LOG_STRUCTURED_FORMAT`.
+- `defaults.xml` - 提供转换规则、模式属性和通用 logger 配置。
+- `console-appender.xml` - 使用 `CONSOLE_LOG_PATTERN` 添加一个 [`ConsoleAppender`](https://logback.qos.ch/apidocs/ch.qos.logback.core/ch/qos/logback/core/ConsoleAppender.html)。
+- `structured-console-appender.xml` - 使用 `CONSOLE_LOG_STRUCTURED_FORMAT` 中的结构化日志添加一个 [`ConsoleAppender`](https://logback.qos.ch/apidocs/ch.qos.logback.core/ch/qos/logback/core/ConsoleAppender.html)。
+- `file-appender.xml` - 使用 `FILE_LOG_PATTERN` 和 `ROLLING_FILE_NAME_PATTERN` 以及适当的设置添加一个 [`RollingFileAppender`](https://logback.qos.ch/apidocs/ch.qos.logback.core/ch/qos/logback/core/rolling/RollingFileAppender.html)。
+- `structured-file-appender.xml` - 使用 `ROLLING_FILE_NAME_PATTERN` 以及 `FILE_LOG_STRUCTURED_FORMAT` 中的结构化日志添加一个 [`RollingFileAppender`](https://logback.qos.ch/apidocs/ch.qos.logback.core/ch/qos/logback/core/rolling/RollingFileAppender.html)。
 
-In addition, a legacy `base.xml` file is provided for compatibility with earlier versions of Spring Boot.
+此外，还提供了一个旧版 `base.xml` 文件以兼容早期版本的 Spring Boot。
 
-A typical custom `logback.xml` file would look something like this:
+一个典型的自定义 `logback.xml` 文件看起来像这样：
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -73,22 +73,22 @@ A typical custom `logback.xml` file would look something like this:
 </configuration>
 ```
 
-Your logback configuration file can also make use of System properties that the [`LoggingSystem`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/LoggingSystem.html) takes care of creating for you:
+你的 logback 配置文件还可以使用 [`LoggingSystem`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/LoggingSystem.html) 为你创建的系统属性：
 
-- `$\{PID}`: The current process ID.
-- `$\{LOG_FILE}`: Whether `logging.file.name` was set in Boot’s external configuration.
-- `$\{LOG_PATH}`: Whether `logging.file.path` (representing a directory for log files to live in) was set in Boot’s external configuration.
-- `$\{LOG_EXCEPTION_CONVERSION_WORD}`: Whether `logging.exception-conversion-word` was set in Boot’s external configuration.
-- `$\{ROLLING_FILE_NAME_PATTERN}`: Whether `logging.pattern.rolling-file-name` was set in Boot’s external configuration.
+- `$\{PID}`：当前进程 ID。
+- `$\{LOG_FILE}`：是否在 Boot 的外部配置中设置了 `logging.file.name`。
+- `$\{LOG_PATH}`：是否在 Boot 的外部配置中设置了 `logging.file.path`（表示日志文件所在的目录）。
+- `$\{LOG_EXCEPTION_CONVERSION_WORD}`：是否在 Boot 的外部配置中设置了 `logging.exception-conversion-word`。
+- `$\{ROLLING_FILE_NAME_PATTERN}`：是否在 Boot 的外部配置中设置了 `logging.pattern.rolling-file-name`。
 
-Spring Boot also provides some nice ANSI color terminal output on a console (but not in a log file) by using a custom Logback converter.
-See the `CONSOLE_LOG_PATTERN` in the `defaults.xml` configuration for an example.
+Spring Boot 还通过使用自定义 Logback 转换器在控制台（但不在日志文件中）提供一些漂亮的 ANSI 彩色终端输出。
+请参阅 `defaults.xml` 配置中的 `CONSOLE_LOG_PATTERN` 示例。
 
 如果Groovy在classpath下，你也可以使用`logback.groovy`配置Logback。
 
-::: info NOTE
-Spring extensions are not supported with Groovy configuration.
-Any `logback-spring.groovy` files will not be detected.
+::: info 注意
+Groovy 配置不支持 Spring 扩展。
+任何 `logback-spring.groovy` 文件都不会被检测到。
 :::
 
 ### 配置logback只输出到文件 {#howto.logging.logback.file-only-output}
@@ -107,7 +107,7 @@ Any `logback-spring.groovy` files will not be detected.
 </configuration>
 ```
 
-You also need to add `logging.file.name` to your `application.properties` or `application.yaml`, as shown in the following example:
+你还需要将 `logging.file.name` 添加到你的 `application.properties` 或 `application.yaml` 中，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -121,14 +121,14 @@ logging:
 ```
 :::
 
-## 配置Log4j {#howto.logging.log4j}
+## 配置 Log4j {#howto.logging.log4j}
 
-Spring Boot supports [Log4j 2](https://logging.apache.org/log4j/2.x/) for logging configuration if it is on the classpath.
-If you use the starters for assembling dependencies, you have to exclude Logback and then include Log4j 2 instead.
-If you do not use the starters, you need to provide (at least) `spring-jcl` in addition to Log4j 2.
+如果 [Log4j 2](https://logging.apache.org/log4j/2.x/) 在类路径上，Spring Boot 支持使用它进行日志配置。
+如果你使用 starters 来组装依赖，你必须排除 Logback，然后包含 Log4j 2。
+如果你不使用 starters，你需要在 Log4j 2 之外至少提供 `spring-jcl`。
 
-The recommended path is through the starters, even though it requires some jiggling.
-The following example shows how to set up the starters in Maven:
+推荐的方式是通过 starters，尽管这需要一些调整。
+以下示例展示了如何在 Maven 中设置 starters：
 
 ```xml
 <dependency>
@@ -151,9 +151,9 @@ The following example shows how to set up the starters in Maven:
 </dependency>
 ```
 
-Gradle provides a few different ways to set up the starters.
-One way is to use a [module replacement](https://docs.gradle.org/current/userguide/resolution_rules.html#sec:module-replacement).
-To do so, declare a dependency on the Log4j 2 starter and tell Gradle that any occurrences of the default logging starter should be replaced by the Log4j 2 starter, as shown in the following example:
+Gradle 提供了几种不同的方式来设置 starters。
+一种方式是使用[模块替换](https://docs.gradle.org/current/userguide/resolution_rules.html#sec:module-replacement)。
+为此，声明一个对 Log4j 2 starter 的依赖，并告诉 Gradle 任何出现的默认日志 starter 都应该被 Log4j 2 starter 替换，如以下示例所示：
 
 ```gradle
 dependencies {
@@ -166,12 +166,12 @@ dependencies {
 }
 ```
 
-::: info NOTE
-The Log4j starters gather together the dependencies for common logging requirements (such as having Tomcat use `java.util.logging` but configuring the output using Log4j 2).
+::: info 注意
+Log4j starters 将常见日志需求的依赖聚集在一起（例如让 Tomcat 使用 `java.util.logging` 但使用 Log4j 2 配置输出）。
 :::
 
-::: info NOTE
-To ensure that debug logging performed using `java.util.logging` is routed into Log4j 2, configure its [JDK logging adapter](https://logging.apache.org/log4j/2.x/log4j-jul.html) by setting the `java.util.logging.manager` system property to `org.apache.logging.log4j.jul.LogManager`.
+::: info 注意
+为确保使用 `java.util.logging` 执行的调试日志被路由到 Log4j 2，请通过将 `java.util.logging.manager` 系统属性设置为 `org.apache.logging.log4j.jul.LogManager` 来配置其 [JDK 日志适配器](https://logging.apache.org/log4j/2.x/log4j-jul.html)。
 :::
 
 ### 使用YAML或JSON配置Log4j2 {#howto.logging.log4j.yaml-or-json-config}
@@ -183,13 +183,13 @@ To ensure that debug logging performed using `java.util.logging` is routed into 
 | YAML | `com.fasterxml.jackson.core:jackson-databind` + `com.fasterxml.jackson.dataformat:jackson-dataformat-yaml` | `log4j2.yaml` + `log4j2.yml` |
 | JSON | `com.fasterxml.jackson.core:jackson-databind` | `log4j2.json` + `log4j2.jsn` |
 
-### Use Composite Configuration to Configure Log4j 2 {#howto.logging.log4j.composite-configuration}
+### 使用组合配置配置 Log4j 2 {#howto.logging.log4j.composite-configuration}
 
-Log4j 2 has support for combining multiple configuration files into a single composite configuration.
-To use this support in Spring Boot, configure `logging.log4j2.config.override` with the locations of one or more secondary configuration files.
-The secondary configuration files will be merged with the primary configuration, whether the primary’s source is Spring Boot’s defaults, a standard location such as `log4j.xml`, or the location configured by the `logging.config` property.
+Log4j 2 支持将多个配置文件合并为单个组合配置。
+要在 Spring Boot 中使用此支持，请使用一个或多个辅助配置文件的位置配置 `logging.log4j2.config.override`。
+辅助配置文件将与主配置合并，无论主配置的来源是 Spring Boot 的默认值、标准位置（如 `log4j.xml`）还是由 `logging.config` 属性配置的位置。
 
-::: info NOTE
-Log4j2 override configuration file locations can be prefixed with `optional:`.
-For example, `optional:classpath:log4j2-override.xml` indicates that `log4j2-override.xml` should only be loaded if the resource exists.
+::: info 注意
+Log4j2 覆盖配置文件位置可以使用 `optional:` 前缀。
+例如，`optional:classpath:log4j2-override.xml` 表示只有在资源存在时才应加载 `log4j2-override.xml`。
 :::

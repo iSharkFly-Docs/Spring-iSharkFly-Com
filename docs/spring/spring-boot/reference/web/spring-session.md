@@ -1,17 +1,17 @@
 # Spring Session {#web.spring-session}
 
-Spring Boot provides [Spring Session](https://spring.io/projects/spring-session) auto-configuration for a range of data stores.
-For each data store, a specific Spring Boot starter is provided.
+Spring Boot 为一系列数据存储提供了 [Spring Session](https://spring.io/projects/spring-session) 自动配置。
+每个数据存储都提供了特定的 Spring Boot starter。
 
-When building a servlet web application, the following stores can be auto-configured:
+构建 servlet Web 应用程序时，可以自动配置以下存储：
 
-- Redis (`spring-boot-starter-session-data-redis`)
-- JDBC (`spring-boot-starter-session-jdbc`)
+- Redis（`spring-boot-starter-session-data-redis`）
+- JDBC（`spring-boot-starter-session-jdbc`）
 
-The servlet auto-configuration replaces the need to use `@Enable*HttpSession`.
+servlet 自动配置取代了使用 `@Enable*HttpSession` 的需要。
 
-When building a reactive web application, the Redis store can be auto-configured by depending on `spring-boot-starter-session-data-redis`.
-This replaces the need to use `@EnableRedisWebSession`.
+构建响应式 Web 应用程序时，可以通过依赖 `spring-boot-starter-session-data-redis` 来自动配置 Redis 存储。
+这取代了使用 `@EnableRedisWebSession` 的需要。
 
 每个存储都有特殊设置，例如，对于jdbc存储可自定义表名：
 
@@ -28,11 +28,11 @@ spring:
 ```
 :::
 
-For setting the timeout of the session you can use the `spring.session.timeout` property.
-If that property is not set with a servlet web application, the auto-configuration falls back to the value of `server.servlet.session.timeout`.
-To provide the timeout programmatically, define a [`SessionTimeout`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/session/autoconfigure/SessionTimeout.html) bean.
+要设置会话超时，你可以使用 `spring.session.timeout` 属性。
+如果在 servlet Web 应用程序中未设置该属性，自动配置将回退到 `server.servlet.session.timeout` 的值。
+要以编程方式提供超时，请定义一个 [`SessionTimeout`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/session/autoconfigure/SessionTimeout.html) bean。
 
-You can take control over Spring Session’s configuration using `@Enable*HttpSession` (servlet) or `@EnableRedisWebSession` (reactive).
-This will cause the auto-configuration to back off.
-Alternatively, depend on the relevant Spring Session module directly rather than using one of Spring Boot’s starters for Spring Session.
-With either approach, Spring Session can then be configured using the annotation’s attributes rather than the previously described configuration properties.
+你可以使用 `@Enable*HttpSession`（servlet）或 `@EnableRedisWebSession`（响应式）来控制 Spring Session 的配置。
+这将导致自动配置退出。
+或者，直接依赖相关的 Spring Session 模块，而不是使用 Spring Boot 的 Spring Session starter 之一。
+无论采用哪种方法，都可以使用注解的属性而不是前面描述的配置属性来配置 Spring Session。

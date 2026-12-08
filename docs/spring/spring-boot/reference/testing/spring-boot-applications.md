@@ -1,50 +1,50 @@
 # 测试Spring Boot应用 {#testing.spring-boot-applications}
 
-A Spring Boot application is a Spring [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html), so nothing very special has to be done to test it beyond what you would normally do with a vanilla Spring context.
+Spring Boot 应用程序就是一个 Spring [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html)，因此测试它不需要做任何特别的事情，只需像测试普通 Spring 上下文一样即可。
 
-::: info NOTE
-External properties, logging, and other features of Spring Boot are installed in the context by default only if you use [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) to create it.
+::: info 注意
+只有当你使用 [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) 创建上下文时，外部属性、日志记录和 Spring Boot 的其他特性才会默认安装到上下文中。
 :::
 
-Spring Boot provides a [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) annotation, which can be used as an alternative to the standard `spring-test` [`@ContextConfiguration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/ContextConfiguration.html) annotation when you need Spring Boot features.
-The annotation works by [creating the [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) used in your tests through [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html)](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.detecting-configuration).
-In addition to [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) a number of other annotations are also provided for [testing more specific slices](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-tests) of an application.
+Spring Boot 提供了 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 注解，当你需要 Spring Boot 功能时，可以作为标准 `spring-test` 中 [`@ContextConfiguration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/ContextConfiguration.html) 注解的替代方案使用。
+该注解通过 [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) [创建用于测试的 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html)](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.detecting-configuration) 来工作。
+除了 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 之外，还提供了许多其他注解用于[测试应用程序的更具体切片](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-tests)。
 
-::: tip TIP
-If you are using JUnit 4, do not forget to also add `@RunWith(SpringRunner.class)` to your test, otherwise the annotations will be ignored.
-If you are using JUnit 6, there is no need to add the equivalent `@ExtendWith(SpringExtension.class)` as [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) and the other `@...Test` annotations are already annotated with it.
+::: tip 提示
+如果你使用 JUnit 4，不要忘记在测试中添加 `@RunWith(SpringRunner.class)`，否则注解将被忽略。
+如果你使用 JUnit 6，则不需要添加等效的 `@ExtendWith(SpringExtension.class)`，因为 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 和其他 `@...Test` 注解已经包含了它。
 :::
 
-By default, [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) will not start a server.
-You can use the `webEnvironment` attribute of [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) to further refine how your tests run:
+默认情况下，[`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 不会启动服务器。
+你可以使用 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 的 `webEnvironment` 属性来进一步细化测试的运行方式：
 
-- `MOCK`(Default) : Loads a web [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) and provides a mock web environment.
-  Embedded servers are not started when using this annotation.
-  If a web environment is not available on your classpath, this mode transparently falls back to creating a regular non-web [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html).
-  It can be used in conjunction with [`@AutoConfigureMockMvc`](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-mock-environment), [`@AutoConfigureRestTestClient`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/autoconfigure/AutoConfigureRestTestClient.html), or [`@AutoConfigureWebTestClient`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webtestclient/autoconfigure/AutoConfigureWebTestClient.html) for mock-based testing of your web application.
-- `RANDOM_PORT`: Loads a [`WebServerApplicationContext`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/context/WebServerApplicationContext.html) and provides a real web environment.
-  Embedded servers are started and listen on a random port.
-- `DEFINED_PORT`: Loads a [`WebServerApplicationContext`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/context/WebServerApplicationContext.html) and provides a real web environment.
-  Embedded servers are started and listen on a defined port (from your `application.properties`) or on the default port of `8080`.
-- `NONE`: Loads an [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) by using [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) but does not provide *any* web environment (mock or otherwise).
+- `MOCK`（默认）：加载 web [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 并提供模拟 web 环境。
+  使用此注解时不会启动嵌入式服务器。
+  如果类路径上没有可用的 web 环境，此模式会透明地回退到创建常规的非 web [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html)。
+  它可以与 [`@AutoConfigureMockMvc`](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-mock-environment)、[`@AutoConfigureRestTestClient`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/autoconfigure/AutoConfigureRestTestClient.html) 或 [`@AutoConfigureWebTestClient`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webtestclient/autoconfigure/AutoConfigureWebTestClient.html) 一起使用，对 web 应用程序进行基于模拟的测试。
+- `RANDOM_PORT`：加载 [`WebServerApplicationContext`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/context/WebServerApplicationContext.html) 并提供真实的 web 环境。
+  嵌入式服务器启动并监听随机端口。
+- `DEFINED_PORT`：加载 [`WebServerApplicationContext`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/context/WebServerApplicationContext.html) 并提供真实的 web 环境。
+  嵌入式服务器启动并监听定义的端口（来自 `application.properties`）或默认端口 `8080`。
+- `NONE`：使用 [`SpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html) 加载 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html)，但不提供*任何* web 环境（无论是模拟的还是其他的）。
 
-::: info NOTE
-If your test is [`@Transactional`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/annotation/Transactional.html), it rolls back the transaction at the end of each test method by default.
-However, as using this arrangement with either `RANDOM_PORT` or `DEFINED_PORT` implicitly provides a real servlet environment, the HTTP client and server run in separate threads and, thus, in separate transactions.
-Any transaction initiated on the server does not roll back in this case.
+::: info 注意
+如果你的测试带有 [`@Transactional`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/annotation/Transactional.html)，默认情况下会在每个测试方法结束时回滚事务。
+但是，由于使用 `RANDOM_PORT` 或 `DEFINED_PORT` 隐式提供了真实的 servlet 环境，HTTP 客户端和服务器在不同的线程中运行，因此在不同的事务中运行。
+在这种情况下，服务器上发起的任何事务都不会回滚。
 :::
 
-::: info NOTE
-[`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) with `webEnvironment = WebEnvironment.RANDOM_PORT` will also start the management server on a separate random port if your application uses a different port for the management server.
+::: info 注意
+如果你的应用程序使用不同的端口作为管理服务器，带有 `webEnvironment = WebEnvironment.RANDOM_PORT` 的 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 也会在单独的随机端口上启动管理服务器。
 :::
 
-## Detecting Web Application Type {#testing.spring-boot-applications.detecting-web-app-type}
+## 检测 Web 应用类型 {#testing.spring-boot-applications.detecting-web-app-type}
 
-If Spring MVC is available, a regular MVC-based application context is configured.
-If you have only Spring WebFlux, we will detect that and configure a WebFlux-based application context instead.
+如果 Spring MVC 可用，会配置一个常规的基于 MVC 的应用上下文。
+如果你只有 Spring WebFlux，我们会检测到并配置一个基于 WebFlux 的应用上下文。
 
-If both are present, Spring MVC takes precedence.
-If you want to test a reactive web application in this scenario, you must set the `spring.main.web-application-type` property:
+如果两者都存在，Spring MVC 优先。
+如果你想在这种情况下测试响应式 web 应用程序，你必须设置 `spring.main.web-application-type` 属性：
 
 ::: code-group
 ```java [Java]
@@ -72,20 +72,20 @@ class MyWebFluxTests {
 
 ## 发现测试配置 {#testing.spring-boot-applications.detecting-configuration}
 
-If you are familiar with the Spring Test Framework, you may be used to using `@ContextConfiguration(classes=...)` in order to specify which Spring [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) to load.
-Alternatively, you might have often used nested [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) classes within your test.
+如果你熟悉 Spring Test 框架，可能习惯使用 `@ContextConfiguration(classes=...)` 来指定要加载哪个 Spring [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html)。
+或者，你可能经常在测试中使用嵌套的 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类。
 
-When testing Spring Boot applications, this is often not required.
-Spring Boot’s `@*Test` annotations search for your primary configuration automatically whenever you do not explicitly define one.
+测试 Spring Boot 应用程序时，这通常是不需要的。
+当你没有显式定义配置时，Spring Boot 的 `@*Test` 注解会自动搜索你的主配置。
 
 搜索算法是从包含测试类的package开始搜索，直到发现[`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html)或[`@SpringBootConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringBootConfiguration.html)注解的类，只要按[恰当的方式组织代码](/spring/spring-boot/reference/using/structuring-your-code#using.structuring-your-code)，通常都会发现主配置类。
 
-::: info NOTE
-If you use a [test annotation to test a more specific slice of your application](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-tests), you should avoid adding configuration settings that are specific to a particular area on the [main method’s application class](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.user-configuration-and-slicing).
+::: info 注意
+如果你使用[测试注解来测试应用程序的更具体切片](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-tests)，应该避免在[主方法的应用类](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.user-configuration-and-slicing)上添加特定于某个区域的配置设置。
 
-The underlying component scan configuration of [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) defines exclude filters that are used to make sure slicing works as expected.
-If you are using an explicit [`@ComponentScan`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/ComponentScan.html) directive on your [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html)-annotated class, be aware that those filters will be disabled.
-If you are using slicing, you should define them again.
+[`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) 的底层组件扫描配置定义了排除过滤器，用于确保切片按预期工作。
+如果你在 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) 注解的类上使用了显式的 [`@ComponentScan`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/ComponentScan.html) 指令，请注意这些过滤器将被禁用。
+如果你正在使用切片，应该重新定义它们。
 :::
 
 如果想自定义主配置类，你可以使用一个内嵌的[`@TestConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/TestConfiguration.html)类。不像内嵌的[`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html)类（会替换应用主配置类），内嵌的[`@TestConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/TestConfiguration.html)类是可以跟应用主配置类一块使用的。
@@ -94,12 +94,12 @@ If you are using slicing, you should define them again.
 Spring测试框架在测试过程中会缓存应用上下文，因此，只要你的测试共享相同的配置（不管是怎么发现的），加载上下文的潜在时间消耗都只会发生一次。
 :::
 
-## Using the Test Configuration Main Method {#testing.spring-boot-applications.using-main}
+## 使用测试配置的 Main 方法 {#testing.spring-boot-applications.using-main}
 
-Typically the test configuration discovered by [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) will be your main [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html).
-In most well structured applications, this configuration class will also include the `main` method used to launch the application.
+通常，[`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 发现的测试配置将是你的主 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html)。
+在大多数结构良好的应用程序中，这个配置类还将包含用于启动应用程序的 `main` 方法。
 
-For example, the following is a very common code pattern for a typical Spring Boot application:
+例如，以下是典型 Spring Boot 应用程序的非常常见的代码模式：
 
 ::: code-group
 ```java [Java]
@@ -130,10 +130,10 @@ fun main(args: Array<String>) {
 ```
 :::
 
-In the example above, the `main` method doesn’t do anything other than delegate to [`SpringApplication.run(Class, String...)`](<https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html#run(java.lang.Class,java.lang.String...)>).
-It is, however, possible to have a more complex `main` method that applies customizations before calling [`SpringApplication.run(Class, String...)`](<https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html#run(java.lang.Class,java.lang.String...)>).
+在上面的例子中，`main` 方法除了委托给 [`SpringApplication.run(Class, String...)`](<https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html#run(java.lang.Class,java.lang.String...)>) 之外什么都不做。
+然而，也可以有一个更复杂的 `main` 方法，在调用 [`SpringApplication.run(Class, String...)`](<https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html#run(java.lang.Class,java.lang.String...)>) 之前应用自定义。
 
-For example, here is an application that changes the banner mode and sets additional profiles:
+例如，这是一个更改 banner 模式并设置额外 profiles 的应用程序：
 
 ::: code-group
 ```java [Java]
@@ -171,15 +171,15 @@ fun main(args: Array<String>) {
 ```
 :::
 
-Since customizations in the `main` method can affect the resulting [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html), it’s possible that you might also want to use the `main` method to create the [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) used in your tests.
-By default, [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) will not call your `main` method, and instead the class itself is used directly to create the [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html)
+由于 `main` 方法中的自定义可能会影响生成的 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html)，你可能也希望使用 `main` 方法来创建测试中使用的 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html)。
+默认情况下，[`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 不会调用你的 `main` 方法，而是直接使用类本身来创建 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html)。
 
-If you want to change this behavior, you can change the `useMainMethod` attribute of [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) to [`SpringBootTest$UseMainMethod.ALWAYS`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest$UseMainMethod.html#ALWAYS) or [`SpringBootTest$UseMainMethod.WHEN_AVAILABLE`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest$UseMainMethod.html#WHEN_AVAILABLE).
-When set to `ALWAYS`, the test will fail if no `main` method can be found.
-When set to `WHEN_AVAILABLE` the `main` method will be used if it is available, otherwise the standard loading mechanism will be used.
+如果你想改变这种行为，可以将 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 的 `useMainMethod` 属性更改为 [`SpringBootTest$UseMainMethod.ALWAYS`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest$UseMainMethod.html#ALWAYS) 或 [`SpringBootTest$UseMainMethod.WHEN_AVAILABLE`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest$UseMainMethod.html#WHEN_AVAILABLE)。
+当设置为 `ALWAYS` 时，如果找不到 `main` 方法，测试将失败。
+当设置为 `WHEN_AVAILABLE` 时，如果 `main` 方法可用则使用它，否则将使用标准加载机制。
 
-For example, the following test will invoke the `main` method of `MyApplication` in order to create the [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html).
-If the main method sets additional profiles then those will be active when the [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) starts.
+例如，以下测试将调用 `MyApplication` 的 `main` 方法来创建 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html)。
+如果 main 方法设置了额外的 profiles，那么当 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 启动时，这些 profiles 将处于激活状态。
 
 ::: code-group
 ```java [Java]
@@ -218,11 +218,11 @@ class MyApplicationTests {
 
 ## 排除测试配置 {#testing.spring-boot-applications.excluding-configuration}
 
-If your application uses component scanning (for example, if you use [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) or [`@ComponentScan`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/ComponentScan.html)), you may find top-level configuration classes that you created only for specific tests accidentally get picked up everywhere.
+如果你的应用程序使用组件扫描（例如，如果你使用 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) 或 [`@ComponentScan`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/ComponentScan.html)），你可能会发现你只为特定测试创建的顶级配置类意外地被到处扫描到。
 
-As we [have seen earlier](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.detecting-configuration), [`@TestConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/TestConfiguration.html) can be used on an inner class of a test to customize the primary configuration.
-[`@TestConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/TestConfiguration.html) can also be used on a top-level class. Doing so indicates that the class should not be picked up by scanning.
-You can then import the class explicitly where it is required, as shown in the following example:
+正如我们[之前看到的](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.detecting-configuration)，[`@TestConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/TestConfiguration.html) 可以用于测试的内部类来自定义主配置。
+[`@TestConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/TestConfiguration.html) 也可以用于顶级类。这样做表示该类不应该被扫描拾取。
+然后你可以在需要的地方显式导入该类，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -261,20 +261,19 @@ class MyTests {
 ```
 :::
 
-::: info NOTE
-If you directly use [`@ComponentScan`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/ComponentScan.html) (that is, not through [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html)) you need to register the [`TypeExcludeFilter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/TypeExcludeFilter.html) with it.
-See the [`TypeExcludeFilter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/TypeExcludeFilter.html) API documentation for details.
+::: info 注意
+如果你直接使用 [`@ComponentScan`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/ComponentScan.html)（即不通过 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html)），你需要向它注册 [`TypeExcludeFilter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/TypeExcludeFilter.html)。
+有关详细信息，请参阅 [`TypeExcludeFilter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/TypeExcludeFilter.html) API 文档。
 :::
 
-::: info NOTE
-An imported [`@TestConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/TestConfiguration.html) is processed earlier than an inner-class [`@TestConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/TestConfiguration.html) and an imported [`@TestConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/TestConfiguration.html) will be processed before any configuration found through component scanning.
-Generally speaking, this difference in ordering has no noticeable effect but it is something to be aware of if you’re relying on bean overriding.
+::: info 注意
+导入的 [`@TestConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/TestConfiguration.html) 比内部类的 [`@TestConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/TestConfiguration.html) 更早处理，导入的 [`@TestConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/TestConfiguration.html) 将在通过组件扫描找到的任何配置之前处理。
+一般来说，这种顺序差异没有明显的影响，但如果你依赖于 bean 覆盖，这是需要注意的事情。
 :::
 
-## Using Application Arguments {#testing.spring-boot-applications.using-application-arguments}
+## 使用应用程序参数 {#testing.spring-boot-applications.using-application-arguments}
 
-If your application expects [arguments](/spring/spring-boot/reference/features/spring-application#features.spring-application.application-arguments), you can
-have [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) inject them using the `args` attribute.
+如果你的应用程序需要[参数](/spring/spring-boot/reference/features/spring-application#features.spring-application.application-arguments)，你可以让 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 使用 `args` 属性来注入它们。
 
 ::: code-group
 ```java [Java]
@@ -318,19 +317,19 @@ class MyApplicationArgumentTests {
 ```
 :::
 
-## Testing With a Mock Environment {#testing.spring-boot-applications.with-mock-environment}
+## 使用模拟环境测试 {#testing.spring-boot-applications.with-mock-environment}
 
-By default, [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) does not start the server but instead sets up a mock environment for testing web endpoints.
+默认情况下，[`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 不会启动服务器，而是设置一个模拟环境来测试 web 端点。
 
-With Spring MVC, we can query our web endpoints using [`MockMvc`](https://docs.spring.io/spring-framework/reference/7.0/testing/mockmvc.html).
-The following integrations are available:
+使用 Spring MVC，我们可以使用 [`MockMvc`](https://docs.spring.io/spring-framework/reference/7.0/testing/mockmvc.html) 查询 web 端点。
+以下集成可用：
 
-- The regular [`MockMvc`](https://docs.spring.io/spring-framework/reference/7.0/testing/mockmvc/hamcrest.html) that uses Hamcrest.
-- [`MockMvcTester`](https://docs.spring.io/spring-framework/reference/7.0/testing/mockmvc/assertj.html) that wraps [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html) and uses AssertJ.
-- [`RestTestClient`](https://docs.spring.io/spring-framework/reference/7.0/testing/resttestclient.html) where [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html) is plugged in as the server to handle requests with.
-- [`WebTestClient`](https://docs.spring.io/spring-framework/reference/7.0/testing/webtestclient.html) where [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html) is plugged in as the server to handle requests with.
+- 使用 Hamcrest 的常规 [`MockMvc`](https://docs.spring.io/spring-framework/reference/7.0/testing/mockmvc/hamcrest.html)。
+- 包装 [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html) 并使用 AssertJ 的 [`MockMvcTester`](https://docs.spring.io/spring-framework/reference/7.0/testing/mockmvc/assertj.html)。
+- [`RestTestClient`](https://docs.spring.io/spring-framework/reference/7.0/testing/resttestclient.html)，其中 [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html) 作为服务器来处理请求。
+- [`WebTestClient`](https://docs.spring.io/spring-framework/reference/7.0/testing/webtestclient.html)，其中 [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html) 作为服务器来处理请求。
 
-The following example showcases the available integrations:
+以下示例展示了可用的集成：
 
 ::: code-group
 ```java [Java]
@@ -469,11 +468,11 @@ class MyMockMvcTests {
 ```
 :::
 
-::: tip TIP
-If you want to focus only on the web layer and not start a complete [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html), consider [Auto-configured Spring MVC Tests](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.spring-mvc-tests) instead].
+::: tip 提示
+如果你只想关注 web 层而不启动完整的 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html)，请考虑使用[自动配置的 Spring MVC 测试](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.spring-mvc-tests)。
 :::
 
-With Spring WebFlux endpoints, you can use [`WebTestClient`](https://docs.spring.io/spring-framework/reference/7.0/testing/webtestclient.html) as shown in the following example:
+对于 Spring WebFlux 端点，你可以使用 [`WebTestClient`](https://docs.spring.io/spring-framework/reference/7.0/testing/webtestclient.html)，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -525,25 +524,24 @@ class MyMockWebTestClientTests {
 ```
 :::
 
-::: tip TIP
-Testing within a mocked environment is usually faster than running with a full servlet container.
-However, since mocking occurs at the Spring MVC layer, code that relies on lower-level servlet container behavior cannot be directly tested with MockMvc.
+::: tip 提示
+在模拟环境中测试通常比使用完整的 servlet 容器运行要快。
+但是，由于模拟发生在 Spring MVC 层，依赖于底层 servlet 容器行为的代码无法直接使用 MockMvc 进行测试。
 
-For example, Spring Boot’s error handling is based on the “error page” support provided by the servlet container.
-This means that, whilst you can test your MVC layer throws and handles exceptions as expected, you cannot directly test that a specific [custom error page](/spring/spring-boot/reference/web/servlet#web.servlet.spring-mvc.error-handling.error-pages) is rendered.
-If you need to test these lower-level concerns, you can start a fully running server as described in the next section.
+例如，Spring Boot 的错误处理基于 servlet 容器提供的”错误页面”支持。
+这意味着，虽然你可以测试 MVC 层按预期抛出和处理异常，但你无法直接测试特定的[自定义错误页面](/spring/spring-boot/reference/web/servlet#web.servlet.spring-mvc.error-handling.error-pages)是否被渲染。
+如果你需要测试这些底层问题，可以启动一个完整运行的服务器，如下一节所述。
 :::
 
-## Testing With a Running Server {#testing.spring-boot-applications.with-running-server}
+## 使用运行中的服务器测试 {#testing.spring-boot-applications.with-running-server}
 
 如果你需要为测试启动一个完整运行的服务器，我们建议你使用随机端口。如果你使用`@SpringBootTest(webEnvironment=WebEnvironment.RANDOM_PORT)`，每次运行测试都会为你分配一个可用的随机端口。
 
-The [`@LocalServerPort`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/web/server/LocalServerPort.html) annotation can be used to [inject the actual port used](/spring/spring-boot/how-to/webserver#howto.webserver.discover-port) into your test.
+[`@LocalServerPort`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/web/server/LocalServerPort.html) 注解可用于将[实际使用的端口注入](/spring/spring-boot/how-to/webserver#howto.webserver.discover-port)到你的测试中。
 
-Tests that need to make REST calls to the started server can autowire a
-[`RestTestClient`](https://docs.spring.io/spring-framework/reference/7.0/testing/resttestclient.html) by annotating the test class with [`@AutoConfigureRestTestClient`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/autoconfigure/AutoConfigureRestTestClient.html).
+需要对已启动服务器进行 REST 调用的测试可以通过在测试类上添加 [`@AutoConfigureRestTestClient`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/autoconfigure/AutoConfigureRestTestClient.html) 注解来自动注入 [`RestTestClient`](https://docs.spring.io/spring-framework/reference/7.0/testing/resttestclient.html)。
 
-The configured client resolves relative links to the running server and comes with a dedicated API for verifying responses, as shown in the following example:
+配置的客户端会将相对链接解析到运行中的服务器，并提供专用的 API 来验证响应，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -597,7 +595,7 @@ class MyRandomPortRestTestClientTests {
 ```
 :::
 
-If you prefer to use AssertJ, dedicated assertions are available from [`RestTestClientResponse`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/client/assertj/RestTestClientResponse.html), as shown in the following example:
+如果你更喜欢使用 AssertJ，可以从 [`RestTestClientResponse`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/client/assertj/RestTestClientResponse.html) 获得专用断言，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -653,9 +651,9 @@ class MyRandomPortRestTestClientAssertJTests {
 ```
 :::
 
-If you have `spring-webflux` on the classpath, you can also autowire a [`WebTestClient`](https://docs.spring.io/spring-framework/reference/7.0/testing/webtestclient.html) by annotating the test class with [`@AutoConfigureWebTestClient`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webtestclient/autoconfigure/AutoConfigureWebTestClient.html).
+如果类路径上有 `spring-webflux`，你也可以通过在测试类上添加 [`@AutoConfigureWebTestClient`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webtestclient/autoconfigure/AutoConfigureWebTestClient.html) 注解来自动注入 [`WebTestClient`](https://docs.spring.io/spring-framework/reference/7.0/testing/webtestclient.html)。
 
-`WebTestClient` provides a similar API, as shown in the following example:
+`WebTestClient` 提供类似的 API，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -709,15 +707,15 @@ class MyRandomPortWebTestClientTests {
 ```
 :::
 
-::: tip TIP
-[`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html) can also be used with a [mock environment](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-mock-environment), removing the need for a running server, by annotating your test class with [`@AutoConfigureWebTestClient`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webtestclient/autoconfigure/AutoConfigureWebTestClient.html) from `spring-boot-webflux-test`.
+::: tip 提示
+[`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html) 也可以与[模拟环境](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-mock-environment)一起使用，无需运行服务器，只需在测试类上添加来自 `spring-boot-webflux-test` 的 [`@AutoConfigureWebTestClient`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webtestclient/autoconfigure/AutoConfigureWebTestClient.html) 注解。
 :::
 
-::: info NOTE
-For certain [sliced tests](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-tests) you may need to use the [`@AutoConfigureWebServer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/test/AutoConfigureWebServer.html) annotation to auto-configure an embedded web server.
+::: info 注意
+对于某些[切片测试](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-tests)，你可能需要使用 [`@AutoConfigureWebServer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/test/AutoConfigureWebServer.html) 注解来自动配置嵌入式 web 服务器。
 :::
 
-The `spring-boot-resttestclient` module also provides a [`TestRestTemplate`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/TestRestTemplate.html) facility:
+`spring-boot-resttestclient` 模块还提供了 [`TestRestTemplate`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/TestRestTemplate.html) 功能：
 
 ::: code-group
 ```java [Java]
@@ -767,24 +765,24 @@ class MyRandomPortTestRestTemplateTests {
 ```
 :::
 
-To use `TestRestTemplate` a dependency on `spring-boot-restclient` is also required.
-Take care when adding this dependency as it will enable auto-configuration for `RestClient.Builder`.
-If your main code uses `RestClient.Builder`, declare the `spring-boot-restclient` dependency so that it is on your application’s main classpath and not only on its test classpath.
+要使用 `TestRestTemplate`，还需要依赖 `spring-boot-restclient`。
+添加此依赖时要小心，因为它会启用 `RestClient.Builder` 的自动配置。
+如果你的主代码使用 `RestClient.Builder`，请声明 `spring-boot-restclient` 依赖，使其位于应用程序的主类路径上，而不仅仅是测试类路径上。
 
-## Customizing RestTestClient {#testing.spring-boot-applications.customizing-rest-test-client}
+## 自定义 RestTestClient {#testing.spring-boot-applications.customizing-rest-test-client}
 
-To customize the [`RestTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/client/RestTestClient.html) bean, configure a [`RestTestClientBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/autoconfigure/RestTestClientBuilderCustomizer.html) bean.
-Any such beans are called with the [`RestTestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/client/RestTestClient$Builder.html) that is used to create the [`RestTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/client/RestTestClient.html).
+要自定义 [`RestTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/client/RestTestClient.html) bean，请配置 [`RestTestClientBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/autoconfigure/RestTestClientBuilderCustomizer.html) bean。
+任何此类 bean 都会使用用于创建 [`RestTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/client/RestTestClient.html) 的 [`RestTestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/client/RestTestClient$Builder.html) 来调用。
 
-## Customizing WebTestClient {#testing.spring-boot-applications.customizing-web-test-client}
+## 自定义 WebTestClient {#testing.spring-boot-applications.customizing-web-test-client}
 
-To customize the [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html) bean, configure a [`WebTestClientBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webtestclient/autoconfigure/WebTestClientBuilderCustomizer.html) bean.
-Any such beans are called with the [`WebTestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient$Builder.html) that is used to create the [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html).
+要自定义 [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html) bean，请配置 [`WebTestClientBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webtestclient/autoconfigure/WebTestClientBuilderCustomizer.html) bean。
+任何此类 bean 都会使用用于创建 [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html) 的 [`WebTestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient$Builder.html) 来调用。
 
-## Using JMX {#testing.spring-boot-applications.jmx}
+## 使用 JMX {#testing.spring-boot-applications.jmx}
 
-As the test context framework caches context, JMX is disabled by default to prevent identical components to register on the same domain.
-If such test needs access to an [`MBeanServer`](https://docs.oracle.com/en/java/javase/17/docs/api/java.management/javax/management/MBeanServer.html), consider marking it dirty as well:
+由于测试上下文框架会缓存上下文，JMX 默认被禁用以防止相同的组件注册到同一域。
+如果此类测试需要访问 [`MBeanServer`](https://docs.oracle.com/en/java/javase/17/docs/api/java.management/javax/management/MBeanServer.html)，请考虑将其标记为脏：
 
 ::: code-group
 ```java [Java]
@@ -837,72 +835,72 @@ class MyJmxTests(@Autowired val mBeanServer: MBeanServer) {
 ```
 :::
 
-## Using Observations {#testing.spring-boot-applications.observations}
+## 使用观测 {#testing.spring-boot-applications.observations}
 
-If you annotate [a sliced test](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-tests) with [`@AutoConfigureTracing`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/test/autoconfigure/AutoConfigureTracing.html) from `spring-boot-micrometer-tracing-test` or with [`@AutoConfigureMetrics`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/metrics/test/autoconfigure/AutoConfigureMetrics.html) from `spring-boot-micrometer-metrics-test`, it auto-configures an [`ObservationRegistry`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationRegistry.html).
+如果你使用来自 `spring-boot-micrometer-tracing-test` 的 [`@AutoConfigureTracing`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/test/autoconfigure/AutoConfigureTracing.html) 或来自 `spring-boot-micrometer-metrics-test` 的 [`@AutoConfigureMetrics`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/metrics/test/autoconfigure/AutoConfigureMetrics.html) 注解[切片测试](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-tests)，它会自动配置 [`ObservationRegistry`](https://javadoc.io/doc/io.micrometer/micrometer-observation/1.17.3/io/micrometer/observation/ObservationRegistry.html)。
 
-::: info NOTE
-The [`RestTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/client/RestTestClient.html) and [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html) that are auto-configured for injection in your tests are part of the test harness and are not instrumented.
-Only the observations of the application itself are recorded: test requests do not show up in client metrics and do not become the root of a trace.
-To test how your application handles an incoming trace, send the request with a known trace context, such as a [W3C `traceparent` header](https://www.w3.org/TR/trace-context/#traceparent-header).
-The propagation formats that your application accepts are configured with `management.tracing.propagation.consume`.
+::: info 注意
+为测试注入而自动配置的 [`RestTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/client/RestTestClient.html) 和 [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html) 是测试工具的一部分，不会被检测。
+只记录应用程序本身的观测：测试请求不会出现在客户端指标中，也不会成为追踪的根。
+要测试应用程序如何处理传入的追踪，请使用已知的追踪上下文发送请求，例如 [W3C `traceparent` 头](https://www.w3.org/TR/trace-context/#traceparent-header)。
+应用程序接受的传播格式通过 `management.tracing.propagation.consume` 配置。
 :::
 
-## Using Metrics {#testing.spring-boot-applications.metrics}
+## 使用指标 {#testing.spring-boot-applications.metrics}
 
-Regardless of your classpath, meter registries, except the in-memory backed, are not auto-configured when using [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html).
+无论你的类路径如何，使用 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 时，除内存支持的之外，指标注册表不会自动配置。
 
-If you need to export metrics to a different backend as part of an integration test, annotate it with [`@AutoConfigureMetrics`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/metrics/test/autoconfigure/AutoConfigureMetrics.html).
+如果你需要在集成测试中将指标导出到不同的后端，请使用 [`@AutoConfigureMetrics`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/metrics/test/autoconfigure/AutoConfigureMetrics.html) 注解。
 
-If you annotate [a sliced test](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-tests) with [`@AutoConfigureMetrics`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/metrics/test/autoconfigure/AutoConfigureMetrics.html), it auto-configures an in-memory [`MeterRegistry`](https://javadoc.io/doc/io.micrometer/micrometer-core/1.17.3/io/micrometer/core/instrument/MeterRegistry.html).
-Data exporting in sliced tests is not supported with the [`@AutoConfigureMetrics`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/metrics/test/autoconfigure/AutoConfigureMetrics.html) annotation.
+如果你使用 [`@AutoConfigureMetrics`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/metrics/test/autoconfigure/AutoConfigureMetrics.html) 注解[切片测试](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-tests)，它会自动配置内存中的 [`MeterRegistry`](https://javadoc.io/doc/io.micrometer/micrometer-core/1.17.3/io/micrometer/core/instrument/MeterRegistry.html)。
+[`@AutoConfigureMetrics`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/metrics/test/autoconfigure/AutoConfigureMetrics.html) 注解不支持切片测试中的数据导出。
 
-## Using Tracing {#testing.spring-boot-applications.tracing}
+## 使用追踪 {#testing.spring-boot-applications.tracing}
 
-Regardless of your classpath, tracing components which are reporting data are not auto-configured when using [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html).
+无论你的类路径如何，使用 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 时，报告数据的追踪组件不会自动配置。
 
-If you need those components as part of an integration test, annotate the test with [`@AutoConfigureTracing`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/test/autoconfigure/AutoConfigureTracing.html).
+如果你需要这些组件作为集成测试的一部分，请使用 [`@AutoConfigureTracing`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/test/autoconfigure/AutoConfigureTracing.html) 注解测试。
 
-If you have created your own reporting components (e.g. a custom [`SpanExporter`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/1.62.0/io/opentelemetry/sdk/trace/export/SpanExporter.html) or `brave.handler.SpanHandler`) and you don’t want them to be active in tests, you can use the [`@ConditionalOnEnabledTracingExport`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/autoconfigure/ConditionalOnEnabledTracingExport.html) annotation to disable them.
+如果你创建了自己的报告组件（例如自定义的 [`SpanExporter`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/1.62.0/io/opentelemetry/sdk/trace/export/SpanExporter.html) 或 `brave.handler.SpanHandler`）并且不希望它们在测试中处于活动状态，你可以使用 [`@ConditionalOnEnabledTracingExport`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/autoconfigure/ConditionalOnEnabledTracingExport.html) 注解来禁用它们。
 
-If you annotate [a sliced test](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-tests) with [`@AutoConfigureTracing`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/test/autoconfigure/AutoConfigureTracing.html) , it auto-configures a no-op [`Tracer`](https://javadoc.io/doc/io.micrometer/micrometer-tracing/1.7.3/io/micrometer/tracing/Tracer.html).
-Data exporting in sliced tests is not supported with the [`@AutoConfigureTracing`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/test/autoconfigure/AutoConfigureTracing.html) annotation.
+如果你使用 [`@AutoConfigureTracing`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/test/autoconfigure/AutoConfigureTracing.html) 注解[切片测试](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-tests)，它会自动配置一个空操作的 [`Tracer`](https://javadoc.io/doc/io.micrometer/micrometer-tracing/1.7.3/io/micrometer/tracing/Tracer.html)。
+[`@AutoConfigureTracing`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/micrometer/tracing/test/autoconfigure/AutoConfigureTracing.html) 注解不支持切片测试中的数据导出。
 
 ## 模拟和监视beans {#testing.spring-boot-applications.mocking-beans}
 
 有时候需要在运行测试用例时mock一些组件，例如，你可能需要一些远程服务的门面，但在开发期间不可用。Mocking在模拟真实环境很难复现的失败情况时非常有用。
 
-Spring Framework includes a [`@MockitoBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/bean/override/mockito/MockitoBean.html) annotation that can be used to define a Mockito mock for a bean inside your [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html).
-Additionally, [`@MockitoSpyBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/bean/override/mockito/MockitoSpyBean.html) can be used to define a Mockito spy.
-Learn more about these features in the [Spring Framework documentation](https://docs.spring.io/spring-framework/reference/7.0/testing/annotations/integration-spring/annotation-mockitobean.html).
+Spring 框架包含 [`@MockitoBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/bean/override/mockito/MockitoBean.html) 注解，可用于在 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 中为 bean 定义 Mockito mock。
+此外，[`@MockitoSpyBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/bean/override/mockito/MockitoSpyBean.html) 可用于定义 Mockito spy。
+在 [Spring 框架文档](https://docs.spring.io/spring-framework/reference/7.0/testing/annotations/integration-spring/annotation-mockitobean.html)中了解更多关于这些特性的信息。
 
 ## 自动配置测试 {#testing.spring-boot-applications.autoconfigured-tests}
 
 Spring Boot的自动配置系统对应用来说很合适，但用于测试就有点杀鸡用牛刀了，测试时只加载需要的应用片段（slice）通常是有好处的。例如，你可能想测试Spring MVC控制器映射URLs是否正确，且不想在这些测试中涉及到数据库调用；或者你想测试JPA实体，那测试运行时你可能对web层不感兴趣。
 
-When combined with `spring-boot-test-autoconfigure`, Spring Boot’s [test modules](/spring/spring-boot/reference/testing/test-modules) include a number of annotations that can be used to automatically configure such “slices”.
-Each of them works in a similar way, providing a `@...Test` annotation that loads the [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) and one or more `@AutoConfigure...` annotations that can be used to customize auto-configuration settings.
+结合 `spring-boot-test-autoconfigure` 使用时，Spring Boot 的[测试模块](/spring/spring-boot/reference/testing/test-modules)包含许多注解，可用于自动配置此类”切片”。
+它们中的每一个都以类似的方式工作，提供一个加载 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 的 `@...Test` 注解和一个或多个可用于自定义自动配置设置的 `@AutoConfigure...` 注解。
 
-::: info NOTE
-Each slice restricts component scan to appropriate components and loads a very restricted set of auto-configuration classes.
-If you need to exclude one of them, most `@...Test` annotations provide an `excludeAutoConfiguration` attribute.
-Alternatively, you can use `@ImportAutoConfiguration#exclude`.
+::: info 注意
+每个切片将组件扫描限制为适当的组件，并加载一组非常有限的自动配置类。
+如果你需要排除其中一个，大多数 `@...Test` 注解提供 `excludeAutoConfiguration` 属性。
+或者，你可以使用 `@ImportAutoConfiguration#exclude`。
 :::
 
-::: info NOTE
-Including multiple “slices” by using several `@...Test` annotations in one test is not supported.
-If you need multiple “slices”, pick one of the `@...Test` annotations and include the `@AutoConfigure...` annotations of the other “slices” by hand.
+::: info 注意
+不支持在一个测试中使用多个 `@...Test` 注解来包含多个”切片”。
+如果你需要多个”切片”，请选择其中一个 `@...Test` 注解，并手动包含其他”切片”的 `@AutoConfigure...` 注解。
 :::
 
-::: tip TIP
-It is also possible to use the `@AutoConfigure...` annotations with the standard [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) annotation.
-You can use this combination if you are not interested in “slicing” your application but you want some of the auto-configured test beans.
+::: tip 提示
+也可以将 `@AutoConfigure...` 注解与标准的 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 注解一起使用。
+如果你对”切片”应用程序不感兴趣但想要一些自动配置的测试 bean，可以使用这种组合。
 :::
 
 ## 自动配置的JSON测试 {#testing.spring-boot-applications.json-tests}
 
-To test that object JSON serialization and deserialization is working as expected, you can use the [`@JsonTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/autoconfigure/json/JsonTest.html) annotation from the `spring-boot-test-autoconfigure` module.
-[`@JsonTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/autoconfigure/json/JsonTest.html) auto-configures the available supported JSON mapper, which can be one of the following libraries:
+要测试对象 JSON 序列化和反序列化是否按预期工作，你可以使用 `spring-boot-test-autoconfigure` 模块中的 [`@JsonTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/autoconfigure/json/JsonTest.html) 注解。
+[`@JsonTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/autoconfigure/json/JsonTest.html) 自动配置可用的受支持 JSON 映射器，可以是以下库之一：
 
 - Jackson [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html), any [`@JacksonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonComponent.html) beans and any Jackson [`JacksonModule`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/JacksonModule.html)
 - Jackson 2 (deprecated) [`ObjectMapper`](https://javadoc.io/doc/com.fasterxml.jackson.core/jackson-databind/2.21.8/com/fasterxml/jackson/databind/ObjectMapper.html), any [`@JsonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson2/JsonComponent.html) beans and any Jackson [`Module`](https://javadoc.io/doc/com.fasterxml.jackson.core/jackson-databind/2.21.8/com/fasterxml/jackson/databind/Module.html)
@@ -913,12 +911,12 @@ To test that object JSON serialization and deserialization is working as expecte
 在[附录](/spring/spring-boot/appendix/test-auto-configuration/#appendix.test-auto-configuration)中可以查看[`@JsonTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/autoconfigure/json/JsonTest.html)开启的自动配置列表。
 :::
 
-If you need to configure elements of the auto-configuration, you can use the [`@AutoConfigureJsonTesters`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/autoconfigure/json/AutoConfigureJsonTesters.html) annotation.
+如果你需要配置自动配置的元素，可以使用 [`@AutoConfigureJsonTesters`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/autoconfigure/json/AutoConfigureJsonTesters.html) 注解。
 
-Spring Boot includes AssertJ-based helpers that work with the JSONAssert and JsonPath libraries to check that JSON appears as expected.
-The [`JacksonTester`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/json/JacksonTester.html), [`GsonTester`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/json/GsonTester.html), [`JsonbTester`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/json/JsonbTester.html), and [`BasicJsonTester`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/json/BasicJsonTester.html) classes can be used for Jackson, Gson, Jsonb, and Strings respectively.
-Any helper fields on the test class can be [`@Autowired`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/annotation/Autowired.html) when using [`@JsonTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/autoconfigure/json/JsonTest.html).
-The following example shows a test class for Jackson:
+Spring Boot 包含基于 AssertJ 的帮助类，与 JSONAssert 和 JsonPath 库配合使用来检查 JSON 是否符合预期。
+[`JacksonTester`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/json/JacksonTester.html)、[`GsonTester`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/json/GsonTester.html)、[`JsonbTester`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/json/JsonbTester.html) 和 [`BasicJsonTester`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/json/BasicJsonTester.html) 类分别可用于 Jackson、Gson、Jsonb 和字符串。
+使用 [`@JsonTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/autoconfigure/json/JsonTest.html) 时，测试类上的任何帮助字段都可以使用 [`@Autowired`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/annotation/Autowired.html) 注入。
+以下示例展示了 Jackson 的测试类：
 
 ::: code-group
 ```java [Java]
@@ -987,14 +985,14 @@ class MyJsonTests(@Autowired val json: JacksonTester<VehicleDetails>) {
 ```
 :::
 
-::: info NOTE
-JSON helper classes can also be used directly in standard unit tests.
-To do so, call the `initFields` method of the helper in your [`@BeforeEach`](https://docs.junit.org/6.0.3/api/org/junit/jupiter/api/BeforeEach.html) method if you do not use [`@JsonTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/autoconfigure/json/JsonTest.html).
+::: info 注意
+JSON 帮助类也可以直接在标准单元测试中使用。
+如果不使用 [`@JsonTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/autoconfigure/json/JsonTest.html)，可以在 [`@BeforeEach`](https://docs.junit.org/6.0.3/api/org/junit/jupiter/api/BeforeEach.html) 方法中调用帮助类的 `initFields` 方法来实现。
 :::
 
-If you use Spring Boot’s AssertJ-based helpers to assert on a number value at a given JSON path, you might not be able to use `isEqualTo` depending on the type.
-Instead, you can use AssertJ’s `satisfies` to assert that the value matches the given condition.
-For instance, the following example asserts that the actual number is a float value close to `0.15` within an offset of `0.01`.
+如果你使用 Spring Boot 基于 AssertJ 的帮助类在给定 JSON 路径上断言数字值，根据类型的不同，你可能无法使用 `isEqualTo`。
+作为替代，你可以使用 AssertJ 的 `satisfies` 来断言值匹配给定条件。
+例如，以下示例断言实际数字是一个在 `0.01` 偏移范围内接近 `0.15` 的浮点值。
 
 ::: code-group
 ```java [Java]

@@ -6,8 +6,8 @@
 
 Spring Boot每次发布时都会提供一个它所支持的精选依赖列表。实际上，在构建配置里你不需要提供任何依赖的版本，因为Spring Boot已经替你管理好了。当更新Spring Boot时，那些依赖也会一起更新。
 
-::: info NOTE
-You can still specify a version and override Spring Boot’s recommendations if you need to do so.
+::: info 注意
+如果需要，你仍然可以指定版本并覆盖 Spring Boot 的推荐。
 :::
 
 精选列表包括所有能够跟Spring Boot一起使用的Spring模块及第三方库，该列表可以在材料清单\(spring-boot-dependencies\)获取到，也可以找到一些支持Maven和Gradle的资料。
@@ -18,24 +18,24 @@ Spring Boot每次发布都关联一个Spring框架的基础版本，所以强烈
 
 ## Maven {#using.build-systems.maven}
 
-To learn about using Spring Boot with Maven, see the documentation for Spring Boot’s Maven plugin:
+要了解如何将 Spring Boot 与 Maven 一起使用，请参阅 Spring Boot Maven 插件的文档：
 
-- [Reference](https://docs.spring.io/spring-boot/4.1/maven-plugin/index.html)
+- [参考文档](https://docs.spring.io/spring-boot/4.1/maven-plugin/index.html)
 - [API](https://docs.spring.io/spring-boot/4.1/maven-plugin/api/java/index.html)
 
 ## Gradle {#using.build-systems.gradle}
 
-To learn about using Spring Boot with Gradle, see the documentation for Spring Boot’s Gradle plugin:
+要了解如何将 Spring Boot 与 Gradle 一起使用，请参阅 Spring Boot Gradle 插件的文档：
 
-- [Reference](https://docs.spring.io/spring-boot/4.1/gradle-plugin/index.html)
+- [参考文档](https://docs.spring.io/spring-boot/4.1/gradle-plugin/index.html)
 - [API](https://docs.spring.io/spring-boot/4.1/gradle-plugin/api/java/index.html)
 
 ## Ant {#using.build-systems.ant}
 
-It is possible to build a Spring Boot project using Apache Ant+Ivy.
-The `spring-boot-antlib` “AntLib” module is also available to help Ant create executable jars.
+可以使用 Apache Ant+Ivy 构建 Spring Boot 项目。
+`spring-boot-antlib` “AntLib” 模块也可用于帮助 Ant 创建可执行的 jar 文件。
 
-To declare dependencies, a typical `ivy.xml` file looks something like the following example:
+要声明依赖项，典型的 `ivy.xml` 文件如下所示：
 
 ```xml
 <ivy-module version="2.0">
@@ -51,7 +51,7 @@ To declare dependencies, a typical `ivy.xml` file looks something like the follo
 </ivy-module>
 ```
 
-A typical `build.xml` looks like the following example:
+典型的 `build.xml` 如下所示：
 
 ```xml
 <project
@@ -89,8 +89,8 @@ A typical `build.xml` looks like the following example:
 </project>
 ```
 
-::: tip TIP
-If you do not want to use the `spring-boot-antlib` module, see the [Build an Executable Archive From Ant without Using spring-boot-antlib](/spring/spring-boot/how-to/build#howto.build.build-an-executable-archive-with-ant-without-using-spring-boot-antlib) section of “How-to Guides”.
+::: tip 提示
+如果不想使用 `spring-boot-antlib` 模块，请参阅”操作指南”中的[不使用 spring-boot-antlib 从 Ant 构建可执行归档文件](/spring/spring-boot/how-to/build#howto.build.build-an-executable-archive-with-ant-without-using-spring-boot-antlib)部分。
 :::
 
 ## Starters {#using.build-systems.starters}
@@ -99,21 +99,21 @@ Starters是一个依赖描述符的集合，你可以将它包含进项目中，
 
 该starters包含很多搭建，快速运行项目所需的依赖，并提供一致的，可管理传递性的依赖集。
 
-::: info What is in a name
-All **official** starters follow a similar naming pattern; `0`, where `1` is a particular type of application.
-This naming structure is intended to help when you need to find a starter.
-The Maven integration in many IDEs lets you search dependencies by name.
-For example, with the appropriate Eclipse or Spring Tools plugin installed, you can press `ctrl-space` in the POM editor and type “spring-boot-starter” for a complete list.
+::: info 命名含义
+所有**官方** starters 都遵循类似的命名模式：`spring-boot-starter-*`，其中 `*` 是特定类型的应用程序。
+这种命名结构旨在帮助你找到所需的 starter。
+许多 IDE 中的 Maven 集成允许你按名称搜索依赖项。
+例如，安装了适当的 Eclipse 或 Spring Tools 插件后，你可以在 POM 编辑器中按 `ctrl-space` 并输入 "spring-boot-starter" 来获取完整列表。
 
-As explained in the [Creating Your Own Starter](/spring/spring-boot/reference/features/developing-auto-configuration#features.developing-auto-configuration.custom-starter) section, third party starters should not start with `spring-boot`, as it is reserved for official Spring Boot artifacts.
-Rather, a third-party starter typically starts with the name of the project.
-For example, a third-party starter project called `thirdpartyproject` would typically be named `thirdpartyproject-spring-boot-starter`.
+如[创建你自己的 Starter](/spring/spring-boot/reference/features/developing-auto-configuration#features.developing-auto-configuration.custom-starter) 部分所述，第三方 starters 不应以 `spring-boot` 开头，因为这是为官方 Spring Boot 工件保留的。
+相反，第三方 starter 通常以项目名称开头。
+例如，名为 `thirdpartyproject` 的第三方 starter 项目通常命名为 `thirdpartyproject-spring-boot-starter`。
 :::
 
 以下应用程序starters是Spring Boot在`org.springframework.boot` group下提供的：
 
-::: info Spring Boot application starters
-The rest of this page is generated when Spring Boot builds its documentation and is not part of the source repository. See [the published page](https://docs.spring.io/spring-boot/4.1/reference/using/build-systems.html) for the complete content.
+::: info Spring Boot 应用程序 starters
+本页的其余部分是在 Spring Boot 构建其文档时生成的，不是源代码仓库的一部分。请参阅[已发布的页面](https://docs.spring.io/spring-boot/4.1/reference/using/build-systems.html)获取完整内容。
 :::
 
 除了应用程序starters，以下starters可用于添加[production ready](/spring/spring-boot/how-to/actuator)的功能：
@@ -124,7 +124,7 @@ The rest of this page is generated when Spring Boot builds its documentation and
 
 **Spring Boot technical starters**
 
-To learn how to swap technical facets, please see the how-to documentation for [swapping web server](/spring/spring-boot/how-to/webserver#howto.webserver.use-another) and [logging system](/spring/spring-boot/how-to/logging#howto.logging.log4j).
+要了解如何交换技术方面，请参阅有关[交换 Web 服务器](/spring/spring-boot/how-to/webserver#howto.webserver.use-another)和[日志系统](/spring/spring-boot/how-to/logging#howto.logging.log4j)的操作指南文档。
 
 ::: tip TIP
 查看GitHub上位于`spring-boot-starters`模块内的[README文件](https://github.com/spring-projects/spring-boot/tree/main/starter/README.adoc)，可以获取到一个社区贡献的其他starters列表。

@@ -1,7 +1,7 @@
 # 使用CLI {#cli.using-the-cli}
 
-Once you have installed the CLI, you can run it by typing `spring` and pressing Enter at the command line.
-If you run `spring` without any arguments, a help screen is displayed, as follows:
+安装完 CLI 后，你可以在命令行中输入 `spring` 并按回车来运行它。
+如果不带任何参数运行 `spring`，将显示帮助界面，如下所示：
 
 ```shell
 $ spring
@@ -27,7 +27,7 @@ Common options:
 See 'spring help <command>' for more information on a specific command.
 ```
 
-You can type `spring help` to get more details about any of the supported commands, as shown in the following example:
+你可以输入 `spring help` 来获取任何支持的命令的更多详情，如以下示例所示：
 
 ```shell
 $ spring help init
@@ -91,7 +91,7 @@ Spring CLI v4.1.3
 
 ## 初始化新工程 {#cli.using-the-cli.initialize-new-project}
 
-The `init` command lets you create a new project by using <https://start.spring.io> without leaving the shell, as shown in the following example:
+`init` 命令让你可以使用 <https://start.spring.io> 在不离开 shell 的情况下创建新项目，如以下示例所示：
 
 ```shell
 $ spring init --dependencies=web,data-jpa my-project
@@ -125,9 +125,9 @@ maven-project -  Maven Project [format:project, build:maven] (default)
 ...
 ```
 
-The `init` command supports many options.
-See the `help` output for more details.
-For instance, the following command creates a Gradle project that uses Java 17 and `war` packaging:
+`init` 命令支持许多选项。
+查看 `help` 输出以获取更多详情。
+例如，以下命令创建一个使用 Java 17 和 `war` 打包的 Gradle 项目：
 
 ```shell
 $ spring init --build=gradle --java-version=17 --dependencies=websocket --packaging=war sample-app.zip

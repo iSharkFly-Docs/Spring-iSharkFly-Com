@@ -1,11 +1,11 @@
 # 测试工具类 {#testing.utilities}
 
-A few test utility classes that are generally useful when testing your application are packaged as part of `spring-boot`.
+一些在测试应用程序时通常有用的测试工具类被打包在 `spring-boot` 中。
 
 ## ConfigDataApplicationContextInitializer {#testing.utilities.config-data-application-context-initializer}
 
-[`ConfigDataApplicationContextInitializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/ConfigDataApplicationContextInitializer.html) is an [`ApplicationContextInitializer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContextInitializer.html) that you can apply to your tests to load Spring Boot `application.properties` files.
-You can use it when you do not need the full set of features provided by [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html), as shown in the following example:
+[`ConfigDataApplicationContextInitializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/ConfigDataApplicationContextInitializer.html) 是一个 [`ApplicationContextInitializer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContextInitializer.html)，你可以将其应用于测试以加载 Spring Boot `application.properties` 文件。
+当你不需要 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 提供的全部功能时可以使用它，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -33,16 +33,16 @@ class MyConfigFileTests {
 ```
 :::
 
-::: info NOTE
-Using [`ConfigDataApplicationContextInitializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/ConfigDataApplicationContextInitializer.html) alone does not provide support for `@Value("${...}")` injection.
-Its only job is to ensure that `application.properties` files are loaded into Spring’s [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html).
-For [`@Value`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/annotation/Value.html) support, you need to either additionally configure a [`PropertySourcesPlaceholderConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/support/PropertySourcesPlaceholderConfigurer.html) or use [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html), which auto-configures one for you.
+::: info 注意
+单独使用 [`ConfigDataApplicationContextInitializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/ConfigDataApplicationContextInitializer.html) 不支持 `@Value("${...}")` 注入。
+它的唯一作用是确保 `application.properties` 文件被加载到 Spring 的 [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) 中。
+对于 [`@Value`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/annotation/Value.html) 支持，你需要额外配置 [`PropertySourcesPlaceholderConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/support/PropertySourcesPlaceholderConfigurer.html) 或使用 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html)，它会自动为你配置一个。
 :::
 
 ## TestPropertyValues {#testing.utilities.test-property-values}
 
-[`TestPropertyValues`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/util/TestPropertyValues.html) lets you quickly add properties to a [`ConfigurableEnvironment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/ConfigurableEnvironment.html) or [`ConfigurableApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ConfigurableApplicationContext.html).
-You can call it with `key=value` strings, as follows:
+[`TestPropertyValues`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/util/TestPropertyValues.html) 允许你快速向 [`ConfigurableEnvironment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/ConfigurableEnvironment.html) 或 [`ConfigurableApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ConfigurableApplicationContext.html) 添加属性。
+你可以使用 `key=value` 字符串调用它，如下所示：
 
 ::: code-group
 ```java [Java]
@@ -86,8 +86,8 @@ class MyEnvironmentTests {
 
 ## OutputCaptureExtension {#testing.utilities.output-capture}
 
-[`OutputCaptureExtension`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/system/OutputCaptureExtension.html) is a JUnit [`Extension`](https://docs.junit.org/6.0.3/api/org/junit/jupiter/api/extension/Extension.html) that you can use to capture [`System.out`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/System.html#out) and [`System.err`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/System.html#err) output.
-To use it, add `@ExtendWith(OutputCaptureExtension.class)` and inject [`CapturedOutput`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/system/CapturedOutput.html) as an argument to your test class constructor or test method as follows:
+[`OutputCaptureExtension`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/system/OutputCaptureExtension.html) 是一个 JUnit [`Extension`](https://docs.junit.org/6.0.3/api/org/junit/jupiter/api/extension/Extension.html)，你可以用它来捕获 [`System.out`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/System.html#out) 和 [`System.err`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/System.html#err) 输出。
+要使用它，添加 `@ExtendWith(OutputCaptureExtension.class)` 并将 [`CapturedOutput`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/system/CapturedOutput.html) 作为参数注入到测试类构造函数或测试方法中，如下所示：
 
 ::: code-group
 ```java [Java]
@@ -133,25 +133,25 @@ class MyOutputCaptureTests {
 
 ## TestRestTemplate {#testing.utilities.test-rest-template}
 
-[`TestRestTemplate`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/TestRestTemplate.html) is a convenience alternative to Spring’s [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) that is useful in integration tests.
-It’s provided by the `spring-boot-resttestclient` module.
-A dependency on `spring-boot-restclient` is also required.
-Take care when adding this dependency as it will enable auto-configuration for `RestClient.Builder`.
-If your main code uses `RestClient.Builder`, declare the `spring-boot-restclient` dependency so that it is on your application’s main classpath and not only on its test classpath.
+[`TestRestTemplate`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/TestRestTemplate.html) 是 Spring [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) 的便捷替代方案，在集成测试中非常有用。
+它由 `spring-boot-resttestclient` 模块提供。
+还需要依赖 `spring-boot-restclient`。
+添加此依赖时要小心，因为它会启用 `RestClient.Builder` 的自动配置。
+如果你的主代码使用 `RestClient.Builder`，请声明 `spring-boot-restclient` 依赖，使其位于应用程序的主类路径上，而不仅仅是测试类路径上。
 
-You can get a vanilla template or one that sends Basic HTTP authentication (with a username and password).
-In either case, the template is fault tolerant.
-This means that it behaves in a test-friendly way by not throwing exceptions on 4xx and 5xx errors.
-Instead, such errors can be detected through the returned [`ResponseEntity`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/ResponseEntity.html) and its status code.
+你可以获取一个普通模板或一个发送基本 HTTP 身份验证（带用户名和密码）的模板。
+无论哪种情况，模板都是容错的。
+这意味着它以测试友好的方式运行，不会在 4xx 和 5xx 错误时抛出异常。
+相反，可以通过返回的 [`ResponseEntity`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/ResponseEntity.html) 及其状态码来检测此类错误。
 
-If you need fluent API for assertions, consider using [`RestTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/client/RestTestClient.html) that works with [mock environments](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-mock-environment) and [end-to-end tests](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-running-server).
+如果你需要流式 API 进行断言，请考虑使用 [`RestTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/client/RestTestClient.html)，它可与[模拟环境](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-mock-environment)和[端到端测试](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-running-server)配合使用。
 
-If you are using Spring WebFlux, consider the [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html) that provides a similar API and works with [mock environments](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-mock-environment), [WebFlux integration tests](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.spring-webflux-tests), and [end-to-end tests](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-running-server).
+如果你使用 Spring WebFlux，请考虑 [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html)，它提供类似的 API 并可与[模拟环境](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-mock-environment)、[WebFlux 集成测试](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.spring-webflux-tests)和[端到端测试](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-running-server)配合使用。
 
-It is recommended, but not mandatory, to use the Apache HTTP Client (version 5.1 or better).
-If you have that on your classpath, the [`TestRestTemplate`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/TestRestTemplate.html) responds by configuring the client appropriately.
+建议（但非强制）使用 Apache HTTP Client（5.1 或更高版本）。
+如果你的类路径上有它，[`TestRestTemplate`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/TestRestTemplate.html) 会通过适当配置客户端来响应。
 
-[`TestRestTemplate`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/TestRestTemplate.html) can be instantiated directly in your integration tests, as shown in the following example:
+[`TestRestTemplate`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/TestRestTemplate.html) 可以直接在集成测试中实例化，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -199,10 +199,10 @@ class MyTests {
 ```
 :::
 
-Alternatively, if you use the [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) annotation with `WebEnvironment.RANDOM_PORT` or `WebEnvironment.DEFINED_PORT`, you can inject a fully configured [`TestRestTemplate`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/TestRestTemplate.html) by annotating the test class with [`@AutoConfigureTestRestTemplate`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/autoconfigure/AutoConfigureTestRestTemplate.html).
-If necessary, additional customizations can be applied through the [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) bean.
+或者，如果你将 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 注解与 `WebEnvironment.RANDOM_PORT` 或 `WebEnvironment.DEFINED_PORT` 一起使用，可以通过在测试类上添加 [`@AutoConfigureTestRestTemplate`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/autoconfigure/AutoConfigureTestRestTemplate.html) 注解来注入完全配置的 [`TestRestTemplate`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/TestRestTemplate.html)。
+如有必要，可以通过 [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) bean 应用额外的自定义。
 
-Any URLs that do not specify a host and port automatically connect to the embedded server, as shown in the following example:
+任何未指定主机和端口的 URL 都会自动连接到嵌入式服务器，如下例所示：
 
 ::: code-group
 ```java [Java]

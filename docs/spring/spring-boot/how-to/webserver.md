@@ -1,20 +1,20 @@
-# Embedded Web Servers {#howto.webserver}
+# 嵌入式 Web 服务器 {#howto.webserver}
 
-Each Spring Boot web application includes an embedded web server.
-This feature leads to a number of how-to questions, including how to change the embedded server and how to configure the embedded server.
-This section answers those questions.
+每个 Spring Boot Web 应用程序都包含一个嵌入式 Web 服务器。
+这个特性引出了许多操作指南问题，包括如何更换嵌入式服务器以及如何配置嵌入式服务器。
+本节回答这些问题。
 
-## Use Another Web Server {#howto.webserver.use-another}
+## 使用其他 Web 服务器 {#howto.webserver.use-another}
 
-Many Spring Boot starters include default embedded containers.
+许多 Spring Boot starters 包含默认的嵌入式容器。
 
-- For servlet stack applications, the `spring-boot-starter-web` includes Tomcat by including `spring-boot-starter-tomcat`, but you can use `spring-boot-starter-jetty` instead.
-- For reactive stack applications, the `spring-boot-starter-webflux` includes  Reactor Netty by including `spring-boot-starter-reactor-netty`, but you can use `spring-boot-starter-tomcat` or `spring-boot-starter-jetty` instead.
+- 对于 Servlet 技术栈应用程序，`spring-boot-starter-web` 通过包含 `spring-boot-starter-tomcat` 来包含 Tomcat，但你可以使用 `spring-boot-starter-jetty` 代替。
+- 对于响应式技术栈应用程序，`spring-boot-starter-webflux` 通过包含 `spring-boot-starter-reactor-netty` 来包含 Reactor Netty，但你可以使用 `spring-boot-starter-tomcat` 或 `spring-boot-starter-jetty` 代替。
 
-When switching to a different HTTP server, you need to swap the default dependencies for those that you need instead.
-To help with this process, Spring Boot provides a separate starter for each of the supported HTTP servers.
+当切换到不同的 HTTP 服务器时，你需要将默认依赖替换为你需要的依赖。
+为了帮助这个过程，Spring Boot 为每个支持的 HTTP 服务器提供了一个单独的 starter。
 
-The following example shows how to exclude Tomcat and include Jetty for Spring MVC:
+以下示例展示了如何为 Spring MVC 排除 Tomcat 并包含 Jetty：
 
 ::: code-group
 ```xml [Maven]
@@ -48,7 +48,7 @@ dependencies {
 ```
 :::
 
-If you are creating a war file, you can use a similar approach, but you must indicate provided dependencies:
+如果你正在创建 war 文件，你可以使用类似的方法，但你必须指明 provided 依赖：
 
 ::: code-group
 ```xml [Maven]
@@ -84,10 +84,10 @@ dependencies {
 ```
 :::
 
-## Disabling the Web Server {#howto.webserver.disable}
+## 禁用 Web 服务器 {#howto.webserver.disable}
 
-If your classpath contains the necessary bits to start a web server, Spring Boot will automatically start it.
-To disable this behavior configure the [`WebApplicationType`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/WebApplicationType.html) in your `application.properties`, as shown in the following example:
+如果你的类路径包含启动 Web 服务器所需的部分，Spring Boot 将自动启动它。
+要禁用此行为，请在 `application.properties` 中配置 [`WebApplicationType`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/WebApplicationType.html)，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -105,9 +105,9 @@ spring:
 
 在一个单独的应用中，主HTTP端口默认为`8080`，不过可以使用`server.port`设置（比如，在`application.properties`中或作为系统属性）。由于[`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html)值的宽松绑定，你也可以使用`SERVER_PORT`（比如，作为OS环境变量）。
 
-To switch off the HTTP endpoints completely but still create a [`WebApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/context/WebApplicationContext.html), use `server.port=-1` (doing so is sometimes useful for testing).
+要完全关闭 HTTP 端点但仍创建 [`WebApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/context/WebApplicationContext.html)，请使用 `server.port=-1`（这样做有时对测试很有用）。
 
-For more details, see [Customizing Embedded Servlet Containers](/spring/spring-boot/reference/web/servlet#web.servlet.embedded-container.customizing) in the ‘Spring Boot Features’ section, or the [`ServerProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/autoconfigure/ServerProperties.html) class.
+更多详情，请参阅"Spring Boot 特性"部分的 [自定义嵌入式 Servlet 容器](/spring/spring-boot/reference/web/servlet#web.servlet.embedded-container.customizing)，或 [`ServerProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/autoconfigure/ServerProperties.html) 类。
 
 ## 使用随机未分配的HTTP端口 {#howto.webserver.use-random-port}
 
@@ -115,8 +115,8 @@ For more details, see [Customizing Embedded Servlet Containers](/spring/spring-b
 
 ## 发现运行时的HTTP端口 {#howto.webserver.discover-port}
 
-You can access the port the server is running on from log output or from the [`WebServerApplicationContext`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/context/WebServerApplicationContext.html) through its [`WebServer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServer.html).
-The best way to get that and be sure it has been initialized is to add a [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) of type `ApplicationListener<WebServerInitializedEvent>` and pull the container out of the event when it is published.
+你可以从日志输出或通过 [`WebServerApplicationContext`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/context/WebServerApplicationContext.html) 的 [`WebServer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServer.html) 访问服务器运行的端口。
+获取该端口并确保它已初始化的最佳方式是添加一个类型为 `ApplicationListener<WebServerInitializedEvent>` 的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)，并在事件发布时从中提取容器。
 
 使用`@SpringBootTest(webEnvironment=WebEnvironment.RANDOM_PORT)`进行测试时，你可以通过[`@LocalServerPort`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/web/server/LocalServerPort.html)注解将实际端口注入到字段中，例如：
 
@@ -158,10 +158,9 @@ class MyWebIntegrationTests {
 [`@LocalServerPort`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/web/server/LocalServerPort.html)是`@Value("${local.server.port}")`的元数据，在常规的应用中不要尝试注入端口。正如我们看到的，该值只会在容器初始化后设置。相对于测试，应用代码回调处理的会更早（例如在该值实际可用之前）。
 :::
 
-## Build URI Against the Test Web Server {#howto.webserver.build-uri-test-web-server}
+## 针对测试 Web 服务器构建 URI {#howto.webserver.build-uri-test-web-server}
 
-Tests that start a [`WebServer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServer.html) such as  `@SpringBootTest(webEnvironment=WebEnvironment.RANDOM_PORT)` can get information about
-the running server using [`LocalTestWebServer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/http/server/LocalTestWebServer.html), as shown in the following example:
+启动 [`WebServer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServer.html) 的测试（如 `@SpringBootTest(webEnvironment=WebEnvironment.RANDOM_PORT)`）可以使用 [`LocalTestWebServer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/http/server/LocalTestWebServer.html) 获取有关运行中服务器的信息，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -211,13 +210,13 @@ class MyWebIntegrationTests(@Autowired val context: ApplicationContext) {
 ```
 :::
 
-[`LocalTestWebServer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/http/server/LocalTestWebServer.html) provides access to a suitable [`UriBuilderFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/util/UriBuilderFactory.html).
-It can also be customized to build such an instance on a sub-path of your application.
+[`LocalTestWebServer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/http/server/LocalTestWebServer.html) 提供对合适的 [`UriBuilderFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/util/UriBuilderFactory.html) 的访问。
+它也可以自定义以在应用程序的子路径上构建这样的实例。
 
-## Enable HTTP Response Compression {#howto.webserver.enable-response-compression}
+## 启用 HTTP 响应压缩 {#howto.webserver.enable-response-compression}
 
-HTTP response compression is supported by Jetty, Tomcat and Reactor Netty.
-It can be enabled in `application.properties`, as follows:
+Jetty、Tomcat 和 Reactor Netty 支持 HTTP 响应压缩。
+可以在 `application.properties` 中启用，如下所示：
 
 ::: code-group
 ```properties [Properties]
@@ -231,10 +230,10 @@ server:
 ```
 :::
 
-By default, responses must be at least 2048 bytes in length for compression to be performed.
-You can configure this behavior by setting the `server.compression.min-response-size` property.
+默认情况下，响应必须至少为 2048 字节才会执行压缩。
+你可以通过设置 `server.compression.min-response-size` 属性来配置此行为。
 
-By default, responses are compressed only if their content type is one of the following:
+默认情况下，只有当响应的内容类型是以下之一时才会被压缩：
 
 - `text/html`
 - `text/xml`
@@ -245,15 +244,15 @@ By default, responses are compressed only if their content type is one of the fo
 - `application/json`
 - `application/xml`
 
-To configure the mime types that will be compressed, replacing the defaults, set the `server.compression.mime-types` property.
-To keep the defaults and configure additional mime types, set the `server.compression.additional-mime-types` property instead.
+要配置将被压缩的 MIME 类型并替换默认值，请设置 `server.compression.mime-types` 属性。
+要保留默认值并配置额外的 MIME 类型，请改为设置 `server.compression.additional-mime-types` 属性。
 
 ## 配置SSL {#howto.webserver.configure-ssl}
 
-SSL can be configured declaratively by setting the various `0` properties, typically in `application.properties` or `application.yaml`.
-See [`Ssl`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/Ssl.html) for details of all of the supported properties.
+可以通过设置各种 `server.ssl.*` 属性来声明式配置 SSL，通常在 `application.properties` 或 `application.yaml` 中进行。
+有关所有支持属性的详细信息，请参阅 [`Ssl`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/Ssl.html)。
 
-The following example shows setting SSL properties using a Java KeyStore file:
+以下示例展示了使用 Java KeyStore 文件设置 SSL 属性：
 
 ::: code-group
 ```properties [Properties]
@@ -273,24 +272,24 @@ server:
 ```
 :::
 
-Using configuration such as the preceding example means the application no longer supports a plain HTTP connector at port 8080.
-Spring Boot does not support the configuration of both an HTTP connector and an HTTPS connector through `application.properties`.
-If you want to have both, you need to configure one of them programmatically.
-We recommend using `application.properties` to configure HTTPS, as the HTTP connector is the easier of the two to configure programmatically.
+使用上述示例这样的配置意味着应用程序不再支持端口 8080 上的普通 HTTP 连接器。
+Spring Boot 不支持通过 `application.properties` 同时配置 HTTP 连接器和 HTTPS 连接器。
+如果你想同时拥有两者，需要通过编程方式配置其中一个。
+我们建议使用 `application.properties` 配置 HTTPS，因为 HTTP 连接器更容易通过编程方式配置。
 
-### Using PEM-encoded files {#howto.webserver.configure-ssl.pem-files}
+### 使用 PEM 编码文件 {#howto.webserver.configure-ssl.pem-files}
 
-You can use PEM-encoded files instead of Java KeyStore files.
-You should use PKCS#8 key files wherever possible.
-PEM-encoded PKCS#8 key files start with a `-----BEGIN PRIVATE KEY-----` or `-----BEGIN ENCRYPTED PRIVATE KEY-----` header.
+你可以使用 PEM 编码文件代替 Java KeyStore 文件。
+应尽可能使用 PKCS#8 密钥文件。
+PEM 编码的 PKCS#8 密钥文件以 `-----BEGIN PRIVATE KEY-----` 或 `-----BEGIN ENCRYPTED PRIVATE KEY-----` 头开始。
 
-If you have files in other formats, e.g., PKCS#1 (`-----BEGIN RSA PRIVATE KEY-----`) or SEC 1 (`-----BEGIN EC PRIVATE KEY-----`), you can convert them to PKCS#8 using OpenSSL:
+如果你的文件是其他格式，例如 PKCS#1（`-----BEGIN RSA PRIVATE KEY-----`）或 SEC 1（`-----BEGIN EC PRIVATE KEY-----`），可以使用 OpenSSL 将它们转换为 PKCS#8：
 
 ```shell
 openssl pkcs8 -topk8 -nocrypt -in <input file> -out <output file>
 ```
 
-The following example shows setting SSL properties using PEM-encoded certificate and private key files:
+以下示例展示了使用 PEM 编码的证书和私钥文件设置 SSL 属性：
 
 ::: code-group
 ```properties [Properties]
@@ -310,9 +309,9 @@ server:
 ```
 :::
 
-### Using SSL Bundles {#howto.webserver.configure-ssl.bundles}
+### 使用 SSL Bundles {#howto.webserver.configure-ssl.bundles}
 
-Alternatively, the SSL trust material can be configured in an [SSL bundle](/spring/spring-boot/reference/features/ssl) and applied to the web server as shown in this example:
+或者，可以在 [SSL bundle](/spring/spring-boot/reference/features/ssl) 中配置 SSL 信任材料，并按如下示例应用到 Web 服务器：
 
 ::: code-group
 ```properties [Properties]
@@ -328,19 +327,19 @@ server:
 ```
 :::
 
-::: info NOTE
-The `server.ssl.bundle` property can not be combined with the discrete Java KeyStore or PEM property options under `server.ssl`.
+::: info 注意
+`server.ssl.bundle` 属性不能与 `server.ssl` 下的单独 Java KeyStore 或 PEM 属性选项组合使用。
 
-The `server.ssl.ciphers`, `server.ssl.enabled-protocols`, `server.ssl.protocol` properties are also ignored when using a bundle.
-These properties should instead be defined using `spring.ssl.bundle.<type>.<name>.options` properties.
+使用 bundle 时，`server.ssl.ciphers`、`server.ssl.enabled-protocols`、`server.ssl.protocol` 属性也会被忽略。
+这些属性应该使用 `spring.ssl.bundle.<type>.<name>.options` 属性来定义。
 :::
 
-### Configure Server Name Indication {#howto.webserver.configure-ssl.sni}
+### 配置服务器名称指示（SNI） {#howto.webserver.configure-ssl.sni}
 
-Tomcat, and Netty can be configured to use unique SSL trust material for individual host names to support Server Name Indication (SNI).
-SNI configuration is not supported with Jetty, but Jetty can [automatically set up SNI](https://eclipse.dev/jetty/documentation/jetty-12/operations-guide/index.html#og-protocols-ssl-sni) if multiple certificates are provided to it.
+Tomcat 和 Netty 可以配置为对各个主机名使用唯一的 SSL 信任材料，以支持服务器名称指示（SNI）。
+Jetty 不支持 SNI 配置，但如果提供多个证书，Jetty 可以[自动设置 SNI](https://eclipse.dev/jetty/documentation/jetty-12/operations-guide/index.html#og-protocols-ssl-sni)。
 
-Assuming [SSL bundles](/spring/spring-boot/reference/features/ssl) named `web`, `web-alt1`, and `web-alt2` have been configured, the following configuration can be used to assign each bundle to a host name served by the embedded web server:
+假设已经配置了名为 `web`、`web-alt1` 和 `web-alt2` 的 [SSL bundles](/spring/spring-boot/reference/features/ssl)，可以使用以下配置将每个 bundle 分配给嵌入式 Web 服务器提供服务的主机名：
 
 ::: code-group
 ```properties [Properties]
@@ -365,57 +364,57 @@ server:
 ```
 :::
 
-The bundle specified with `server.ssl.bundle` will be used for the default host, and for any client that does support SNI.
-This default bundle must be configured if any `server.ssl.server-name-bundles` are configured.
+使用 `server.ssl.bundle` 指定的 bundle 将用于默认主机，以及任何支持 SNI 的客户端。
+如果配置了任何 `server.ssl.server-name-bundles`，则必须配置此默认 bundle。
 
-## Configure HTTP/2 {#howto.webserver.configure-http2}
+## 配置 HTTP/2 {#howto.webserver.configure-http2}
 
-You can enable HTTP/2 support in your Spring Boot application with the `server.http2.enabled` configuration property.
-Both `h2` (HTTP/2 over TLS) and `h2c` (HTTP/2 over TCP) are supported.
-To use `h2`, SSL must also be enabled.
-When SSL is not enabled, `h2c` will be used.
-You may, for example, want to use `h2c` when your application is [running behind a proxy server](/spring/spring-boot/how-to/webserver#howto.webserver.use-behind-a-proxy-server) that is performing TLS termination.
+你可以使用 `server.http2.enabled` 配置属性在 Spring Boot 应用程序中启用 HTTP/2 支持。
+支持 `h2`（HTTP/2 over TLS）和 `h2c`（HTTP/2 over TCP）。
+要使用 `h2`，还必须启用 SSL。
+如果未启用 SSL，将使用 `h2c`。
+例如，当你的应用程序[在代理服务器后运行](/spring/spring-boot/how-to/webserver#howto.webserver.use-behind-a-proxy-server)并由代理服务器执行 TLS 终止时，你可能想使用 `h2c`。
 
-### HTTP/2 With Tomcat {#howto.webserver.configure-http2.tomcat}
+### Tomcat 中的 HTTP/2 {#howto.webserver.configure-http2.tomcat}
 
-Spring Boot ships by default with Tomcat 11.0.x which supports `h2c` and `h2` out of the box.
-Alternatively, you can use `libtcnative` for `h2` support if the library and its dependencies are installed on the host operating system.
+Spring Boot 默认附带 Tomcat 11.0.x，它开箱即用地支持 `h2c` 和 `h2`。
+或者，如果主机操作系统上安装了该库及其依赖项，你可以使用 `libtcnative` 来支持 `h2`。
 
-The library directory must be made available, if not already, to the JVM library path.
-You can do so with a JVM argument such as `-Djava.library.path=/usr/local/opt/tomcat-native/lib`.
-More on this in the [official Tomcat documentation](https://tomcat.apache.org/tomcat-11.0-doc/apr.html).
+如果尚未添加，必须将库目录添加到 JVM 库路径。
+你可以使用 JVM 参数来实现，例如 `-Djava.library.path=/usr/local/opt/tomcat-native/lib`。
+更多信息请参阅 [官方 Tomcat 文档](https://tomcat.apache.org/tomcat-11.0-doc/apr.html)。
 
-### HTTP/2 With Jetty {#howto.webserver.configure-http2.jetty}
+### Jetty 中的 HTTP/2 {#howto.webserver.configure-http2.jetty}
 
-For HTTP/2 support, Jetty requires the additional `org.eclipse.jetty.http2:jetty-http2-server` dependency.
-To use `h2c` no other dependencies are required.
-To use `h2`, you also need to choose one of the following dependencies, depending on your deployment:
+对于 HTTP/2 支持，Jetty 需要额外的 `org.eclipse.jetty.http2:jetty-http2-server` 依赖。
+使用 `h2c` 不需要其他依赖。
+要使用 `h2`，你还需要根据部署情况选择以下依赖之一：
 
-- `org.eclipse.jetty:jetty-alpn-java-server` to use the JDK built-in support
-- `org.eclipse.jetty:jetty-alpn-conscrypt-server` and the [Conscrypt library](https://www.conscrypt.org/)
+- `org.eclipse.jetty:jetty-alpn-java-server` 使用 JDK 内置支持
+- `org.eclipse.jetty:jetty-alpn-conscrypt-server` 和 [Conscrypt 库](https://www.conscrypt.org/)
 
-### HTTP/2 With Reactor Netty {#howto.webserver.configure-http2.netty}
+### Reactor Netty 中的 HTTP/2 {#howto.webserver.configure-http2.netty}
 
-The `spring-boot-webflux-starter` is using by default Reactor Netty as a server.
-Reactor Netty supports `h2c` and `h2` out of the box.
-For optimal runtime performance, this server also supports `h2` with native libraries.
-To enable that, your application needs to have an additional dependency.
+`spring-boot-webflux-starter` 默认使用 Reactor Netty 作为服务器。
+Reactor Netty 开箱即用地支持 `h2c` 和 `h2`。
+为了获得最佳运行时性能，此服务器还支持使用原生库的 `h2`。
+要启用此功能，你的应用程序需要有一个额外的依赖。
 
-Spring Boot manages the version for the `io.netty:netty-tcnative-boringssl-static` "uber jar", containing native libraries for all platforms.
-Developers can choose to import only the required dependencies using a classifier (see [the Netty official documentation](https://netty.io/wiki/forked-tomcat-native.html)).
+Spring Boot 管理 `io.netty:netty-tcnative-boringssl-static` "uber jar" 的版本，其中包含所有平台的原生库。
+开发人员可以选择使用分类器仅导入所需的依赖项（参见 [Netty 官方文档](https://netty.io/wiki/forked-tomcat-native.html)）。
 
-## Configure the Web Server {#howto.webserver.configure}
+## 配置 Web 服务器 {#howto.webserver.configure}
 
-Generally, you should first consider using one of the many available configuration keys and customize your web server by adding new entries in your `application.properties` or `application.yaml` file.
-See [Discover Built-in Options for External Properties](/spring/spring-boot/how-to/properties-and-configuration#howto.properties-and-configuration.discover-build-in-options-for-external-properties)).
-The `server.{asterisk}` namespace is quite useful here, and it includes namespaces like `server.tomcat.{asterisk}`, `server.jetty.{asterisk}` and others, for server-specific features.
-See the list of [Common Application Properties](/spring/spring-boot/appendix/application-properties/).
+通常，你应该首先考虑使用众多可用的配置键之一，通过在 `application.properties` 或 `application.yaml` 文件中添加新条目来自定义 Web 服务器。
+参见 [发现外部属性的内置选项](/spring/spring-boot/how-to/properties-and-configuration#howto.properties-and-configuration.discover-build-in-options-for-external-properties)。
+`server.*` 命名空间在这里非常有用，它包括 `server.tomcat.*`、`server.jetty.*` 等命名空间，用于服务器特定的功能。
+参见 [常见应用程序属性](/spring/spring-boot/appendix/application-properties/) 列表。
 
-The previous sections covered already many common use cases, such as compression, SSL or HTTP/2.
-However, if a configuration key does not exist for your use case, you should then look at [`WebServerFactoryCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServerFactoryCustomizer.html).
-You can declare such a component and get access to the server factory relevant to your choice: you should select the variant for the chosen Server (Tomcat, Jetty, Reactor Netty) and the chosen web stack (servlet or reactive).
+前面的章节已经涵盖了许多常见用例，如压缩、SSL 或 HTTP/2。
+但是，如果你的用例没有对应的配置键，你应该查看 [`WebServerFactoryCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServerFactoryCustomizer.html)。
+你可以声明这样一个组件并获得与你选择相关的服务器工厂的访问权限：你应该为所选的服务器（Tomcat、Jetty、Reactor Netty）和所选的 Web 技术栈（servlet 或 reactive）选择对应的变体。
 
-The example below is for Tomcat with the `spring-boot-starter-web` (servlet stack):
+以下示例适用于使用 `spring-boot-starter-web`（servlet 技术栈）的 Tomcat：
 
 ::: code-group
 ```java [Java]
@@ -450,14 +449,14 @@ class MyTomcatWebServerCustomizer : WebServerFactoryCustomizer<TomcatServletWebS
 ```
 :::
 
-::: info NOTE
-Spring Boot uses that infrastructure internally to auto-configure the server.
-Auto-configured [`WebServerFactoryCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServerFactoryCustomizer.html) beans have an order of `0` and will be processed before any user-defined customizers, unless it has an explicit order that states otherwise.
+::: info 注意
+Spring Boot 在内部使用此基础设施来自动配置服务器。
+自动配置的 [`WebServerFactoryCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServerFactoryCustomizer.html) beans 的顺序为 `0`，除非有明确指定的顺序，否则将在任何用户定义的自定义器之前处理。
 :::
 
-Once you have got access to a [`WebServerFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServerFactory.html) using the customizer, you can use it to configure specific parts, like connectors, server resources, or the server itself - all using server-specific APIs.
+一旦使用自定义器获得了 [`WebServerFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServerFactory.html) 的访问权限，你就可以使用它来配置特定部分，如连接器、服务器资源或服务器本身——所有这些都使用服务器特定的 API。
 
-In addition Spring Boot provides:
+此外，Spring Boot 还提供了：
 
 <a id="howto-configure-webserver-customizers"></a>
 
@@ -467,38 +466,38 @@ In addition Spring Boot provides:
 | Jetty | [`JettyServletWebServerFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jetty/servlet/JettyServletWebServerFactory.html) | [`JettyReactiveWebServerFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jetty/reactive/JettyReactiveWebServerFactory.html) |
 | Reactor | N/A | [`NettyReactiveWebServerFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/reactor/netty/NettyReactiveWebServerFactory.html) |
 
-As a last resort, you can also declare your own [`WebServerFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServerFactory.html) bean, which will override the one provided by Spring Boot.
-When you do so, auto-configured customizers are still applied on your custom factory, so use that option carefully.
+作为最后的手段，你也可以声明自己的 [`WebServerFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServerFactory.html) bean，它将覆盖 Spring Boot 提供的那个。
+当你这样做时，自动配置的自定义器仍然会应用到你的自定义工厂上，所以要谨慎使用此选项。
 
 ## 为应用添加Servlet，Filter或Listener {#howto.webserver.add-servlet-filter-listener}
 
-In a servlet stack application, that is with the `spring-boot-starter-web`, there are two ways to add [`Servlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Servlet.html), [`Filter`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Filter.html), [`ServletContextListener`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/ServletContextListener.html), and the other listeners supported by the Servlet API to your application:
+在 servlet 技术栈应用程序中，即使用 `spring-boot-starter-web` 的应用程序，有两种方式可以向应用程序添加 [`Servlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Servlet.html)、[`Filter`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Filter.html)、[`ServletContextListener`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/ServletContextListener.html) 以及 Servlet API 支持的其他监听器：
 
-- [Add a Servlet, Filter, or Listener by Using a Spring Bean](/spring/spring-boot/how-to/webserver#howto.webserver.add-servlet-filter-listener.spring-bean)
-- [Add Servlets, Filters, and Listeners by Using Classpath Scanning](/spring/spring-boot/how-to/webserver#howto.webserver.add-servlet-filter-listener.using-scanning)
+- [使用 Spring Bean 添加 Servlet、Filter 或 Listener](/spring/spring-boot/how-to/webserver#howto.webserver.add-servlet-filter-listener.spring-bean)
+- [使用类路径扫描添加 Servlets、Filters 和 Listeners](/spring/spring-boot/how-to/webserver#howto.webserver.add-servlet-filter-listener.using-scanning)
 
-### Add a Servlet, Filter, or Listener by Using a Spring Bean {#howto.webserver.add-servlet-filter-listener.spring-bean}
+### 使用 Spring Bean 添加 Servlet、Filter 或 Listener {#howto.webserver.add-servlet-filter-listener.spring-bean}
 
-To add a [`Servlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Servlet.html), [`Filter`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Filter.html), or servlet `*Listener` by using a Spring bean, you must provide a [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) definition for it.
-Doing so can be very useful when you want to inject configuration or dependencies.
-However, you must be very careful that they do not cause eager initialization of too many other beans, because they have to be installed in the container very early in the application lifecycle.
-(For example, it is not a good idea to have them depend on your [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) or JPA configuration.)
-You can work around such restrictions by initializing the beans lazily when first used instead of on initialization.
+要使用 Spring bean 添加 [`Servlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Servlet.html)、[`Filter`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Filter.html) 或 servlet `*Listener`，你必须为其提供一个 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 定义。
+当你想要注入配置或依赖项时，这样做非常有用。
+但是，你必须非常小心它们不会导致过多其他 bean 的急切初始化，因为它们必须在应用程序生命周期的早期安装到容器中。
+（例如，让它们依赖于 [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) 或 JPA 配置不是一个好主意。）
+你可以通过在首次使用时懒惰地初始化 bean 而不是在初始化时来绕过这些限制。
 
-In the case of filters and servlets, you can also add mappings and init parameters by adding a [`FilterRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/FilterRegistrationBean.html) or a [`ServletRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistrationBean.html) instead of or in addition to the underlying component.
-You can also use [`@ServletRegistration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistration.html) and [`@FilterRegistration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/FilterRegistration.html) as an annotation-based alternative to [`ServletRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistrationBean.html) and [`FilterRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/FilterRegistrationBean.html).
+对于 filters 和 servlets，你还可以通过添加 [`FilterRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/FilterRegistrationBean.html) 或 [`ServletRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistrationBean.html) 来代替或补充底层组件，以添加映射和初始化参数。
+你也可以使用 [`@ServletRegistration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistration.html) 和 [`@FilterRegistration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/FilterRegistration.html) 作为 [`ServletRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistrationBean.html) 和 [`FilterRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/FilterRegistrationBean.html) 的基于注解的替代方案。
 
-::: info NOTE
-If no `dispatcherType` is specified on a filter registration, `REQUEST` is used.
-This aligns with the servlet specification’s default dispatcher type.
+::: info 注意
+如果在 filter 注册上未指定 `dispatcherType`，则使用 `REQUEST`。
+这与 servlet 规范的默认调度器类型一致。
 :::
 
-Like any other Spring bean, you can define the order of servlet filter beans; please make sure to check the [Registering Servlets, Filters, and Listeners as Spring Beans](/spring/spring-boot/reference/web/servlet#web.servlet.embedded-container.servlets-filters-listeners.beans) section.
+与任何其他 Spring bean 一样，你可以定义 servlet filter beans 的顺序；请务必查看 [将 Servlets、Filters 和 Listeners 注册为 Spring Beans](/spring/spring-boot/reference/web/servlet#web.servlet.embedded-container.servlets-filters-listeners.beans) 部分。
 
-#### Disable Registration of a Servlet or Filter {#howto.webserver.add-servlet-filter-listener.spring-bean.disable}
+#### 禁用 Servlet 或 Filter 的注册 {#howto.webserver.add-servlet-filter-listener.spring-bean.disable}
 
-As [described earlier](/spring/spring-boot/how-to/webserver#howto.webserver.add-servlet-filter-listener.spring-bean), any [`Servlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Servlet.html) or [`Filter`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Filter.html) beans are registered with the servlet container automatically.
-To disable registration of a particular [`Filter`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Filter.html) or [`Servlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Servlet.html) bean, create a registration bean for it and mark it as disabled, as shown in the following example:
+如 [前文所述](/spring/spring-boot/how-to/webserver#howto.webserver.add-servlet-filter-listener.spring-bean)，任何 [`Servlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Servlet.html) 或 [`Filter`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Filter.html) beans 都会自动注册到 servlet 容器。
+要禁用特定 [`Filter`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Filter.html) 或 [`Servlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Servlet.html) bean 的注册，请为其创建一个注册 bean 并将其标记为禁用，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -538,14 +537,14 @@ class MyFilterConfiguration {
 ```
 :::
 
-### Add Servlets, Filters, and Listeners by Using Classpath Scanning {#howto.webserver.add-servlet-filter-listener.using-scanning}
+### 使用类路径扫描添加 Servlets、Filters 和 Listeners {#howto.webserver.add-servlet-filter-listener.using-scanning}
 
-[`@WebServlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/annotation/WebServlet.html), [`@WebFilter`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/annotation/WebFilter.html), and [`@WebListener`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/annotation/WebListener.html) annotated classes can be automatically registered with an embedded servlet container by annotating a [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) class with [`@ServletComponentScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/servlet/context/ServletComponentScan.html) and specifying the package(s) containing the components that you want to register.
-By default, [`@ServletComponentScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/servlet/context/ServletComponentScan.html) scans from the package of the annotated class.
+通过在 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类上添加 [`@ServletComponentScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/servlet/context/ServletComponentScan.html) 注解并指定包含要注册组件的包，可以将带有 [`@WebServlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/annotation/WebServlet.html)、[`@WebFilter`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/annotation/WebFilter.html) 和 [`@WebListener`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/annotation/WebListener.html) 注解的类自动注册到嵌入式 servlet 容器。
+默认情况下，[`@ServletComponentScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/servlet/context/ServletComponentScan.html) 从被注解类所在的包开始扫描。
 
 ## 配置访问日志 {#howto.webserver.configure-access-logs}
 
-Access logs can be configured for Tomcat and Jetty through their respective namespaces.
+可以通过各自的命名空间为 Tomcat 和 Jetty 配置访问日志。
 
 通过相应的命令空间可以为Tomcat和Undertow配置访问日志，例如下面是为Tomcat配置的一个[自定义模式](https://tomcat.apache.org/tomcat-11.0-doc/config/valve.html#Access_Logging)的访问日志：
 
@@ -570,7 +569,7 @@ server:
 日志默认路径为tomcat基础路径下的`logs`目录，该dir默认是个临时目录，所以你可能想改变Tomcat的base目录或为日志指定绝对路径。上述示例中，你可以在相对于应用工作目录的`my-tomcat/logs`访问到日志。
 :::
 
-Finally, access logging for Jetty can also be configured as follows:
+最后，Jetty 的访问日志也可以按如下方式配置：
 
 ::: code-group
 ```properties [Properties]
@@ -587,32 +586,32 @@ server:
 ```
 :::
 
-By default, logs are redirected to [`System.err`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/System.html#err).
-For more details, see the Jetty documentation.
+默认情况下，日志被重定向到 [`System.err`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/System.html#err)。
+有关更多详细信息，请参阅 Jetty 文档。
 
 ## 在前端代理服务器后使用 {#howto.webserver.use-behind-a-proxy-server}
 
-If your application is running behind a proxy, a load-balancer or in the cloud, the request information (like the host, port, scheme…​) might change along the way.
-Your application may be running on `10.10.10.10:8080`, but HTTP clients should only see `example.org`.
+如果你的应用程序在代理、负载均衡器后面或在云中运行，请求信息（如主机、端口、协议等）可能会在传输过程中发生变化。
+你的应用程序可能运行在 `10.10.10.10:8080` 上，但 HTTP 客户端应该只看到 `example.org`。
 
-[RFC7239 "Forwarded Headers"](https://tools.ietf.org/html/rfc7239) defines the `Forwarded` HTTP header; proxies can use this header to provide information about the original request.
-You can configure your application to read those headers and automatically use that information when creating links and sending them to clients in HTTP 302 responses, JSON documents or HTML pages.
-There are also non-standard headers, like `X-Forwarded-Host`, `X-Forwarded-Port`, `X-Forwarded-Proto`, `X-Forwarded-Ssl`, and `X-Forwarded-Prefix`.
+[RFC7239 "Forwarded Headers"](https://tools.ietf.org/html/rfc7239) 定义了 `Forwarded` HTTP 头；代理可以使用此头来提供有关原始请求的信息。
+你可以配置应用程序读取这些头，并在创建链接时自动使用该信息，将它们通过 HTTP 302 响应、JSON 文档或 HTML 页面发送给客户端。
+还有一些非标准头，如 `X-Forwarded-Host`、`X-Forwarded-Port`、`X-Forwarded-Proto`、`X-Forwarded-Ssl` 和 `X-Forwarded-Prefix`。
 
-If the proxy adds the commonly used `X-Forwarded-For` and `X-Forwarded-Proto` headers, setting `server.forward-headers-strategy` to `NATIVE` is enough to support those.
-With this option, the Web servers themselves natively support this feature; you can check their specific documentation to learn about specific behavior.
+如果代理添加了常用的 `X-Forwarded-For` 和 `X-Forwarded-Proto` 头，将 `server.forward-headers-strategy` 设置为 `NATIVE` 就足以支持这些。
+使用此选项，Web 服务器本身原生支持此功能；你可以查看它们的特定文档以了解具体行为。
 
-If this is not enough, Spring Framework provides a [ForwardedHeaderFilter](https://docs.spring.io/spring-framework/reference/7.0/web/webmvc/filters.html#filters-forwarded-headers) for the servlet stack and a [ForwardedHeaderTransformer](https://docs.spring.io/spring-framework/reference/7.0/web/webflux/reactive-spring.html#webflux-forwarded-headers) for the reactive stack.
-You can use them in your application by setting `server.forward-headers-strategy` to `FRAMEWORK`.
+如果这还不够，Spring Framework 为 servlet 技术栈提供了 [ForwardedHeaderFilter](https://docs.spring.io/spring-framework/reference/7.0/web/webmvc/filters.html#filters-forwarded-headers)，为响应式技术栈提供了 [ForwardedHeaderTransformer](https://docs.spring.io/spring-framework/reference/7.0/web/webflux/reactive-spring.html#webflux-forwarded-headers)。
+你可以通过将 `server.forward-headers-strategy` 设置为 `FRAMEWORK` 在应用程序中使用它们。
 
-::: tip TIP
-If you are using Tomcat and terminating SSL at the proxy, `server.tomcat.redirect-context-root` should be set to `false`.
-This allows the `X-Forwarded-Proto` header to be honored before any redirects are performed.
+::: tip 提示
+如果你正在使用 Tomcat 并在代理处终止 SSL，应将 `server.tomcat.redirect-context-root` 设置为 `false`。
+这允许在执行任何重定向之前遵守 `X-Forwarded-Proto` 头。
 :::
 
-::: info NOTE
-If your application runs [`in a supported Cloud Platform`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cloud/CloudPlatform.html#enum-constant-summary), the `server.forward-headers-strategy` property defaults to `NATIVE`.
-In all other instances, it defaults to `NONE`.
+::: info 注意
+如果你的应用程序在[受支持的云平台](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cloud/CloudPlatform.html#enum-constant-summary)中运行，`server.forward-headers-strategy` 属性默认为 `NATIVE`。
+在所有其他情况下，它默认为 `NONE`。
 :::
 
 ### 自定义Tomcat代理配置 {#howto.webserver.use-behind-a-proxy-server.tomcat}
@@ -634,9 +633,9 @@ server:
 ```
 :::
 
-Tomcat is also configured with a regular expression that matches internal proxies that are to be trusted.
-See the [`server.tomcat.remoteip.internal-proxies` entry in the appendix](/spring/spring-boot/appendix/application-properties/#application-properties.server.server.tomcat.remoteip.internal-proxies) for its default value.
-You can customize the valve’s configuration by adding an entry to `application.properties`, as shown in the following example:
+Tomcat 还配置了一个正则表达式，用于匹配要信任的内部代理。
+有关其默认值，请参阅附录中的 [`server.tomcat.remoteip.internal-proxies` 条目](/spring/spring-boot/appendix/application-properties/#application-properties.server.server.tomcat.remoteip.internal-proxies)。
+你可以通过向 `application.properties` 添加条目来自定义 valve 的配置，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -655,13 +654,13 @@ server:
 将`internal-proxies`设置为空表示信任所有代理，不要在生产环境使用。
 :::
 
-You can take complete control of the configuration of Tomcat’s [`RemoteIpValve`](https://tomcat.apache.org/tomcat-11.0-doc/api/org/apache/catalina/valves/RemoteIpValve.html) by switching the automatic one off (to do so, set `server.forward-headers-strategy=NONE`) and adding a new valve instance using a [`WebServerFactoryCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServerFactoryCustomizer.html) bean.
+你可以通过关闭自动配置（设置 `server.forward-headers-strategy=NONE`）并使用 [`WebServerFactoryCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/server/WebServerFactoryCustomizer.html) bean 添加新的 valve 实例来完全控制 Tomcat 的 [`RemoteIpValve`](https://tomcat.apache.org/tomcat-11.0-doc/api/org/apache/catalina/valves/RemoteIpValve.html) 配置。
 
 ## 启用Tomcat的多连接器 {#howto.webserver.enable-multiple-connectors}
 
 ### 启用Tomcat的多连接器 {#howto.webserver.enable-multiple-connectors.tomcat}
 
-You can add an [`Connector`](https://tomcat.apache.org/tomcat-11.0-doc/api/org/apache/catalina/connector/Connector.html) to the [`TomcatServletWebServerFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/tomcat/servlet/TomcatServletWebServerFactory.html), which can allow multiple connectors, including HTTP and HTTPS connectors, as shown in the following example:
+你可以向 [`TomcatServletWebServerFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/tomcat/servlet/TomcatServletWebServerFactory.html) 添加 [`Connector`](https://tomcat.apache.org/tomcat-11.0-doc/api/org/apache/catalina/connector/Connector.html)，这可以允许多个连接器，包括 HTTP 和 HTTPS 连接器，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -716,9 +715,9 @@ class MyTomcatConfiguration {
 ```
 :::
 
-### Multiple Connectors with Jetty {#howto.webserver.enable-multiple-connectors.jetty}
+### Jetty 的多连接器 {#howto.webserver.enable-multiple-connectors.jetty}
 
-You can register additional Jetty [`Connector`](https://javadoc.jetty.org/jetty-12/org/eclipse/jetty/server/Connector.html) instances by adding a [`JettyServerCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jetty/JettyServerCustomizer.html) on the [`ConfigurableJettyWebServerFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jetty/ConfigurableJettyWebServerFactory.html), as shown in the following example:
+你可以通过在 [`ConfigurableJettyWebServerFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jetty/ConfigurableJettyWebServerFactory.html) 上添加 [`JettyServerCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jetty/JettyServerCustomizer.html) 来注册额外的 Jetty [`Connector`](https://javadoc.jetty.org/jetty-12/org/eclipse/jetty/server/Connector.html) 实例，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -771,11 +770,11 @@ class MyJettyConfiguration {
 ```
 :::
 
-## Enable Tomcat’s MBean Registry {#howto.webserver.enable-tomcat-mbean-registry}
+## 启用 Tomcat 的 MBean 注册表 {#howto.webserver.enable-tomcat-mbean-registry}
 
-Embedded Tomcat’s MBean registry is disabled by default.
-This minimizes Tomcat’s memory footprint.
-If you want to use Tomcat’s MBeans, for example so that they can be used by Micrometer to expose metrics, you must use the `server.tomcat.mbeanregistry.enabled` property to do so, as shown in the following example:
+嵌入式 Tomcat 的 MBean 注册表默认是禁用的。
+这最大限度地减少了 Tomcat 的内存占用。
+如果你想使用 Tomcat 的 MBeans，例如让 Micrometer 可以使用它们来暴露指标，你必须使用 `server.tomcat.mbeanregistry.enabled` 属性来启用，如下例所示：
 
 ::: code-group
 ```properties [Properties]

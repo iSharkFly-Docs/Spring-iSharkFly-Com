@@ -1,14 +1,14 @@
 # SSL {#features.ssl}
 
-Spring Boot provides the ability to configure SSL trust material that can be applied to several types of connections in order to support secure communications.
-Configuration properties with the prefix `spring.ssl.bundle` can be used to specify named sets of trust material and associated information.
+Spring Boot 提供了配置 SSL 信任材料的能力，这些材料可以应用于多种类型的连接以支持安全通信。
+带有 `spring.ssl.bundle` 前缀的配置属性可用于指定命名的信任材料集及其相关信息。
 
-## Configuring SSL With Java KeyStore Files {#features.ssl.jks}
+## 使用 Java KeyStore 文件配置 SSL {#features.ssl.jks}
 
-Configuration properties with the prefix `spring.ssl.bundle.jks` can be used to configure bundles of trust material created with the Java `keytool` utility and stored in Java KeyStore files in the JKS or PKCS12 format.
-Each bundle has a user-provided name that can be used to reference the bundle.
+带有 `spring.ssl.bundle.jks` 前缀的配置属性可用于配置使用 Java `keytool` 实用程序创建并以 JKS 或 PKCS12 格式存储在 Java KeyStore 文件中的信任材料包。
+每个包都有一个用户提供的名称，可用于引用该包。
 
-When used to secure an embedded web server, a `keystore` is typically configured with a Java KeyStore containing a certificate and private key as shown in this example:
+当用于保护嵌入式 Web 服务器时，`keystore` 通常配置一个包含证书和私钥的 Java KeyStore，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -33,7 +33,7 @@ spring.ssl.bundle.jks.mybundle.keystore.type=PKCS12
 ```
 :::
 
-When used to secure a client-side connection, a `truststore` is typically configured with a Java KeyStore containing the server certificate as shown in this example:
+当用于保护客户端连接时，`truststore` 通常配置一个包含服务器证书的 Java KeyStore，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -53,23 +53,23 @@ spring.ssl.bundle.jks.mybundle.truststore.password=secret
 ```
 :::
 
-::: tip TIP
-Rather than the location to a file, its [Base64 encoded content](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties.conversion.base64) can be provided.
-If you chose this option, the value of the property should start with `base64:`.
+::: tip 提示
+可以提供其 [Base64 编码内容](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties.conversion.base64)，而不是文件位置。
+如果选择此选项，属性值应以 `base64:` 开头。
 :::
 
-See [`JksSslBundleProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/ssl/JksSslBundleProperties.html) for the full set of supported properties.
+有关支持的完整属性集，请参阅 [`JksSslBundleProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/ssl/JksSslBundleProperties.html)。
 
-::: info NOTE
-If you’re using environment variables to configure the bundle, the name of the bundle is [always converted to lowercase](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties.relaxed-binding.maps-from-environment-variables).
+::: info 注意
+如果你使用环境变量来配置包，包的名称[总是转换为小写](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties.relaxed-binding.maps-from-environment-variables)。
 :::
 
-## Configuring SSL With PEM-encoded Certificates {#features.ssl.pem}
+## 使用 PEM 编码证书配置 SSL {#features.ssl.pem}
 
-Configuration properties with the prefix `spring.ssl.bundle.pem` can be used to configure bundles of trust material in the form of PEM-encoded text.
-Each bundle has a user-provided name that can be used to reference the bundle.
+带有 `spring.ssl.bundle.pem` 前缀的配置属性可用于配置 PEM 编码文本形式的信任材料包。
+每个包都有一个用户提供的名称，可用于引用该包。
 
-When used to secure an embedded web server, a `keystore` is typically configured with a certificate and private key as shown in this example:
+当用于保护嵌入式 Web 服务器时，`keystore` 通常配置证书和私钥，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -89,7 +89,7 @@ spring.ssl.bundle.pem.mybundle.keystore.private-key=classpath:application.key
 ```
 :::
 
-When used to secure a client-side connection, a `truststore` is typically configured with the server certificate as shown in this example:
+当用于保护客户端连接时，`truststore` 通常配置服务器证书，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -107,14 +107,14 @@ spring.ssl.bundle.pem.mybundle.truststore.certificate=classpath:server.crt
 ```
 :::
 
-:::: tip TIP
-Rather than the location to a file, its [Base64 encoded content](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties.conversion.base64) can be provided.
-If you chose this option, the value of the property should start with `base64:`.
+:::: tip 提示
+可以提供其 [Base64 编码内容](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties.conversion.base64)，而不是文件位置。
+如果选择此选项，属性值应以 `base64:` 开头。
 
-PEM content can also be used directly for both the `certificate` and `private-key` properties.
-If the property values contain `BEGIN` and `END` markers then they will be treated as PEM content rather than a resource location.
+PEM 内容也可以直接用于 `certificate` 和 `private-key` 属性。
+如果属性值包含 `BEGIN` 和 `END` 标记，则它们将被视为 PEM 内容而不是资源位置。
 
-The following example shows how a truststore certificate can be defined:
+以下示例展示了如何定义 truststore 证书：
 
 ::: code-group
 ```properties [Properties]
@@ -148,31 +148,31 @@ spring.ssl.bundle.pem.mybundle.truststore.certificate=-----BEGIN CERTIFICATE----
 :::
 ::::
 
-See [`PemSslBundleProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/ssl/PemSslBundleProperties.html) for the full set of supported properties.
+有关支持的完整属性集，请参阅 [`PemSslBundleProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/ssl/PemSslBundleProperties.html)。
 
-::: info NOTE
-If you’re using environment variables to configure the bundle, the name of the bundle is [always converted to lowercase](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties.relaxed-binding.maps-from-environment-variables).
+::: info 注意
+如果你使用环境变量来配置包，包的名称[总是转换为小写](/spring/spring-boot/reference/features/external-config#features.external-config.typesafe-configuration-properties.relaxed-binding.maps-from-environment-variables)。
 :::
 
-## Applying SSL Bundles {#features.ssl.applying}
+## 应用 SSL Bundles {#features.ssl.applying}
 
-Once configured using properties, SSL bundles can be referred to by name in configuration properties for various types of connections that are auto-configured by Spring Boot.
-See the sections on [embedded web servers](/spring/spring-boot/how-to/webserver#howto.webserver.configure-ssl), [data technologies](/spring/spring-boot/reference/data/), and [REST clients](/spring/spring-boot/reference/io/rest-client) for further information.
+使用属性配置后，SSL bundles 可以在 Spring Boot 自动配置的各种类型连接的配置属性中按名称引用。
+有关更多信息，请参阅[嵌入式 Web 服务器](/spring/spring-boot/how-to/webserver#howto.webserver.configure-ssl)、[数据技术](/spring/spring-boot/reference/data/)和 [REST 客户端](/spring/spring-boot/reference/io/rest-client)部分。
 
-## Using SSL Bundles {#features.ssl.bundles}
+## 使用 SSL Bundles {#features.ssl.bundles}
 
-Spring Boot auto-configures a bean of type [`SslBundles`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/ssl/SslBundles.html) that provides access to each of the named bundles configured using the `spring.ssl.bundle` properties.
+Spring Boot 自动配置一个 [`SslBundles`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/ssl/SslBundles.html) 类型的 Bean，提供对使用 `spring.ssl.bundle` 属性配置的每个命名包的访问。
 
-An [`SslBundle`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/ssl/SslBundle.html) can be retrieved from the auto-configured [`SslBundles`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/ssl/SslBundles.html) bean and used to create objects that are used to configure SSL connectivity in client libraries.
-The [`SslBundle`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/ssl/SslBundle.html) provides a layered approach of obtaining these SSL objects:
+可以从自动配置的 [`SslBundles`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/ssl/SslBundles.html) Bean 中检索 [`SslBundle`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/ssl/SslBundle.html)，并用于创建在客户端库中配置 SSL 连接的对象。
+[`SslBundle`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/ssl/SslBundle.html) 提供了获取这些 SSL 对象的分层方法：
 
-- `getStores()` provides access to the key store and trust store [`KeyStore`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/security/KeyStore.html) instances as well as any required key store password.
-- `getManagers()` provides access to the [`KeyManagerFactory`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/net/ssl/KeyManagerFactory.html) and [`TrustManagerFactory`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/net/ssl/TrustManagerFactory.html) instances as well as the [`KeyManager`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/net/ssl/KeyManager.html) and [`TrustManager`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/net/ssl/TrustManager.html) arrays that they create.
-- `createSslContext()` provides a convenient way to obtain a new [`SSLContext`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/net/ssl/SSLContext.html) instance.
+- `getStores()` 提供对 key store 和 trust store [`KeyStore`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/security/KeyStore.html) 实例以及任何所需的 key store 密码的访问。
+- `getManagers()` 提供对 [`KeyManagerFactory`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/net/ssl/KeyManagerFactory.html) 和 [`TrustManagerFactory`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/net/ssl/TrustManagerFactory.html) 实例以及它们创建的 [`KeyManager`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/net/ssl/KeyManager.html) 和 [`TrustManager`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/net/ssl/TrustManager.html) 数组的访问。
+- `createSslContext()` 提供了一种获取新 [`SSLContext`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/net/ssl/SSLContext.html) 实例的便捷方法。
 
-In addition, the [`SslBundle`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/ssl/SslBundle.html) provides details about the key being used, the protocol to use and any option that should be applied to the SSL engine.
+此外，[`SslBundle`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/ssl/SslBundle.html) 提供有关正在使用的密钥、要使用的协议以及应应用于 SSL 引擎的任何选项的详细信息。
 
-The following example shows retrieving an [`SslBundle`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/ssl/SslBundle.html) and using it to create an [`SSLContext`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/net/ssl/SSLContext.html):
+以下示例展示了如何检索 [`SslBundle`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/ssl/SslBundle.html) 并使用它创建 [`SSLContext`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/net/ssl/SSLContext.html)：
 
 ::: code-group
 ```java [Java]
@@ -213,16 +213,16 @@ class MyComponent(sslBundles: SslBundles) {
 ```
 :::
 
-## Reloading SSL bundles {#features.ssl.reloading}
+## 重新加载 SSL bundles {#features.ssl.reloading}
 
-SSL bundles can be reloaded when the key material changes.
-The component consuming the bundle has to be compatible with reloadable SSL bundles.
-Currently the following components are compatible:
+当密钥材料更改时，可以重新加载 SSL bundles。
+使用该包的组件必须与可重新加载的 SSL bundles 兼容。
+目前以下组件是兼容的：
 
-- Tomcat web server
-- Netty web server
+- Tomcat Web 服务器
+- Netty Web 服务器
 
-To enable reloading, you need to opt-in via a configuration property as shown in this example:
+要启用重新加载，你需要通过配置属性选择加入，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -244,16 +244,16 @@ spring.ssl.bundle.pem.mybundle.keystore.private-key=file:/some/directory/applica
 ```
 :::
 
-A file watcher is then watching the files and if they change, the SSL bundle will be reloaded.
-This in turn triggers a reload in the consuming component, e.g. Tomcat rotates the certificates in the SSL enabled connectors.
+然后文件监视器会监视这些文件，如果它们发生更改，SSL bundle 将被重新加载。
+这反过来会触发使用组件的重新加载，例如 Tomcat 会在启用 SSL 的连接器中轮换证书。
 
-You can configure the quiet period (to make sure that there are no more changes) of the file watcher with the `spring.ssl.bundle.watch.file.quiet-period` property.
+你可以使用 `spring.ssl.bundle.watch.file.quiet-period` 属性配置文件监视器的静默期（以确保没有更多更改）。
 
-### Reloading SSL Bundles With Let’s Encrypt {#features.ssl.reloading.lets-encrypt}
+### 使用 Let’s Encrypt 重新加载 SSL Bundles {#features.ssl.reloading.lets-encrypt}
 
-If you use certificates issued by [Let’s Encrypt](https://letsencrypt.org/) and renewed by an external tool, such as [Certbot](https://certbot.eff.org/), you can configure a PEM bundle to use the generated files and enable reloading.
-Certbot typically stores these in `/etc/letsencrypt/live/` under a directory named after your domain.
-The following example shows how to configure a PEM bundle for `example.com`:
+如果你使用由 [Let’s Encrypt](https://letsencrypt.org/) 颁发并由外部工具（如 [Certbot](https://certbot.eff.org/)）续期的证书，你可以配置一个 PEM bundle 来使用生成的文件并启用重新加载。
+Certbot 通常将这些文件存储在 `/etc/letsencrypt/live/` 下以你的域名命名的目录中。
+以下示例展示了如何为 `example.com` 配置 PEM bundle：
 
 ::: code-group
 ```properties [Properties]
@@ -279,9 +279,9 @@ server.ssl.bundle=webserver
 ```
 :::
 
-Spring Boot does not request or renew Let’s Encrypt certificates.
-When Certbot or another ACME client updates the configured files, the SSL bundle is reloaded.
-Compatible consumers, such as Tomcat and Netty web servers, can then use the updated certificate without restarting the application.
+Spring Boot 不会请求或续期 Let’s Encrypt 证书。
+当 Certbot 或另一个 ACME 客户端更新配置的文件时，SSL bundle 会被重新加载。
+兼容的使用者（如 Tomcat 和 Netty Web 服务器）可以在不重启应用程序的情况下使用更新的证书。
 
-The files in `/etc/letsencrypt/live` are typically symbolic links to files in `/etc/letsencrypt/archive`.
-The file watcher follows symbolic links so that updates to the target files can trigger a reload.
+`/etc/letsencrypt/live` 中的文件通常是指向 `/etc/letsencrypt/archive` 中文件的符号链接。
+文件监视器会跟随符号链接，以便对目标文件的更新可以触发重新加载。

@@ -1,34 +1,34 @@
-# SQL Databases {#data.sql}
+# SQL 数据库 {#data.sql}
 
-The [Spring Framework](https://spring.io/projects/spring-framework) provides extensive support for working with SQL databases, from direct JDBC access using [`JdbcClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/simple/JdbcClient.html) or [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html) to complete “object relational mapping” technologies such as Hibernate.
-[Spring Data](https://spring.io/projects/spring-data) provides an additional level of functionality: creating [`Repository`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/repository/Repository.html) implementations directly from interfaces and using conventions to generate queries from your method names.
+[Spring Framework](https://spring.io/projects/spring-framework) 提供了对 SQL 数据库的广泛支持，从使用 [`JdbcClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/simple/JdbcClient.html) 或 [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html) 直接访问 JDBC，到完整的”对象关系映射”技术如 Hibernate。
+[Spring Data](https://spring.io/projects/spring-data) 提供了额外的功能级别：直接从接口创建 [`Repository`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/repository/Repository.html) 实现，并使用约定从方法名生成查询。
 
 ## 配置DataSource {#data.sql.datasource}
 
-Java’s [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) interface provides a standard method of working with database connections.
-Traditionally, a [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) uses a `URL` along with some credentials to establish a database connection.
+Java 的 [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) 接口提供了处理数据库连接的标准方法。
+传统上，[`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) 使用 `URL` 和一些凭据来建立数据库连接。
 
-::: tip TIP
-See the [Configure a Custom DataSource](/spring/spring-boot/how-to/data-access#howto.data-access.configure-custom-datasource) section of the “How-to Guides” for more advanced examples, typically to take full control over the configuration of the DataSource.
+::: tip 提示
+有关更高级的示例，请参阅”操作指南”中的[配置自定义数据源](/spring/spring-boot/how-to/data-access#howto.data-access.configure-custom-datasource)部分，通常用于完全控制 DataSource 的配置。
 :::
 
 ### 对内嵌数据库的支持 {#data.sql.datasource.embedded}
 
 开发应用时使用内存数据库是很方便的。显然，内存数据库不提供持久化存储；你只需要在应用启动时填充数据库，在应用结束前预先清除数据。
 
-::: tip TIP
-The “How-to Guides” section includes a [section on how to initialize a database](/spring/spring-boot/how-to/data-initialization).
+::: tip 提示
+“操作指南”部分包含一个[关于如何初始化数据库的部分](/spring/spring-boot/how-to/data-initialization)。
 :::
 
-Spring Boot can auto-configure embedded [H2](https://www.h2database.com), [HSQL](https://hsqldb.org/), and [Derby](https://db.apache.org/derby/) (deprecated) databases.
-You need not provide any connection URLs.
-You need only include a build dependency to the embedded database that you want to use.
-If there are multiple embedded databases on the classpath, set the `spring.datasource.embedded-database-connection` configuration property to control which one is used.
-Setting the property to `none` disables auto-configuration of an embedded database.
+Spring Boot 可以自动配置嵌入式 [H2](https://www.h2database.com)、[HSQL](https://hsqldb.org/) 和 [Derby](https://db.apache.org/derby/)（已弃用）数据库。
+你不需要提供任何连接 URL。
+你只需要包含你想使用的嵌入式数据库的构建依赖。
+如果类路径上有多个嵌入式数据库，请设置 `spring.datasource.embedded-database-connection` 配置属性来控制使用哪一个。
+将该属性设置为 `none` 会禁用嵌入式数据库的自动配置。
 
-::: info NOTE
-If you are using this feature in your tests, you may notice that the same database is reused by your whole test suite regardless of the number of application contexts that you use.
-If you want to make sure that each context has a separate embedded database, you should set `spring.datasource.generate-unique-name` to `true`.
+::: info 注意
+如果你在测试中使用此功能，你可能会注意到，无论你使用多少个应用程序上下文，整个测试套件都会重用同一个数据库。
+如果你想确保每个上下文都有一个单独的嵌入式数据库，你应该将 `spring.datasource.generate-unique-name` 设置为 `true`。
 :::
 
 示例：典型的POM依赖如下：
@@ -82,9 +82,9 @@ spring:
 你应该至少使用`spring.datasource.url`属性指定url，或Spring Boot尝试自动配置内嵌数据库。
 :::
 
-::: tip TIP
-Spring Boot can deduce the JDBC driver class for most databases from the URL.
-If you need to specify a specific class, you can use the `spring.datasource.driver-class-name` property.
+::: tip 提示
+Spring Boot 可以从 URL 推断大多数数据库的 JDBC 驱动程序类。
+如果需要指定特定的类，可以使用 `spring.datasource.driver-class-name` 属性。
 :::
 
 ::: info NOTE
@@ -115,27 +115,27 @@ spring:
 ```
 :::
 
-This will set the pool to wait 10000ms before throwing an exception if no connection is available, limit the maximum number of connections to 50 and validate the connection before borrowing it from the pool.
+这将设置连接池在没有可用连接时等待 10000ms 后抛出异常，限制最大连接数为 50，并在从池中借用连接前验证连接。
 
-### Supported Connection Pools {#data.sql.datasource.connection-pool}
+### 支持的连接池 {#data.sql.datasource.connection-pool}
 
-Spring Boot uses the following algorithm for choosing a specific implementation:
+Spring Boot 使用以下算法选择特定实现：
 
-1. We prefer [HikariCP](https://github.com/brettwooldridge/HikariCP) for its performance and concurrency.
-   If HikariCP is available, we always choose it.
-2. Otherwise, if the Tomcat pooling [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) is available, we use it.
-3. Otherwise, if [Commons DBCP2](https://commons.apache.org/proper/commons-dbcp/) is available, we use it.
-4. If none of HikariCP, Tomcat, and DBCP2 are available and if Oracle UCP is available, we use it.
+1. 我们首选 [HikariCP](https://github.com/brettwooldridge/HikariCP)，因为它具有出色的性能和并发性。
+   如果 HikariCP 可用，我们总是选择它。
+2. 否则，如果 Tomcat 池化 [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) 可用，我们使用它。
+3. 否则，如果 [Commons DBCP2](https://commons.apache.org/proper/commons-dbcp/) 可用，我们使用它。
+4. 如果 HikariCP、Tomcat 和 DBCP2 都不可用，而 Oracle UCP 可用，我们使用它。
 
-::: info NOTE
-If you use the `spring-boot-starter-jdbc` or `spring-boot-starter-data-jpa` starters, you automatically get a dependency to HikariCP.
+::: info 注意
+如果你使用 `spring-boot-starter-jdbc` 或 `spring-boot-starter-data-jpa` starters，你会自动获得 HikariCP 依赖。
 :::
 
 通过指定`spring.datasource.type`属性，你可以完全抛弃该算法，然后指定数据库连接池。如果你在tomcat容器中运行应用，由于默认提供`tomcat-jdbc`，这就很重要了。
 
-Additional connection pools can always be configured manually, using [`DataSourceBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/DataSourceBuilder.html).
-If you define your own [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) bean, auto-configuration does not occur.
-The following connection pools are supported by [`DataSourceBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/DataSourceBuilder.html):
+始终可以使用 [`DataSourceBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/DataSourceBuilder.html) 手动配置其他连接池。
+如果你定义自己的 [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) bean，则不会发生自动配置。
+[`DataSourceBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/DataSourceBuilder.html) 支持以下连接池：
 
 - HikariCP
 - Tomcat pooling [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html)
@@ -149,7 +149,7 @@ The following connection pools are supported by [`DataSourceBuilder`](https://do
 
 ### 连接JNDI数据库 {#data.sql.datasource.jndi}
 
-If you deploy your Spring Boot application to an Application Server, you might want to configure and manage your DataSource by using your Application Server’s built-in features and access it by using JNDI.
+如果你将 Spring Boot 应用程序部署到应用程序服务器，你可能想使用应用程序服务器的内置功能配置和管理 DataSource，并通过 JNDI 访问它。
 
 `spring.datasource.jndi-name`属性可用来替代`spring.datasource.url`，`spring.datasource.username`和`spring.datasource.password`去从一个特定的JNDI路径获取[`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html)，比如，以下`application.properties`中的片段展示了如何获取JBoss AS定义的[`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html)：
 
@@ -165,9 +165,9 @@ spring:
 ```
 :::
 
-### Lazy Connection Proxy {#data.sql.datasource.lazy-connection}
+### 延迟连接代理 {#data.sql.datasource.lazy-connection}
 
-When a pooled `DataSource` is auto-configured, it can be wrapped in a proxy that fetches JDBC connections as late as possible by setting `spring.datasource.connection-fetch` to `lazy`, as shown in the following example:
+当池化 `DataSource` 被自动配置时，可以通过将 `spring.datasource.connection-fetch` 设置为 `lazy` 来将其包装在尽可能晚获取 JDBC 连接的代理中，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -181,15 +181,15 @@ spring:
 ```
 :::
 
-With this feature enabled, JDBC Connections are only fetched from the pool when actually necessary.
-JDBC transaction control can happen without fetching a Connection from the pool or communicating with the database; this will be done lazily on the first creation of a JDBC Statement.
-To get access to the target auto-configured `DataSource`, use `DataSource.unwrap`.
+启用此功能后，JDBC 连接仅在实际需要时才从池中获取。
+JDBC 事务控制可以在不从池中获取连接或与数据库通信的情况下进行；这将在第一次创建 JDBC Statement 时延迟完成。
+要访问目标自动配置的 `DataSource`，请使用 `DataSource.unwrap`。
 
-::: tip TIP
-If you are wrapping the target `DataSource` in a `TransactionAwareDataSourceProxy`, make sure to do so with a `BeanPostProcessor` that has a positive order.
+::: tip 提示
+如果你将目标 `DataSource` 包装在 `TransactionAwareDataSourceProxy` 中，请确保使用具有正序号的 `BeanPostProcessor` 来完成。
 :::
 
-See [`LazyConnectionDataSourceProxy`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/datasource/LazyConnectionDataSourceProxy.html) for more details.
+有关更多详细信息，请参阅 [`LazyConnectionDataSourceProxy`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/datasource/LazyConnectionDataSourceProxy.html)。
 
 ## 使用JdbcTemplate {#data.sql.jdbc-template}
 
@@ -231,7 +231,7 @@ class MyBean(private val jdbcTemplate: JdbcTemplate) {
 ```
 :::
 
-You can customize some properties of the template by using the `spring.jdbc.template.*` properties, as shown in the following example:
+你可以使用 `spring.jdbc.template.*` 属性自定义模板的一些属性，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -246,17 +246,17 @@ spring:
 ```
 :::
 
-If tuning of SQL exceptions is required, you can define your own `SQLExceptionTranslator` bean so that it is associated with the auto-configured `JdbcTemplate`.
+如果需要调整 SQL 异常，你可以定义自己的 `SQLExceptionTranslator` bean，使其与自动配置的 `JdbcTemplate` 关联。
 
-::: info NOTE
-The [`NamedParameterJdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/namedparam/NamedParameterJdbcTemplate.html) reuses the same [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html) instance behind the scenes.
-If more than one [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html) is defined and no primary candidate exists, the [`NamedParameterJdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/namedparam/NamedParameterJdbcTemplate.html) is not auto-configured.
+::: info 注意
+[`NamedParameterJdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/namedparam/NamedParameterJdbcTemplate.html) 在幕后重用相同的 [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html) 实例。
+如果定义了多个 [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html) 且没有主候选者存在，则不会自动配置 [`NamedParameterJdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/namedparam/NamedParameterJdbcTemplate.html)。
 :::
 
-## Using JdbcClient {#data.sql.jdbc-client}
+## 使用 JdbcClient {#data.sql.jdbc-client}
 
-Spring’s [`JdbcClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/simple/JdbcClient.html) is auto-configured based on the presence of a [`NamedParameterJdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/namedparam/NamedParameterJdbcTemplate.html).
-You can inject it directly in your own beans as well, as shown in the following example:
+Spring 的 [`JdbcClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/simple/JdbcClient.html) 根据 [`NamedParameterJdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/namedparam/NamedParameterJdbcTemplate.html) 的存在而自动配置。
+你也可以直接将其注入到自己的 bean 中，如以下示例所示：
 
 ::: code-group
 ```java [Java]
@@ -294,15 +294,15 @@ class MyBean(private val jdbcClient: JdbcClient) {
 ```
 :::
 
-If you rely on auto-configuration to create the underlying [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html), any customization using `spring.jdbc.template.*` properties is taken into account in the client as well.
+如果你依赖自动配置来创建底层的 [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html)，使用 `spring.jdbc.template.*` 属性的任何自定义也会在客户端中生效。
 
 ## JPA和Spring Data {#data.sql.jpa-and-spring-data}
 
 Java持久化API是一个允许你将对象映射为关系数据库的标准技术，`spring-boot-starter-data-jpa` POM提供了一种快速上手的方式，它提供以下关键依赖：
 
-- Hibernate: One of the most popular JPA implementations.
-- Spring Data JPA: Helps you to implement JPA-based repositories.
-- Spring ORM: Core ORM support from the Spring Framework.
+- Hibernate：最流行的 JPA 实现之一。
+- Spring Data JPA：帮助你实现基于 JPA 的仓库。
+- Spring ORM：Spring Framework 的核心 ORM 支持。
 
 ::: tip TIP
 我们不想在这涉及太多关于JPA或Spring Data的细节。你可以参考来自[spring.io](https://spring.io/projects/spring-data)的指南[使用JPA获取数据](https://spring.io/guides/gs/accessing-data-jpa/)，并阅读[Spring Data JPA](https://spring.io/projects/spring-data-jpa)和[Hibernate](https://hibernate.org/orm/documentation/)的参考文档。
@@ -310,12 +310,12 @@ Java持久化API是一个允许你将对象映射为关系数据库的标准技�
 
 ### 实体类 {#data.sql.jpa-and-spring-data.entity-classes}
 
-Traditionally, JPA “Entity” classes are specified in a `persistence.xml` file.
-With Spring Boot, this file is not necessary and “Entity Scanning” is used instead.
-By default the [auto-configuration packages](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages) are scanned.
+传统上，JPA “Entity” 类在 `persistence.xml` 文件中指定。
+使用 Spring Boot，这个文件不是必需的，而是使用”实体扫描”代替。
+默认情况下会扫描[自动配置包](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages)。
 
-Any classes annotated with [`@Entity`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Entity.html), [`@Embeddable`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Embeddable.html), or [`@MappedSuperclass`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/MappedSuperclass.html) are considered.
-A typical entity class resembles the following example:
+任何带有 [`@Entity`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Entity.html)、[`@Embeddable`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Embeddable.html) 或 [`@MappedSuperclass`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/MappedSuperclass.html) 注解的类都会被考虑。
+一个典型的实体类类似于以下示例：
 
 ::: code-group
 ```java [Java]
@@ -403,9 +403,9 @@ class City : Serializable {
 ```
 :::
 
-::: tip TIP
-You can customize entity scanning locations by using the [`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html) annotation.
-See the [Separate @Entity Definitions from Spring Configuration](/spring/spring-boot/how-to/data-access#howto.data-access.separate-entity-definitions-from-spring-configuration) section of the “How-to Guides”.
+::: tip 提示
+你可以使用 [`@EntityScan`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/persistence/autoconfigure/EntityScan.html) 注解自定义实体扫描位置。
+请参阅”操作指南”中的[将 @Entity 定义与 Spring 配置分离](/spring/spring-boot/how-to/data-access#howto.data-access.separate-entity-definitions-from-spring-configuration)部分。
 :::
 
 ### Spring Data JPA仓库 {#data.sql.jpa-and-spring-data.repositories}
@@ -414,14 +414,14 @@ Spring Data JPA仓库（repositories）是用来定义访问数据的接口。�
 
 对于比较复杂的查询，你可以使用Spring Data的[`Query`](http://docs.spring.io/spring-data/jpa/docs/current/api/org/springframework/data/jpa/repository/Query.html)注解你的方法。
 
-Spring Data repositories usually extend from the [`Repository`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/repository/Repository.html) or [`CrudRepository`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/repository/CrudRepository.html) interfaces.
-If you use auto-configuration, the [auto-configuration packages](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages) are searched for repositories.
+Spring Data 仓库通常从 [`Repository`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/repository/Repository.html) 或 [`CrudRepository`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/repository/CrudRepository.html) 接口扩展。
+如果你使用自动配置，会在[自动配置包](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages)中搜索仓库。
 
-::: tip TIP
-You can customize the locations to look for repositories using [`@EnableJpaRepositories`](https://docs.spring.io/spring-data/jpa/reference/2026.0.3/api/java/org/springframework/data/jpa/repository/config/EnableJpaRepositories.html).
+::: tip 提示
+你可以使用 [`@EnableJpaRepositories`](https://docs.spring.io/spring-data/jpa/reference/2026.0.3/api/java/org/springframework/data/jpa/repository/config/EnableJpaRepositories.html) 自定义查找仓库的位置。
 :::
 
-The following example shows a typical Spring Data repository interface definition:
+以下示例展示了典型的 Spring Data 仓库接口定义：
 
 ::: code-group
 ```java [Java]
@@ -455,26 +455,26 @@ interface CityRepository : Repository<City, Long> {
 ```
 :::
 
-Spring Data JPA repositories support three different modes of bootstrapping: default, deferred, and lazy.
-To enable deferred or lazy bootstrapping, set the `spring.data.jpa.repositories.bootstrap-mode` property to `deferred` or `lazy` respectively.
-When using deferred bootstrapping, the auto-configured [`EntityManagerFactoryBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jpa/EntityManagerFactoryBuilder.html) requires a bootstrap executor and will use the context’s [`AsyncTaskExecutor`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/task/AsyncTaskExecutor.html), if one can be determined.
-If more than one exists, the one named `applicationTaskExecutor` will be used.
+Spring Data JPA 仓库支持三种不同的引导模式：default、deferred 和 lazy。
+要启用延迟或懒加载引导，请将 `spring.data.jpa.repositories.bootstrap-mode` 属性分别设置为 `deferred` 或 `lazy`。
+使用延迟引导时，自动配置的 [`EntityManagerFactoryBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jpa/EntityManagerFactoryBuilder.html) 需要一个引导执行器，如果可以确定的话，将使用上下文的 [`AsyncTaskExecutor`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/task/AsyncTaskExecutor.html)。
+如果存在多个，将使用名为 `applicationTaskExecutor` 的那个。
 
-::: info NOTE
-When using deferred or lazy bootstrapping, make sure to defer any access to the JPA infrastructure after the application context bootstrap phase.
-You can use [`SmartInitializingSingleton`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/SmartInitializingSingleton.html) to invoke any initialization that requires the JPA infrastructure.
-For JPA components (such as converters) that are created as Spring beans, use [`ObjectProvider`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/ObjectProvider.html) to delay the resolution of dependencies, if any.
+::: info 注意
+使用延迟或懒加载引导时，确保在应用程序上下文引导阶段之后延迟对 JPA 基础设施的任何访问。
+你可以使用 [`SmartInitializingSingleton`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/SmartInitializingSingleton.html) 来调用任何需要 JPA 基础设施的初始化。
+对于作为 Spring bean 创建的 JPA 组件（如转换器），使用 [`ObjectProvider`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/ObjectProvider.html) 来延迟依赖项的解析（如果有的话）。
 :::
 
 ::: tip TIP
 我们仅仅触及了Spring Data JPA的表面，具体查看它的[参考指南](https://docs.spring.io/spring-data/jpa/reference/2026.0)。
 :::
 
-### Spring Data JPA仓库 {#data.sql.jpa-and-spring-data.envers-repositories}
+### Spring Data Envers 仓库 {#data.sql.jpa-and-spring-data.envers-repositories}
 
-If the [`spring-data-envers`](https://spring.io/projects/spring-data-jpa) module from Spring Data JPA is available, JPA repositories are auto-configured to support typical Envers queries.
+如果 Spring Data JPA 的 [`spring-data-envers`](https://spring.io/projects/spring-data-jpa) 模块可用，JPA 仓库会自动配置以支持典型的 Envers 查询。
 
-To use Spring Data Envers, make sure your repository extends from [`RevisionRepository`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/repository/history/RevisionRepository.html) as shown in the following example:
+要使用 Spring Data Envers，请确保你的仓库从 [`RevisionRepository`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/repository/history/RevisionRepository.html) 扩展，如以下示例所示：
 
 ::: code-group
 ```java [Java]
@@ -550,63 +550,63 @@ spring:
 ```
 :::
 
-The line in the preceding example passes a value of `true` for the `hibernate.globally_quoted_identifiers` property to the Hibernate entity manager.
+前面示例中的行将 `hibernate.globally_quoted_identifiers` 属性的 `true` 值传递给 Hibernate 实体管理器。
 
-By default, the DDL execution (or validation) is deferred until the [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) has started.
+默认情况下，DDL 执行（或验证）会延迟到 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 启动之后。
 
 ### Open EntityManager in View {#data.sql.jpa-and-spring-data.open-entity-manager-in-view}
 
-If you are running a web application, Spring Boot by default registers [`OpenEntityManagerInViewInterceptor`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/orm/jpa/support/OpenEntityManagerInViewInterceptor.html) to apply the “Open EntityManager in View” pattern, to allow for lazy loading in web views.
-If you do not want this behavior, you should set `spring.jpa.open-in-view` to `false` in your `application.properties`.
+如果你正在运行 Web 应用程序，Spring Boot 默认会注册 [`OpenEntityManagerInViewInterceptor`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/orm/jpa/support/OpenEntityManagerInViewInterceptor.html) 来应用”Open EntityManager in View”模式，以允许在 Web 视图中进行延迟加载。
+如果你不想要这种行为，你应该在 `application.properties` 中将 `spring.jpa.open-in-view` 设置为 `false`。
 
 ## Spring Data JDBC {#data.sql.jdbc}
 
-Spring Data includes repository support for JDBC and will automatically generate SQL for the methods on [`CrudRepository`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/repository/CrudRepository.html).
-For more advanced queries, a [`@Query`](https://docs.spring.io/spring-data/relational/reference/2026.0.3/api/java/org/springframework/data/jdbc/repository/query/Query.html) annotation is provided.
+Spring Data 包含对 JDBC 的仓库支持，会自动为 [`CrudRepository`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/repository/CrudRepository.html) 上的方法生成 SQL。
+对于更高级的查询，提供了 [`@Query`](https://docs.spring.io/spring-data/relational/reference/2026.0.3/api/java/org/springframework/data/jdbc/repository/query/Query.html) 注解。
 
-Spring Boot will auto-configure Spring Data’s JDBC repositories when the necessary dependencies are on the classpath.
-They can be added to your project with a single dependency on `spring-boot-starter-data-jdbc`.
-If necessary, you can take control of Spring Data JDBC’s configuration by adding the [`@EnableJdbcRepositories`](https://docs.spring.io/spring-data/relational/reference/2026.0.3/api/java/org/springframework/data/jdbc/repository/config/EnableJdbcRepositories.html) annotation or an [`AbstractJdbcConfiguration`](https://docs.spring.io/spring-data/relational/reference/2026.0.3/api/java/org/springframework/data/jdbc/repository/config/AbstractJdbcConfiguration.html) subclass to your application.
+当必要的依赖项在类路径上时，Spring Boot 会自动配置 Spring Data 的 JDBC 仓库。
+它们可以通过单个依赖 `spring-boot-starter-data-jdbc` 添加到你的项目中。
+如有必要，你可以通过向应用程序添加 [`@EnableJdbcRepositories`](https://docs.spring.io/spring-data/relational/reference/2026.0.3/api/java/org/springframework/data/jdbc/repository/config/EnableJdbcRepositories.html) 注解或 [`AbstractJdbcConfiguration`](https://docs.spring.io/spring-data/relational/reference/2026.0.3/api/java/org/springframework/data/jdbc/repository/config/AbstractJdbcConfiguration.html) 子类来控制 Spring Data JDBC 的配置。
 
-If you’re using Spring Data JDBC with [ahead-of-time processing](/spring/spring-boot/reference/packaging/aot) (targeting either the JVM or a native image), some additional configuration is recommended.
-To prevent the need for a DB connection during AOT processing, define a `JdbcDialect` bean that’s appropriate for your application’s database.
-For example, if you’re using Postgres, define a `JdbcPostgresDialect` bean.
+如果你将 Spring Data JDBC 与[预先处理](/spring/spring-boot/reference/packaging/aot)一起使用（针对 JVM 或原生镜像），建议进行一些额外配置。
+为了避免在 AOT 处理期间需要数据库连接，请定义适合你应用程序数据库的 `JdbcDialect` bean。
+例如，如果你使用 Postgres，请定义一个 `JdbcPostgresDialect` bean。
 
-::: tip TIP
-For complete details of Spring Data JDBC, see the [reference documentation](https://docs.spring.io/spring-data/relational/reference/2026.0).
+::: tip 提示
+有关 Spring Data JDBC 的完整详细信息，请参阅[参考文档](https://docs.spring.io/spring-data/relational/reference/2026.0)。
 :::
 
 ## 使用H2的web控制台 {#data.sql.h2-web-console}
 
 [H2数据库](https://www.h2database.com)提供一个[基于浏览器的控制台](https://www.h2database.com/html/quickstart.html#h2_console)，Spring Boot可以为你自动配置。如果以下条件满足，则控制台会被自动配置：
 
-- You are developing a servlet-based web application.
-- `org.springframework.boot:spring-boot-h2console` is on the classpath.
-- You are using [Spring Boot’s developer tools](/spring/spring-boot/reference/using/devtools).
+- 你正在开发基于 servlet 的 Web 应用程序。
+- `org.springframework.boot:spring-boot-h2console` 在类路径上。
+- 你正在使用 [Spring Boot 的开发者工具](/spring/spring-boot/reference/using/devtools)。
 
-::: tip TIP
-If you are not using Spring Boot’s developer tools but would still like to make use of H2’s console, you can configure the `spring.h2.console.enabled` property with a value of `true`.
+::: tip 提示
+如果你没有使用 Spring Boot 的开发者工具但仍然想使用 H2 的控制台，你可以将 `spring.h2.console.enabled` 属性配置为 `true`。
 :::
 
-::: info NOTE
-The H2 console is only intended for use during development, so you should take care to ensure that `spring.h2.console.enabled` is not set to `true` in production.
+::: info 注意
+H2 控制台仅用于开发期间使用，因此你应该注意确保 `spring.h2.console.enabled` 在生产环境中没有设置为 `true`。
 :::
 
 ### 改变H2控制台路径 {#data.sql.h2-web-console.custom-path}
 
 H2控制台路径默认为`/h2-console`，你可以通过设置`spring.h2.console.path`属性自定义该路径。
 
-### Accessing the H2 Console in a Secured Application {#data.sql.h2-web-console.spring-security}
+### 在安全应用程序中访问 H2 控制台 {#data.sql.h2-web-console.spring-security}
 
-H2 Console uses frames and, as it is intended for development only, does not implement CSRF protection measures.
-If your application uses Spring Security, you need to configure it to
+H2 控制台使用框架，由于它仅用于开发，因此没有实现 CSRF 保护措施。
+如果你的应用程序使用 Spring Security，你需要配置它以
 
-- disable CSRF protection for requests against the console,
-- set the header `X-Frame-Options` to `SAMEORIGIN` on responses from the console.
+- 禁用对控制台请求的 CSRF 保护，
+- 在控制台的响应中将 `X-Frame-Options` 标头设置为 `SAMEORIGIN`。
 
-More information on [CSRF](https://docs.spring.io/spring-security/reference/7.1/features/exploits/csrf.html) and the header [X-Frame-Options](https://docs.spring.io/spring-security/reference/7.1/features/exploits/headers.html#headers-frame-options) can be found in the Spring Security Reference Guide.
+有关 [CSRF](https://docs.spring.io/spring-security/reference/7.1/features/exploits/csrf.html) 和标头 [X-Frame-Options](https://docs.spring.io/spring-security/reference/7.1/features/exploits/headers.html#headers-frame-options) 的更多信息可以在 Spring Security 参考指南中找到。
 
-In simple setups, a [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html) like the following can be used:
+在简单设置中，可以使用如下所示的 [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html)：
 
 ::: code-group
 ```java [Java]
@@ -618,20 +618,20 @@ In simple setups, a [`SecurityFilterChain`](https://docs.spring.io/spring-securi
 ```
 :::
 
-::: warning WARNING
-The H2 console is only intended for use during development.
-In production, disabling CSRF protection or allowing frames for a website may create severe security risks.
+::: warning 警告
+H2 控制台仅用于开发期间使用。
+在生产环境中，禁用 CSRF 保护或允许网站使用框架可能会产生严重的安全风险。
 :::
 
-::: tip TIP
-`PathRequest.toH2Console()` returns the correct request matcher also when the console’s path has been customized.
+::: tip 提示
+`PathRequest.toH2Console()` 在控制台的路径已自定义时也会返回正确的请求匹配器。
 :::
 
 ## 使用jOOQ {#data.sql.jooq}
 
-jOOQ Object Oriented Querying ([jOOQ](https://www.jooq.org/)) is a popular product from [Data Geekery](https://www.datageekery.com/) which generates Java code from your database and lets you build type-safe SQL queries through its fluent API.
-Both the commercial and open source editions can be used with Spring Boot.
-jOOQ requires Java 21 or later.
+jOOQ Object Oriented Querying（[jOOQ](https://www.jooq.org/)）是 [Data Geekery](https://www.datageekery.com/) 的一个流行产品，它从你的数据库生成 Java 代码，并让你通过其流畅的 API 构建类型安全的 SQL 查询。
+商业版和开源版都可以与 Spring Boot 一起使用。
+jOOQ 需要 Java 21 或更高版本。
 
 ### 代码生成 {#data.sql.jooq.codegen}
 

@@ -11,5 +11,5 @@
 - [JsonPath](https://github.com/jayway/JsonPath): XPath for JSON.
 - [Awaitility](https://github.com/awaitility/awaitility): A library for testing asynchronous systems.
 
-We generally find these common libraries to be useful when writing tests.
-If these libraries do not suit your needs, you can add additional test dependencies of your own.
+我们通常发现这些常用库在编写测试时非常有用。
+如果这些库不能满足你的需求，你可以添加自己的额外测试依赖。

@@ -1,20 +1,20 @@
-# Providing Manual Hints {#appendix.configuration-metadata.manual-hints}
+# 提供手动提示 {#appendix.configuration-metadata.manual-hints}
 
-To improve the user experience and further assist the user in configuring a given property, you can provide additional metadata that:
+为了改善用户体验并进一步帮助用户配置给定属性，你可以提供额外的元数据：
 
-- Describes the list of potential values for a property.
-- Associates a provider, to attach a well defined semantic to a property, so that a tool can discover the list of potential values based on the project’s context.
+- 描述属性的潜在值列表。
+- 关联提供者，将定义良好的语义附加到属性，以便工具可以根据项目的上下文发现潜在值列表。
 
-## Value Hint {#appendix.configuration-metadata.manual-hints.value-hint}
+## 值提示 {#appendix.configuration-metadata.manual-hints.value-hint}
 
-The `name` attribute of each hint refers to the `name` of a property.
-In the [initial example shown earlier](/spring/spring-boot/specification/configuration-metadata/format), we provide five values for the `spring.jpa.hibernate.ddl-auto` property: `none`, `validate`, `update`, `create`, and `create-drop`.
-Each value may have a description as well.
+每个提示的 `name` 属性引用属性的 `name`。
+在[之前展示的初始示例](/spring/spring-boot/specification/configuration-metadata/format)中，我们为 `spring.jpa.hibernate.ddl-auto` 属性提供了五个值：`none`、`validate`、`update`、`create` 和 `create-drop`。
+每个值也可以有描述。
 
-If your property is of type [`Map`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html), you can provide hints for both the keys and the values (but not for the map itself).
-The special `.keys` and `.values` suffixes must refer to the keys and the values, respectively.
+如果你的属性是 [`Map`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html) 类型，你可以为键和值提供提示（但不能为 map 本身提供）。
+特殊的 `.keys` 和 `.values` 后缀必须分别引用键和值。
 
-Assume a `my.contexts` maps magic [`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html) values to an integer, as shown in the following example:
+假设 `my.contexts` 将魔术 [`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html) 值映射到整数，如以下示例所示：
 
 ::: code-group
 ```java [Java]
@@ -46,8 +46,8 @@ class MyProperties(val contexts: Map<String, Int>)
 ```
 :::
 
-The magic values are (in this example) are `sample1` and `sample2`.
-In order to offer additional content assistance for the keys, you could add the following JSON to [the manual metadata of the module](/spring/spring-boot/specification/configuration-metadata/annotation-processor#appendix.configuration-metadata.annotation-processor.adding-additional-metadata):
+魔术值（在此示例中）是 `sample1` 和 `sample2`。
+为了为键提供附加的内容帮助，你可以将以下 JSON 添加到[模块的手动元数据](/spring/spring-boot/specification/configuration-metadata/annotation-processor#appendix.configuration-metadata.annotation-processor.adding-additional-metadata)：
 
 ```json
 {"hints": [
@@ -65,52 +65,52 @@ In order to offer additional content assistance for the keys, you could add the 
 ]}
 ```
 
-::: info NOTE
-Hints can also be added for [external types](/spring/spring-boot/specification/configuration-metadata/annotation-processor#appendix.configuration-metadata.annotation-processor.automatic-metadata-generation.source) and are applied whenever that type is used.
+::: info 注意
+提示也可以添加到[外部类型](/spring/spring-boot/specification/configuration-metadata/annotation-processor#appendix.configuration-metadata.annotation-processor.automatic-metadata-generation.source)，并且在使用该类型时会被应用。
 :::
 
-::: tip TIP
-We recommend that you use an [`Enum`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Enum.html) for those two values instead.
-If your IDE supports it, this is by far the most effective approach to auto-completion.
+::: tip 提示
+我们建议你对这两个值使用 [`Enum`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Enum.html)。
+如果你的 IDE 支持，这是迄今为止最有效的自动补全方法。
 :::
 
-## Value Providers {#appendix.configuration-metadata.manual-hints.value-providers}
+## 值提供者 {#appendix.configuration-metadata.manual-hints.value-providers}
 
-Providers are a powerful way to attach semantics to a property.
-In this section, we define the official providers that you can use for your own hints.
-However, your favorite IDE may implement some of these or none of them.
-Also, it could eventually provide its own.
+提供者是将语义附加到属性的强大方式。
+在本节中，我们定义了你可以用于自己提示的官方提供者。
+但是，你喜欢的 IDE 可能实现了其中一些或全部都没有实现。
+此外，它最终可能提供自己的提供者。
 
-::: info NOTE
-As this is a new feature, IDE vendors must catch up with how it works.
-Adoption times naturally vary.
+::: info 注意
+由于这是一个新功能，IDE 供应商必须跟上它的工作方式。
+采用时间自然会有所不同。
 :::
 
-The following table summarizes the list of supported providers:
+下表总结了支持的提供者列表：
 
-| Name | Description |
+| 名称 | 描述 |
 | --- | --- |
-| `any` | Permits any additional value to be provided. |
-| `class-reference` | Auto-completes the classes available in the project.   Usually constrained by a base class that is specified by the `target` parameter. |
-| `handle-as` | Handles the property as if it were defined by the type defined by the mandatory `target` parameter. |
-| `logger-name` | Auto-completes valid logger names and [logger groups](/spring/spring-boot/reference/features/logging#features.logging.log-groups).   Typically, package and class names available in the current project can be auto-completed as well as defined groups. |
-| `spring-bean-reference` | Auto-completes the available bean names in the current project.   Usually constrained by a base class that is specified by the `target` parameter. |
-| `spring-profile-name` | Auto-completes the available Spring profile names in the project. |
+| `any` | 允许提供任何附加值。 |
+| `class-reference` | 自动补全项目中可用的类。通常受由 `target` 参数指定的基类约束。 |
+| `handle-as` | 将属性处理为由必需的 `target` 参数定义的类型定义的。 |
+| `logger-name` | 自动补全有效的日志记录器名称和[日志记录器组](/spring/spring-boot/reference/features/logging#features.logging.log-groups)。通常，当前项目中可用的包和类名也可以自动补全，以及定义的组。 |
+| `spring-bean-reference` | 自动补全当前项目中可用的 bean 名称。通常受由 `target` 参数指定的基类约束。 |
+| `spring-profile-name` | 自动补全项目中可用的 Spring profile 名称。 |
 
-::: tip TIP
-Only one provider can be active for a given property, but you can specify several providers if they can all manage the property *in some way*.
-Make sure to place the most powerful provider first, as the IDE must use the first one in the JSON section that it can handle.
-If no provider for a given property is supported, no special content assistance is provided, either.
+::: tip 提示
+对于给定属性只能有一个提供者处于活动状态，但如果它们都可以*以某种方式*管理该属性，你可以指定多个提供者。
+确保将最强大的提供者放在前面，因为 IDE 必须使用它可以处理的 JSON 部分中的第一个。
+如果给定属性不支持任何提供者，也不会提供特殊的内容帮助。
 :::
 
 ### Any {#appendix.configuration-metadata.manual-hints.value-providers.any}
 
-The special **any** provider value permits any additional values to be provided.
-Regular value validation based on the property type should be applied if this is supported.
+特殊的 **any** 提供者值允许提供任何附加值。
+如果支持，应应用基于属性类型的常规值验证。
 
-This provider is typically used if you have a list of values and any extra values should still be considered as valid.
+如果你有一个值列表并且任何额外的值仍应被视为有效，则通常使用此提供者。
 
-The following example offers `on` and `off` as auto-completion values for `system.state`:
+以下示例为 `system.state` 提供 `on` 和 `off` 作为自动补全值：
 
 ```json
 {"hints": [
@@ -133,19 +133,19 @@ The following example offers `on` and `off` as auto-completion values for `syste
 ]}
 ```
 
-Note that, in the preceding example, any other value is also allowed.
+请注意，在前面的示例中，任何其他值也是允许的。
 
 ### Class Reference {#appendix.configuration-metadata.manual-hints.value-providers.class-reference}
 
-The **class-reference** provider auto-completes classes available in the project.
-This provider supports the following parameters:
+**class-reference** 提供者自动补全项目中可用的类。
+此提供者支持以下参数：
 
-| Parameter | Type | Default value | Description |
+| 参数 | 类型 | 默认值 | 描述 |
 | --- | --- | --- | --- |
-| `target` | [`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html) (`Class`) | *none* | The fully qualified name of the class that should be assignable to the chosen value.   Typically used to filter out-non candidate classes.   Note that this information can be provided by the type itself by exposing a class with the appropriate upper bound. |
-| `concrete` | `boolean` | true | Specify whether only concrete classes are to be considered as valid candidates. |
+| `target` | [`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html) (`Class`) | *无* | 应可分配给所选值的类的完全限定名。通常用于过滤掉非候选类。请注意，此信息可以由类型本身通过暴露具有适当上界的类来提供。 |
+| `concrete` | `boolean` | true | 指定是否只将具体类视为有效候选。 |
 
-The following metadata snippet corresponds to the standard `server.servlet.jsp.class-name` property that defines the class name to use must be an [`HttpServlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/http/HttpServlet.html):
+以下元数据片段对应于标准的 `server.servlet.jsp.class-name` 属性，该属性定义要使用的类名必须是 [`HttpServlet`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/http/HttpServlet.html)：
 
 ```json
 {"hints": [
@@ -165,29 +165,28 @@ The following metadata snippet corresponds to the standard `server.servlet.jsp.c
 
 ### Handle As {#appendix.configuration-metadata.manual-hints.value-providers.handle-as}
 
-The **handle-as** provider lets you substitute the type of the property to a more high-level type.
-This typically happens when the property has a [`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html) type, because you do not want your configuration classes to rely on classes that may not be on the classpath.
-This provider supports the following parameters:
+**handle-as** 提供者允许你将属性的类型替换为更高级别的类型。
+这通常发生在属性具有 [`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html) 类型时，因为你不希望配置类依赖于可能不在类路径上的类。
+此提供者支持以下参数：
 
-| Parameter | Type | Default value | Description |
+| 参数 | 类型 | 默认值 | 描述 |
 | --- | --- | --- | --- |
-| **`target`** | [`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html) (`Class`) | *none* | The fully qualified name of the type to consider for the property.   This parameter is mandatory. |
+| **`target`** | [`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html) (`Class`) | *无* | 为属性考虑的类型的完全限定名。此参数是必需的。 |
 
-The following types can be used:
+可以使用以下类型：
 
-- Any [`Enum`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Enum.html): Lists the possible values for the property.
-  (We recommend defining the property with the [`Enum`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Enum.html) type, as no further hint should be required for the IDE to auto-complete the values)
-- [`Charset`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/charset/Charset.html): Supports auto-completion of charset/encoding values (such as `UTF-8`)
-- [`Locale`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Locale.html): auto-completion of locales (such as `en_US`)
-- [`MimeType`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/util/MimeType.html): Supports auto-completion of content type values (such as `text/plain`)
-- [`Resource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/io/Resource.html): Supports auto-completion of Spring’s Resource abstraction to refer to a file on the filesystem or on the classpath (such as `classpath:/sample.properties`)
+- 任何 [`Enum`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Enum.html)：列出属性的可能值。（我们建议用 [`Enum`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Enum.html) 类型定义属性，因为 IDE 自动补全值不需要进一步提示）
+- [`Charset`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/charset/Charset.html)：支持字符集/编码值的自动补全（例如 `UTF-8`）
+- [`Locale`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Locale.html)：区域设置的自动补全（例如 `en_US`）
+- [`MimeType`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/util/MimeType.html)：支持内容类型值的自动补全（例如 `text/plain`）
+- [`Resource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/io/Resource.html)：支持 Spring 的 Resource 抽象的自动补全，以引用文件系统或类路径上的文件（例如 `classpath:/sample.properties`）
 
-::: tip TIP
-If multiple values can be provided, use a [`Collection`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html) or *Array* type to teach the IDE about it.
+::: tip 提示
+如果可以提供多个值，请使用 [`Collection`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html) 或 *Array* 类型来告知 IDE。
 :::
 
-The following metadata snippet corresponds to the standard `spring.liquibase.change-log` property that defines the path to the changelog to use.
-It is actually used internally as a [`Resource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/io/Resource.html) but cannot be exposed as such, because we need to keep the original String value to pass it to the Liquibase API.
+以下元数据片段对应于标准的 `spring.liquibase.change-log` 属性，该属性定义要使用的更改日志的路径。
+它实际上在内部用作 [`Resource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/io/Resource.html)，但不能如此暴露，因为我们需要保留原始的 String 值以将其传递给 Liquibase API。
 
 ```json
 {"hints": [
@@ -207,22 +206,22 @@ It is actually used internally as a [`Resource`](https://docs.spring.io/spring-f
 
 ### Logger Name {#appendix.configuration-metadata.manual-hints.value-providers.logger-name}
 
-The **logger-name** provider auto-completes valid logger names and [logger groups](/spring/spring-boot/reference/features/logging#features.logging.log-groups).
-Typically, package and class names available in the current project can be auto-completed.
-If groups are enabled (default) and if a custom logger group is identified in the configuration, auto-completion for it should be provided.
-Specific frameworks may have extra magic logger names that can be supported as well.
+**logger-name** 提供者自动补全有效的日志记录器名称和[日志记录器组](/spring/spring-boot/reference/features/logging#features.logging.log-groups)。
+通常，当前项目中可用的包和类名可以自动补全。
+如果启用了组（默认）并且在配置中标识了自定义日志记录器组，则应为其提供自动补全。
+特定框架可能还有可以支持的额外魔术日志记录器名称。
 
-This provider supports the following parameters:
+此提供者支持以下参数：
 
-| Parameter | Type | Default value | Description |
+| 参数 | 类型 | 默认值 | 描述 |
 | --- | --- | --- | --- |
-| `group` | `boolean` | `true` | Specify whether known groups should be considered. |
+| `group` | `boolean` | `true` | 指定是否应考虑已知组。 |
 
-Since a logger name can be any arbitrary name, this provider should allow any value but could highlight valid package and class names that are not available in the project’s classpath.
+由于日志记录器名称可以是任意名称，因此此提供者应允许任何值，但可以高亮显示项目类路径中不可用的有效包和类名。
 
-The following metadata snippet corresponds to the standard `logging.level` property.
-Keys are *logger names*, and values correspond to the standard log levels or any custom level.
-As Spring Boot defines a few logger groups out-of-the-box, dedicated value hints have been added for those.
+以下元数据片段对应于标准的 `logging.level` 属性。
+键是*日志记录器名称*，值对应于标准日志级别或任何自定义级别。
+由于 Spring Boot 开箱即用地定义了一些日志记录器组，因此为这些组添加了专用的值提示。
 
 ```json
 {"hints": [
@@ -285,14 +284,14 @@ As Spring Boot defines a few logger groups out-of-the-box, dedicated value hints
 
 ### Spring Bean Reference {#appendix.configuration-metadata.manual-hints.value-providers.spring-bean-reference}
 
-The **spring-bean-reference** provider auto-completes the beans that are defined in the configuration of the current project.
-This provider supports the following parameters:
+**spring-bean-reference** 提供者自动补全当前项目配置中定义的 bean。
+此提供者支持以下参数：
 
-| Parameter | Type | Default value | Description |
+| 参数 | 类型 | 默认值 | 描述 |
 | --- | --- | --- | --- |
-| `target` | [`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html) (`Class`) | *none* | The fully qualified name of the bean class that should be assignable to the candidate.   Typically used to filter out non-candidate beans. |
+| `target` | [`String`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html) (`Class`) | *无* | 应可分配给候选的 bean 类的完全限定名。通常用于过滤掉非候选 bean。 |
 
-The following metadata snippet corresponds to the standard `spring.jmx.server` property that defines the name of the [`MBeanServer`](https://docs.oracle.com/en/java/javase/17/docs/api/java.management/javax/management/MBeanServer.html) bean to use:
+以下元数据片段对应于标准的 `spring.jmx.server` 属性，该属性定义要使用的 [`MBeanServer`](https://docs.oracle.com/en/java/javase/17/docs/api/java.management/javax/management/MBeanServer.html) bean 的名称：
 
 ```json
 {"hints": [
@@ -310,16 +309,16 @@ The following metadata snippet corresponds to the standard `spring.jmx.server` p
 ]}
 ```
 
-::: info NOTE
-The binder is not aware of the metadata.
-If you provide that hint, you still need to transform the bean name into an actual Bean reference using by the [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html).
+::: info 注意
+绑定器不知道元数据。
+如果你提供该提示，你仍然需要使用 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 将 bean 名称转换为实际的 Bean 引用。
 :::
 
 ### Spring Profile Name {#appendix.configuration-metadata.manual-hints.value-providers.spring-profile-name}
 
-The **spring-profile-name** provider auto-completes the Spring profiles that are defined in the configuration of the current project.
+**spring-profile-name** 提供者自动补全当前项目配置中定义的 Spring profile。
 
-The following metadata snippet corresponds to the standard `spring.profiles.active` property that defines the name of the Spring profile(s) to enable:
+以下元数据片段对应于标准的 `spring.profiles.active` 属性，该属性定义要启用的 Spring profile 的名称：
 
 ```json
 {"hints": [

@@ -1,6 +1,6 @@
-# 测试Spring Boot应用 {#howto.deployment}
+# 部署 Spring Boot 应用 {#howto.deployment}
 
-Spring Boot’s flexible packaging options provide a great deal of choice when it comes to deploying your application.
-You can deploy Spring Boot applications to a variety of cloud platforms and to virtual or real machines.
+Spring Boot 灵活的打包选项在部署应用程序时提供了大量的选择。
+您可以将 Spring Boot 应用程序部署到各种云平台以及虚拟或实体机器上。
 
-This section covers some of the more common deployment scenarios.
+本节涵盖了一些更常见的部署场景。

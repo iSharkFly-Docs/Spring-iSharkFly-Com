@@ -1,3 +1,3 @@
-# Tutorials
+# 教程
 
-This section provides tutorials to help you get started using Spring Boot.
+本节提供教程帮助你开始使用 Spring Boot。

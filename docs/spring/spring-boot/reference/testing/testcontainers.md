@@ -1,16 +1,16 @@
 # Testcontainers {#testing.testcontainers}
 
-The [Testcontainers](https://www.testcontainers.com/) library provides a way to manage services running inside Docker containers.
-It integrates with JUnit, allowing you to write a test class that can start up a container before any of the tests run.
-Testcontainers is especially useful for writing integration tests that talk to a real backend service such as MySQL, MongoDB, Cassandra and others.
+[Testcontainers](https://www.testcontainers.com/) 库提供了一种管理在 Docker 容器内运行的服务的方式。
+它与 JUnit 集成，允许你编写一个测试类，可以在任何测试运行之前启动容器。
+Testcontainers 对于编写与真实后端服务（如 MySQL、MongoDB、Cassandra 等）通信的集成测试特别有用。
 
-In following sections we will describe some of the methods you can use to integrate Testcontainers with your tests.
+在以下部分，我们将描述一些可用于将 Testcontainers 与测试集成的方法。
 
-## Using Spring Beans {#testing.testcontainers.spring-beans}
+## 使用 Spring Beans {#testing.testcontainers.spring-beans}
 
-The containers provided by Testcontainers can be managed by Spring Boot as beans.
+Testcontainers 提供的容器可以由 Spring Boot 作为 bean 管理。
 
-To declare a container as a bean, add a [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) method to your test configuration:
+要将容器声明为 bean，请在测试配置中添加 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 方法：
 
 ::: code-group
 ```java [Java]
@@ -49,7 +49,7 @@ class MyTestConfiguration {
 ```
 :::
 
-You can then inject and use the container by importing the configuration class in the test class:
+然后你可以通过在测试类中导入配置类来注入和使用容器：
 
 ::: code-group
 ```java [Java]
@@ -98,18 +98,18 @@ class MyIntegrationTests {
 ```
 :::
 
-::: tip TIP
-This method of managing containers is often used in combination with [service connection annotations](/spring/spring-boot/reference/testing/testcontainers#testing.testcontainers.service-connections).
+::: tip 提示
+这种管理容器的方法通常与[服务连接注解](/spring/spring-boot/reference/testing/testcontainers#testing.testcontainers.service-connections)结合使用。
 :::
 
-## Using the JUnit Extension {#testing.testcontainers.junit-extension}
+## 使用 JUnit 扩展 {#testing.testcontainers.junit-extension}
 
-Testcontainers provides a JUnit extension which can be used to manage containers in your tests.
-The extension is activated by applying the [`@Testcontainers`](https://javadoc.io/doc/org.testcontainers/testcontainers-junit-jupiter/2.0.5/org/testcontainers/junit/jupiter/Testcontainers.html) annotation from Testcontainers to your test class.
+Testcontainers 提供了一个 JUnit 扩展，可用于在测试中管理容器。
+通过在测试类上应用 Testcontainers 的 [`@Testcontainers`](https://javadoc.io/doc/org.testcontainers/testcontainers-junit-jupiter/2.0.5/org/testcontainers/junit/jupiter/Testcontainers.html) 注解来激活该扩展。
 
-You can then use the [`@Container`](https://javadoc.io/doc/org.testcontainers/testcontainers-junit-jupiter/2.0.5/org/testcontainers/junit/jupiter/Container.html) annotation on static container fields.
+然后你可以在静态容器字段上使用 [`@Container`](https://javadoc.io/doc/org.testcontainers/testcontainers-junit-jupiter/2.0.5/org/testcontainers/junit/jupiter/Container.html) 注解。
 
-The [`@Testcontainers`](https://javadoc.io/doc/org.testcontainers/testcontainers-junit-jupiter/2.0.5/org/testcontainers/junit/jupiter/Testcontainers.html) annotation can be used on vanilla JUnit tests, or in combination with [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html):
+[`@Testcontainers`](https://javadoc.io/doc/org.testcontainers/testcontainers-junit-jupiter/2.0.5/org/testcontainers/junit/jupiter/Testcontainers.html) 注解可以用于普通的 JUnit 测试，或与 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 结合使用：
 
 ::: code-group
 ```java [Java]
@@ -163,23 +163,23 @@ class MyIntegrationTests {
 ```
 :::
 
-The example above will start up a Neo4j container before any of the tests are run.
-The lifecycle of the container instance is managed by Testcontainers, as described in [their official documentation](https://java.testcontainers.org/test_framework_integration/junit_5/#extension).
+上面的示例将在任何测试运行之前启动一个 Neo4j 容器。
+容器实例的生命周期由 Testcontainers 管理，如[其官方文档](https://java.testcontainers.org/test_framework_integration/junit_5/#extension)所述。
 
-When using the JUnit extension, container instances are stopped after the test class has run (for static fields) or after each test method (for non-static fields).
-This can cause issues when used with Spring Boot tests, as Spring’s TestContext Framework may cache the [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) beyond that point and reuse it for another test class or method with the same configuration.
-If the cached application context contains beans that depend on a container that has already been stopped, later tests or bean destruction callbacks may fail.
-For this reason, you should prefer [managing containers as Spring beans](/spring/spring-boot/reference/testing/testcontainers#testing.testcontainers.spring-beans) or [importing container declarations](/spring/spring-boot/reference/testing/testcontainers#testing.testcontainers.importing-configuration-interfaces) when the application context should remain usable for as long as it is cached.
+使用 JUnit 扩展时，容器实例在测试类运行后（对于静态字段）或每个测试方法后（对于非静态字段）停止。
+当与 Spring Boot 测试一起使用时，这可能会导致问题，因为 Spring 的 TestContext 框架可能会在此之后缓存 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 并为具有相同配置的另一个测试类或方法重用它。
+如果缓存的应用上下文包含依赖于已停止容器的 bean，则后续测试或 bean 销毁回调可能会失败。
+因此，当应用上下文应该在被缓存期间保持可用时，你应该首选[将容器作为 Spring bean 管理](/spring/spring-boot/reference/testing/testcontainers#testing.testcontainers.spring-beans)或[导入容器声明](/spring/spring-boot/reference/testing/testcontainers#testing.testcontainers.importing-configuration-interfaces)。
 
-::: info NOTE
-In most cases, you will additionally need to configure the application to connect to the service running in the container.
+::: info 注意
+在大多数情况下，你还需要配置应用程序以连接到容器中运行的服务。
 :::
 
-## Importing Container Configuration Interfaces {#testing.testcontainers.importing-configuration-interfaces}
+## 导入容器配置接口 {#testing.testcontainers.importing-configuration-interfaces}
 
-A common pattern with Testcontainers is to declare the container instances as static fields in an interface.
+Testcontainers 的常见模式是将容器实例声明为接口中的静态字段。
 
-For example, the following interface declares two containers, one named `mongo` of type `MongoDBContainer` and another named `neo4j` of type `Neo4jContainer`:
+例如，以下接口声明了两个容器，一个名为 `mongo` 的 `MongoDBContainer` 类型容器和另一个名为 `neo4j` 的 `Neo4jContainer` 类型容器：
 
 ::: code-group
 ```java [Java]
@@ -219,10 +219,10 @@ interface MyContainers {
 ```
 :::
 
-When you have containers declared in this way, you can reuse their configuration in multiple tests by having the test classes implement the interface.
+当你以这种方式声明容器时，可以通过让测试类实现该接口来在多个测试中重用其配置。
 
-It’s also possible to use the same interface configuration in your Spring Boot tests.
-To do so, add [`@ImportTestcontainers`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/context/ImportTestcontainers.html) to your test configuration class:
+也可以在 Spring Boot 测试中使用相同的接口配置。
+为此，请在测试配置类上添加 [`@ImportTestcontainers`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/context/ImportTestcontainers.html)：
 
 ::: code-group
 ```java [Java]
@@ -248,49 +248,49 @@ class MyTestConfiguration {
 ```
 :::
 
-## Lifecycle of Managed Containers {#testing.testcontainers.lifecycle}
+## 受管容器的生命周期 {#testing.testcontainers.lifecycle}
 
-If you have used the annotations and extensions provided by Testcontainers, then the lifecycle of container instances is managed entirely by Testcontainers.
-Please refer to the [official Testcontainers documentation](https://java.testcontainers.org) for the information.
+如果你使用了 Testcontainers 提供的注解和扩展，那么容器实例的生命周期完全由 Testcontainers 管理。
+有关信息，请参阅[官方 Testcontainers 文档](https://java.testcontainers.org)。
 
-When the containers are managed by Spring as beans, then their lifecycle is managed by Spring:
+当容器由 Spring 作为 bean 管理时，其生命周期由 Spring 管理：
 
-- Container beans are created and started before all other beans.
-- Container beans are stopped after the destruction of all other beans.
+- 容器 bean 在所有其他 bean 之前创建和启动。
+- 容器 bean 在所有其他 bean 销毁后停止。
 
-This process ensures that any beans, which rely on functionality provided by the containers, can use those functionalities.
-It also ensures that they are cleaned up whilst the container is still available.
+此过程确保依赖于容器提供功能的任何 bean 都可以使用这些功能。
+它还确保在容器仍然可用时清理它们。
 
-::: tip TIP
-When your application beans rely on functionality of containers, prefer configuring the containers as Spring beans to ensure the correct lifecycle behavior.
+::: tip 提示
+当你的应用程序 bean 依赖于容器的功能时，首选将容器配置为 Spring bean 以确保正确的生命周期行为。
 :::
 
-::: info NOTE
-Having containers managed by Testcontainers instead of as Spring beans provides no guarantee of the order in which beans and containers will shutdown.
-It can happen that containers are shutdown before the beans relying on container functionality are cleaned up.
-This can lead to exceptions being thrown by client beans, for example, due to loss of connection.
-When the application context should remain usable for as long as it is cached, prefer managing containers as Spring beans or importing container declarations with [`@ImportTestcontainers`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/context/ImportTestcontainers.html).
+::: info 注意
+让容器由 Testcontainers 管理而不是作为 Spring bean 管理不能保证 bean 和容器关闭的顺序。
+可能会发生容器在依赖容器功能的 bean 被清理之前关闭的情况。
+这可能导致客户端 bean 抛出异常，例如由于连接丢失。
+当应用上下文应该在被缓存期间保持可用时，首选将容器作为 Spring bean 管理或使用 [`@ImportTestcontainers`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/context/ImportTestcontainers.html) 导入容器声明。
 :::
 
-Container beans are created and started once per application context managed by Spring’s TestContext Framework.
-For details about how the TestContext Framework manages the underlying application contexts and beans therein, please refer to the [Spring Framework documentation](https://docs.spring.io/spring-framework/reference/7.0).
+容器 bean 在 Spring TestContext 框架管理的每个应用上下文中创建和启动一次。
+有关 TestContext 框架如何管理底层应用上下文及其中 bean 的详细信息，请参阅 [Spring 框架文档](https://docs.spring.io/spring-framework/reference/7.0)。
 
-Container beans are stopped as part of the TestContext Framework’s standard application context shutdown process.
-When the application context gets shutdown, the containers are shutdown as well.
-This usually happens after all tests using that specific cached application context have finished executing.
-It may also happen earlier, depending on the caching behavior configured in the TestContext Framework.
+容器 bean 作为 TestContext 框架标准应用上下文关闭过程的一部分停止。
+当应用上下文关闭时，容器也会关闭。
+这通常发生在使用该特定缓存应用上下文的所有测试执行完毕之后。
+根据 TestContext 框架中配置的缓存行为，也可能更早发生。
 
-::: info NOTE
-A single test container instance can, and often is, retained across execution of tests from multiple test classes.
+::: info 注意
+单个测试容器实例可以并且经常在多个测试类的测试执行中保留。
 :::
 
-## Service Connections {#testing.testcontainers.service-connections}
+## 服务连接 {#testing.testcontainers.service-connections}
 
-A service connection is a connection to any remote service.
-Spring Boot’s auto-configuration can consume the details of a service connection and use them to establish a connection to a remote service.
-When doing so, the connection details take precedence over any connection-related configuration properties.
+服务连接是与任何远程服务的连接。
+Spring Boot 的自动配置可以使用服务连接的详细信息并使用它们建立与远程服务的连接。
+这样做时，连接详细信息优先于任何与连接相关的配置属性。
 
-When using Testcontainers, connection details can be automatically created for a service running in a container by annotating the container field in the test class.
+使用 Testcontainers 时，可以通过在测试类中注解容器字段来自动为容器中运行的服务创建连接详细信息。
 
 ::: code-group
 ```java [Java]
@@ -349,17 +349,17 @@ class MyIntegrationTests {
 ```
 :::
 
-Thanks to [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html), the above configuration allows Neo4j-related beans in the application to communicate with Neo4j running inside the Testcontainers-managed Docker container.
-This is done by automatically defining a [`Neo4jConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/neo4j/autoconfigure/Neo4jConnectionDetails.html) bean which is then used by the Neo4j auto-configuration, overriding any connection-related configuration properties.
+借助 [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html)，上述配置允许应用程序中的 Neo4j 相关 bean 与在 Testcontainers 管理的 Docker 容器中运行的 Neo4j 通信。
+这是通过自动定义 [`Neo4jConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/neo4j/autoconfigure/Neo4jConnectionDetails.html) bean 来完成的，然后 Neo4j 自动配置使用该 bean，覆盖任何与连接相关的配置属性。
 
-::: info NOTE
-You’ll need to add the `spring-boot-testcontainers` module as a test dependency in order to use service connections with Testcontainers.
+::: info 注意
+你需要将 `spring-boot-testcontainers` 模块添加为测试依赖，以便与 Testcontainers 一起使用服务连接。
 :::
 
-Service connection annotations are processed by [`ContainerConnectionDetailsFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ContainerConnectionDetailsFactory.html) classes registered with `spring.factories`.
-A [`ContainerConnectionDetailsFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ContainerConnectionDetailsFactory.html) can create a [`ConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/service/connection/ConnectionDetails.html) bean based on a specific [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) subclass, or the Docker image name.
+服务连接注解由在 `spring.factories` 中注册的 [`ContainerConnectionDetailsFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ContainerConnectionDetailsFactory.html) 类处理。
+[`ContainerConnectionDetailsFactory`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ContainerConnectionDetailsFactory.html) 可以基于特定的 [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) 子类或 Docker 镜像名称创建 [`ConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/service/connection/ConnectionDetails.html) bean。
 
-The following service connection factories are provided in the `spring-boot-testcontainers` jar:
+以下服务连接工厂在 `spring-boot-testcontainers` jar 中提供：
 
 | Connection Details | Matched on |
 | --- | --- |
@@ -385,24 +385,24 @@ The following service connection factories are provided in the `spring-boot-test
 | [`DataRedisConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/autoconfigure/DataRedisConnectionDetails.html) | Containers of type [`RedisContainer`](https://javadoc.io/doc/com.redis/testcontainers-redis/2.2.4/com/redis/testcontainers/RedisContainer.html) or [`RedisStackContainer`](https://javadoc.io/doc/com.redis/testcontainers-redis/2.2.4/com/redis/testcontainers/RedisStackContainer.html), or containers named "redis", "redis/redis-stack" or "redis/redis-stack-server" |
 | [`ZipkinConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/zipkin/autoconfigure/ZipkinConnectionDetails.html) | Containers named "openzipkin/zipkin" |
 
-::: tip TIP
-By default, with the exception of [`RabbitStreamConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/amqp/autoconfigure/RabbitStreamConnectionDetails.html), all applicable connection details beans will be created for a given [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html).
-For example, a `PostgreSQLContainer` will create both [`JdbcConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/autoconfigure/JdbcConnectionDetails.html) and [`R2dbcConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/r2dbc/autoconfigure/R2dbcConnectionDetails.html).
+::: tip 提示
+默认情况下，除 [`RabbitStreamConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/amqp/autoconfigure/RabbitStreamConnectionDetails.html) 外，将为给定的 [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) 创建所有适用的连接详细信息 bean。
+例如，`PostgreSQLContainer` 将同时创建 [`JdbcConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/autoconfigure/JdbcConnectionDetails.html) 和 [`R2dbcConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/r2dbc/autoconfigure/R2dbcConnectionDetails.html)。
 
-If you want to create only a subset of the applicable types, you can use the `type` attribute of [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html).
+如果你只想创建适用类型的子集，可以使用 [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html) 的 `type` 属性。
 
-To create a [`RabbitStreamConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/amqp/autoconfigure/RabbitStreamConnectionDetails.html) bean from a `RabbitMQContainer`, you must opt in using the `type` attribute of [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html).
-The container must also expose port 5552, or port 5551 when SSL is configured, for RabbitMQ Streams.
+要从 `RabbitMQContainer` 创建 [`RabbitStreamConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/amqp/autoconfigure/RabbitStreamConnectionDetails.html) bean，你必须使用 [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html) 的 `type` 属性选择加入。
+容器还必须为 RabbitMQ Streams 暴露端口 5552，或在配置 SSL 时暴露端口 5551。
 :::
 
-By default `Container.getDockerImageName().getRepository()` is used to obtain the name used to find connection details.
-The repository portion of the Docker image name ignores any registry and the version.
-This works as long as Spring Boot is able to get the instance of the [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html), which is the case when using a `static` field like in the example above.
+默认情况下，使用 `Container.getDockerImageName().getRepository()` 获取用于查找连接详细信息的名称。
+Docker 镜像名称的仓库部分忽略任何注册表和版本。
+只要 Spring Boot 能够获取 [`Container`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/Container.html) 的实例，这就有效，就像上面示例中使用 `static` 字段一样。
 
-If you’re using a [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) method, Spring Boot won’t call the bean method to get the Docker image name, because this would cause eager initialization issues.
-Instead, the return type of the bean method is used to find out which connection detail should be used.
-This works as long as you’re using typed containers such as `Neo4jContainer` or `RabbitMQContainer`.
-This stops working if you’re using [`GenericContainer`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/GenericContainer.html), for example with Redis as shown in the following example:
+如果你使用 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 方法，Spring Boot 不会调用 bean 方法来获取 Docker 镜像名称，因为这会导致急切初始化问题。
+相反，bean 方法的返回类型用于确定应使用哪个连接详细信息。
+只要你使用类型化容器（如 `Neo4jContainer` 或 `RabbitMQContainer`），这就有效。
+如果你使用 [`GenericContainer`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/GenericContainer.html)，例如使用 Redis，这将不起作用，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -443,15 +443,15 @@ class MyRedisConfiguration {
 ```
 :::
 
-Spring Boot can’t tell from [`GenericContainer`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/GenericContainer.html) which container image is used, so the `name` attribute from [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html) must be used to provide that hint.
+Spring Boot 无法从 [`GenericContainer`](https://javadoc.io/doc/org.testcontainers/testcontainers/2.0.5/org/testcontainers/containers/GenericContainer.html) 判断使用了哪个容器镜像，因此必须使用 [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html) 的 `name` 属性来提供该提示。
 
-You can also use the `name` attribute of [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html) to override which connection detail will be used, for example when using custom images.
-If you are using the Docker image `registry.mycompany.com/mirror/myredis`, you’d use `@ServiceConnection(name="redis")` to ensure [`DataRedisConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/autoconfigure/DataRedisConnectionDetails.html) are created.
+你也可以使用 [`@ServiceConnection`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/ServiceConnection.html) 的 `name` 属性来覆盖将使用哪个连接详细信息，例如在使用自定义镜像时。
+如果你使用 Docker 镜像 `registry.mycompany.com/mirror/myredis`，你可以使用 `@ServiceConnection(name="redis")` 来确保创建 [`DataRedisConnectionDetails`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/autoconfigure/DataRedisConnectionDetails.html)。
 
-### SSL with Service Connections {#testing.testcontainers.service-connections.ssl}
+### 服务连接的 SSL {#testing.testcontainers.service-connections.ssl}
 
-You can use the [`@Ssl`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/Ssl.html), [`@JksKeyStore`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/JksKeyStore.html), [`@JksTrustStore`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/JksTrustStore.html), [`@PemKeyStore`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/PemKeyStore.html) and [`@PemTrustStore`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/PemTrustStore.html) annotations on a supported container to enable SSL support for that service connection.
-Please note that you still have to enable SSL on the service which is running inside the Testcontainer yourself, the annotations only configure SSL on the client side in your application.
+你可以在受支持的容器上使用 [`@Ssl`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/Ssl.html)、[`@JksKeyStore`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/JksKeyStore.html)、[`@JksTrustStore`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/JksTrustStore.html)、[`@PemKeyStore`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/PemKeyStore.html) 和 [`@PemTrustStore`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/PemTrustStore.html) 注解来为该服务连接启用 SSL 支持。
+请注意，你仍然需要自己在 Testcontainer 内运行的服务上启用 SSL，这些注解只在应用程序的客户端配置 SSL。
 
 ```java
 import com.redis.testcontainers.RedisContainer;
@@ -488,12 +488,12 @@ class MyRedisWithSslIntegrationTests {
 }
 ```
 
-The above code uses the [`@PemKeyStore`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/PemKeyStore.html) annotation to load the client certificate and key into the keystore and the [`@PemTrustStore`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/PemTrustStore.html) annotation to load the CA certificate into the truststore.
-This will authenticate the client against the server, and the CA certificate in the truststore makes sure that the server certificate is valid and trusted.
+上述代码使用 [`@PemKeyStore`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/PemKeyStore.html) 注解将客户端证书和密钥加载到密钥库中，使用 [`@PemTrustStore`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/PemTrustStore.html) 注解将 CA 证书加载到信任库中。
+这将对服务器进行客户端身份验证，信任库中的 CA 证书确保服务器证书有效且受信任。
 
-The `SecureRedisContainer` in this example is a custom subclass of `RedisContainer` which copies certificates to the correct places and invokes `redis-server` with commandline parameters enabling SSL.
+此示例中的 `SecureRedisContainer` 是 `RedisContainer` 的自定义子类，它将证书复制到正确的位置并使用启用 SSL 的命令行参数调用 `redis-server`。
 
-The SSL annotations are supported for the following service connections:
+以下服务连接支持 SSL 注解：
 
 - Cassandra
 - Couchbase
@@ -505,8 +505,8 @@ The SSL annotations are supported for the following service connections:
 - RabbitMQ Streams
 - Redis
 
-The `ElasticsearchContainer` additionally supports automatic detection of server side SSL.
-To use this feature, annotate the container with [`@Ssl`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/Ssl.html), as seen in the following example, and Spring Boot takes care of the client side SSL configuration for you:
+`ElasticsearchContainer` 还支持自动检测服务器端 SSL。
+要使用此功能，请使用 [`@Ssl`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/testcontainers/service/connection/Ssl.html) 注解容器，如下例所示，Spring Boot 会为你处理客户端 SSL 配置：
 
 ```java
 import org.junit.jupiter.api.Test;
@@ -542,10 +542,10 @@ class MyElasticsearchWithSslIntegrationTests {
 }
 ```
 
-## Dynamic Properties {#testing.testcontainers.dynamic-properties}
+## 动态属性 {#testing.testcontainers.dynamic-properties}
 
-A slightly more verbose but also more flexible alternative to service connections is [`@DynamicPropertySource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/DynamicPropertySource.html).
-A static [`@DynamicPropertySource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/DynamicPropertySource.html) method allows adding dynamic property values to the Spring Environment.
+服务连接的稍微冗长但也更灵活的替代方案是 [`@DynamicPropertySource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/DynamicPropertySource.html)。
+静态的 [`@DynamicPropertySource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/DynamicPropertySource.html) 方法允许向 Spring Environment 添加动态属性值。
 
 ::: code-group
 ```java [Java]
@@ -611,4 +611,4 @@ class MyIntegrationTests {
 ```
 :::
 
-The above configuration allows Neo4j-related beans in the application to communicate with Neo4j running inside the Testcontainers-managed Docker container.
+上述配置允许应用程序中的 Neo4j 相关 bean 与在 Testcontainers 管理的 Docker 容器中运行的 Neo4j 通信。

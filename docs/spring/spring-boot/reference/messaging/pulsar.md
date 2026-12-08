@@ -1,31 +1,31 @@
-# Apache Pulsar Support {#messaging.pulsar}
+# Apache Pulsar 支持 {#messaging.pulsar}
 
-[Apache Pulsar](https://pulsar.apache.org/) is supported by providing auto-configuration of the [Spring for Apache Pulsar](https://spring.io/projects/spring-pulsar) project.
+[Apache Pulsar](https://pulsar.apache.org/) 通过 [Spring for Apache Pulsar](https://spring.io/projects/spring-pulsar) 项目的自动配置得到支持。
 
-Spring Boot will auto-configure and register the Spring for Apache Pulsar components when `org.springframework.pulsar:spring-pulsar` is on the classpath.
+当 `org.springframework.pulsar:spring-pulsar` 在 classpath 上时，Spring Boot 将自动配置并注册 Spring for Apache Pulsar 组件。
 
-There is the `spring-boot-starter-pulsar` starter for conveniently collecting the dependencies for use.
+有 `spring-boot-starter-pulsar` starter 可以方便地收集使用所需的依赖项。
 
-## Connecting to Pulsar {#messaging.pulsar.connecting}
+## 连接到 Pulsar {#messaging.pulsar.connecting}
 
-When you use the Pulsar starter, Spring Boot will auto-configure and register a [`PulsarClient`](https://javadoc.io/doc/org.apache.pulsar/pulsar-client-api/4.2.5/org/apache/pulsar/client/api/PulsarClient.html) bean.
+当你使用 Pulsar starter 时，Spring Boot 将自动配置并注册一个 [`PulsarClient`](https://javadoc.io/doc/org.apache.pulsar/pulsar-client-api/4.2.5/org/apache/pulsar/client/api/PulsarClient.html) Bean。
 
-By default, the application tries to connect to a local Pulsar instance at `pulsar://localhost:6650`.
-This can be adjusted by setting the `spring.pulsar.client.service-url` property to a different value.
+默认情况下，应用程序尝试连接到 `pulsar://localhost:6650` 上的本地 Pulsar 实例。
+这可以通过将 `spring.pulsar.client.service-url` 属性设置为不同的值来调整。
 
-::: info NOTE
-The value must be a valid [Pulsar Protocol](https://pulsar.apache.org/docs/client-libraries-java/#connection-urls) URL
+::: info 注意
+该值必须是有效的 [Pulsar 协议](https://pulsar.apache.org/docs/client-libraries-java/#connection-urls) URL
 :::
 
-You can configure the client by specifying any of the `spring.pulsar.client.*` prefixed application properties.
+你可以通过指定任何 `spring.pulsar.client.*` 前缀的应用程序属性来配置客户端。
 
-If you need more control over the configuration, consider registering one or more [`PulsarClientBuilderCustomizer`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarClientBuilderCustomizer.html) beans.
+如果你需要对配置进行更多控制，请考虑注册一个或多个 [`PulsarClientBuilderCustomizer`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarClientBuilderCustomizer.html) Bean。
 
-### Authentication {#messaging.pulsar.connecting.auth}
+### 认证 {#messaging.pulsar.connecting.auth}
 
-To connect to a Pulsar cluster that requires authentication, you need to specify which authentication plugin to use by setting the `pluginClassName` and any parameters required by the plugin.
-You can set the parameters as a map of parameter names to parameter values.
-The following example shows how to configure the `AuthenticationOAuth2` plugin.
+要连接到需要认证的 Pulsar 集群，你需要通过设置 `pluginClassName` 和插件所需的任何参数来指定要使用的认证插件。
+你可以将参数设置为参数名到参数值的映射。
+以下示例展示了如何配置 `AuthenticationOAuth2` 插件。
 
 ::: code-group
 ```properties [Properties]
@@ -48,46 +48,46 @@ spring:
 ```
 :::
 
-::: info NOTE
-You need to ensure that names defined under `0` exactly match those expected by your auth plugin (which is typically camel cased).
-Spring Boot will not attempt any kind of relaxed binding for these entries.
+::: info 注意
+你需要确保 `0` 下定义的名称与你的认证插件期望的名称完全匹配（通常是驼峰式）。
+Spring Boot 不会对这些条目尝试任何类型的宽松绑定。
 
-For example, if you want to configure the issuer url for the `AuthenticationOAuth2` auth plugin you must use `0`.
-If you use other forms, such as `issuerurl` or `issuer-url`, the setting will not be applied to the plugin.
+例如，如果你想为 `AuthenticationOAuth2` 认证插件配置 issuer url，你必须使用 `0`。
+如果你使用其他形式，如 `issuerurl` 或 `issuer-url`，该设置将不会应用到插件。
 
-This lack of relaxed binding also makes using environment variables for authentication parameters problematic because the case sensitivity is lost during translation.
-If you use environment variables for the parameters then you will need to follow [these steps](https://docs.spring.io/spring-pulsar/docs/2.0.x/reference/reference/pulsar/pulsar-client.html#client-authentication-env-vars) in the Spring for Apache Pulsar reference documentation for it to work properly.
+这种缺乏宽松绑定也使得使用环境变量进行认证参数变得有问题，因为在转换过程中大小写敏感性会丢失。
+如果你使用环境变量作为参数，则需要按照 Spring for Apache Pulsar 参考文档中的[这些步骤](https://docs.spring.io/spring-pulsar/docs/2.0.x/reference/reference/pulsar/pulsar-client.html#client-authentication-env-vars)才能正常工作。
 :::
 
 ### SSL {#messaging.pulsar.connecting.ssl}
 
-By default, Pulsar clients communicate with Pulsar services in plain text.
-You can follow [these steps](https://docs.spring.io/spring-pulsar/docs/2.0.x/reference/reference/pulsar/pulsar-client.html#tls-encryption) in the Spring for Apache Pulsar reference documentation to enable TLS encryption.
+默认情况下，Pulsar 客户端以明文方式与 Pulsar 服务通信。
+你可以按照 Spring for Apache Pulsar 参考文档中的[这些步骤](https://docs.spring.io/spring-pulsar/docs/2.0.x/reference/reference/pulsar/pulsar-client.html#tls-encryption)来启用 TLS 加密。
 
-For complete details on the client and authentication see the Spring for Apache Pulsar [reference documentation](https://docs.spring.io/spring-pulsar/docs/2.0.x/reference/reference/pulsar/pulsar-client.html).
+有关客户端和认证的完整详细信息，请参阅 Spring for Apache Pulsar [参考文档](https://docs.spring.io/spring-pulsar/docs/2.0.x/reference/reference/pulsar/pulsar-client.html)。
 
-## Connecting to Pulsar Administration {#messaging.pulsar.admin}
+## 连接到 Pulsar 管理 {#messaging.pulsar.admin}
 
-Spring for Apache Pulsar’s [`PulsarAdministration`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarAdministration.html) client is also auto-configured.
+Spring for Apache Pulsar 的 [`PulsarAdministration`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarAdministration.html) 客户端也会被自动配置。
 
-By default, the application tries to connect to a local Pulsar instance at `\http://localhost:8080`.
-This can be adjusted by setting the `spring.pulsar.admin.service-url` property to a different value in the form `(http|https)://<host>:<port>`.
+默认情况下，应用程序尝试连接到 `\http://localhost:8080` 上的本地 Pulsar 实例。
+这可以通过将 `spring.pulsar.admin.service-url` 属性设置为 `(http|https)://<host>:<port>` 形式的不同值来调整。
 
-If you need more control over the configuration, consider registering one or more [`PulsarAdminBuilderCustomizer`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarAdminBuilderCustomizer.html) beans.
+如果你需要对配置进行更多控制，请考虑注册一个或多个 [`PulsarAdminBuilderCustomizer`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarAdminBuilderCustomizer.html) Bean。
 
-### Authentication {#messaging.pulsar.admin.auth}
+### 认证 {#messaging.pulsar.admin.auth}
 
-When accessing a Pulsar cluster that requires authentication, the admin client requires the same security configuration as the regular Pulsar client.
-You can use the aforementioned [authentication configuration](/spring/spring-boot/reference/messaging/pulsar#messaging.pulsar.connecting.auth) by replacing `spring.pulsar.client.authentication` with `spring.pulsar.admin.authentication`.
+当访问需要认证的 Pulsar 集群时，管理客户端需要与常规 Pulsar 客户端相同的安全配置。
+你可以使用前面提到的[认证配置](/spring/spring-boot/reference/messaging/pulsar#messaging.pulsar.connecting.auth)，将 `spring.pulsar.client.authentication` 替换为 `spring.pulsar.admin.authentication`。
 
-::: tip TIP
-To create a topic on startup, add a bean of type [`PulsarTopic`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarTopic.html).
-If the topic already exists, the bean is ignored.
+::: tip 提示
+要在启动时创建主题，请添加一个 [`PulsarTopic`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarTopic.html) 类型的 Bean。
+如果主题已存在，则该 Bean 会被忽略。
 :::
 
 ## 发送消息 {#messaging.pulsar.sending}
 
-Spring’s [`PulsarTemplate`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarTemplate.html) is auto-configured, and you can use it to send messages, as shown in the following example:
+Spring 的 [`PulsarTemplate`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarTemplate.html) 会被自动配置，你可以使用它来发送消息，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -127,20 +127,20 @@ class MyBean(private val pulsarTemplate: PulsarTemplate<String>) {
 ```
 :::
 
-The [`PulsarTemplate`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarTemplate.html) relies on a [`PulsarProducerFactory`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarProducerFactory.html) to create the underlying Pulsar producer.
-Spring Boot auto-configuration also provides this producer factory, which by default, caches the producers that it creates.
-You can configure the producer factory and cache settings by specifying any of the `spring.pulsar.producer.*` and `spring.pulsar.producer.cache.*` prefixed application properties.
+[`PulsarTemplate`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarTemplate.html) 依赖 [`PulsarProducerFactory`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarProducerFactory.html) 来创建底层 Pulsar 生产者。
+Spring Boot 自动配置也提供了这个生产者工厂，默认情况下会缓存它创建的生产者。
+你可以通过指定任何 `spring.pulsar.producer.*` 和 `spring.pulsar.producer.cache.*` 前缀的应用程序属性来配置生产者工厂和缓存设置。
 
-If you need more control over the producer factory configuration, consider registering one or more [`ProducerBuilderCustomizer`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/ProducerBuilderCustomizer.html) beans.
-These customizers are applied to all created producers.
-You can also pass in a [`ProducerBuilderCustomizer`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/ProducerBuilderCustomizer.html) when sending a message to only affect the current producer.
+如果你需要对生产者工厂配置进行更多控制，请考虑注册一个或多个 [`ProducerBuilderCustomizer`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/ProducerBuilderCustomizer.html) Bean。
+这些自定义器会应用于所有创建的生产者。
+你也可以在发送消息时传入 [`ProducerBuilderCustomizer`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/ProducerBuilderCustomizer.html) 以仅影响当前生产者。
 
-If you need more control over the message being sent, you can pass in a [`TypedMessageBuilderCustomizer`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/TypedMessageBuilderCustomizer.html) when sending a message.
+如果你需要对正在发送的消息进行更多控制，可以在发送消息时传入 [`TypedMessageBuilderCustomizer`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/TypedMessageBuilderCustomizer.html)。
 
 ## 接收消息 {#messaging.pulsar.receiving}
 
-When the Apache Pulsar infrastructure is present, any bean can be annotated with [`@PulsarListener`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarListener.html) to create a listener endpoint.
-The following component creates a listener endpoint on the `someTopic` topic:
+当 Apache Pulsar 基础设施存在时，任何 Bean 都可以使用 [`@PulsarListener`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarListener.html) 注解来创建监听器端点。
+以下组件在 `someTopic` 主题上创建一个监听器端点：
 
 ::: code-group
 ```java [Java]
@@ -175,22 +175,22 @@ class MyBean {
 ```
 :::
 
-Spring Boot auto-configuration provides all the components necessary for [`PulsarListener`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarListener.html), such as the [`PulsarListenerContainerFactory`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/config/PulsarListenerContainerFactory.html) and the consumer factory it uses to construct the underlying Pulsar consumers.
-You can configure these components by specifying any of the `spring.pulsar.listener.*` and `spring.pulsar.consumer.*` prefixed application properties.
+Spring Boot 自动配置提供了 [`PulsarListener`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarListener.html) 所需的所有组件，例如 [`PulsarListenerContainerFactory`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/config/PulsarListenerContainerFactory.html) 及其用于构造底层 Pulsar 消费者的消费者工厂。
+你可以通过指定任何 `spring.pulsar.listener.*` 和 `spring.pulsar.consumer.*` 前缀的应用程序属性来配置这些组件。
 
-If you need more control over the configuration of the consumer factory, consider registering one or more [`ConsumerBuilderCustomizer`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/ConsumerBuilderCustomizer.html) beans.
-These customizers are applied to all consumers created by the factory, and therefore all [`@PulsarListener`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarListener.html) instances.
-You can also customize a single listener by setting the `consumerCustomizer` attribute of the [`@PulsarListener`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarListener.html) annotation.
+如果你需要对消费者工厂配置进行更多控制，请考虑注册一个或多个 [`ConsumerBuilderCustomizer`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/ConsumerBuilderCustomizer.html) Bean。
+这些自定义器会应用于工厂创建的所有消费者，因此适用于所有 [`@PulsarListener`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarListener.html) 实例。
+你也可以通过设置 [`@PulsarListener`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarListener.html) 注解的 `consumerCustomizer` 属性来自定义单个监听器。
 
-If you need more control over the actual container factory configuration, consider registering one or more `PulsarContainerFactoryCustomizer<ConcurrentPulsarListenerContainerFactory<?>>` beans.
+如果你需要对实际容器工厂配置进行更多控制，请考虑注册一个或多个 `PulsarContainerFactoryCustomizer<ConcurrentPulsarListenerContainerFactory<?>>` Bean。
 
-## Reading a Message {#messaging.pulsar.reading}
+## 读取消息 {#messaging.pulsar.reading}
 
-The Pulsar reader interface enables applications to manually manage cursors.
-When you use a reader to connect to a topic you need to specify which message the reader begins reading from when it connects to a topic.
+Pulsar reader 接口使应用程序能够手动管理游标。
+当你使用 reader 连接到主题时，你需要指定 reader 在连接到主题时从哪条消息开始读取。
 
-When the Apache Pulsar infrastructure is present, any bean can be annotated with [`@PulsarReader`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarReader.html) to consume messages using a reader.
-The following component creates a reader endpoint that starts reading messages from the beginning of the `someTopic` topic:
+当 Apache Pulsar 基础设施存在时，任何 Bean 都可以使用 [`@PulsarReader`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarReader.html) 注解来使用 reader 消费消息。
+以下组件创建一个 reader 端点，从 `someTopic` 主题的开头开始读取消息：
 
 ::: code-group
 ```java [Java]
@@ -225,39 +225,39 @@ class MyBean {
 ```
 :::
 
-The [`@PulsarReader`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarReader.html) relies on a [`PulsarReaderFactory`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarReaderFactory.html) to create the underlying Pulsar reader.
-Spring Boot auto-configuration provides this reader factory which can be customized by setting any of the `spring.pulsar.reader.*` prefixed application properties.
+[`@PulsarReader`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarReader.html) 依赖 [`PulsarReaderFactory`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarReaderFactory.html) 来创建底层 Pulsar reader。
+Spring Boot 自动配置提供了这个 reader 工厂，可以通过设置任何 `spring.pulsar.reader.*` 前缀的应用程序属性来自定义。
 
-If you need more control over the configuration of the reader factory, consider registering one or more [`ReaderBuilderCustomizer`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/ReaderBuilderCustomizer.html) beans.
-These customizers are applied to all readers created by the factory, and therefore all [`@PulsarReader`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarReader.html) instances.
-You can also customize a single listener by setting the `readerCustomizer` attribute of the [`@PulsarReader`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarReader.html) annotation.
+如果你需要对 reader 工厂配置进行更多控制，请考虑注册一个或多个 [`ReaderBuilderCustomizer`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/ReaderBuilderCustomizer.html) Bean。
+这些自定义器会应用于工厂创建的所有 reader，因此适用于所有 [`@PulsarReader`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarReader.html) 实例。
+你也可以通过设置 [`@PulsarReader`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarReader.html) 注解的 `readerCustomizer` 属性来自定义单个监听器。
 
-If you need more control over the actual container factory configuration, consider registering one or more `PulsarContainerFactoryCustomizer<DefaultPulsarReaderContainerFactory<?>>` beans.
+如果你需要对实际容器工厂配置进行更多控制，请考虑注册一个或多个 `PulsarContainerFactoryCustomizer<DefaultPulsarReaderContainerFactory<?>>` Bean。
 
-::: tip TIP
-For more details on any of the above components and to discover other available features, see the Spring for Apache Pulsar [reference documentation](https://docs.spring.io/spring-pulsar/docs/2.0.x/reference).
+::: tip 提示
+有关上述任何组件的更多详细信息以及了解其他可用功能，请参阅 Spring for Apache Pulsar [参考文档](https://docs.spring.io/spring-pulsar/docs/2.0.x/reference)。
 :::
 
-## Transaction Support {#messaging.pulsar.transactions}
+## 事务支持 {#messaging.pulsar.transactions}
 
-Spring for Apache Pulsar supports transactions when using [`PulsarTemplate`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarTemplate.html) and [`@PulsarListener`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarListener.html).
+Spring for Apache Pulsar 在使用 [`PulsarTemplate`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarTemplate.html) 和 [`@PulsarListener`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarListener.html) 时支持事务。
 
-Setting the `spring.pulsar.transaction.enabled` property to `true` will:
+将 `spring.pulsar.transaction.enabled` 属性设置为 `true` 将：
 
-- Configure a [`PulsarTransactionManager`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/transaction/PulsarTransactionManager.html) bean
-- Enable transaction support for [`PulsarTemplate`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarTemplate.html)
-- Enable transaction support for [`@PulsarListener`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarListener.html) methods
+- 配置一个 [`PulsarTransactionManager`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/transaction/PulsarTransactionManager.html) Bean
+- 为 [`PulsarTemplate`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarTemplate.html) 启用事务支持
+- 为 [`@PulsarListener`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarListener.html) 方法启用事务支持
 
-The `transactional` attribute of [`@PulsarListener`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarListener.html) can be used to fine-tune when transactions should be used with listeners.
+[`@PulsarListener`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/annotation/PulsarListener.html) 的 `transactional` 属性可用于微调何时应该在监听器中使用事务。
 
-For more control of the Spring for Apache Pulsar transaction features you should define your own [`PulsarTemplate`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarTemplate.html) and/or [`ConcurrentPulsarListenerContainerFactory`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/config/ConcurrentPulsarListenerContainerFactory.html) beans.
-You can also define a [`PulsarAwareTransactionManager`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/transaction/PulsarAwareTransactionManager.html) bean if the default auto-configured [`PulsarTransactionManager`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/transaction/PulsarTransactionManager.html) is not suitable.
+要更好地控制 Spring for Apache Pulsar 事务功能，你应该定义自己的 [`PulsarTemplate`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/core/PulsarTemplate.html) 和/或 [`ConcurrentPulsarListenerContainerFactory`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/config/ConcurrentPulsarListenerContainerFactory.html) Bean。
+如果默认自动配置的 [`PulsarTransactionManager`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/transaction/PulsarTransactionManager.html) 不适用，你也可以定义一个 [`PulsarAwareTransactionManager`](https://docs.spring.io/spring-pulsar/docs/2.0.x/api/org/springframework/pulsar/transaction/PulsarAwareTransactionManager.html) Bean。
 
-## Additional Pulsar Properties {#messaging.pulsar.additional-properties}
+## 额外的 Pulsar 属性 {#messaging.pulsar.additional-properties}
 
-The properties supported by auto-configuration are shown in the [Integration Properties](/spring/spring-boot/appendix/application-properties/#appendix.application-properties.integration) section of the Appendix.
-Note that, for the most part, these properties (hyphenated or camelCase) map directly to the Apache Pulsar configuration properties.
-See the Apache Pulsar documentation for details.
+自动配置支持的属性显示在附录的[集成属性](/spring/spring-boot/appendix/application-properties/#appendix.application-properties.integration)部分。
+请注意，在大多数情况下，这些属性（连字符或驼峰式）直接映射到 Apache Pulsar 配置属性。
+有关详细信息，请参阅 Apache Pulsar 文档。
 
-Only a subset of the properties supported by Pulsar are available directly through the [`PulsarProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/pulsar/autoconfigure/PulsarProperties.html) class.
-If you wish to tune the auto-configured components with additional properties that are not directly supported, you can use the customizer supported by each aforementioned component.
+只有 Pulsar 支持的属性的一部分可以直接通过 [`PulsarProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/pulsar/autoconfigure/PulsarProperties.html) 类使用。
+如果你希望使用不直接支持的其他属性调整自动配置的组件，可以使用每个上述组件支持的自定义器。

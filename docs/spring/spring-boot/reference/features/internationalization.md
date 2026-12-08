@@ -1,15 +1,15 @@
-# Internationalization {#features.internationalization}
+# 国际化 {#features.internationalization}
 
-Spring Boot supports localized messages so that your application can cater to users of different language preferences.
-By default, Spring Boot looks for the presence of a `messages` resource bundle at the root of the classpath.
+Spring Boot 支持本地化消息，以便您的应用程序可以满足不同语言偏好的用户。
+默认情况下，Spring Boot 在 classpath 的根目录中查找 `messages` 资源包。
 
-::: info NOTE
-The auto-configuration applies when the default properties file for the configured resource bundle is available (`messages.properties` by default).
-If your resource bundle contains only language-specific properties files, you are required to add the default.
-If no properties file is found that matches any of the configured base names, there will be no auto-configured [`MessageSource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/MessageSource.html).
+::: info 注意
+当配置的资源包的默认属性文件可用时（默认为 `messages.properties`），自动配置才适用。
+如果您的资源包只包含特定语言的属性文件，则需要添加默认文件。
+如果没有找到与任何配置的基本名称匹配的属性文件，将不会有自动配置的 [`MessageSource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/MessageSource.html)。
 :::
 
-The basename of the resource bundle as well as several other attributes can be configured using the `spring.messages` namespace, as shown in the following example:
+资源包的基本名称以及其他几个属性可以使用 `spring.messages` 命名空间进行配置，如下例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -27,9 +27,9 @@ spring:
 ```
 :::
 
-::: tip TIP
-The `spring.messages.basename` property supports a list of locations, either a package qualifier or a resource resolved from the classpath root.
-The `spring.messages.common-messages` property supports a list of property file resources.
+::: tip 提示
+`spring.messages.basename` 属性支持位置列表，可以是包限定符或从 classpath 根目录解析的资源。
+`spring.messages.common-messages` 属性支持属性文件资源列表。
 :::
 
-See [`MessageSourceProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/context/MessageSourceProperties.html) for more supported options.
+有关更多支持的选项，请参阅 [`MessageSourceProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/context/MessageSourceProperties.html)。

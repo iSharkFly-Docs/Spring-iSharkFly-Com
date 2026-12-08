@@ -1,7 +1,7 @@
-# Test Slices {#appendix.test-auto-configuration.slices}
+# 测试切片 {#appendix.test-auto-configuration.slices}
 
-The following table lists the various `@...Test` annotations that can be used to test slices of your application and the auto-configuration that they import by default:
+下表列出了可用于测试应用程序切片的各种 `@...Test` 注解以及它们默认导入的自动配置：
 
-::: info NOTE
-The rest of this page is generated when Spring Boot builds its documentation and is not part of the source repository. See [the published page](https://docs.spring.io/spring-boot/4.1/appendix/test-auto-configuration/slices.html) for the complete content.
+::: info 注意
+此页面的其余部分是在 Spring Boot 构建其文档时生成的，不是源代码库的一部分。请参阅[已发布的页面](https://docs.spring.io/spring-boot/4.1/appendix/test-auto-configuration/slices.html)获取完整内容。
 :::

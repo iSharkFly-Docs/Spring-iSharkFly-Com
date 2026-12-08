@@ -1,9 +1,9 @@
 # Spring for GraphQL {#web.graphql}
 
-If you want to build GraphQL applications, you can take advantage of Spring Boot’s auto-configuration for [Spring for GraphQL](https://spring.io/projects/spring-graphql).
-The Spring for GraphQL project is based on [GraphQL Java](https://github.com/graphql-java/graphql-java).
-You’ll need the `spring-boot-starter-graphql` starter at a minimum.
-Because GraphQL is transport-agnostic, you’ll also need to have one or more additional starters in your application to expose your GraphQL API over the web:
+如果你想构建 GraphQL 应用程序，可以利用 Spring Boot 对 [Spring for GraphQL](https://spring.io/projects/spring-graphql) 的自动配置。
+Spring for GraphQL 项目基于 [GraphQL Java](https://github.com/graphql-java/graphql-java)。
+你至少需要 `spring-boot-starter-graphql` starter。
+由于 GraphQL 是传输无关的，你还需要在应用程序中有一个或多个额外的 starter 来通过 Web 暴露你的 GraphQL API：
 
 | Starter | Transport | Implementation |
 | --- | --- | --- |

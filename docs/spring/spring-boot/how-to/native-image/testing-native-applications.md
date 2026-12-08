@@ -1,70 +1,70 @@
-# Testing GraalVM Native Images {#howto.native-image.testing}
+# 测试 GraalVM Native Images {#howto.native-image.testing}
 
-When writing native image applications, we recommend that you continue to use the JVM whenever possible to develop the majority of your unit and integration tests.
-This will help keep developer build times down and allow you to use existing IDE integrations.
-With broad test coverage on the JVM, you can then focus native image testing on the areas that are likely to be different.
+在编写 native image 应用程序时，我们建议您尽可能继续使用 JVM 来开发大部分单元测试和集成测试。
+这将有助于缩短开发人员的构建时间，并允许您使用现有的 IDE 集成。
+通过在 JVM 上进行广泛的测试覆盖，您可以将 native image 测试集中在可能不同的领域。
 
-For native image testing, you’re generally looking to ensure that the following aspects work:
+对于 native image 测试，您通常需要确保以下方面正常工作：
 
-- The Spring AOT engine is able to process your application, and it will run in an AOT-processed mode.
-- GraalVM has enough hints to ensure that a valid native image can be produced.
+- Spring AOT 引擎能够处理您的应用程序，并且它将在 AOT 处理模式下运行。
+- GraalVM 有足够的提示来确保可以生成有效的 native image。
 
-## Testing Ahead-of-Time Processing With the JVM {#howto.native-image.testing.with-the-jvm}
+## 在 JVM 上测试预先处理 {#howto.native-image.testing.with-the-jvm}
 
-When a Spring Boot application runs, it attempts to detect if it is running as a native image.
-If it is running as a native image, it will initialize the application using the code that was generated during at build-time by the Spring AOT engine.
+当 Spring Boot 应用程序运行时，它会尝试检测是否正在作为 native image 运行。
+如果它作为 native image 运行，它将使用 Spring AOT 引擎在构建时生成的代码来初始化应用程序。
 
-If the application is running on a regular JVM, then any AOT generated code is ignored.
+如果应用程序在常规 JVM 上运行，则任何 AOT 生成的代码都会被忽略。
 
-Since the `native-image` compilation phase can take a while to complete, it’s sometimes useful to run your application on the JVM but have it use the AOT generated initialization code.
-Doing so helps you to quickly validate that there are no errors in the AOT generated code and nothing is missing when your application is eventually converted to a native image.
+由于 `native-image` 编译阶段可能需要一段时间才能完成，因此有时在 JVM 上运行应用程序但让它使用 AOT 生成的初始化代码是很有用的。
+这样做可以帮助您快速验证 AOT 生成的代码中没有错误，并且当您的应用程序最终转换为 native image 时不会缺少任何内容。
 
-To run a Spring Boot application on the JVM and have it use AOT generated code you can set the `spring.aot.enabled` system property to `true`.
+要在 JVM 上运行 Spring Boot 应用程序并让它使用 AOT 生成的代码，您可以将 `spring.aot.enabled` 系统属性设置为 `true`。
 
-For example:
+例如：
 
 ```shell
 $ java -Dspring.aot.enabled=true -jar myapplication.jar
 ```
 
-::: info NOTE
-You need to ensure that the jar you are testing includes AOT generated code.
-For Maven, this means that you should build with `-Pnative` to activate the `native` profile.
-For Gradle, you need to ensure that your build includes the `org.graalvm.buildtools.native` plugin.
+::: info 注意
+您需要确保正在测试的 jar 包含 AOT 生成的代码。
+对于 Maven，这意味着您应该使用 `-Pnative` 进行构建以激活 `native` profile。
+对于 Gradle，您需要确保您的构建包含 `org.graalvm.buildtools.native` 插件。
 :::
 
-If your application starts with the `spring.aot.enabled` property set to `true`, then you have higher confidence that it will work when converted to a native image.
+如果您的应用程序在 `spring.aot.enabled` 属性设置为 `true` 的情况下启动，那么您就更有信心它在转换为 native image 时会正常工作。
 
-You can also consider running integration tests against the running application.
-For example, you could use the Spring [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) to call your application REST endpoints.
-Or you might consider using a project like Selenium to check your application’s HTML responses.
+您还可以考虑针对正在运行的应用程序运行集成测试。
+例如，您可以使用 Spring [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) 来调用您的应用程序 REST 端点。
+或者您可以考虑使用像 Selenium 这样的项目来检查您的应用程序的 HTML 响应。
 
-## Testing With Native Build Tools {#howto.native-image.testing.with-native-build-tools}
+## 使用 Native Build Tools 进行测试 {#howto.native-image.testing.with-native-build-tools}
 
-GraalVM Native Build Tools includes the ability to run tests inside a native image.
-This can be helpful when you want to deeply test that the internals of your application work in a GraalVM native image.
+GraalVM Native Build Tools 包括在 native image 内运行测试的能力。
+当您想要深入测试应用程序的内部在 GraalVM native image 中是否正常工作时，这会很有帮助。
 
-Generating the native image that contains the tests to run can be a time-consuming operation, so most developers will probably prefer to use the JVM locally.
-They can, however, be very useful as part of a CI pipeline.
-For example, you might choose to run native tests once a day.
+生成包含要运行的测试的 native image 可能是一个耗时的操作，因此大多数开发人员可能更喜欢在本地使用 JVM。
+但是，它们作为 CI 管道的一部分可能非常有用。
+例如，您可能选择每天运行一次 native 测试。
 
-Spring Framework includes ahead-of-time support for running tests.
-All the usual Spring testing features work with native image tests.
-For example, you can continue to use the [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) annotation.
-You can also use Spring Boot [test slices](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-tests) to test only specific parts of your application.
+Spring Framework 包括用于运行测试的预先处理支持。
+所有常见的 Spring 测试功能都可以与 native image 测试一起使用。
+例如，您可以继续使用 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 注解。
+您还可以使用 Spring Boot [测试切片](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-tests)来仅测试应用程序的特定部分。
 
-Spring Framework’s native testing support works in the following way:
+Spring Framework 的 native 测试支持按以下方式工作：
 
-- Tests are analyzed in order to discover any [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) instances that will be required.
-- Ahead-of-time processing is applied to each of these application contexts and assets are generated.
-- A native image is created, with the generated assets being processed by GraalVM.
-- The native image also includes the JUnit [`TestEngine`](https://docs.junit.org/6.0.3/api/org/junit/platform/engine/TestEngine.html) configured with a list of the discovered tests.
-- The native image is started, triggering the engine which will run each test and report results.
+- 分析测试以发现将需要的任何 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 实例。
+- 对每个应用程序上下文应用预先处理并生成资源。
+- 创建 native image，生成的资源由 GraalVM 处理。
+- Native image 还包括配置有已发现测试列表的 JUnit [`TestEngine`](https://docs.junit.org/6.0.3/api/org/junit/platform/engine/TestEngine.html)。
+- Native image 启动，触发引擎，该引擎将运行每个测试并报告结果。
 
-### Using Maven {#howto.native-image.testing.with-native-build-tools.maven}
+### 使用 Maven {#howto.native-image.testing.with-native-build-tools.maven}
 
-To run native tests using Maven, ensure that your `pom.xml` file uses the `spring-boot-starter-parent`.
-You should have a `<parent>` section that looks like this:
+要使用 Maven 运行 native 测试，请确保您的 `pom.xml` 文件使用 `spring-boot-starter-parent`。
+您应该有一个如下所示的 `<parent>` 部分：
 
 ```xml
 <parent>
@@ -74,27 +74,27 @@ You should have a `<parent>` section that looks like this:
 </parent>
 ```
 
-The `spring-boot-starter-parent` defines a `nativeTest` profile that provides the necessary configuration for the Spring Boot and Native Build Tools plugins.
-First you need to add those two plugin in the module to opt-in for the feature.
-Your tests are executed in native mode only when the `nativeTest` is enabled.
-You can activate profiles using the `-P` flag on the command line.
+`spring-boot-starter-parent` 定义了一个 `nativeTest` profile，为 Spring Boot 和 Native Build Tools 插件提供必要的配置。
+首先，您需要在模块中添加这两个插件以选择使用此功能。
+只有在启用 `nativeTest` 时，您的测试才会在 native 模式下执行。
+您可以在命令行上使用 `-P` 标志来激活 profiles。
 
-::: tip TIP
-If you don’t want to use `spring-boot-starter-parent` you’ll need to configure executions for the `process-test-aot` goal from the Spring Boot plugin and the `test` goal from the Native Build Tools plugin.
+::: tip 提示
+如果您不想使用 `spring-boot-starter-parent`，您需要为 Spring Boot 插件的 `process-test-aot` 目标和 Native Build Tools 插件的 `test` 目标配置执行。
 :::
 
-To build the image and run the tests, use the `test` goal with the `nativeTest` profile active:
+要构建镜像并运行测试，请在激活 `nativeTest` profile 的情况下使用 `test` 目标：
 
 ```shell
 $ mvn -PnativeTest test
 ```
 
-### Using Gradle {#howto.native-image.testing.with-native-build-tools.gradle}
+### 使用 Gradle {#howto.native-image.testing.with-native-build-tools.gradle}
 
-The Spring Boot Gradle plugin automatically configures AOT test tasks when the GraalVM Native Image plugin is applied.
-You should check that your Gradle build contains a `plugins` block that includes `org.graalvm.buildtools.native`.
+当应用 GraalVM Native Image 插件时，Spring Boot Gradle 插件会自动配置 AOT 测试任务。
+您应该检查您的 Gradle 构建是否包含一个包含 `org.graalvm.buildtools.native` 的 `plugins` 块。
 
-To run native tests using Gradle you can use the `nativeTest` task:
+要使用 Gradle 运行 native 测试，您可以使用 `nativeTest` 任务：
 
 ```shell
 $ gradle nativeTest

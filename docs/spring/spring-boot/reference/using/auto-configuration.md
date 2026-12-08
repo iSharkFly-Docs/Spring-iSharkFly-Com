@@ -4,9 +4,9 @@ Spring Boot自动配置（auto-configuration）尝试根据添加的jar依赖自
 
 实现自动配置有两种可选方式，分别是将[`@EnableAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/EnableAutoConfiguration.html)或[`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html)注解到[`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html)类上。
 
-::: tip TIP
-You should only ever add one [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) or [`@EnableAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/EnableAutoConfiguration.html) annotation.
-We generally recommend that you add one or the other to your primary [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) class only.
+::: tip 提示
+你应该只添加一个 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) 或 [`@EnableAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/EnableAutoConfiguration.html) 注解。
+我们通常建议你只将其中一个添加到主 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类上。
 :::
 
 ## 逐步替换自动配置 {#using.auto-configuration.replacing}
@@ -17,7 +17,7 @@ We generally recommend that you add one or the other to your primary [`@Configur
 
 ## 禁用特定的自动配置 {#using.auto-configuration.disabling-specific}
 
-If you find that specific auto-configuration classes that you do not want are being applied, you can use the exclude attribute of [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) to disable them, as shown in the following example:
+如果发现某些你不需要的特定自动配置类正在被应用，你可以使用 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) 的 exclude 属性来禁用它们，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -39,21 +39,21 @@ class MyApplication
 ```
 :::
 
-If the class is not on the classpath, you can use the `excludeName` attribute of the annotation and specify the fully qualified name instead.
-If you prefer to use [`@EnableAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/EnableAutoConfiguration.html) rather than [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html), `exclude` and `excludeName` are also available.
-Finally, you can also control the list of auto-configuration classes to exclude by using the `spring.autoconfigure.exclude` property.
+如果该类不在 classpath 上，你可以使用注解的 `excludeName` 属性并指定全限定名来代替。
+如果你更喜欢使用 [`@EnableAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/EnableAutoConfiguration.html) 而不是 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html)，`exclude` 和 `excludeName` 同样可用。
+最后，你也可以使用 `spring.autoconfigure.exclude` 属性来控制要排除的自动配置类列表。
 
-::: tip TIP
-You can define exclusions both at the annotation level and by using the property.
+::: tip 提示
+你可以在注解级别和使用属性两种方式定义排除项。
 :::
 
-::: info NOTE
-Even though auto-configuration classes are `public`, the only aspect of the class that is considered public API is the name of the class which can be used for disabling the auto-configuration.
-The actual contents of those classes, such as nested configuration classes or bean methods are for internal use only and we do not recommend using those directly.
+::: info 注意
+尽管自动配置类是 `public` 的，但该类唯一被视为公共 API 的方面是可用于禁用自动配置的类名。
+这些类的实际内容，如嵌套配置类或 bean 方法仅供内部使用，我们不建议直接使用它们。
 :::
 
 ## 自动配置 {#using.auto-configuration.packages}
 
-Auto-configuration packages are the packages that various auto-configured features look in by default when scanning for things such as entities and Spring Data repositories.
-The [`@EnableAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/EnableAutoConfiguration.html) annotation (either directly or through its presence on [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html)) determines the default auto-configuration package.
-Additional packages can be configured using the [`@AutoConfigurationPackage`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/AutoConfigurationPackage.html) annotation.
+自动配置包是各种自动配置功能在扫描实体和 Spring Data 仓库等内容时默认查找的包。
+[`@EnableAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/EnableAutoConfiguration.html) 注解（直接使用或通过 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) 中的存在）决定了默认的自动配置包。
+可以使用 [`@AutoConfigurationPackage`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/AutoConfigurationPackage.html) 注解配置其他包。

@@ -1,5 +1,5 @@
-# 配置类 {#appendix.auto-configuration-classes}
+# 自动配置类 {#appendix.auto-configuration-classes}
 
-This appendix contains details of all of the auto-configuration classes provided by Spring Boot, with links to documentation and source code.
-Remember to also look at the conditions report in your application for more details of which features are switched on.
-(To do so, start the app with `--debug` or `-Ddebug` or, in an Actuator application, use the `conditions` endpoint).
+本附录包含 Spring Boot 提供的所有自动配置类的详细信息，以及文档和源代码的链接。
+记得还要查看应用程序中的条件报告，以获取有关启用了哪些功能的更多详情。
+（为此，请使用 `--debug` 或 `-Ddebug` 启动应用程序，或者在 Actuator 应用程序中使用 `conditions` 端点）。

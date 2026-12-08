@@ -1,67 +1,67 @@
 # Spring Boot安装 {#getting-started.installing}
 
-Spring Boot can be used with “classic” Java development tools or installed as a command line tool.
-Either way, you need [Java SDK v17](https://www.java.com) or higher.
-Before you begin, you should check your current Java installation by using the following command:
+Spring Boot 可以与”经典”的 Java 开发工具一起使用，也可以作为命令行工具安装。
+无论哪种方式，你都需要 [Java SDK v17](https://www.java.com) 或更高版本。
+在开始之前，你应该使用以下命令检查当前的 Java 安装：
 
 ```shell
 $ java -version
 ```
 
-If you are new to Java development or if you want to experiment with Spring Boot, you might want to try the [Spring Boot CLI](/spring/spring-boot/installing#getting-started.installing.cli) (Command Line Interface) first.
-Otherwise, read on for “classic” installation instructions.
+如果你是 Java 开发新手，或者想尝试 Spring Boot，你可能想先试试 [Spring Boot CLI](/spring/spring-boot/installing#getting-started.installing.cli)（命令行界面）。
+否则，请继续阅读”经典”安装说明。
 
 ## 为Java开发者准备的安装指南 {#getting-started.installing.java}
 
-You can use Spring Boot in the same way as any standard Java library.
-To do so, include the appropriate `0` files on your classpath.
-Spring Boot does not require any special tools integration, so you can use any IDE or text editor.
-Also, there is nothing special about a Spring Boot application, so you can run and debug a Spring Boot application as you would any other Java program.
+你可以像使用任何标准 Java 库一样使用 Spring Boot。
+只需在类路径中包含相应的 jar 文件即可。
+Spring Boot 不需要任何特殊的工具集成，因此你可以使用任何 IDE 或文本编辑器。
+此外，Spring Boot 应用程序没有什么特别之处，你可以像运行和调试任何其他 Java 程序一样运行和调试 Spring Boot 应用程序。
 
-尽管可以拷贝Spring Boot jars，但我们还是建议你使用支持依赖管理的构建工具，比如Maven或Gradle。
+尽管可以拷贝 Spring Boot jar 文件，但我们还是建议你使用支持依赖管理的构建工具，比如 Maven 或 Gradle。
 
 ### Maven安装 {#getting-started.installing.java.maven}
 
-Spring Boot is compatible with Apache Maven 3.6.3 or later.
-If you do not already have Maven installed, you can follow the instructions at <https://maven.apache.org>.
+Spring Boot 兼容 Apache Maven 3.6.3 或更高版本。
+如果你还没有安装 Maven，可以按照 <https://maven.apache.org> 上的说明进行安装。
 
-::: tip TIP
-On many operating systems, Maven can be installed with a package manager.
-If you use OSX Homebrew, try `brew install maven`.
-Ubuntu users can run `sudo apt-get install maven`.
-Windows users with [Chocolatey](https://chocolatey.org/) can run `choco install maven` from an elevated (administrator) prompt.
+::: tip 提示
+在许多操作系统上，可以使用包管理器安装 Maven。
+如果你使用 OSX Homebrew，试试 `brew install maven`。
+Ubuntu 用户可以运行 `sudo apt-get install maven`。
+使用 [Chocolatey](https://chocolatey.org/) 的 Windows 用户可以在提升的（管理员）提示符下运行 `choco install maven`。
 :::
 
-Spring Boot dependencies use the `org.springframework.boot` group id.
-Typically, your Maven POM file inherits from the `spring-boot-starter-parent` project and declares dependencies to one or more [starters](/spring/spring-boot/reference/using/build-systems#using.build-systems.starters).
-Spring Boot also provides an optional [Maven plugin](https://docs.spring.io/spring-boot/4.1/maven-plugin/index.html) to create executable jars.
+Spring Boot 依赖使用 `org.springframework.boot` 作为 group id。
+通常，你的 Maven POM 文件继承自 `spring-boot-starter-parent` 项目，并声明一个或多个 [starters](/spring/spring-boot/reference/using/build-systems#using.build-systems.starters) 依赖。
+Spring Boot 还提供了一个可选的 [Maven 插件](https://docs.spring.io/spring-boot/4.1/maven-plugin/index.html) 来创建可执行 jar。
 
-More details on getting started with Spring Boot and Maven can be found in the [maven-plugin:getting-started.adoc](https://docs.spring.io/spring-boot/4.1/maven-plugin/getting-started.html) section of the Maven plugin’s reference guide.
+有关使用 Spring Boot 和 Maven 入门的更多详情，可以在 Maven 插件参考指南的 [maven-plugin:getting-started.adoc](https://docs.spring.io/spring-boot/4.1/maven-plugin/getting-started.html) 章节中找到。
 
 ### Gradle安装 {#getting-started.installing.java.gradle}
 
-Spring Boot is compatible with Gradle 8.x (8.14 or later) or 9.x.
-If you do not already have Gradle installed, you can follow the instructions at <https://gradle.org>.
+Spring Boot 兼容 Gradle 8.x（8.14 或更高版本）或 9.x。
+如果你还没有安装 Gradle，可以按照 <https://gradle.org> 上的说明进行安装。
 
 Spring Boot的依赖可通过groupId `org.springframework.boot`来声明。通常，你的项目将声明一个或多个[“Starter POMs”](/spring/spring-boot/reference/using/build-systems#using.build-systems.starters)依赖。Spring Boot提供了一个很有用的[Gradle插件](https://docs.spring.io/spring-boot/4.1/gradle-plugin/index.html)，可以用来简化依赖声明，创建可执行jars。
 
 ::: info Gradle Wrapper
-The Gradle Wrapper provides a nice way of “obtaining” Gradle when you need to build a project.
-It is a small script and library that you commit alongside your code to bootstrap the build process.
-See <https://docs.gradle.org/current/userguide/gradle_wrapper.html> for details.
+Gradle Wrapper 提供了一种很好的方式来在需要构建项目时”获取” Gradle。
+它是一个小脚本和库，你可以将它与代码一起提交来引导构建过程。
+详情请参阅 <https://docs.gradle.org/current/userguide/gradle_wrapper.html>。
 :::
 
-More details on getting started with Spring Boot and Gradle can be found in the [gradle-plugin:getting-started.adoc](https://docs.spring.io/spring-boot/4.1/gradle-plugin/getting-started.html) section of the Gradle plugin’s reference guide.
+有关使用 Spring Boot 和 Gradle 入门的更多详情，可以在 Gradle 插件参考指南的 [gradle-plugin:getting-started.adoc](https://docs.spring.io/spring-boot/4.1/gradle-plugin/getting-started.html) 章节中找到。
 
 ## Spring Boot CLI安装 {#getting-started.installing.cli}
 
-The Spring Boot CLI (Command Line Interface) is a command line tool that you can use to quickly prototype with Spring.
+Spring Boot CLI（命令行界面）是一个命令行工具，你可以用它来快速使用 Spring 进行原型开发。
 
-You do not need to use the CLI to work with Spring Boot, but it is a quick way to get a Spring application off the ground without an IDE.
+你不需要使用 CLI 来使用 Spring Boot，但它是一种在没有 IDE 的情况下快速启动 Spring 应用程序的方式。
 
 ### 手动安装 {#getting-started.installing.cli.manual-installation}
 
-You can download the Spring CLI distribution from one of the following locations:
+你可以从以下位置之一下载 Spring CLI 发行版：
 
 - [spring-boot-cli-4.1.3-bin.zip](https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-cli/4.1.3/spring-boot-cli-4.1.3-bin.zip)
 - [spring-boot-cli-4.1.3-bin.tar.gz](https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-cli/4.1.3/spring-boot-cli-4.1.3-bin.tar.gz)
@@ -80,7 +80,7 @@ $ spring --version
 Spring CLI v4.1.3
 ```
 
-If you develop features for the CLI and want access to the version you built, use the following commands:
+如果你正在为 CLI 开发功能并想访问你构建的版本，请使用以下命令：
 
 ```shell
 $ sdk install springboot dev /path/to/spring-boot/spring-boot-cli/target/spring-boot-cli-4.1.3-bin/spring-4.1.3/
@@ -91,7 +91,7 @@ Spring CLI v4.1.3
 
 这将会安装一个名叫dev的本地spring实例，它指向你的目标构建位置，所以每次你重新构建Spring Boot，spring都会更新为最新的。
 
-You can see it by running the following command:
+你可以通过运行以下命令来查看它：
 
 ```shell
 $ sdk ls springboot
@@ -111,7 +111,7 @@ Available Springboot Versions
 
 ### 使用OSX Homebrew进行安装 {#getting-started.installing.cli.homebrew}
 
-If you are on a Mac and use [Homebrew](https://brew.sh/), you can install the Spring Boot CLI by using the following commands:
+如果你使用 Mac 并且使用 [Homebrew](https://brew.sh/)，可以使用以下命令安装 Spring Boot CLI：
 
 ```shell
 $ brew tap spring-io/tap
@@ -126,7 +126,7 @@ Homebrew将把spring安装到`/usr/local/bin`下。
 
 ### 使用MacPorts进行安装 {#getting-started.installing.cli.macports}
 
-If you are on a Mac and use [MacPorts](https://www.macports.org/), you can install the Spring Boot CLI by using the following command:
+如果你使用 Mac 并且使用 [MacPorts](https://www.macports.org/)，可以使用以下命令安装 Spring Boot CLI：
 
 ```shell
 $ sudo port install spring-boot-cli
@@ -134,10 +134,10 @@ $ sudo port install spring-boot-cli
 
 ### 命令行实现 {#getting-started.installing.cli.completion}
 
-The Spring Boot CLI includes scripts that provide command completion for the [BASH](https://en.wikipedia.org/wiki/Bash_%28Unix_shell%29) and [zsh](https://en.wikipedia.org/wiki/Z_shell) shells.
-You can `source` the script named `spring` (`_spring` for zsh) or put it in your personal or system-wide bash completion initialization.
-On a Debian system, the system-wide scripts are in `<installation location>/shell-completion/<bash|zsh>` and all scripts in that directory are executed when a new shell starts.
-For example, to run the script manually if you have installed by using SDKMAN!, use the following commands:
+Spring Boot CLI 包含为 [BASH](https://en.wikipedia.org/wiki/Bash_%28Unix_shell%29) 和 [zsh](https://en.wikipedia.org/wiki/Z_shell) shell 提供命令补全的脚本。
+你可以 `source` 名为 `spring` 的脚本（zsh 使用 `_spring`），或者将其放入个人或系统级的 bash 补全初始化中。
+在 Debian 系统上，系统级脚本位于 `<installation location>/shell-completion/<bash|zsh>`，该目录中的所有脚本在新 shell 启动时执行。
+例如，如果你使用 SDKMAN! 安装，可以使用以下命令手动运行脚本：
 
 ```shell
 $ . ~/.sdkman/candidates/springboot/current/shell-completion/bash/spring
@@ -149,18 +149,18 @@ $ spring <HIT TAB HERE>
 如果你使用Homebrew或MacPorts安装Spring Boot CLI，命令行实现脚本会自动注册到你的shell。
 :::
 
-### Windows Scoop Installation {#getting-started.installing.cli.scoop}
+### 使用 Windows Scoop 安装 {#getting-started.installing.cli.scoop}
 
-If you are on a Windows and use [Scoop](https://scoop.sh/), you can install the Spring Boot CLI by using the following commands:
+如果你使用 Windows 并且使用 [Scoop](https://scoop.sh/)，可以使用以下命令安装 Spring Boot CLI：
 
 ```shell
 $ scoop bucket add extras
 $ scoop install springboot
 ```
 
-Scoop installs `spring` to `~/scoop/apps/springboot/current/bin`.
+Scoop 将 `spring` 安装到 `~/scoop/apps/springboot/current/bin`。
 
-::: info NOTE
-If you do not see the app manifest, your installation of scoop might be out-of-date.
-In that case, run `scoop update` and try again.
+::: info 注意
+如果你看不到应用程序清单，你的 scoop 安装可能已过期。
+在这种情况下，运行 `scoop update` 并重试。
 :::

@@ -6,14 +6,14 @@
 
 理想情况下，你的应用就像一个Spring Boot可执行jar，所有运行需要的东西都打包到它内部。
 
-本章节我们将看到在“Getting Started”章节开发的简单应用是怎么在云端运行的。
+本章节我们将看到在"Getting Started"章节开发的简单应用是怎么在云端运行的。
 
-## Security considerations {#howto.deployment.cloud.security}
+## 安全注意事项 {#howto.deployment.cloud.security}
 
-Support for [forwarded headers](/spring/spring-boot/how-to/webserver#howto.webserver.use-behind-a-proxy-server) should only be enabled when the application receives traffic from a trusted HTTP proxy, and is only directly accessible from a trusted network.
-When running on a cloud platform, forward headers are enabled automatically.
-This builds on the assumption that the platform will ensure that individual application instances will only be directly accessible from a trusted network.
-If that is not the case for your specific platform, set `server.forward-headers-strategy` to `none`.
+只有当应用程序从受信任的HTTP代理接收流量，并且只能从受信任的网络直接访问时，才应启用对[转发头](/spring/spring-boot/how-to/webserver#howto.webserver.use-behind-a-proxy-server)的支持。
+在云平台上运行时，转发头会自动启用。
+这基于平台会确保各个应用实例只能从受信任的网络直接访问的假设。
+如果你的特定平台不是这种情况，请将`server.forward-headers-strategy`设置为`none`。
 
 ## Cloud Foundry {#howto.deployment.cloud.cloud-foundry}
 
@@ -25,18 +25,18 @@ If that is not the case for your specific platform, set `server.forward-headers-
 $ cf push acloudyspringtime -p target/demo-0.0.1-SNAPSHOT.jar
 ```
 
-::: info NOTE
-In the preceding example, we substitute `acloudyspringtime` for whatever value you give `cf` as the name of your application.
+::: info 注意
+在上面的示例中，我们用`acloudyspringtime`替代你给`cf`作为应用名称的任何值。
 :::
 
 查看[`cf push`文档](http://docs.cloudfoundry.org/devguide/installcf/whats-new-v6.html#push)获取更多可选项。如果相同目录下存在[manifest.yml](http://docs.cloudfoundry.org/devguide/deploy-apps/manifest.html)，Cloud Foundry会使用它。
 
-At this point, `cf` starts uploading your application, producing output similar to the following example:
+此时，`cf`开始上传你的应用，产生类似以下示例的输出：
 
 ```
-Uploading acloudyspringtime... 35OK36
-Preparing to start acloudyspringtime... 37OK38
------> Downloaded app package (398.9M40)
+Uploading acloudyspringtime... OK
+Preparing to start acloudyspringtime... OK
+-----> Downloaded app package (398.9M)
 -----> Java Buildpack Version: v3.12 (offline) | https://github.com/cloudfoundry/java-buildpack.git#6f25b7e
 -----> Downloading Open Jdk JRE
        Expanding Open Jdk JRE to .java-buildpack/open_jdk_jre (1.6s)
@@ -59,7 +59,7 @@ App started
 
 恭喜！应用现在处于运行状态！
 
-Once your application is live, you can verify the status of the deployed application by using the `cf apps` command, as shown in the following example:
+应用启动后，你可以使用`cf apps`命令来验证已部署应用的状态，如以下示例所示：
 
 ```shell
 $ cf apps
@@ -72,8 +72,8 @@ acloudyspringtime    started           1/1         512M     1G     acloudyspring
 ...
 ```
 
-Once Cloud Foundry acknowledges that your application has been deployed, you should be able to find the application at the URI given.
-In the preceding example, you could find it at `\https://acloudyspringtime.cfapps.io/`.
+一旦Cloud Foundry确认你的应用已部署，你应该能够在给定的URI上找到该应用。
+在上面的示例中，你可以在`\https://acloudyspringtime.cfapps.io/`找到它。
 
 ### 绑定服务 {#howto.deployment.cloud.cloud-foundry.binding-to-services}
 
@@ -123,32 +123,32 @@ class MyBean : EnvironmentAware {
 ```
 :::
 
-All Cloud Foundry properties are prefixed with `vcap`.
-You can use `vcap` properties to access application information (such as the public URL of the application) and service information (such as database credentials).
-See the [`CloudFoundryVcapEnvironmentPostProcessor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cloud/CloudFoundryVcapEnvironmentPostProcessor.html) API documentation for complete details.
+所有Cloud Foundry属性都以`vcap`为前缀。
+你可以使用`vcap`属性来访问应用信息（如应用的公共URL）和服务信息（如数据库凭据）。
+查看[`CloudFoundryVcapEnvironmentPostProcessor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cloud/CloudFoundryVcapEnvironmentPostProcessor.html) API文档获取完整详情。
 
-::: tip TIP
-The [Java CFEnv](https://github.com/pivotal-cf/java-cfenv/) project is a better fit for tasks such as configuring a DataSource.
+::: tip 提示
+[Java CFEnv](https://github.com/pivotal-cf/java-cfenv/)项目更适合配置DataSource等任务。
 :::
 
 ## Kubernetes {#howto.deployment.cloud.kubernetes}
 
-Spring Boot auto-detects Kubernetes deployment environments by checking the environment for `"*_SERVICE_HOST"` and `"*_SERVICE_PORT"` variables.
-You can override this detection with the `spring.main.cloud-platform` configuration property.
+Spring Boot通过检查环境中的`"*_SERVICE_HOST"`和`"*_SERVICE_PORT"`变量来自动检测Kubernetes部署环境。
+你可以使用`spring.main.cloud-platform`配置属性覆盖此检测。
 
-Spring Boot helps you to [manage the state of your application](/spring/spring-boot/reference/features/spring-application#features.spring-application.application-availability) and export it with [HTTP Kubernetes Probes using Actuator](/spring/spring-boot/reference/actuator/endpoints#actuator.endpoints.kubernetes-probes).
+Spring Boot帮助你[管理应用的状态](/spring/spring-boot/reference/features/spring-application#features.spring-application.application-availability)并使用[Actuator的HTTP Kubernetes探针](/spring/spring-boot/reference/actuator/endpoints#actuator.endpoints.kubernetes-probes)导出它。
 
-### Kubernetes Container Lifecycle {#howto.deployment.cloud.kubernetes.container-lifecycle}
+### Kubernetes容器生命周期 {#howto.deployment.cloud.kubernetes.container-lifecycle}
 
-When Kubernetes deletes an application instance, the shutdown process involves several subsystems concurrently: shutdown hooks, unregistering the service, removing the instance from the load-balancer…​
-Because this shutdown processing happens in parallel (and due to the nature of distributed systems), there is a window during which traffic can be routed to a pod that has also begun its shutdown processing.
+当Kubernetes删除应用实例时，关闭过程涉及多个子系统并发执行：关闭钩子、注销服务、从负载均衡器中移除实例......
+由于此关闭处理是并行发生的（以及分布式系统的特性），存在一个时间窗口，在此期间流量可能被路由到已经开始关闭处理的Pod。
 
-You can configure a sleep execution in a preStop handler to avoid requests being routed to a pod that has already begun shutting down.
-This sleep should be long enough for new requests to stop being routed to the pod and its duration will vary from deployment to deployment.
-The delay should be at least as long as the longest time it takes to process an in-flight request.
-You should not rely on the Spring Boot graceful shutdown period alone, as the platform will not be getting any liveness data in the period that the app is shutting down.
+你可以在preStop处理程序中配置一个sleep执行来避免请求被路由到已经开始关闭的Pod。
+这个sleep应该足够长以使新请求停止被路由到该Pod，其持续时间因部署而异。
+延迟时间应该至少与处理正在进行的请求所需的最长时间一样长。
+你不应该仅依赖Spring Boot的优雅关闭周期，因为在应用关闭期间平台将无法获取任何存活数据。
 
-If you’re using Kubernetes 1.32 or up, the preStop handler can be configured by using the PodSpec in the pod’s configuration file as follows:
+如果你使用的是Kubernetes 1.32或更高版本，可以在Pod的配置文件中使用PodSpec配置preStop处理程序，如下所示：
 
 ```yaml
 spec:
@@ -161,7 +161,7 @@ spec:
           seconds: 10
 ```
 
-If you’re not on Kubernetes 1.32 yet, you can use an `exec` command to invoke `sleep`.
+如果你还没有使用Kubernetes 1.32，可以使用`exec`命令来调用`sleep`。
 
 ```yaml
 spec:
@@ -174,16 +174,16 @@ spec:
           command: ["sh", "-c", "sleep 10"]
 ```
 
-::: info NOTE
-The container needs to have a shell for this to work.
+::: info 注意
+容器需要有一个shell才能使此方法生效。
 :::
 
-Once the pre-stop hook has completed, SIGTERM will be sent to the container and [graceful shutdown](/spring/spring-boot/reference/web/graceful-shutdown) will begin, allowing any remaining in-flight requests to complete.
+一旦pre-stop钩子完成，SIGTERM将被发送到容器，[优雅关闭](/spring/spring-boot/reference/web/graceful-shutdown)将开始，允许任何剩余的正在进行的请求完成。
 
-::: info NOTE
-When Kubernetes sends a SIGTERM signal to the pod, it waits for a specified time called the termination grace period (the default for which is 30 seconds).
-If the containers are still running after the grace period, they are sent the SIGKILL signal and forcibly removed.
-If the pod takes longer than 30 seconds to shut down, which could be because you have increased `spring.lifecycle.timeout-per-shutdown-phase`, make sure to increase the termination grace period by setting the `terminationGracePeriodSeconds` option in the Pod YAML.
+::: info 注意
+当Kubernetes向Pod发送SIGTERM信号时，它会等待一个指定的时间，称为终止宽限期（默认为30秒）。
+如果容器在宽限期后仍在运行，它们将收到SIGKILL信号并被强制移除。
+如果Pod关闭时间超过30秒（可能是因为你增加了`spring.lifecycle.timeout-per-shutdown-phase`），请确保通过在Pod YAML中设置`terminationGracePeriodSeconds`选项来增加终止宽限期。
 :::
 
 ## Heroku {#howto.deployment.cloud.heroku}
@@ -196,9 +196,9 @@ Heroku是另外一个流行的Paas平台，你可以提供一个`Procfile`来定
 web: java -Dserver.port=$PORT -jar target/demo-0.0.1-SNAPSHOT.jar
 ```
 
-Spring Boot makes `-D` arguments available as properties accessible from a Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) instance.
-The `server.port` configuration property is fed to the embedded Tomcat or Jetty instance, which then uses the port when it starts up.
-The `$PORT` environment variable is assigned to us by the Heroku PaaS.
+Spring Boot使`-D`参数作为可从Spring [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html)实例访问的属性可用。
+`server.port`配置属性被传递给嵌入式Tomcat或Jetty实例，然后在启动时使用该端口。
+`$PORT`环境变量由Heroku PaaS分配给我们。
 
 这就是你需要做的所有内容，对于Heroku部署来说，经常做的工作就是使用`git push`将代码推送到生产环境。
 
@@ -206,20 +206,20 @@ The `$PORT` environment variable is assigned to us by the Heroku PaaS.
 $ git push heroku main
 ```
 
-Which will result in the following:
+这将产生以下结果：
 
 ```
-Initializing repository, 77done78.
-Counting objects: 95, 79done80.
+Initializing repository, done.
+Counting objects: 95, done.
 Delta compression using up to 8 threads.
-Compressing objects: 100% (78/78), 81done82.
-Writing objects: 100% (95/95), 8.66 MiB | 606.00 KiB/s, 83done84.
+Compressing objects: 100% (78/78), done.
+Writing objects: 100% (95/95), 8.66 MiB | 606.00 KiB/s, done.
 Total 95 (delta 31), reused 0 (delta 0)
 
 -----> Java app detected
------> Installing OpenJDK... 85done86
------> Installing Maven... 87done88
------> Installing settings.xml... 89done90
+-----> Installing OpenJDK... done
+-----> Installing Maven... done
+-----> Installing settings.xml... done
 -----> Executing: mvn -B -DskipTests=true clean install
 
        [INFO] Scanning for projects...
@@ -230,7 +230,7 @@ Total 95 (delta 31), reused 0 (delta 0)
        [INFO] Installing /tmp/build_0c35a5d2-a067-4abc-a232-14b1fb7a8229/target/...
        [INFO] Installing /tmp/build_0c35a5d2-a067-4abc-a232-14b1fb7a8229/pom.xml ...
        [INFO] ------------------------------------------------------------------------
-       [INFO] 91BUILD SUCCESS92
+       [INFO] BUILD SUCCESS
        [INFO] ------------------------------------------------------------------------
        [INFO] Total time: 59.358s
        [INFO] Finished at: Fri Mar 07 07:28:25 UTC 2014
@@ -238,77 +238,77 @@ Total 95 (delta 31), reused 0 (delta 0)
        [INFO] ------------------------------------------------------------------------
 
 -----> Discovering process types
-       Procfile declares types -> 93web94
+       Procfile declares types -> web
 
------> Compressing... 95done96, 70.4MB
------> Launching... 97done98, v6
-       https://agile-sierra-1405.herokuapp.com/ 99deployed to Heroku100
+-----> Compressing... done, 70.4MB
+-----> Launching... done, v6
+       https://agile-sierra-1405.herokuapp.com/ deployed to Heroku
 
 To git@heroku.com:agile-sierra-1405.git
  * [new branch]      main -> main
 ```
 
-Your application should now be up and running on Heroku.
-For more details, see [Deploying Spring Boot Applications to Heroku](https://devcenter.heroku.com/articles/deploying-spring-boot-apps-to-heroku).
+你的应用现在应该已在Heroku上启动并运行了。
+更多详情，请参阅[将Spring Boot应用部署到Heroku](https://devcenter.heroku.com/articles/deploying-spring-boot-apps-to-heroku)。
 
 ## OpenShift {#howto.deployment.cloud.openshift}
 
-[OpenShift](https://www.openshift.com/) has many resources describing how to deploy Spring Boot applications, including:
+[OpenShift](https://www.openshift.com/)有很多资源描述如何部署Spring Boot应用，包括：
 
-- [Using the S2I builder](https://blog.openshift.com/using-openshift-enterprise-grade-spring-boot-deployments/)
-- [Running as a traditional web application on Wildfly](https://blog.openshift.com/using-spring-boot-on-openshift/)
-- [OpenShift Commons Briefing](https://blog.openshift.com/openshift-commons-briefing-96-cloud-native-applications-spring-rhoar/)
+- [使用S2I构建器](https://blog.openshift.com/using-openshift-enterprise-grade-spring-boot-deployments/)
+- [在Wildfly上作为传统web应用运行](https://blog.openshift.com/using-spring-boot-on-openshift/)
+- [OpenShift Commons简报](https://blog.openshift.com/openshift-commons-briefing-96-cloud-native-applications-spring-rhoar/)
 
 ## Amazon Web Services (AWS) {#howto.deployment.cloud.aws}
 
-Amazon Web Services provides several options that are suitable for running Spring Boot-based applications, either as containers, traditional web applications (war), or self-contained executable jar files.
-Popular options are:
+Amazon Web Services提供了多种适合运行Spring Boot应用的选项，可以作为容器、传统web应用（war）或自包含的可执行jar文件。
+流行的选项包括：
 
 - Amazon Elastic Container Service (ECS)
 - AWS Elastic Beanstalk
 
 ### Amazon Elastic Container Service (ECS) {#howto.deployment.cloud.aws.ecs}
 
-Official [Amazon ECS developer guide](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html) provides comprehensive overview of platform’s features and includes [getting started guide](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/getting-started.html) that walks you through the steps needed to get your containers up and running.
+官方[Amazon ECS开发者指南](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html)提供了平台功能的全面概述，并包含[入门指南](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/getting-started.html)，引导你完成让容器启动和运行所需的步骤。
 
-::: info NOTE
-Spring Boot applications can be packaged in Docker containers using techniques described in [Container Images](/spring/spring-boot/reference/packaging/container-images/).
+::: info 注意
+Spring Boot应用可以使用[容器镜像](/spring/spring-boot/reference/packaging/container-images/)中描述的技术打包到Docker容器中。
 :::
 
-In addition to the developer guide, AWS also provides a [topical guide](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/create-container-image.html) for deploying containerized Java services on Amazon ECS using AWS Fargate.
+除了开发者指南外，AWS还提供了一个[专题指南](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/create-container-image.html)，用于使用AWS Fargate在Amazon ECS上部署容器化Java服务。
 
-::: tip TIP
-Spring Boot auto-detects AWS ECS deployment environments by checking the environment for the `AWS_EXECUTION_ENV` variable.
-You can override this detection with the `spring.main.cloud-platform` configuration property.
+::: tip 提示
+Spring Boot通过检查环境中的`AWS_EXECUTION_ENV`变量来自动检测AWS ECS部署环境。
+你可以使用`spring.main.cloud-platform`配置属性覆盖此检测。
 :::
 
 ### AWS Elastic Beanstalk {#howto.deployment.cloud.aws.beanstalk}
 
-As described in the official [Elastic Beanstalk Java guide](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/create_deploy_Java.html), there are two main options to deploy a Java application.
-You can either use the “Tomcat Platform” or the “Java SE platform”.
+如官方[Elastic Beanstalk Java指南](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/create_deploy_Java.html)所述，部署Java应用有两个主要选项。
+你可以使用"Tomcat平台"或"Java SE平台"。
 
-#### Using the Tomcat Platform {#howto.deployment.cloud.aws.beanstalk.tomcat-platform}
+#### 使用Tomcat平台 {#howto.deployment.cloud.aws.beanstalk.tomcat-platform}
 
-This option applies to Spring Boot projects that produce a war file.
-Follow the official guide and [Java on Tomcat tutorial](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/tomcat-quickstart.html).
+此选项适用于生成war文件的Spring Boot项目。
+请遵循官方指南和[Tomcat上的Java教程](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/tomcat-quickstart.html)。
 
-::: info NOTE
-Creating deployable war for a Spring Boot application is described in [Traditional Deployment](/spring/spring-boot/how-to/deployment/traditional-deployment).
+::: info 注意
+为Spring Boot应用创建可部署的war文件在[传统部署](/spring/spring-boot/how-to/deployment/traditional-deployment)中有描述。
 :::
 
-#### Using the Java SE Platform {#howto.deployment.cloud.aws.beanstalk.java-se-platform}
+#### 使用Java SE平台 {#howto.deployment.cloud.aws.beanstalk.java-se-platform}
 
-This option applies to Spring Boot projects that produce a jar file and run an embedded web container.
-Follow the official guide and [Java tutorial](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/java-quickstart.html).
-There are also community provided tutorials such as [this one](https://www.baeldung.com/spring-boot-deploy-aws-beanstalk).
+此选项适用于生成jar文件并运行嵌入式web容器的Spring Boot项目。
+请遵循官方指南和[Java教程](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/java-quickstart.html)。
+还有社区提供的教程，如[这个](https://www.baeldung.com/spring-boot-deploy-aws-beanstalk)。
 
 ## Boxfuse和Amazon Web Services {#howto.deployment.cloud.boxfuse}
 
-[CloudCaptain](https://cloudcaptain.sh/) works by turning your Spring Boot executable jar or war into a minimal VM image that can be deployed unchanged either on VirtualBox or on AWS.
-CloudCaptain comes with deep integration for Spring Boot and uses the information from your Spring Boot configuration file to automatically configure ports and health check URLs.
-CloudCaptain leverages this information both for the images it produces as well as for all the resources it provisions (instances, security groups, elastic load balancers, and so on).
+[CloudCaptain](https://cloudcaptain.sh/)通过将你的Spring Boot可执行jar或war转换为最小的VM镜像来工作，该镜像可以不加修改地部署到VirtualBox或AWS上。
+CloudCaptain与Spring Boot深度集成，使用Spring Boot配置文件中的信息自动配置端口和健康检查URL。
+CloudCaptain在它生成的镜像以及它配置的所有资源（实例、安全组、弹性负载均衡器等）中都利用了这些信息。
 
-Once you have created a [CloudCaptain account](https://console.cloudcaptain.sh), connected it to your AWS account, installed the latest version of the CloudCaptain Client, and ensured that the application has been built by Maven or Gradle (by using, for example, `mvn clean package`), you can deploy your Spring Boot application to AWS with a command similar to the following:
+一旦你创建了[CloudCaptain账户](https://console.cloudcaptain.sh)，将其连接到你的AWS账户，安装了最新版本的CloudCaptain客户端，并确保应用已由Maven或Gradle构建（例如，使用`mvn clean package`），你可以使用类似以下的命令将Spring Boot应用部署到AWS：
 
 ```shell
 $ boxfuse run myapp-1.0.jar -env=prod
@@ -316,12 +316,12 @@ $ boxfuse run myapp-1.0.jar -env=prod
 
 更多选项可查看[`boxfuse run`文档](https://boxfuse.com/docs/commandline/run.html)，如果当前目录存在一个[boxfuse.conf](https://boxfuse.com/docs/commandline/#configuration)文件，Boxfuse将使用它。
 
-::: tip TIP
-By default, CloudCaptain activates a Spring profile named `boxfuse` on startup.
-If your executable jar or war contains an [`application-boxfuse.properties`](https://cloudcaptain.sh/docs/payloads/springboot.html#configuration) file, CloudCaptain bases its configuration on the properties it contains.
+::: tip 提示
+默认情况下，CloudCaptain在启动时激活名为`boxfuse`的Spring profile。
+如果你的可执行jar或war包含[`application-boxfuse.properties`](https://cloudcaptain.sh/docs/payloads/springboot.html#configuration)文件，CloudCaptain将基于其中包含的属性进行配置。
 :::
 
-At this point, CloudCaptain creates an image for your application, uploads it, and configures and starts the necessary resources on AWS, resulting in output similar to the following example:
+此时，CloudCaptain为你的应用创建镜像，上传它，并在AWS上配置和启动必要的资源，产生类似以下示例的输出：
 
 ```
 Fusing Image for myapp-1.0.jar ...
@@ -345,21 +345,21 @@ Deployment completed successfully. axelfontaine/myapp:1.0 is up and running at h
 
 你的应用现在应该已经在AWS上启动并运行了。
 
-See the blog post on [deploying Spring Boot apps on EC2](https://cloudcaptain.sh/blog/spring-boot-ec2.html) as well as the [documentation for the CloudCaptain Spring Boot integration](https://cloudcaptain.sh/docs/payloads/springboot.html) to get started with a Maven build to run the app.
+请参阅关于[在EC2上部署Spring Boot应用](https://cloudcaptain.sh/blog/spring-boot-ec2.html)的博客文章以及[CloudCaptain Spring Boot集成文档](https://cloudcaptain.sh/docs/payloads/springboot.html)来开始使用Maven构建运行应用。
 
 ## Azure {#howto.deployment.cloud.azure}
 
-This [Getting Started guide](https://spring.io/guides/gs/spring-boot-for-azure/) walks you through deploying your Spring Boot application to either [Azure Spring Cloud](https://azure.microsoft.com/en-us/services/spring-cloud/) or [Azure App Service](https://docs.microsoft.com/en-us/azure/app-service/overview).
+这个[入门指南](https://spring.io/guides/gs/spring-boot-for-azure/)引导你将Spring Boot应用部署到[Azure Spring Cloud](https://azure.microsoft.com/en-us/services/spring-cloud/)或[Azure App Service](https://docs.microsoft.com/en-us/azure/app-service/overview)。
 
 ## Google Cloud {#howto.deployment.cloud.google}
 
-Google Cloud has several options that can be used to launch Spring Boot applications.
-The easiest to get started with is probably App Engine, but you could also find ways to run Spring Boot in a container with Container Engine or on a virtual machine with Compute Engine.
+Google Cloud有多个可用于启动Spring Boot应用的选项。
+最容易入门的可能是App Engine，但你也可以找到在Container Engine中使用容器运行Spring Boot的方法，或在Compute Engine中使用虚拟机运行。
 
-To deploy your first app to App Engine standard environment, follow [this tutorial](https://codelabs.developers.google.com/codelabs/cloud-app-engine-springboot#0).
+要将你的第一个应用部署到App Engine标准环境，请按照[这个教程](https://codelabs.developers.google.com/codelabs/cloud-app-engine-springboot#0)操作。
 
-Alternatively, App Engine Flex requires you to create an `app.yaml` file to describe the resources your app requires.
-Normally, you put this file in `src/main/appengine`, and it should resemble the following file:
+或者，App Engine Flex要求你创建一个`app.yaml`文件来描述应用所需的资源。
+通常，你将此文件放在`src/main/appengine`中，它应该类似于以下文件：
 
 ```yaml
 service: "default"
@@ -381,7 +381,7 @@ env_variables:
   ENCRYPT_KEY: "your_encryption_key_here"
 ```
 
-You can deploy the app (for example, with a Maven plugin) by adding the project ID to the build configuration, as shown in the following example:
+你可以通过将项目ID添加到构建配置中来部署应用（例如，使用Maven插件），如以下示例所示：
 
 ```xml
 <plugin>
@@ -394,4 +394,4 @@ You can deploy the app (for example, with a Maven plugin) by adding the project 
 </plugin>
 ```
 
-Then deploy with `mvn appengine:deploy` (you need to authenticate first, otherwise the build fails).
+然后使用`mvn appengine:deploy`部署（你需要先进行身份验证，否则构建会失败）。

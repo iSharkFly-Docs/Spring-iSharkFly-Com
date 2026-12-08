@@ -1,9 +1,9 @@
-# Advanced Native Images Topics {#packaging.native-image.advanced}
+# Native Images 高级主题 {#packaging.native-image.advanced}
 
-## Nested Configuration Properties {#packaging.native-image.advanced.nested-configuration-properties}
+## 嵌套配置属性 {#packaging.native-image.advanced.nested-configuration-properties}
 
-Reflection hints are automatically created for configuration properties by the Spring ahead-of-time engine.
-Nested configuration properties which are not inner classes, however, **must** be annotated with [`@NestedConfigurationProperty`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/NestedConfigurationProperty.html), otherwise they won’t be detected and will not be bindable.
+Spring 提前处理引擎会自动为配置属性创建反射提示。
+然而，不是内部类的嵌套配置属性**必须**使用 [`@NestedConfigurationProperty`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/NestedConfigurationProperty.html) 注解，否则它们不会被检测到，也无法绑定。
 
 ```java
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -32,7 +32,7 @@ public class MyProperties {
 }
 ```
 
-where `Nested` is:
+其中 `Nested` 是：
 
 ::: code-group
 ```java [Java]
@@ -57,11 +57,11 @@ class Nested {
 ```
 :::
 
-The example above produces configuration properties for `my.properties.name` and `my.properties.nested.number`.
-Without the [`@NestedConfigurationProperty`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/NestedConfigurationProperty.html) annotation on the `nested` field, the `my.properties.nested.number` property would not be bindable in a native image.
-You can also annotate the getter method.
+上面的示例为 `my.properties.name` 和 `my.properties.nested.number` 生成配置属性。
+如果没有在 `nested` 字段上使用 [`@NestedConfigurationProperty`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/NestedConfigurationProperty.html) 注解，`my.properties.nested.number` 属性在 Native Image 中将无法绑定。
+您也可以在 getter 方法上添加注解。
 
-When using constructor binding, you have to annotate the field with [`@NestedConfigurationProperty`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/NestedConfigurationProperty.html):
+使用构造函数绑定时，您必须使用 [`@NestedConfigurationProperty`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/NestedConfigurationProperty.html) 注解字段：
 
 ```java
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -91,7 +91,7 @@ public class MyPropertiesCtor {
 }
 ```
 
-When using records, you have to annotate the parameter with [`@NestedConfigurationProperty`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/NestedConfigurationProperty.html):
+使用 records 时，您必须使用 [`@NestedConfigurationProperty`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/NestedConfigurationProperty.html) 注解参数：
 
 ```java
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -103,7 +103,7 @@ public record MyPropertiesRecord(String name, @NestedConfigurationProperty Neste
 }
 ```
 
-When using Kotlin, you need to annotate the parameter of a data class with [`@NestedConfigurationProperty`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/NestedConfigurationProperty.html):
+使用 Kotlin 时，您需要使用 [`@NestedConfigurationProperty`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/NestedConfigurationProperty.html) 注解 data class 的参数：
 
 ```kotlin
 import org.springframework.boot.context.properties.ConfigurationProperties
@@ -116,39 +116,39 @@ data class MyPropertiesKotlin(
 )
 ```
 
-::: info NOTE
-Please use public getters and setters in all cases, otherwise the properties will not be bindable.
+::: info 注意
+请在所有情况下使用 public 的 getter 和 setter，否则属性将无法绑定。
 :::
 
-## Converting a Spring Boot Executable Jar {#packaging.native-image.advanced.converting-executable-jars}
+## 转换 Spring Boot 可执行 Jar {#packaging.native-image.advanced.converting-executable-jars}
 
-It is possible to convert a Spring Boot [executable jar](/spring/spring-boot/specification/executable-jar/) into a native image as long as the jar contains the AOT generated assets.
-This can be useful for a number of reasons, including:
+只要 jar 包含 AOT 生成的资源，就可以将 Spring Boot [可执行 jar](/spring/spring-boot/specification/executable-jar/) 转换为 Native Image。
+这在很多情况下都很有用，包括：
 
-- You can keep your regular JVM pipeline and turn the JVM application into a native image on your CI/CD platform.
-- As `native-image` [does not support cross-compilation](https://github.com/oracle/graal/issues/407), you can keep an OS neutral deployment artifact which you convert later to different OS architectures.
+- 您可以保留常规的 JVM 流水线，并在 CI/CD 平台上将 JVM 应用程序转换为 Native Image。
+- 由于 `native-image` [不支持交叉编译](https://github.com/oracle/graal/issues/407)，您可以保留一个与操作系统无关的部署构件，稍后将其转换为不同的操作系统架构。
 
-You can convert a Spring Boot executable jar into a native image using Cloud Native Buildpacks, or using the `native-image` tool that is shipped with GraalVM.
+您可以使用 Cloud Native Buildpacks 或使用 GraalVM 附带的 `native-image` 工具将 Spring Boot 可执行 jar 转换为 Native Image。
 
-::: info NOTE
-Your executable jar must include AOT generated assets such as generated classes and JSON hint files.
+::: info 注意
+您的可执行 jar 必须包含 AOT 生成的资源，如生成的类和 JSON 提示文件。
 :::
 
-### Using Buildpacks {#packaging.native-image.advanced.converting-executable-jars.buildpacks}
+### 使用 Buildpacks {#packaging.native-image.advanced.converting-executable-jars.buildpacks}
 
-Spring Boot applications usually use Cloud Native Buildpacks through the Maven (`mvn spring-boot:build-image`) or Gradle (`gradle bootBuildImage`) integrations.
-You can, however, also use [`pack`](https://buildpacks.io/docs/for-platform-operators/how-to/integrate-ci/pack/) to turn an AOT processed Spring Boot executable jar into a native container image.
+Spring Boot 应用程序通常通过 Maven（`mvn spring-boot:build-image`）或 Gradle（`gradle bootBuildImage`）集成来使用 Cloud Native Buildpacks。
+但是，您也可以使用 [`pack`](https://buildpacks.io/docs/for-platform-operators/how-to/integrate-ci/pack/) 将 AOT 处理过的 Spring Boot 可执行 jar 转换为 Native 容器镜像。
 
-::: info NOTE
-You have to build your application with at least JDK 25, because Buildpacks use the same GraalVM native-image version as the Java version used for compilation.
+::: info 注意
+您必须使用至少 JDK 25 来构建应用程序，因为 Buildpacks 使用与编译所用 Java 版本相同的 GraalVM native-image 版本。
 :::
 
-First, make sure that a Docker daemon is available (see [Get Docker](https://docs.docker.com/installation/#installation) for more details).
-[Configure it to allow non-root user](https://docs.docker.com/engine/install/linux-postinstall/#manage-docker-as-a-non-root-user) if you are on Linux.
+首先，确保 Docker 守护进程可用（有关更多详细信息，请参阅[获取 Docker](https://docs.docker.com/installation/#installation)）。
+如果您使用 Linux，请[配置它以允许非 root 用户](https://docs.docker.com/engine/install/linux-postinstall/#manage-docker-as-a-non-root-user)。
 
-You also need to install `pack` by following [the installation guide on buildpacks.io](https://buildpacks.io/docs/for-platform-operators/how-to/integrate-ci/pack/#install).
+您还需要按照 [buildpacks.io 上的安装指南](https://buildpacks.io/docs/for-platform-operators/how-to/integrate-ci/pack/#install)安装 `pack`。
 
-Assuming an AOT processed Spring Boot executable jar built as `myproject-0.0.1-SNAPSHOT.jar` is in the `target` directory, run:
+假设 AOT 处理过的 Spring Boot 可执行 jar 构建为 `myproject-0.0.1-SNAPSHOT.jar` 并位于 `target` 目录中，运行：
 
 ```shell
 $ pack build --builder paketobuildpacks/builder-noble-java-tiny \
@@ -157,23 +157,23 @@ $ pack build --builder paketobuildpacks/builder-noble-java-tiny \
     my-application:0.0.1-SNAPSHOT
 ```
 
-::: info NOTE
-You do not need to have a local GraalVM installation to generate an image in this way.
+::: info 注意
+使用这种方式生成镜像不需要本地安装 GraalVM。
 :::
 
-Once `pack` has finished, you can launch the application using `docker run`:
+一旦 `pack` 完成，您可以使用 `docker run` 启动应用程序：
 
 ```shell
 $ docker run --rm -p 8080:8080 docker.io/library/myproject:0.0.1-SNAPSHOT
 ```
 
-### Using GraalVM native-image {#packaging.native-image.advanced.converting-executable-jars.native-image}
+### 使用 GraalVM native-image {#packaging.native-image.advanced.converting-executable-jars.native-image}
 
-Another option to turn an AOT processed Spring Boot executable jar into a native executable is to use the GraalVM `native-image` tool.
-For this to work, you’ll need a GraalVM distribution on your machine.
-You can either download it manually on the [Liberica Native Image Kit page](https://bell-sw.com/pages/downloads/native-image-kit/#/nik-22-17) or you can use a download manager like SDKMAN!.
+将 AOT 处理过的 Spring Boot 可执行 jar 转换为本地可执行文件的另一个选项是使用 GraalVM `native-image` 工具。
+要使其工作，您需要在机器上安装 GraalVM 发行版。
+您可以在 [Liberica Native Image Kit 页面](https://bell-sw.com/pages/downloads/native-image-kit/#/nik-22-17)手动下载，或者使用 SDKMAN! 等下载管理器。
 
-Assuming an AOT processed Spring Boot executable jar built as `myproject-0.0.1-SNAPSHOT.jar` is in the `target` directory, run:
+假设 AOT 处理过的 Spring Boot 可执行 jar 构建为 `myproject-0.0.1-SNAPSHOT.jar` 并位于 `target` 目录中，运行：
 
 ```shell
 $ rm -rf target/native
@@ -184,39 +184,39 @@ $ native-image -H:Name=myproject @META-INF/native-image/argfile -cp .:BOOT-INF/c
 $ mv myproject ../
 ```
 
-::: info NOTE
-These commands work on Linux or macOS machines, but you will need to adapt them for Windows.
+::: info 注意
+这些命令在 Linux 或 macOS 机器上有效，但您需要针对 Windows 进行调整。
 :::
 
-::: tip TIP
-The `@META-INF/native-image/argfile` might not be packaged in your jar.
-It is only included when reachability metadata overrides are needed.
+::: tip 提示
+`@META-INF/native-image/argfile` 可能不会打包在您的 jar 中。
+只有当需要覆盖可达性元数据时才会包含它。
 :::
 
-::: warning WARNING
-The `native-image` `-cp` flag does not accept wildcards.
-You need to ensure that all jars are listed (the command above uses `find` and `tr` to do this).
+::: warning 警告
+`native-image` 的 `-cp` 标志不接受通配符。
+您需要确保列出所有 jar（上面的命令使用 `find` 和 `tr` 来完成此操作）。
 :::
 
-## Using the Tracing Agent {#packaging.native-image.advanced.using-the-tracing-agent}
+## 使用跟踪代理 {#packaging.native-image.advanced.using-the-tracing-agent}
 
-The GraalVM native image [tracing agent](https://www.graalvm.org/25/reference-manual/native-image/metadata/AutomaticMetadataCollection) allows you to intercept reflection, resources or proxy usage on the JVM in order to generate the related hints.
-Spring should generate most of these hints automatically, but the tracing agent can be used to quickly identify the missing entries.
+GraalVM Native Image [跟踪代理](https://www.graalvm.org/25/reference-manual/native-image/metadata/AutomaticMetadataCollection)允许您拦截 JVM 上的反射、资源或代理使用，以生成相关提示。
+Spring 应该会自动生成大多数这些提示，但跟踪代理可用于快速识别缺失的条目。
 
-When using the agent to generate hints for a native image, there are a couple of approaches:
+使用代理为 Native Image 生成提示时，有几种方法：
 
-- Launch the application directly and exercise it.
-- Run application tests to exercise the application.
+- 直接启动应用程序并执行它。
+- 运行应用程序测试来执行应用程序。
 
-The first option is interesting for identifying the missing hints when a library or a pattern is not recognized by Spring.
+当 Spring 无法识别某个库或模式时，第一个选项对于识别缺失的提示很有用。
 
-The second option sounds more appealing for a repeatable setup, but by default the generated hints will include anything required by the test infrastructure.
-Some of these will be unnecessary when the application runs for real.
-To address this problem the agent supports an access-filter file that will cause certain data to be excluded from the generated output.
+第二个选项对于可重复的设置听起来更有吸引力，但默认情况下，生成的提示将包括测试基础设施所需的任何内容。
+当应用程序真正运行时，其中一些将是不必要的。
+为了解决这个问题，代理支持一个访问过滤器文件，该文件将导致某些数据从生成的输出中排除。
 
-### Launch the Application Directly {#packaging.native-image.advanced.using-the-tracing-agent.launch}
+### 直接启动应用程序 {#packaging.native-image.advanced.using-the-tracing-agent.launch}
 
-Use the following command to launch the application with the native image tracing agent attached:
+使用以下命令启动附加了 Native Image 跟踪代理的应用程序：
 
 ```shell
 $ java -Dspring.aot.enabled=true \
@@ -224,20 +224,20 @@ $ java -Dspring.aot.enabled=true \
     -jar target/myproject-0.0.1-SNAPSHOT.jar
 ```
 
-Now you can exercise the code paths you want to have hints for and then stop the application with `ctrl-c`.
+现在您可以执行您想要获取提示的代码路径，然后使用 `ctrl-c` 停止应用程序。
 
-On application shutdown the native image tracing agent will write the hint files to the given config output directory.
-You can either manually inspect these files, or use them as input to the native image build process.
-To use them as input, copy them into the `src/main/resources/META-INF/native-image/` directory.
-The next time you build the native image, GraalVM will take these files into consideration.
+在应用程序关闭时，Native Image 跟踪代理会将提示文件写入给定的配置输出目录。
+您可以手动检查这些文件，或将它们用作 Native Image 构建过程的输入。
+要将它们用作输入，请将它们复制到 `src/main/resources/META-INF/native-image/` 目录中。
+下次构建 Native Image 时，GraalVM 将把这些文件考虑在内。
 
-There are more advanced options which can be set on the native image tracing agent, for example filtering the recorded hints by caller classes, etc.
-For further reading, please see [the official documentation](https://www.graalvm.org/25/reference-manual/native-image/metadata/AutomaticMetadataCollection).
+Native Image 跟踪代理还有更多高级选项可以设置，例如按调用者类过滤记录的提示等。
+如需进一步阅读，请参阅[官方文档](https://www.graalvm.org/25/reference-manual/native-image/metadata/AutomaticMetadataCollection)。
 
-## Custom Hints {#packaging.native-image.advanced.custom-hints}
+## 自定义提示 {#packaging.native-image.advanced.custom-hints}
 
-If you need to provide your own hints for reflection, resources, serialization, proxy usage and so on, you can use the [`RuntimeHintsRegistrar`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/aot/hint/RuntimeHintsRegistrar.html) API.
-Create a class that implements the [`RuntimeHintsRegistrar`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/aot/hint/RuntimeHintsRegistrar.html) interface, and then make appropriate calls to the provided [`RuntimeHints`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/aot/hint/RuntimeHints.html) instance:
+如果您需要为反射、资源、序列化、代理使用等提供自己的提示，可以使用 [`RuntimeHintsRegistrar`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/aot/hint/RuntimeHintsRegistrar.html) API。
+创建一个实现 [`RuntimeHintsRegistrar`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/aot/hint/RuntimeHintsRegistrar.html) 接口的类，然后对提供的 [`RuntimeHints`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/aot/hint/RuntimeHints.html) 实例进行适当的调用：
 
 ```java
 import java.lang.reflect.Method;
@@ -268,18 +268,18 @@ public class MyRuntimeHints implements RuntimeHintsRegistrar {
 }
 ```
 
-You can then use [`@ImportRuntimeHints`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/ImportRuntimeHints.html) on any [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) class (for example your [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) annotated application class) to activate those hints.
+然后，您可以在任何 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类（例如使用 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) 注解的应用程序类）上使用 [`@ImportRuntimeHints`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/ImportRuntimeHints.html) 来激活这些提示。
 
-If you have classes which need binding (mostly needed when serializing or deserializing JSON), you can use [`@RegisterReflectionForBinding`](https://docs.spring.io/spring-framework/reference/7.0/core/aot.html#aot.hints.register-reflection) on any bean.
-Most of the hints are automatically inferred, for example when accepting or returning data from a [`@RestController`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/RestController.html) method.
-But when you work with [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html), [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) or [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) directly, you might need to use [`@RegisterReflectionForBinding`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/aot/hint/annotation/RegisterReflectionForBinding.html).
+如果您有需要绑定的类（主要在序列化或反序列化 JSON 时需要），可以在任何 Bean 上使用 [`@RegisterReflectionForBinding`](https://docs.spring.io/spring-framework/reference/7.0/core/aot.html#aot.hints.register-reflection)。
+大多数提示是自动推断的，例如从 [`@RestController`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/RestController.html) 方法接受或返回数据时。
+但是，当您直接使用 [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html)、[`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) 或 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) 时，可能需要使用 [`@RegisterReflectionForBinding`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/aot/hint/annotation/RegisterReflectionForBinding.html)。
 
-### Testing Custom Hints {#packaging.native-image.advanced.custom-hints.testing}
+### 测试自定义提示 {#packaging.native-image.advanced.custom-hints.testing}
 
-The [`RuntimeHintsPredicates`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/aot/hint/predicate/RuntimeHintsPredicates.html) API can be used to test your hints.
-The API provides methods that build a [`Predicate`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Predicate.html) that can be used to test a [`RuntimeHints`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/aot/hint/RuntimeHints.html) instance.
+可以使用 [`RuntimeHintsPredicates`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/aot/hint/predicate/RuntimeHintsPredicates.html) API 来测试您的提示。
+该 API 提供了构建 [`Predicate`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/Predicate.html) 的方法，可用于测试 [`RuntimeHints`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/aot/hint/RuntimeHints.html) 实例。
 
-If you’re using AssertJ, your test would look like this:
+如果您使用 AssertJ，您的测试将如下所示：
 
 ```java
 import org.junit.jupiter.api.Test;
@@ -302,20 +302,20 @@ class MyRuntimeHintsTests {
 }
 ```
 
-### Providing Hints Statically {#packaging.native-image.advanced.custom-hints.static}
+### 静态提供提示 {#packaging.native-image.advanced.custom-hints.static}
 
-If you prefer, custom hints can be provided statically in one or more GraalVM JSON hint files.
-Such files should be placed in `src/main/resources/` within a `0` directory.
-The [hints generated during AOT processing](/spring/spring-boot/reference/packaging/native-image/introducing-graalvm-native-images#packaging.native-image.introducing-graalvm-native-images.understanding-aot-processing) are written to a directory named `1`.
-Place your static hint files in a directory that does not clash with this location, such as `2`.
+如果您愿意，可以在一个或多个 GraalVM JSON 提示文件中静态提供自定义提示。
+这些文件应放置在 `src/main/resources/` 中的 `0` 目录内。
+[AOT 处理期间生成的提示](/spring/spring-boot/reference/packaging/native-image/introducing-graalvm-native-images#packaging.native-image.introducing-graalvm-native-images.understanding-aot-processing)会写入名为 `1` 的目录。
+将您的静态提示文件放在不与此位置冲突的目录中，例如 `2`。
 
 ## 已知限制 {#packaging.native-image.advanced.known-limitations}
 
-GraalVM native images are an evolving technology and not all libraries provide support.
-The GraalVM community is helping by providing [reachability metadata](https://github.com/oracle/graalvm-reachability-metadata) for projects that don’t yet ship their own.
-Spring itself doesn’t contain hints for 3rd party libraries and instead relies on the reachability metadata project.
+GraalVM Native Images 是一项不断发展的技术，并非所有库都提供支持。
+GraalVM 社区正在通过为尚未提供自己元数据的项目提供[可达性元数据](https://github.com/oracle/graalvm-reachability-metadata)来提供帮助。
+Spring 本身不包含第三方库的提示，而是依赖于可达性元数据项目。
 
-If you encounter problems when generating native images for Spring Boot applications, please check the [Spring Boot with GraalVM](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-with-GraalVM) page of the Spring Boot wiki.
-You can also contribute issues to the [spring-aot-smoke-tests](https://github.com/spring-projects/spring-aot-smoke-tests) project on GitHub which is used to confirm that common application types are working as expected.
+如果您在为 Spring Boot 应用程序生成 Native Images 时遇到问题，请查看 Spring Boot wiki 的 [Spring Boot with GraalVM](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-with-GraalVM) 页面。
+您还可以在 GitHub 上的 [spring-aot-smoke-tests](https://github.com/spring-projects/spring-aot-smoke-tests) 项目中提交问题，该项目用于确认常见应用程序类型按预期工作。
 
-If you find a library which doesn’t work with GraalVM, please raise an issue on the [reachability metadata project](https://github.com/oracle/graalvm-reachability-metadata).
+如果您发现某个库不能与 GraalVM 一起工作，请在[可达性元数据项目](https://github.com/oracle/graalvm-reachability-metadata)上提交问题。

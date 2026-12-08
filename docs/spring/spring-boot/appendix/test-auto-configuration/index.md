@@ -1,3 +1,3 @@
-# Test Auto-configuration Annotations {#appendix.test-auto-configuration}
+# 测试自动配置注解 {#appendix.test-auto-configuration}
 
-This appendix describes the `@...Test` auto-configuration annotations that Spring Boot provides to test slices of your application.
+本附录描述了 Spring Boot 提供的用于测试应用程序切片的 `@...Test` 自动配置注解。

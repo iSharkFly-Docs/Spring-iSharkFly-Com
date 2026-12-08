@@ -1,19 +1,19 @@
-# Cloud Foundry Support {#actuator.cloud-foundry}
+# Cloud Foundry 支持 {#actuator.cloud-foundry}
 
-Spring Boot’s `spring-boot-cloudfoundry` module (part of `spring-boot-starter-cloudfoundry`) includes additional support that is activated when you deploy to a compatible Cloud Foundry instance.
-The `/cloudfoundryapplication` path provides an alternative secured route to all [`@Endpoint`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/endpoint/annotation/Endpoint.html) beans.
+Spring Boot 的 `spring-boot-cloudfoundry` 模块（`spring-boot-starter-cloudfoundry` 的一部分）包含额外的支持，当你部署到兼容的 Cloud Foundry 实例时会被激活。
+`/cloudfoundryapplication` 路径为所有 [`@Endpoint`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/endpoint/annotation/Endpoint.html) Bean 提供了一个替代的安全路由。
 
-The extended support lets Cloud Foundry management UIs (such as the web application that you can use to view deployed applications) be augmented with Spring Boot actuator information.
-For example, an application status page can include full health information instead of the typical “running” or “stopped” status.
+扩展支持允许 Cloud Foundry 管理 UI（例如可用于查看已部署应用程序的 Web 应用程序）增强 Spring Boot actuator 信息。
+例如，应用程序状态页面可以包含完整的健康信息，而不是典型的”running”或”stopped”状态。
 
-::: info NOTE
-The `/cloudfoundryapplication` path is not directly accessible to regular users.
-To use the endpoint, you must pass a valid UAA token with the request.
+::: info 注意
+`/cloudfoundryapplication` 路径对普通用户不可直接访问。
+要使用该端点，你必须在请求中传递有效的 UAA 令牌。
 :::
 
-## Disabling Extended Cloud Foundry Actuator Support {#actuator.cloud-foundry.disable}
+## 禁用扩展的 Cloud Foundry Actuator 支持 {#actuator.cloud-foundry.disable}
 
-If you want to fully disable the `/cloudfoundryapplication` endpoints, you can add the following setting to your `application.properties` file:
+如果你想完全禁用 `/cloudfoundryapplication` 端点，可以在 `application.properties` 文件中添加以下设置：
 
 ::: code-group
 ```properties [Properties]
@@ -27,10 +27,10 @@ management:
 ```
 :::
 
-## Cloud Foundry Self-signed Certificates {#actuator.cloud-foundry.ssl}
+## Cloud Foundry 自签名证书 {#actuator.cloud-foundry.ssl}
 
-By default, the security verification for `/cloudfoundryapplication` endpoints makes SSL calls to various Cloud Foundry services.
-If your Cloud Foundry UAA or Cloud Controller services use self-signed certificates, you need to set the following property:
+默认情况下，`/cloudfoundryapplication` 端点的安全验证会对各种 Cloud Foundry 服务进行 SSL 调用。
+如果你的 Cloud Foundry UAA 或 Cloud Controller 服务使用自签名证书，你需要设置以下属性：
 
 ::: code-group
 ```properties [Properties]
@@ -44,14 +44,14 @@ management:
 ```
 :::
 
-## Custom Context Path {#actuator.cloud-foundry.custom-context-path}
+## 自定义上下文路径 {#actuator.cloud-foundry.custom-context-path}
 
-If the server’s context-path has been configured to anything other than `/`, the Cloud Foundry endpoints are not available at the root of the application.
-For example, if `server.servlet.context-path=/app`, Cloud Foundry endpoints are available at `/app/cloudfoundryapplication/*`.
+如果服务器的 context-path 配置为 `/` 以外的值，Cloud Foundry 端点将不会在应用程序的根路径可用。
+例如，如果 `server.servlet.context-path=/app`，Cloud Foundry 端点将在 `/app/cloudfoundryapplication/*` 可用。
 
-If you expect the Cloud Foundry endpoints to always be available at `/cloudfoundryapplication/*`, regardless of the server’s context-path, you need to explicitly configure that in your application.
-The configuration differs, depending on the web server in use.
-For Tomcat, you can add the following configuration:
+如果你希望 Cloud Foundry 端点始终在 `/cloudfoundryapplication/*` 可用，而不管服务器的 context-path 如何，你需要在应用程序中显式配置。
+配置因所使用的 Web 服务器而异。
+对于 Tomcat，你可以添加以下配置：
 
 ::: code-group
 ```java [Java]
@@ -172,7 +172,7 @@ class MyCloudFoundryConfiguration {
 ```
 :::
 
-If you’re using a Webflux based application, you can use the following configuration:
+如果你使用的是基于 Webflux 的应用程序，可以使用以下配置：
 
 ::: code-group
 ```java [Java]

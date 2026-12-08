@@ -1,8 +1,8 @@
-# Loggers {#actuator.loggers}
+# 日志记录器 {#actuator.loggers}
 
-Spring Boot Actuator includes the ability to view and configure the log levels of your application at runtime.
-You can view either the entire list or an individual logger’s configuration, which is made up of both the explicitly configured logging level as well as the effective logging level given to it by the logging framework.
-These levels can be one of:
+Spring Boot Actuator 包含在运行时查看和配置应用程序日志级别的功能。
+你可以查看整个列表或单个日志记录器的配置，其中包括显式配置的日志级别以及日志框架赋予它的有效日志级别。
+这些级别可以是以下之一：
 
 - `TRACE`
 - `DEBUG`
@@ -13,11 +13,11 @@ These levels can be one of:
 - `OFF`
 - `null`
 
-`null` indicates that there is no explicit configuration.
+`null` 表示没有显式配置。
 
-## Configure a Logger {#actuator.loggers.configure}
+## 配置日志记录器 {#actuator.loggers.configure}
 
-To configure a given logger, `POST` a partial entity to the resource’s URI, as the following example shows:
+要配置给定的日志记录器，请向资源的 URI `POST` 一个部分实体，如以下示例所示：
 
 ```json
 {
@@ -25,14 +25,14 @@ To configure a given logger, `POST` a partial entity to the resource’s URI, as
 }
 ```
 
-::: tip TIP
-To “reset” the specific level of the logger (and use the default configuration instead), you can pass a value of `null` as the `configuredLevel`.
+::: tip 提示
+要”重置”日志记录器的特定级别（改用默认配置），可以将 `configuredLevel` 的值传递为 `null`。
 :::
 
 ## OpenTelemetry {#actuator.loggers.opentelemetry}
 
-By default, logging via OpenTelemetry is not configured.
-You have to provide the location of the OpenTelemetry logs endpoint to configure it:
+默认情况下，未配置通过 OpenTelemetry 进行日志记录。
+你必须提供 OpenTelemetry 日志端点的位置来配置它：
 
 ::: code-group
 ```properties [Properties]
@@ -49,8 +49,8 @@ management:
 ```
 :::
 
-The `management.opentelemetry.logging.export.*` configuration properties can be used to configure the [`BatchLogRecordProcessor`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/1.62.0/io/opentelemetry/sdk/logs/export/BatchLogRecordProcessor.html).
-For example, to change the export interval to 15 seconds:
+`management.opentelemetry.logging.export.*` 配置属性可用于配置 [`BatchLogRecordProcessor`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/1.62.0/io/opentelemetry/sdk/logs/export/BatchLogRecordProcessor.html)。
+例如，要将导出间隔更改为 15 秒：
 
 ::: code-group
 ```properties [Properties]
@@ -66,8 +66,8 @@ management:
 ```
 :::
 
-The `management.opentelemetry.logging.limits.*` configuration properties can be used to configure log record limits.
-For example, to limit the number of attributes per log record to 64 and the maximum attribute value length to 256 characters:
+`management.opentelemetry.logging.limits.*` 配置属性可用于配置日志记录限制。
+例如，要将每条日志记录的属性数限制为 64，最大属性值长度限制为 256 个字符：
 
 ::: code-group
 ```properties [Properties]
@@ -85,19 +85,19 @@ management:
 ```
 :::
 
-If you need full control, you can register a custom [`LogLimits`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/1.62.0/io/opentelemetry/sdk/logs/LogLimits.html) bean.
+如果你需要完全控制，可以注册一个自定义的 [`LogLimits`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-logs/1.62.0/io/opentelemetry/sdk/logs/LogLimits.html) Bean。
 
-::: info NOTE
-The OpenTelemetry Logback appender and Log4j appender are not part of Spring Boot.
-For more details, see the [OpenTelemetry Logback appender](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/logback/logback-appender-1.0/library) or the [OpenTelemetry Log4j2 appender](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/log4j/log4j-appender-2.17/library) in the [OpenTelemetry Java instrumentation GitHub repository](https://github.com/open-telemetry/opentelemetry-java-instrumentation).
+::: info 注意
+OpenTelemetry Logback appender 和 Log4j appender 不是 Spring Boot 的一部分。
+有关更多详情，请参阅 [OpenTelemetry Java instrumentation GitHub 仓库](https://github.com/open-telemetry/opentelemetry-java-instrumentation)中的 [OpenTelemetry Logback appender](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/logback/logback-appender-1.0/library) 或 [OpenTelemetry Log4j2 appender](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/log4j/log4j-appender-2.17/library)。
 :::
 
-::: tip TIP
-You have to configure the appender in your `logback-spring.xml` or `log4j2-spring.xml` configuration to get OpenTelemetry logging working.
+::: tip 提示
+你必须在 `logback-spring.xml` 或 `log4j2-spring.xml` 配置中配置 appender 才能使 OpenTelemetry 日志记录正常工作。
 :::
 
-The `OpenTelemetryAppender` for both Logback and Log4j requires access to an [`OpenTelemetry`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-api/1.62.0/io/opentelemetry/api/OpenTelemetry.html) instance to function properly.
-This instance must be set programmatically during application startup, which can be done like this:
+Logback 和 Log4j 的 `OpenTelemetryAppender` 都需要访问 [`OpenTelemetry`](https://javadoc.io/doc/io.opentelemetry/opentelemetry-api/1.62.0/io/opentelemetry/api/OpenTelemetry.html) 实例才能正常工作。
+此实例必须在应用程序启动期间以编程方式设置，可以这样做：
 
 ::: code-group
 ```java [Java]
