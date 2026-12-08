@@ -20,9 +20,11 @@ Spring 是一个非常常用和重要的框架。
 
 ## Spring Boot
 
-《Spring Boot 中文参考指南》，基于官方 [2.1.1.RELEASE](https://docs.spring.io/spring-boot/docs/2.1.1.RELEASE/reference/htmlsingle/) 版本的参考手册翻译。
+Spring Boot 参考文档，结构与内容对齐官方 [4.1.3](https://docs.spring.io/spring-boot/4.1/index.html) 版本（来源：[iSharkFly-Open/spring-boot](https://src.sharkdat.com/iSharkFly-Open/spring-boot) 的 `documentation/spring-boot-docs`）。
 
-请访问：[Spring Boot 参考指南](./spring-boot/)
+原《Spring Boot 中文参考指南》（1.4.7 / 2.1.1）中仍与新版对应的段落和标题保留了中文译文，其余部分为英文原文。
+
+请访问：[Spring Boot 参考文档](./spring-boot/)
 
 <!--@include: ./spring-data-jpa.md-->
 
