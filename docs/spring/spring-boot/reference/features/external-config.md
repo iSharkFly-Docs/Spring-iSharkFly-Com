@@ -34,9 +34,9 @@ Spring Boot 使用非常特定的 [`PropertySource`](https://docs.spring.io/spri
 配置数据文件按以下顺序考虑：
 
 1. [Application properties](/spring/spring-boot/reference/features/external-config#features.external-config.files) packaged inside your jar (`application.properties` and YAML variants).
-2. [Profile-specific application properties](/spring/spring-boot/reference/features/external-config#features.external-config.files.profile-specific) packaged inside your jar (`application-\{profile}.properties` and YAML variants).
+2. [Profile-specific application properties](/spring/spring-boot/reference/features/external-config#features.external-config.files.profile-specific) packaged inside your jar (`application-{profile}.properties` and YAML variants).
 3. [Application properties](/spring/spring-boot/reference/features/external-config#features.external-config.files) outside of your packaged jar (`application.properties` and YAML variants).
-4. [Profile-specific application properties](/spring/spring-boot/reference/features/external-config#features.external-config.files.profile-specific) outside of your packaged jar (`application-\{profile}.properties` and YAML variants).
+4. [Profile-specific application properties](/spring/spring-boot/reference/features/external-config#features.external-config.files.profile-specific) outside of your packaged jar (`application-{profile}.properties` and YAML variants).
 
 ::: info 注意
 建议在整个应用程序中坚持使用一种格式。
@@ -233,7 +233,7 @@ Set the value to `ignore` using `SpringApplication.setDefaultProperties(...)` or
 
 ### Wildcard Locations {#features.external-config.files.wildcard-locations}
 
-If a config file location includes the `{asterisk}` character for the last path segment, it is considered a wildcard location.
+If a config file location includes the `*` character for the last path segment, it is considered a wildcard location.
 Wildcards are expanded when the config is loaded so that immediate subdirectories are also checked.
 Wildcard locations are particularly useful in an environment such as Kubernetes when there are multiple sources of config properties.
 
@@ -247,7 +247,7 @@ It means that all subdirectories of the `/config` directory outside of your jar 
 You can use wildcard locations yourself with the `spring.config.location` and `spring.config.additional-location` properties.
 
 ::: info NOTE
-A wildcard location must contain only one `{asterisk}` and end with `{asterisk}/` for search locations that are directories or `*/<filename>` for search locations that are files.
+A wildcard location must contain only one `*` and end with `*/` for search locations that are directories or `*/<filename>` for search locations that are files.
 Locations with wildcards are sorted alphabetically based on the absolute path of the file names.
 :::
 
@@ -258,7 +258,7 @@ You cannot use a wildcard in a `classpath:` location.
 
 ### Profile-specific配置文件 {#features.external-config.files.profile-specific}
 
-As well as `application` property files, Spring Boot will also attempt to load profile-specific files using the naming convention `application-\{profile}`.
+As well as `application` property files, Spring Boot will also attempt to load profile-specific files using the naming convention `application-{profile}`.
 For example, if your application activates a profile named `prod` and uses YAML files, then both `application.yaml` and `application-prod.yaml` will be considered.
 
 Profile-specific properties are loaded from the same locations as standard `application.properties`, with profile-specific files always overriding the non-specific ones.
@@ -639,7 +639,7 @@ spring:
 ### Property Placeholders {#features.external-config.files.property-placeholders}
 
 The values in `application.properties` and `application.yaml` are filtered through the existing [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) when they are used, so you can refer back to previously defined values (for example, from System properties or environment variables).
-The standard `$\{name}` property-placeholder syntax can be used anywhere within a value.
+The standard `${name}` property-placeholder syntax can be used anywhere within a value.
 Property placeholders can also specify a default value using a `:` to separate the default value from the property name, for example `${name:default}`.
 
 The use of placeholders with and without defaults is shown in the following example:
@@ -877,7 +877,7 @@ The example above would continue to use `remote.timeout` when reading properties
 
 ## 类型安全的配置属性 {#features.external-config.typesafe-configuration-properties}
 
-Using the `@Value("$\{property}")` annotation to inject configuration properties can sometimes be cumbersome, especially if you are working with multiple properties or your data is hierarchical in nature.
+Using the `@Value("${property}")` annotation to inject configuration properties can sometimes be cumbersome, especially if you are working with multiple properties or your data is hierarchical in nature.
 Spring Boot provides an alternative method of working with properties that lets strongly typed beans govern and validate the configuration of your application.
 
 ::: tip TIP

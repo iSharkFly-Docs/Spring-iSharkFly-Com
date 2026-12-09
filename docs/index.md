@@ -15,7 +15,7 @@ hero:
       link: /spring/spring-boot
     - theme: alt
       text: Spring Data JPA
-      link: /spring/spring-data-jpa
+      link: /spring/spring-data-jpa/
     - theme: alt
       text: Spring Security
       link: /spring/spring-security
@@ -25,8 +25,8 @@ features:
     details: 基于 Spring Boot 官方参考手册整理的中文文档和翻译。
     link: /spring/spring-boot
   - title: Spring Data JPA
-    details: Spring Data JPA 中文参考文档和 API 文档的导航。
-    link: /spring/spring-data-jpa
+    details: Spring Data JPA 参考文档，结构与内容对齐官方 4.1.3 版本。
+    link: /spring/spring-data-jpa/
   - title: Spring Security
     details: Spring Security 中文文档和官方文档的导航。
     link: /spring/spring-security

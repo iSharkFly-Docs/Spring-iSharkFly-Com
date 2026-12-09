@@ -26,7 +26,7 @@ Spring Boot Actuator 为 [Micrometer](https://micrometer.io) 提供依赖管理�
 ## 入门 {#actuator.metrics.getting-started}
 
 Spring Boot 自动配置一个复合 [`MeterRegistry`](https://javadoc.io/doc/io.micrometer/micrometer-core/1.17.3/io/micrometer/core/instrument/MeterRegistry.html)，并为它在类路径上找到的每个受支持实现向复合注册表添加一个注册表。
-在运行时类路径中依赖 `micrometer-registry-\{system}` 就足以让 Spring Boot 配置注册表。
+在运行时类路径中依赖 `micrometer-registry-{system}` 就足以让 Spring Boot 配置注册表。
 
 大多数注册表共享通用功能。
 例如，即使 Micrometer 注册表实现在类路径上，你也可以禁用特定的注册表。
@@ -1029,7 +1029,7 @@ JVM 度量指标在 `jvm.` 仪表名称下发布。
 | `method` | 请求的方法（例如 `GET` 或 `POST`） |
 | `outcome` | 基于响应状态码的请求结果。1xx 是 `INFORMATIONAL`，2xx 是 `SUCCESS`，3xx 是 `REDIRECTION`，4xx 是 `CLIENT_ERROR`，5xx 是 `SERVER_ERROR` |
 | `status` | 响应的 HTTP 状态码（例如 `200` 或 `500`） |
-| `uri` | 变量替换之前的请求 URI 模板（如果可能）（例如 `/api/person/\{id}`） |
+| `uri` | 变量替换之前的请求 URI 模板（如果可能）（例如 `/api/person/{id}`） |
 
 要自定义标签，请提供一个实现 [`JerseyObservationConvention`](https://javadoc.io/doc/io.micrometer/micrometer-core/1.17.3/io/micrometer/core/instrument/binder/jersey/server/JerseyObservationConvention.html) 的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)。
 

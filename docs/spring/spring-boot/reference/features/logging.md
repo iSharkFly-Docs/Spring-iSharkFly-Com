@@ -349,7 +349,7 @@ Java Util Logging从可执行jar运行时会导致一些已知的类加载问题
 
 | Spring Environment | 系统属性 | 注释 |
 | --- | --- | --- |
-| `logging.logback.rollingpolicy.file-name-pattern` | `LOGBACK_ROLLINGPOLICY_FILE_NAME_PATTERN` | 轮换日志文件名的模式（默认`$\{LOG_FILE}.%d\{yyyy-MM-dd}.%i.gz`）。 |
+| `logging.logback.rollingpolicy.file-name-pattern` | `LOGBACK_ROLLINGPOLICY_FILE_NAME_PATTERN` | 轮换日志文件名的模式（默认`${LOG_FILE}.%d{yyyy-MM-dd}.%i.gz`）。 |
 | `logging.logback.rollingpolicy.clean-history-on-start` | `LOGBACK_ROLLINGPOLICY_CLEAN_HISTORY_ON_START` | 是否在启动时清理归档日志文件。 |
 | `logging.logback.rollingpolicy.max-file-size` | `LOGBACK_ROLLINGPOLICY_MAX_FILE_SIZE` | 最大日志文件大小。 |
 | `logging.logback.rollingpolicy.total-size-cap` | `LOGBACK_ROLLINGPOLICY_TOTAL_SIZE_CAP` | 要保留的日志备份总大小。 |
@@ -367,7 +367,7 @@ Java Util Logging从可执行jar运行时会导致一些已知的类加载问题
 
 ::: tip 提示
 你可以通过仅覆盖`LOG_LEVEL_PATTERN`（或使用Logback时的`logging.pattern.level`）来向日志行添加MDC和其他临时内容。
-例如，如果你使用`logging.pattern.level=user:%X\{user} %5p`，那么默认日志格式会包含"user"的MDC条目（如果存在），如下例所示。
+例如，如果你使用`logging.pattern.level=user:%X{user} %5p`，那么默认日志格式会包含"user"的MDC条目（如果存在），如下例所示。
 
 ```
 2019-08-30 12:30:04.031 user:someone INFO 22174 --- [  nio-8080-exec-0] demo.Controller

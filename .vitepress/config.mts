@@ -12,6 +12,7 @@ const FORUM_URL = 'https://www.isharkfly.com';
 const REPO_URL = 'https://src.sharkdat.com/iSharkFly-Docs/Spring';
 const DOCS_PORTAL_URL = 'https://docs.isharkfly.com/';
 const SPRING_BOOT_BASE = '/spring/spring-boot';
+const SPRING_DATA_JPA_BASE = '/spring/spring-data-jpa';
 
 // iSharkFly links shown as a dropdown at the end of the nav bar.
 function isharkflyNav(zh: boolean): DefaultTheme.NavItem {
@@ -73,7 +74,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     link: '/spring/',
     items: [
       { text: 'Spring Boot', link: `${SPRING_BOOT_BASE}/` },
-      { text: 'Spring Data JPA', link: '/spring/spring-data-jpa' },
+      { text: 'Spring Data JPA', link: `${SPRING_DATA_JPA_BASE}/` },
       { text: 'Spring Security', link: '/spring/spring-security' },
     ],
   },
@@ -93,11 +94,11 @@ function slugifyKeepingDots(str: string): string {
     .toLowerCase();
 }
 
-// Spring Boot 参考指南的侧边栏，在构建时由 docs/spring/spring-boot/SUMMARY.md 生成。
-// SUMMARY.md 由 scripts/spring-boot-docs 根据上游 Antora 的 nav 文件生成，目录结构与上游一致。
+// 从上游 Antora 文档转换来的参考文档（Spring Boot、Spring Data JPA）的侧边栏，在构建时由 <base>/SUMMARY.md 生成。
+// SUMMARY.md 由 scripts/spring-boot-docs、scripts/spring-data-jpa-docs 根据上游 Antora 的 nav 文件生成，目录结构与上游一致。
 // 每行一项：“* [标题](页面.md)”、“* [标题](https://外部链接)” 或只有文字的分组 “* 标题”。
-function springBootSidebar(): DefaultTheme.SidebarItem[] {
-  const summaryFile = path.join(srcDir, SPRING_BOOT_BASE, 'SUMMARY.md');
+function summarySidebar(base: string): DefaultTheme.SidebarItem[] {
+  const summaryFile = path.join(srcDir, base, 'SUMMARY.md');
   if (!fs.existsSync(summaryFile))
     return [];
 
@@ -115,7 +116,7 @@ function springBootSidebar(): DefaultTheme.SidebarItem[] {
     if (target && /^https?:/.test(target))
       link = target;
     else if (target)
-      link = `${SPRING_BOOT_BASE}/${target}`
+      link = `${base}/${target}`
         .replace(/(^|\/)(README|index)\.md(?=#|$)/, '$1')
         .replace(/\.md(?=#|$)/, '');
     const node: Node = { text, ...(link ? { link } : {}), items: [] };
@@ -219,10 +220,12 @@ export default defineConfig({
           { text: '主页', link: '/' },
           { text: 'Spring', link: '/spring/' },
           { text: 'Spring Boot', link: `${SPRING_BOOT_BASE}/` },
+          { text: 'Spring Data JPA', link: `${SPRING_DATA_JPA_BASE}/` },
           isharkflyNav(true),
         ],
         sidebar: {
-          [`${SPRING_BOOT_BASE}/`]: springBootSidebar(),
+          [`${SPRING_BOOT_BASE}/`]: summarySidebar(SPRING_BOOT_BASE),
+          [`${SPRING_DATA_JPA_BASE}/`]: summarySidebar(SPRING_DATA_JPA_BASE),
           '/': sidebar,
         },
       },
@@ -247,6 +250,7 @@ export default defineConfig({
   // SUMMARY.md 只用来生成侧边栏；大写开头的目录是 GitBook 早期遗留的草稿，没有被 SUMMARY.md 引用。
   srcExclude: [
     'spring/spring-boot/SUMMARY.md',
+    'spring/spring-data-jpa/SUMMARY.md',
     'spring/spring-boot/{IV,IX,V,VI}. */**',
   ],
   cleanUrls: true,
