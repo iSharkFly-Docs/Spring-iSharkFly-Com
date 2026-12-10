@@ -1,0 +1,50 @@
+# Jersey {#howto.jersey}
+
+## 使用 Spring Security 保护 Jersey 端点 {#howto.jersey.spring-security}
+
+Spring Security 可以用来保护基于 Jersey 的 Web 应用程序，方式与保护基于 Spring MVC 的 Web 应用程序基本相同。
+但是，如果你想在 Jersey 中使用 Spring Security 的方法级安全性，你必须配置 Jersey 使用 `setStatus(int)` 而不是 `sendError(int)`。
+这可以防止 Jersey 在 Spring Security 有机会向客户端报告认证或授权失败之前提交响应。
+
+必须在应用程序的 [`ResourceConfig`](https://javadoc.io/doc/org.glassfish.jersey.core/jersey-server/4.0.3/org/glassfish/jersey/server/ResourceConfig.html) bean 上将 `jersey.config.server.response.setStatusOverSendError` 属性设置为 `true`，如以下示例所示：
+
+```java
+import java.util.Collections;
+
+import org.glassfish.jersey.server.ResourceConfig;
+
+import org.springframework.stereotype.Component;
+
+@Component
+public class JerseySetStatusOverSendErrorConfig extends ResourceConfig {
+
+	public JerseySetStatusOverSendErrorConfig() {
+		register(Endpoint.class);
+		setProperties(Collections.singletonMap("jersey.config.server.response.setStatusOverSendError", true));
+	}
+
+}
+```
+
+## 将 Jersey 与另一个 Web 框架一起使用 {#howto.jersey.alongside-another-web-framework}
+
+要将 Jersey 与另一个 Web 框架（如 Spring MVC）一起使用，应将其配置为允许其他框架处理它无法处理的请求。
+首先，通过将 `spring.jersey.type` 应用程序属性配置为 `filter` 值，将 Jersey 配置为使用过滤器而不是 servlet。
+其次，配置你的 [`ResourceConfig`](https://javadoc.io/doc/org.glassfish.jersey.core/jersey-server/4.0.3/org/glassfish/jersey/server/ResourceConfig.html) 来转发将导致 404 的请求，如以下示例所示。
+
+```java
+import org.glassfish.jersey.server.ResourceConfig;
+import org.glassfish.jersey.servlet.ServletProperties;
+
+import org.springframework.stereotype.Component;
+
+@Component
+public class JerseyConfig extends ResourceConfig {
+
+	public JerseyConfig() {
+		register(Endpoint.class);
+		property(ServletProperties.FILTER_FORWARD_ON_404, true);
+	}
+
+}
+```

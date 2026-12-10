@@ -1,0 +1,30 @@
+# `@BeforeTransaction` {#spring-testing-annotation-beforetransaction}
+
+`@BeforeTransaction` indicates that the annotated `void` method should be run before a
+transaction is started, for test methods that have been configured to run within a
+transaction by using Spring’s `@Transactional` annotation. `@BeforeTransaction` methods
+are not required to be `public` and may be declared on interface default methods.
+
+The following example shows how to use the `@BeforeTransaction` annotation:
+
+**Java**
+
+```java
+@BeforeTransaction (1)
+void beforeTransaction() {
+	// logic to be run before a transaction is started
+}
+```
+
+1. Run this method before a transaction.
+
+**Kotlin**
+
+```kotlin
+@BeforeTransaction (1)
+fun beforeTransaction() {
+	// logic to be run before a transaction is started
+}
+```
+
+1. Run this method before a transaction.
