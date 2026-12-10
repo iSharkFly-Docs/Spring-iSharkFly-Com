@@ -34,4 +34,12 @@ Spring Data JPA 参考文档，结构与内容对齐官方 [4.1.3](https://docs.
 
 请访问：[Spring Data JPA 参考文档](./spring-data-jpa/)
 
+## Spring AI
+
+Spring AI 参考文档，结构与内容对齐官方 [2.1.0](https://docs.spring.io/spring-ai/reference/2.1/index.html) 版本（来源：[iSharkFly-Open/spring-ai](https://src.sharkdat.com/iSharkFly-Open/spring-ai) 的 `spring-ai-docs/src/main/antora`）。
+
+文档为英文原文，未翻译。
+
+请访问：[Spring AI 参考文档](./spring-ai/)
+
 <!--@include: ./spring-security.md-->

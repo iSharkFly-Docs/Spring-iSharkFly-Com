@@ -450,7 +450,7 @@ The `entityName` is resolved as follows:
 \* If the domain type has set the name property on the `@Entity` annotation, it is used.
 \* Otherwise, the simple class-name of the domain type is used.
 
-The following example demonstrates one use case for the `0` expression in a query string where you want to define a repository interface with a query method and a manually defined query:
+The following example demonstrates one use case for the `#{#entityName}` expression in a query string where you want to define a repository interface with a query method and a manually defined query:
 
 **Using SpEL expressions in repository query methods: entityName**
 
@@ -472,7 +472,7 @@ public interface UserRepository extends JpaRepository<User,Long> {
 }
 ```
 
-To avoid stating the actual entity name in the query string of a `@Query` annotation, you can use the `0` variable.
+To avoid stating the actual entity name in the query string of a `@Query` annotation, you can use the `#{#entityName}` variable.
 
 ::: info NOTE
 The `entityName` can be customized by using the `@Entity` annotation.

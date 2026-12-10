@@ -164,13 +164,15 @@ function yamlToProperties(source) {
 //                    { name: { antoraDir, url, fallback } }; with fallback, an xref to a page
 //                    that does not exist here links to that component's page instead
 //   exampleFile      (resource) => file, for example$ resources kept outside the Antora directory
+//   imageUrl         (target) => URL of an image of the images/ directory on this site; the images
+//                    used are collected in `images` so the caller can copy them
 //   includeCode      { java, kotlin, basePackage } for Spring Boot's include-code macro
 //   javadocDefault   (type) => base URL of the javadoc of a type without a javadoc-location
 export class AntoraDocs {
   constructor({
     name = null, antoraDir, attributes, urlBase, externalBase, projectName = 'the project',
     externalModules = [], skipPages = [], components = {}, exampleFile = null,
-    includeCode = null, javadocDefault = null, translator = null,
+    includeCode = null, javadocDefault = null, translator = null, imageUrl = null,
   }) {
     this.name = name;
     this.antora = antoraDir;
@@ -185,6 +187,8 @@ export class AntoraDocs {
     this.codeRoots = includeCode;
     this.javadocDefault = javadocDefault;
     this.translator = translator;
+    this.imageUrl = imageUrl;
+    this.images = new Set();
     this.pages = this.listPages();
     this.pageSet = new Set(this.pages.map(p => this.pageKey(p.module, p.rel)));
     this.titles = this.collectTitles();
@@ -334,7 +338,11 @@ export class AntoraDocs {
   // Replace Antora xrefs with plain links, so Asciidoctor needs no Antora knowledge.
   rewriteXrefs(src, module, rel) {
     return src.replace(/xref:([^\s\[]*)\[([^\]]*)\]/g, (all, target, text) => {
-      const [res, fragment] = target.split('#');
+      let [res, fragment] = target.replace(/^:+/, '').split('#');
+      // Like Asciidoctor, a target without '#' and without a file extension is an id on this page;
+      // like Antora, a page path with a fragment but without an extension is an .adoc page.
+      if (res && fragment === undefined && !/[./:$]/.test(res)) [res, fragment] = ['', res];
+      else if (res && !/\.[a-z]+$/i.test(res.split(/[/:$]/).pop())) res += '.adoc';
       let url;
       let title;
       if (!res) {
@@ -493,6 +501,14 @@ export class AntoraDocs {
     return registry;
   }
 
+  // The URL of an image macro target. Targets are relative to the module's images/ directory.
+  image(target) {
+    const t = String(target ?? '');
+    if (!this.imageUrl || /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(t)) return t;
+    this.images.add(t);
+    return this.imageUrl(t);
+  }
+
   convertPage(page) {
     const raw = fs.readFileSync(page.file, 'utf-8');
     // The id of the document title ([[id]] before "= Title"). A page whose title comes from an
@@ -545,8 +561,18 @@ class Writer {
     const title = doc.getDocumentTitle();
     const id = doc.getAttribute('page-root-id');
     this.section = id;
+    const finish = md => md.replace(/\n{3,}/g, '\n\n').trim() + '\n';
+    // A page without a document title ("= Title") takes the title of its first section. Make that
+    // section the page title instead of repeating it below (their anchors would collide).
+    const [first, ...others] = doc.getBlocks();
+    if (!doc.hasHeader() && first?.getContext() === 'section' && first.getLevel() === 1 && first.getTitle() === title) {
+      const sid = first.getId();
+      this.section = sid;
+      const head = `# ${this.translate('title', this.inline(title), { id: sid })}${sid ? ` {#${sid}}` : ''}\n\n`;
+      return finish(head + [this.blocks(first), ...others.map(b => this.block(b))].filter(s => s && s.trim()).join('\n\n'));
+    }
     const head = title ? `# ${this.translate('title', this.inline(title), { id })}${id ? ` {#${id}}` : ''}\n\n` : '';
-    return (head + this.blocks(doc)).replace(/\n{3,}/g, '\n\n').trim() + '\n';
+    return finish(head + this.blocks(doc));
   }
 
   // Asciidoctor replaces passthroughs (`+...+`, $$...$$, pass:[]) with placeholders
@@ -572,6 +598,9 @@ class Writer {
           case 'emphasis': return P('*') + text + P('*');
           case 'superscript': return P('<sup>') + text + P('</sup>');
           case 'subscript': return P('<sub>') + text + P('</sub>');
+          // stem:[...]: the site does not render math; show the formula source as code.
+          case 'asciimath':
+          case 'latexmath': return P(codeSpan(decodeEntities(this.p.restore(this.restorePass(node, text)), true)));
           case 'mark': return P('<mark>') + text + P('</mark>');
           case 'double': return `“${text}”`;
           case 'single': return `‘${text}’`;
@@ -600,7 +629,7 @@ class Writer {
       case 'inline_button': return P(`<kbd>${node.getText()}</kbd>`);
       case 'inline_kbd': return P(`<kbd>${(node.getAttribute('keys') ?? []).join('+')}</kbd>`);
       case 'inline_menu': return P(`**${[node.getAttribute('menu'), ...(node.getAttribute('submenus') ?? []), node.getAttribute('menuitem')].filter(Boolean).join(' > ')}**`);
-      case 'inline_image': return P(`![${node.getAttribute('alt') ?? ''}](${node.getTarget()})`);
+      case 'inline_image': return P(`![${node.getAttribute('alt') ?? ''}](${this.docs.image(node.getTarget())})`);
       case 'inline_callout': return `(${node.getText()})`;
       case 'inline_footnote': return ` (${node.getText()})`;
       case 'inline_indexterm': return node.getType() === 'visible' ? node.getText() : '';
@@ -700,7 +729,7 @@ class Writer {
         return inner.split('\n').map(l => `> ${l}`).join('\n');
       }
       case 'image':
-        return `![${node.getAttribute('alt') ?? ''}](${node.getAttribute('target')})`;
+        return `![${node.getAttribute('alt') ?? ''}](${this.docs.image(node.getAttribute('target'))})`;
       case 'thematic_break':
         return '---';
       case 'page_break':

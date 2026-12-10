@@ -17,6 +17,9 @@ hero:
       text: Spring Data JPA
       link: /spring/spring-data-jpa/
     - theme: alt
+      text: Spring AI
+      link: /spring/spring-ai/
+    - theme: alt
       text: Spring Security
       link: /spring/spring-security
 
@@ -27,6 +30,9 @@ features:
   - title: Spring Data JPA
     details: Spring Data JPA 参考文档，结构与内容对齐官方 4.1.3 版本。
     link: /spring/spring-data-jpa/
+  - title: Spring AI
+    details: Spring AI 参考文档，结构与内容对齐官方 2.1.0 版本。
+    link: /spring/spring-ai/
   - title: Spring Security
     details: Spring Security 中文文档和官方文档的导航。
     link: /spring/spring-security
