@@ -50,4 +50,10 @@ Spring AI 参考文档，结构与内容对齐官方 [2.1.0](https://docs.spring
 
 请访问：[Spring AI 参考文档](./spring-ai/)
 
-<!--@include: ./spring-security.md-->
+## Spring Security
+
+Spring Security 参考文档，结构与内容对齐官方 [7.1.3](https://docs.spring.io/spring-security/reference/7.1/index.html) 版本（与 Spring Boot 4.1.3 使用的版本一致；来源：[iSharkFly-Docs/spring-security](https://src.sharkdat.com/iSharkFly-Docs/spring-security) 的 `docs`）。
+
+文档为英文原文，未翻译。
+
+请访问：[Spring Security 参考文档](./spring-security/)

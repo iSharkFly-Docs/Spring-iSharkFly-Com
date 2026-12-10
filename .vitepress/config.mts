@@ -15,6 +15,7 @@ const SPRING_FRAMEWORK_BASE = '/spring/spring-framework';
 const SPRING_BOOT_BASE = '/spring/spring-boot';
 const SPRING_DATA_JPA_BASE = '/spring/spring-data-jpa';
 const SPRING_AI_BASE = '/spring/spring-ai';
+const SPRING_SECURITY_BASE = '/spring/spring-security';
 
 // iSharkFly links shown as a dropdown at the end of the nav bar.
 function isharkflyNav(zh: boolean): DefaultTheme.NavItem {
@@ -79,7 +80,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Spring Boot', link: `${SPRING_BOOT_BASE}/` },
       { text: 'Spring Data JPA', link: `${SPRING_DATA_JPA_BASE}/` },
       { text: 'Spring AI', link: `${SPRING_AI_BASE}/` },
-      { text: 'Spring Security', link: '/spring/spring-security' },
+      { text: 'Spring Security', link: `${SPRING_SECURITY_BASE}/` },
     ],
   },
   { text: '联系我们', link: '/CONTACT' },
@@ -98,8 +99,8 @@ function slugifyKeepingDots(str: string): string {
     .toLowerCase();
 }
 
-// 从上游 Antora 文档转换来的参考文档（Spring Framework、Spring Boot、Spring Data JPA、Spring AI）的侧边栏，在构建时由 <base>/SUMMARY.md 生成。
-// SUMMARY.md 由 scripts/spring-framework-docs、scripts/spring-boot-docs、scripts/spring-data-jpa-docs、scripts/spring-ai-docs 根据上游 Antora 的 nav 文件生成，目录结构与上游一致。
+// 从上游 Antora 文档转换来的参考文档（Spring Framework、Spring Boot、Spring Data JPA、Spring AI、Spring Security）的侧边栏，在构建时由 <base>/SUMMARY.md 生成。
+// SUMMARY.md 由 scripts/spring-framework-docs、scripts/spring-boot-docs、scripts/spring-data-jpa-docs、scripts/spring-ai-docs、scripts/spring-security-docs 根据上游 Antora 的 nav 文件生成，目录结构与上游一致。
 // 每行一项：“* [标题](页面.md)”、“* [标题](https://外部链接)” 或只有文字的分组 “* 标题”。
 function summarySidebar(base: string): DefaultTheme.SidebarItem[] {
   const summaryFile = path.join(srcDir, base, 'SUMMARY.md');
@@ -227,6 +228,7 @@ export default defineConfig({
           { text: 'Spring Boot', link: `${SPRING_BOOT_BASE}/` },
           { text: 'Spring Data JPA', link: `${SPRING_DATA_JPA_BASE}/` },
           { text: 'Spring AI', link: `${SPRING_AI_BASE}/` },
+          { text: 'Spring Security', link: `${SPRING_SECURITY_BASE}/` },
           isharkflyNav(true),
         ],
         sidebar: {
@@ -234,6 +236,7 @@ export default defineConfig({
           [`${SPRING_BOOT_BASE}/`]: summarySidebar(SPRING_BOOT_BASE),
           [`${SPRING_DATA_JPA_BASE}/`]: summarySidebar(SPRING_DATA_JPA_BASE),
           [`${SPRING_AI_BASE}/`]: summarySidebar(SPRING_AI_BASE),
+          [`${SPRING_SECURITY_BASE}/`]: summarySidebar(SPRING_SECURITY_BASE),
           '/': sidebar,
         },
       },
@@ -261,6 +264,7 @@ export default defineConfig({
     'spring/spring-boot/SUMMARY.md',
     'spring/spring-data-jpa/SUMMARY.md',
     'spring/spring-ai/SUMMARY.md',
+    'spring/spring-security/SUMMARY.md',
     'spring/spring-boot/{IV,IX,V,VI}. */**',
   ],
   cleanUrls: true,

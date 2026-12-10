@@ -346,6 +346,8 @@ export class AntoraDocs {
       // like Antora, a page path with a fragment but without an extension is an .adoc page.
       if (res && fragment === undefined && !/[./:$]/.test(res)) [res, fragment] = ['', res];
       else if (res && !/\.[a-z]+$/i.test(res.split(/[/:$]/).pop())) res += '.adoc';
+      // Like Antora, a page path starting with ./ is relative to the directory of this page.
+      if (res?.startsWith('./')) res = path.posix.join(path.posix.dirname(rel), res);
       let url;
       let title;
       if (!res) {
