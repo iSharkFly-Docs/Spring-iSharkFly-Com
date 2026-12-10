@@ -166,7 +166,10 @@ function yamlToProperties(source) {
 //   exampleFile      (resource) => file, for example$ resources kept outside the Antora directory
 //   imageUrl         (target) => URL of an image of the images/ directory on this site; the images
 //                    used are collected in `images` so the caller can copy them
-//   includeCode      { java, kotlin, basePackage } for Spring Boot's include-code macro
+//   includeCode      { java, kotlin, xml, basePackage, packageOf } for the include-code macro of
+//                    Spring projects. The example's package is basePackage plus packageOf(id, page),
+//                    by default the id of the enclosing section (Spring Boot: dots are package
+//                    separators, dashes are dropped). xml looks up <Name>.xml examples.
 //   javadocDefault   (type) => base URL of the javadoc of a type without a javadoc-location
 export class AntoraDocs {
   constructor({
@@ -405,17 +408,19 @@ export class AntoraDocs {
     return name;
   }
 
-  includeCode(parent, name, attrs) {
+  includeCode(parent, target, attrs, page) {
     let node = parent;
     while (node && !(node.getContext() === 'section' && node.getId())) node = node.getParent();
     const id = node ? node.getId() : parent.getDocument().getAttribute('page-root-id');
-    const pkg = id.replace(/-/g, '').replace(/\./g, '/');
-    const tag = attrs.tag ?? attrs.tags;
     const roots = this.codeRoots ?? {};
+    const name = target.replace(/^\.\//, '');
+    const pkg = roots.packageOf ? roots.packageOf(id, page) : id.replace(/-/g, '').replace(/\./g, '/');
+    const tag = attrs.tag ?? attrs.tags;
     const base = (roots.basePackage ?? '').replace(/\./g, '/');
     const variants = [
       ['java', 'Java', roots.java && path.join(roots.java, base, pkg, `${name}.java`)],
       ['kotlin', 'Kotlin', roots.kotlin && path.join(roots.kotlin, base, pkg, `${name}.kt`)],
+      ['xml', 'XML', roots.xml && path.join(roots.xml, base, pkg, `${name}.xml`)],
     ].filter(([, , f]) => f && fs.existsSync(f));
     if (!variants.length) {
       this.warnings.push(`include-code not found: ${pkg}/${name}`);
@@ -478,7 +483,7 @@ export class AntoraDocs {
       });
     });
     registry.blockMacro('include-code', function () {
-      this.process((parent, target, attrs) => this.createPassBlock(parent, self.includeCode(parent, target, attrs), {}));
+      this.process((parent, target, attrs) => this.createPassBlock(parent, self.includeCode(parent, target, attrs, page), {}));
     });
     registry.inlineMacro('javadoc', function () {
       this.process((parent, rawTarget, attrs) => {

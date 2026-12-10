@@ -36,7 +36,10 @@ export function buildSummary(docs, { title = 'Table of contents', translateTitle
     const m = text.match(/^(\*+)\s+(.*)$/);
     if (!m) continue;
     const depth = m[1].length;
-    const content = m[2].trim();
+    // Attribute references, e.g. Spring Framework's {spring-framework-wiki}[Wiki] entries.
+    let content = m[2].trim();
+    for (let i = 0; i < 5 && /\{[\w-]+\}/.test(content); i++)
+      content = content.replace(/\{([\w-]+)\}/g, (all, a) => docs.attributes?.[a] ?? all);
     const pad = '  '.repeat(depth - 1);
     if (/^\[.*\]\(.*\)$/.test(content)) { summary.push(`${pad}* ${content}`); continue; }
     const url = content.match(/^(https?:\/\/[^\[\s]+)\[([^,\]]*)/);
