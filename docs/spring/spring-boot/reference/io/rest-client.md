@@ -79,20 +79,20 @@ Spring Boot 将根据应用程序类路径上可用的库自动检测使用哪�
 
 如果类路径上有多个客户端可用，则使用最优先的客户端。
 
-The `spring-boot-starter-webflux` starter depends on `io.projectreactor.netty:reactor-netty` by default, which brings both server and client implementations.
-If you choose to use Jetty as a reactive server instead, you should add a dependency on the Jetty Reactive HTTP client library, `org.eclipse.jetty:jetty-reactive-httpclient`.
-Using the same technology for server and client has its advantages, as it will automatically share HTTP resources between client and server.
+`spring-boot-starter-webflux` starter 默认依赖于 `io.projectreactor.netty:reactor-netty`，它同时带来了服务器和客户端实现。
+如果你选择使用 Jetty 作为响应式服务器，你应该添加对 Jetty Reactive HTTP 客户端库 `org.eclipse.jetty:jetty-reactive-httpclient` 的依赖。
+对服务器和客户端使用相同的技术有其优势，因为它会自动在客户端和服务器之间共享 HTTP 资源。
 
-Developers can override the resource configuration for Jetty and Reactor Netty by providing a custom [`ReactorResourceFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/ReactorResourceFactory.html) or [`JettyResourceFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/reactive/JettyResourceFactory.html) bean - this will be applied to both clients and servers.
+开发人员可以通过提供自定义的 [`ReactorResourceFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/ReactorResourceFactory.html) 或 [`JettyResourceFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/reactive/JettyResourceFactory.html) bean 来覆盖 Jetty 和 Reactor Netty 的资源配置 - 这将应用于客户端和服务器。
 
-If you wish to override that choice for the client, you can define your own [`ClientHttpConnector`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/reactive/ClientHttpConnector.html) bean and have full control over the client configuration.
+如果你希望为客户端覆盖该选择，你可以定义自己的 [`ClientHttpConnector`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/reactive/ClientHttpConnector.html) bean 并完全控制客户端配置。
 
-You can learn more about the [`WebClient` configuration options in the Spring Framework reference documentation](https://docs.spring.io/spring-framework/reference/7.0/web/webflux-webclient/client-builder.html).
+你可以在 [Spring Framework 参考文档的 `WebClient` 配置选项](https://docs.spring.io/spring-framework/reference/7.0/web/webflux-webclient/client-builder.html)中了解更多信息。
 
-### Global HTTP Connector Configuration {#io.rest-client.webclient.configuration}
+### 全局 HTTP 连接器配置 {#io.rest-client.webclient.configuration}
 
-If the auto-detected [`ClientHttpConnector`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/reactive/ClientHttpConnector.html) does not meet your needs, you can use the `spring.http.clients.reactive.connector` property to pick a specific connector.
-For example, if you have Reactor Netty on your classpath, but you prefer Jetty’s [`HttpClient`](https://javadoc.jetty.org/jetty-12/org/eclipse/jetty/client/HttpClient.html) you can add the following:
+如果自动检测的 [`ClientHttpConnector`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/reactive/ClientHttpConnector.html) 不能满足你的需求，你可以使用 `spring.http.clients.reactive.connector` 属性来选择特定的连接器。
+例如，如果你的类路径上有 Reactor Netty，但你更喜欢 Jetty 的 [`HttpClient`](https://javadoc.jetty.org/jetty-12/org/eclipse/jetty/client/HttpClient.html)，你可以添加以下配置：
 
 ::: code-group
 ```properties [Properties]
@@ -108,14 +108,14 @@ spring:
 ```
 :::
 
-::: tip TIP
-You can also use [global configuration properties](/spring/spring-boot/reference/io/rest-client#io.rest-client.global-configuration) which apply to all HTTP clients.
+::: tip 提示
+你还可以使用适用于所有 HTTP 客户端的[全局配置属性](/spring/spring-boot/reference/io/rest-client#io.rest-client.global-configuration)。
 :::
 
-For more complex customizations, you can use [`ClientHttpConnectorBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/autoconfigure/reactive/ClientHttpConnectorBuilderCustomizer.html) or declare your own [`ClientHttpConnectorBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/reactive/ClientHttpConnectorBuilder.html) bean which will cause auto-configuration to back off.
-This can be useful when you need to customize some of the internals of the underlying HTTP library.
+对于更复杂的自定义，你可以使用 [`ClientHttpConnectorBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/autoconfigure/reactive/ClientHttpConnectorBuilderCustomizer.html) 或声明你自己的 [`ClientHttpConnectorBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/reactive/ClientHttpConnectorBuilder.html) bean，这将导致自动配置退出。
+当你需要自定义底层 HTTP 库的一些内部细节时，这会很有用。
 
-For example, the following will use a JDK client configured with a specific [`ProxySelector`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/ProxySelector.html):
+例如，以下将使用配置了特定 [`ProxySelector`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/ProxySelector.html) 的 JDK 客户端：
 
 ::: code-group
 ```java [Java]
@@ -154,26 +154,26 @@ class MyConnectorHttpConfiguration {
 ```
 :::
 
-### WebClient Customization {#io.rest-client.webclient.customization}
+### WebClient 自定义 {#io.rest-client.webclient.customization}
 
-There are three main approaches to [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) customization, depending on how broadly you want the customizations to apply.
+[`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) 自定义有三种主要方法，取决于你希望自定义应用的范围有多广。
 
-To make the scope of any customizations as narrow as possible, inject the auto-configured [`WebClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient$Builder.html) and then call its methods as required.
-[`WebClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient$Builder.html) instances are stateful: Any change on the builder is reflected in all clients subsequently created with it.
-If you want to create several clients with the same builder, you can also consider cloning the builder with `WebClient.Builder other = builder.clone();`.
+为了使任何自定义的范围尽可能窄，注入自动配置的 [`WebClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient$Builder.html)，然后根据需要调用其方法。
+[`WebClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient$Builder.html) 实例是有状态的：构建器上的任何更改都会反映在随后使用它创建的所有客户端中。
+如果你想使用同一个构建器创建多个客户端，你也可以考虑使用 `WebClient.Builder other = builder.clone();` 克隆构建器。
 
-To make an application-wide, additive customization to all [`WebClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient$Builder.html) instances, you can declare [`WebClientCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/WebClientCustomizer.html) beans and change the [`WebClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient$Builder.html) locally at the point of injection.
+要对所有 [`WebClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient$Builder.html) 实例进行应用程序范围的附加自定义，你可以声明 [`WebClientCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/WebClientCustomizer.html) bean 并在注入点本地更改 [`WebClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient$Builder.html)。
 
-Finally, you can fall back to the original API and use `WebClient.create()`.
-In that case, no auto-configuration or [`WebClientCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/WebClientCustomizer.html) is applied.
+最后，你可以回退到原始 API 并使用 `WebClient.create()`。
+在这种情况下，不会应用自动配置或 [`WebClientCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/WebClientCustomizer.html)。
 
-### WebClient SSL Support {#io.rest-client.webclient.ssl}
+### WebClient SSL 支持 {#io.rest-client.webclient.ssl}
 
-If you need custom SSL configuration on the [`ClientHttpConnector`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/reactive/ClientHttpConnector.html) used by the [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html), you can inject a [`WebClientSsl`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/autoconfigure/WebClientSsl.html) instance that can be used with the builder’s `apply` method.
+如果你需要在 [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) 使用的 [`ClientHttpConnector`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/reactive/ClientHttpConnector.html) 上进行自定义 SSL 配置，你可以注入一个 [`WebClientSsl`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/autoconfigure/WebClientSsl.html) 实例，可以与构建器的 `apply` 方法一起使用。
 
-The [`WebClientSsl`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/autoconfigure/WebClientSsl.html) interface provides access to any [SSL bundles](/spring/spring-boot/reference/features/ssl#features.ssl.bundles) that you have defined in your `application.properties` or `application.yaml` file.
+[`WebClientSsl`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/autoconfigure/WebClientSsl.html) 接口提供对你在 `application.properties` 或 `application.yaml` 文件中定义的任何 [SSL bundles](/spring/spring-boot/reference/features/ssl#features.ssl.bundles) 的访问。
 
-The following code shows a typical example:
+以下代码展示了一个典型示例：
 
 ::: code-group
 ```java [Java]
@@ -226,15 +226,15 @@ class MyService(webClientBuilder: WebClient.Builder, ssl: WebClientSsl) {
 
 ## RestClient {#io.rest-client.restclient}
 
-If you are not using Spring WebFlux or Project Reactor in your application we recommend that you use [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) to call remote REST services.
+如果你的应用程序中没有使用 Spring WebFlux 或 Project Reactor，我们建议你使用 [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) 来调用远程 REST 服务。
 
-The [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) interface provides a functional style imperative API.
+[`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) 接口提供函数式风格的命令式 API。
 
-Spring Boot creates and pre-configures a prototype [`RestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient$Builder.html) bean for you.
-It is strongly advised to inject it in your components and use it to create [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) instances.
-Spring Boot is configuring that builder with [`HttpMessageConverters`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/converter/HttpMessageConverters.html) and an appropriate [`ClientHttpRequestFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/ClientHttpRequestFactory.html).
+Spring Boot 为你创建并预配置了一个原型 [`RestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient$Builder.html) bean。
+强烈建议将其注入到你的组件中并使用它来创建 [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) 实例。
+Spring Boot 使用 [`HttpMessageConverters`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/converter/HttpMessageConverters.html) 和适当的 [`ClientHttpRequestFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/ClientHttpRequestFactory.html) 配置该构建器。
 
-The following code shows a typical example:
+以下代码展示了一个典型示例：
 
 ::: code-group
 ```java [Java]
@@ -280,30 +280,30 @@ class MyService(restClientBuilder: RestClient.Builder) {
 ```
 :::
 
-### RestClient Customization {#io.rest-client.restclient.customization}
+### RestClient 自定义 {#io.rest-client.restclient.customization}
 
-There are three main approaches to [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) customization, depending on how broadly you want the customizations to apply.
+[`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) 自定义有三种主要方法，取决于你希望自定义应用的范围有多广。
 
-To make the scope of any customizations as narrow as possible, inject the auto-configured [`RestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient$Builder.html) and then call its methods as required.
-[`RestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient$Builder.html) instances are stateful: Any change on the builder is reflected in all clients subsequently created with it.
-If you want to create several clients with the same builder, you can also consider cloning the builder with `RestClient.Builder other = builder.clone();`.
+为了使任何自定义的范围尽可能窄，注入自动配置的 [`RestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient$Builder.html)，然后根据需要调用其方法。
+[`RestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient$Builder.html) 实例是有状态的：构建器上的任何更改都会反映在随后使用它创建的所有客户端中。
+如果你想使用同一个构建器创建多个客户端，你也可以考虑使用 `RestClient.Builder other = builder.clone();` 克隆构建器。
 
-To make an application-wide, additive customization to all [`RestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient$Builder.html) instances, you can declare [`RestClientCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestClientCustomizer.html) beans and change the [`RestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient$Builder.html) locally at the point of injection.
+要对所有 [`RestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient$Builder.html) 实例进行应用程序范围的附加自定义，你可以声明 [`RestClientCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestClientCustomizer.html) bean 并在注入点本地更改 [`RestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient$Builder.html)。
 
-Finally, you can fall back to the original API and use `RestClient.create()`.
-In that case, no auto-configuration or [`RestClientCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestClientCustomizer.html) is applied.
+最后，你可以回退到原始 API 并使用 `RestClient.create()`。
+在这种情况下，不会应用自动配置或 [`RestClientCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestClientCustomizer.html)。
 
-::: tip TIP
-You can also change the [global HTTP client configuration](/spring/spring-boot/reference/io/rest-client#io.rest-client.clienthttprequestfactory.configuration).
+::: tip 提示
+你还可以更改[全局 HTTP 客户端配置](/spring/spring-boot/reference/io/rest-client#io.rest-client.clienthttprequestfactory.configuration)。
 :::
 
-### RestClient SSL Support {#io.rest-client.restclient.ssl}
+### RestClient SSL 支持 {#io.rest-client.restclient.ssl}
 
-If you need custom SSL configuration on the [`ClientHttpRequestFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/ClientHttpRequestFactory.html) used by the [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html), you can inject a [`RestClientSsl`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/autoconfigure/RestClientSsl.html) instance that can be used with the builder’s `apply` method.
+如果你需要在 [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) 使用的 [`ClientHttpRequestFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/ClientHttpRequestFactory.html) 上进行自定义 SSL 配置，你可以注入一个 [`RestClientSsl`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/autoconfigure/RestClientSsl.html) 实例，可以与构建器的 `apply` 方法一起使用。
 
-The [`RestClientSsl`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/autoconfigure/RestClientSsl.html) interface provides access to any [SSL bundles](/spring/spring-boot/reference/features/ssl#features.ssl.bundles) that you have defined in your `application.properties` or `application.yaml` file.
+[`RestClientSsl`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/autoconfigure/RestClientSsl.html) 接口提供对你在 `application.properties` 或 `application.yaml` 文件中定义的任何 [SSL bundles](/spring/spring-boot/reference/features/ssl#features.ssl.bundles) 的访问。
 
-The following code shows a typical example:
+以下代码展示了一个典型示例：
 
 ::: code-group
 ```java [Java]
@@ -352,7 +352,7 @@ class MyService(restClientBuilder: RestClient.Builder, ssl: RestClientSsl) {
 ```
 :::
 
-If you need to apply other customization in addition to an SSL bundle, you can use the [`HttpClientSettings`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/HttpClientSettings.html) class with [`ClientHttpRequestFactoryBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/ClientHttpRequestFactoryBuilder.html):
+如果你需要在 SSL bundle 之外应用其他自定义，你可以将 [`HttpClientSettings`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/HttpClientSettings.html) 类与 [`ClientHttpRequestFactoryBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/ClientHttpRequestFactoryBuilder.html) 一起使用：
 
 ::: code-group
 ```java [Java]
@@ -417,14 +417,14 @@ class MyService(restClientBuilder: RestClient.Builder, sslBundles: SslBundles) {
 
 ## RestTemplate {#io.rest-client.resttemplate}
 
-Spring Framework’s [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) class predates [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) and is the classic way that many applications use to call remote REST services.
-You might choose to use [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) when you have existing code that you don’t want to migrate to [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html), or because you’re already familiar with the [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) API.
+Spring Framework 的 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) 类早于 [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html)，是许多应用程序调用远程 REST 服务的经典方式。
+当你有不想迁移到 [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) 的现有代码，或者因为你已经熟悉 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) API 时，你可能会选择使用 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html)。
 
-Since [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) instances often need to be customized before being used, Spring Boot does not provide any single auto-configured [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) bean.
-It does, however, auto-configure a [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html), which can be used to create [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) instances when needed.
-The auto-configured [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) ensures that sensible [`HttpMessageConverters`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/converter/autoconfigure/HttpMessageConverters.html) and an appropriate [`ClientHttpRequestFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/ClientHttpRequestFactory.html) are applied to [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) instances.
+由于 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) 实例在使用前通常需要自定义，Spring Boot 不提供任何单独的自动配置 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) bean。
+但是，它会自动配置一个 [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html)，可用于在需要时创建 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) 实例。
+自动配置的 [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) 确保将合理的 [`HttpMessageConverters`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/converter/autoconfigure/HttpMessageConverters.html) 和适当的 [`ClientHttpRequestFactory`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/client/ClientHttpRequestFactory.html) 应用于 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) 实例。
 
-The following code shows a typical example:
+以下代码展示了一个典型示例：
 
 ::: code-group
 ```java [Java]
@@ -470,18 +470,18 @@ class MyService(restTemplateBuilder: RestTemplateBuilder) {
 ```
 :::
 
-[`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) includes a number of useful methods that can be used to quickly configure a [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html).
-For example, to add BASIC authentication support, you can use `builder.basicAuthentication("user", "password").build()`.
+[`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) 包含许多有用的方法，可用于快速配置 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html)。
+例如，要添加 BASIC 认证支持，你可以使用 `builder.basicAuthentication("user", "password").build()`。
 
 ### 自定义RestTemplate {#io.rest-client.resttemplate.customization}
 
-There are three main approaches to [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) customization, depending on how broadly you want the customizations to apply.
+[`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) 自定义有三种主要方法，取决于你希望自定义应用的范围有多广。
 
-To make the scope of any customizations as narrow as possible, inject the auto-configured [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) and then call its methods as required.
-Each method call returns a new [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) instance, so the customizations only affect this use of the builder.
+为了使任何自定义的范围尽可能窄，注入自动配置的 [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html)，然后根据需要调用其方法。
+每个方法调用都返回一个新的 [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) 实例，因此自定义只影响此构建器的使用。
 
-To make an application-wide, additive customization, use a [`RestTemplateCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateCustomizer.html) bean.
-All such beans are automatically registered with the auto-configured [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) and are applied to any templates that are built with it.
+要进行应用程序范围的附加自定义，请使用 [`RestTemplateCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateCustomizer.html) bean。
+所有此类 bean 都会自动注册到自动配置的 [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html)，并应用于使用它构建的任何模板。
 
 以下示例演示使用自定义器（customizer）配置所有hosts使用代理，除了`192.168.0.5`：
 
@@ -563,10 +563,10 @@ class MyRestTemplateCustomizer : RestTemplateCustomizer {
 ```
 :::
 
-Finally, you can define your own [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) bean.
-Doing so will replace the auto-configured builder.
-If you want any [`RestTemplateCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateCustomizer.html) beans to be applied to your custom builder, as the auto-configuration would have done, configure it using a [`RestTemplateBuilderConfigurer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/autoconfigure/RestTemplateBuilderConfigurer.html).
-The following example exposes a [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) that matches what Spring Boot’s auto-configuration would have done, except that custom connect and read timeouts are also specified:
+最后，你可以定义自己的 [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) bean。
+这样做将替换自动配置的构建器。
+如果你希望任何 [`RestTemplateCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateCustomizer.html) bean 应用于你的自定义构建器（如自动配置所做的那样），请使用 [`RestTemplateBuilderConfigurer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/autoconfigure/RestTemplateBuilderConfigurer.html) 进行配置。
+以下示例暴露了一个与 Spring Boot 的自动配置相匹配的 [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html)，但还指定了自定义的连接和读取超时：
 
 ::: code-group
 ```java [Java]
@@ -610,16 +610,16 @@ class MyRestTemplateBuilderConfiguration {
 ```
 :::
 
-The most extreme (and rarely used) option is to create your own [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) bean without using a configurer.
-In addition to replacing the auto-configured builder, this also prevents any [`RestTemplateCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateCustomizer.html) beans from being used.
+最极端（且很少使用）的选项是在不使用配置器的情况下创建自己的 [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) bean。
+除了替换自动配置的构建器外，这还会阻止使用任何 [`RestTemplateCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateCustomizer.html) bean。
 
-::: tip TIP
-You can also change the [global HTTP client configuration](/spring/spring-boot/reference/io/rest-client#io.rest-client.clienthttprequestfactory.configuration).
+::: tip 提示
+你还可以更改[全局 HTTP 客户端配置](/spring/spring-boot/reference/io/rest-client#io.rest-client.clienthttprequestfactory.configuration)。
 :::
 
-### RestTemplate SSL Support {#io.rest-client.resttemplate.ssl}
+### RestTemplate SSL 支持 {#io.rest-client.resttemplate.ssl}
 
-If you need custom SSL configuration on the [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html), you can apply an [SSL bundle](/spring/spring-boot/reference/features/ssl#features.ssl.bundles) to the [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) as shown in this example:
+如果你需要在 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) 上进行自定义 SSL 配置，你可以将 [SSL bundle](/spring/spring-boot/reference/features/ssl#features.ssl.bundles) 应用于 [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html)，如以下示例所示：
 
 ::: code-group
 ```java [Java]
@@ -669,10 +669,10 @@ class MyService(restTemplateBuilder: RestTemplateBuilder, sslBundles: SslBundles
 ```
 :::
 
-## HTTP Client Detection for RestClient and RestTemplate {#io.rest-client.clienthttprequestfactory}
+## RestClient 和 RestTemplate 的 HTTP 客户端检测 {#io.rest-client.clienthttprequestfactory}
 
-Spring Boot will auto-detect which HTTP client to use with [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) and [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) depending on the libraries available on the application classpath.
-In order of preference, the following clients are supported:
+Spring Boot 将根据应用程序类路径上可用的库自动检测要与 [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) 和 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) 一起使用的 HTTP 客户端。
+按优先级顺序，支持以下客户端：
 
 1. Apache HttpClient
 2. Jetty HttpClient
@@ -680,12 +680,12 @@ In order of preference, the following clients are supported:
 4. JDK client (`java.net.http.HttpClient`)
 5. Simple JDK client (`java.net.HttpURLConnection`)
 
-If multiple clients are available on the classpath, and no global configuration is provided, the most preferred client will be used.
+如果类路径上有多个客户端可用且未提供全局配置，则使用最优先的客户端。
 
-### Global HTTP Client Configuration {#io.rest-client.clienthttprequestfactory.configuration}
+### 全局 HTTP 客户端配置 {#io.rest-client.clienthttprequestfactory.configuration}
 
-If the auto-detected HTTP client does not meet your needs, you can use the `spring.http.clients.imperative.factory` property to pick a specific factory.
-For example, if you have Apache HttpClient on your classpath, but you prefer Jetty’s [`HttpClient`](https://javadoc.jetty.org/jetty-12/org/eclipse/jetty/client/HttpClient.html) you can add the following:
+如果自动检测的 HTTP 客户端不能满足你的需求，你可以使用 `spring.http.clients.imperative.factory` 属性来选择特定的工厂。
+例如，如果你的类路径上有 Apache HttpClient，但你更喜欢 Jetty 的 [`HttpClient`](https://javadoc.jetty.org/jetty-12/org/eclipse/jetty/client/HttpClient.html)，你可以添加以下配置：
 
 ::: code-group
 ```properties [Properties]
@@ -749,30 +749,30 @@ class MyClientHttpConfiguration {
 ```
 :::
 
-## API Versioning {#io.rest-client.apiversioning}
+## API 版本控制 {#io.rest-client.apiversioning}
 
-Both `WebClient` and `RestClient` support making versioned remote HTTP calls so that APIs can be evolved over time.
-Commonly this involves sending an HTTP header, a query parameter or URL path segment that indicates the version of the API that should be used.
+`WebClient` 和 `RestClient` 都支持进行版本化的远程 HTTP 调用，以便 API 可以随时间演进。
+通常这涉及发送 HTTP 头、查询参数或 URL 路径片段来指示应使用的 API 版本。
 
-You can configure API versioning using methods on `WebClient.Builder` or `RestClient.Builder`.
+你可以使用 `WebClient.Builder` 或 `RestClient.Builder` 上的方法来配置 API 版本控制。
 
-::: tip TIP
-API versioning is also supported on the server-side.
-See the [Spring MVC](/spring/spring-boot/reference/web/servlet#web.servlet.spring-mvc.api-versioning) and [Spring WebFlux](/spring/spring-boot/reference/web/reactive#web.reactive.webflux.api-versioning) sections for details.
+::: tip 提示
+API 版本控制在服务器端也受支持。
+有关详细信息，请参阅 [Spring MVC](/spring/spring-boot/reference/web/servlet#web.servlet.spring-mvc.api-versioning) 和 [Spring WebFlux](/spring/spring-boot/reference/web/reactive#web.reactive.webflux.api-versioning) 部分。
 :::
 
-::: info NOTE
-The server-side API versioning configuration is not taken into account to auto-configure the client.
-Clients that should use an API versioning strategy, typically for testing, need to configure it explicitly.
+::: info 注意
+服务器端的 API 版本控制配置不会被考虑用于自动配置客户端。
+需要使用 API 版本控制策略的客户端（通常用于测试）需要显式配置它。
 :::
 
-## HTTP Service Interface Clients {#io.rest-client.httpservice}
+## HTTP Service 接口客户端 {#io.rest-client.httpservice}
 
-Instead of directly using a [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) or [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) to call an HTTP service, it’s also possible to call them using annotated Java interfaces.
+除了直接使用 [`RestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient.html) 或 [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) 来调用 HTTP 服务外，还可以使用带注解的 Java 接口来调用它们。
 
-HTTP Service interfaces defines a service contract by using methods that are annotated with [`@HttpExchange`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/annotation/HttpExchange.html), or more typically the method specific variants ([`@GetExchange`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/annotation/GetExchange.html), [`@PostExchange`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/annotation/PostExchange.html), [`@DeleteExchange`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/annotation/DeleteExchange.html), etc).
+HTTP Service 接口通过使用带有 [`@HttpExchange`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/annotation/HttpExchange.html) 注解的方法来定义服务契约，或者更常见的是使用特定于方法的变体（[`@GetExchange`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/annotation/GetExchange.html)、[`@PostExchange`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/annotation/PostExchange.html)、[`@DeleteExchange`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/annotation/DeleteExchange.html) 等）。
 
-For example, the following code defines an HTTP Service for an “echo” API that will return a JSON object containing an echo of the request.
+例如，以下代码定义了一个 “echo” API 的 HTTP Service，它将返回一个包含请求回显的 JSON 对象。
 
 ::: code-group
 ```java [Java]
@@ -806,15 +806,15 @@ interface EchoService {
 ```
 :::
 
-More details about how to develop HTTP Service interface clients can be found in the [Spring Framework reference documentation](https://docs.spring.io/spring-framework/reference/7.0/integration/rest-clients.html#rest-http-service-client).
+有关如何开发 HTTP Service 接口客户端的更多详细信息，请参阅 [Spring Framework 参考文档](https://docs.spring.io/spring-framework/reference/7.0/integration/rest-clients.html#rest-http-service-client)。
 
-### Importing HTTP Services {#io.rest-client.httpservice.importing}
+### 导入 HTTP Services {#io.rest-client.httpservice.importing}
 
-In order to use an HTTP Service interface as client you need to import it.
-One way to achieve this is to use the [`@ImportHttpServices`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/registry/ImportHttpServices.html) annotation, typically on your main application class.
-You can use the annotation to import specific classes, or scan for classes to import from specific packages.
+要将 HTTP Service 接口用作客户端，你需要导入它。
+实现此目的的一种方法是使用 [`@ImportHttpServices`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/registry/ImportHttpServices.html) 注解，通常在你的主应用程序类上。
+你可以使用该注解来导入特定的类，或扫描特定包中要导入的类。
 
-For example, the following configuration will scan for HTTP Service interfaces in the `com.example.myclients` package:
+例如，以下配置将扫描 `com.example.myclients` 包中的 HTTP Service 接口：
 
 ::: code-group
 ```java [Java]
@@ -848,26 +848,26 @@ fun main(args: Array<String>) {
 ```
 :::
 
-### Service Client Groups {#io.rest-client.httpservice.groups}
+### 服务客户端分组 {#io.rest-client.httpservice.groups}
 
-Hard-coding absolute URLs in [`@HttpExchange`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/annotation/HttpExchange.html) annotations is often not ideal in production applications.
-Instead, you will typically want to give the HTTP Service client a logical name in your code, and then lookup a URL from a property based on that name.
+在 [`@HttpExchange`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/annotation/HttpExchange.html) 注解中硬编码绝对 URL 通常在生产应用程序中并不理想。
+相反，你通常希望在代码中为 HTTP Service 客户端提供一个逻辑名称，然后根据该名称从属性中查找 URL。
 
-HTTP Service clients allow you to do this by registering them into named groups.
-An HTTP Service group is a collection of HTTP Service interfaces that all share common features.
+HTTP Service 客户端允许你通过将它们注册到命名分组中来实现这一点。
+HTTP Service 分组是一组共享通用特性的 HTTP Service 接口的集合。
 
-For example, we may want to define an “echo” group to use for HTTP Service clients that call `\https://echo.zuplo.io`.
+例如，我们可能想要定义一个 “echo” 分组，用于调用 `\https://echo.zuplo.io` 的 HTTP Service 客户端。
 
-::: info NOTE
-HTTP Service groups can be used to define more than just URLs.
-For example, your group could define connection timeouts and SSL settings.
-You can also associate client customization logic to a group, such as adding code to insert required authorization headers.
+::: info 注意
+HTTP Service 分组不仅可以用于定义 URL。
+例如，你的分组可以定义连接超时和 SSL 设置。
+你还可以将客户端自定义逻辑关联到分组，例如添加代码来插入所需的授权头。
 :::
 
-To associate an HTTP Service interface with a group when using [`@ImportHttpServices`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/registry/ImportHttpServices.html) you can use the `group` attribute.
+当使用 [`@ImportHttpServices`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/registry/ImportHttpServices.html) 时，你可以使用 `group` 属性将 HTTP Service 接口与分组关联。
 
-For example, if we assume our example above is organized in such a way that all HTTP Service interfaces in the `com.example.myclients` package belong to the `echo` group.
-We first remove the hardcoded URL from the service interface:
+例如，假设我们上面的示例以这样的方式组织，使得 `com.example.myclients` 包中的所有 HTTP Service 接口都属于 `echo` 分组。
+我们首先从服务接口中删除硬编码的 URL：
 
 ::: code-group
 ```java [Java]
@@ -898,7 +898,7 @@ interface EchoService {
 ```
 :::
 
-We can then write:
+然后我们可以这样写：
 
 ::: code-group
 ```java [Java]
@@ -932,7 +932,7 @@ fun main(args: Array<String>) {
 ```
 :::
 
-And finally we can then use a `base-url` property to link the `echo` group to an actual URL:
+最后，我们可以使用 `base-url` 属性将 `echo` 分组链接到实际的 URL：
 
 ::: code-group
 ```properties [Properties]
@@ -948,15 +948,15 @@ spring:
 ```
 :::
 
-::: tip TIP
-HTTP Service clients will be associated with a group named “default” if you don’t specify a group.
+::: tip 提示
+如果你不指定分组，HTTP Service 客户端将与名为 “default” 的分组关联。
 :::
 
-:::: info NOTE
-If you have multiple HTTP Service interfaces in the same package that need to be associated with different groups you can list them individually.
-The [`@ImportHttpServices`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/registry/ImportHttpServices.html) is repeatable and the `types` attributes allows you to import individual classes.
+:::: info 注意
+如果你在同一个包中有多个需要关联到不同分组的 HTTP Service 接口，你可以单独列出它们。
+[`@ImportHttpServices`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/registry/ImportHttpServices.html) 是可重复的，`types` 属性允许你导入单独的类。
 
-For example:
+例如：
 
 ::: code-group
 ```java [Java]
@@ -993,33 +993,33 @@ fun main(args: Array<String>) {
 :::
 ::::
 
-### Configuration Properties {#io.rest-client.httpservice.properties}
+### 配置属性 {#io.rest-client.httpservice.properties}
 
-Configuration properties for HTTP Services can be specified under `spring.http.serviceclient.<group-name>`:
+HTTP Services 的配置属性可以在 `spring.http.serviceclient.<group-name>` 下指定：
 
-You can use properties to configure aspects such as:
+你可以使用属性来配置以下方面：
 
-- The base URL.
-- Any default headers that should be sent.
-- API versioning configuration.
-- Redirect settings.
-- Cookie handling settings.
-- Connection and read timeouts.
-- SSL bundles to use.
+- 基础 URL。
+- 应发送的任何默认头。
+- API 版本控制配置。
+- 重定向设置。
+- Cookie 处理设置。
+- 连接和读取超时。
+- 要使用的 SSL bundle。
 
-::: tip TIP
-You can also use [global configuration properties](/spring/spring-boot/reference/io/rest-client#io.rest-client.global-configuration) which apply to all HTTP clients.
+::: tip 提示
+你还可以使用适用于所有 HTTP 客户端的[全局配置属性](/spring/spring-boot/reference/io/rest-client#io.rest-client.global-configuration)。
 :::
 
-For example, the properties below will:
+例如，以下属性将：
 
-- Configure all HTTP clients to use a one second connect timeout (unless otherwise overridden).
+- 配置所有 HTTP 客户端使用一秒的连接超时（除非另有覆盖）。
 
-- Configure HTTP Service clients in the “echo” group to:
+- 配置 “echo” 分组中的 HTTP Service 客户端：
 
-  - Use a specific base URL.
-  - Have a one-second connect timeout.
-  - Have a two-second read timeout.
+  - 使用特定的基础 URL。
+  - 具有一秒的连接超时。
+  - 具有两秒的读取超时。
 
 ::: code-group
 ```properties [Properties]
@@ -1042,15 +1042,15 @@ spring:
 ```
 :::
 
-### Customization {#io.rest-client.httpservice.customization}
+### 自定义 {#io.rest-client.httpservice.customization}
 
-If you need to customize HTTP Service clients beyond basic properties, you can use an HTTP Service group configurer.
-For `RestClient` backed HTTP Service clients, you can declare a bean that implements [`RestClientHttpServiceGroupConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/support/RestClientHttpServiceGroupConfigurer.html).
-For `WebClient` backed HTTP Service clients you can declare a bean that implements [`WebClientHttpServiceGroupConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/support/WebClientHttpServiceGroupConfigurer.html).
+如果你需要在基本属性之外自定义 HTTP Service 客户端，你可以使用 HTTP Service 分组配置器。
+对于由 `RestClient` 支持的 HTTP Service 客户端，你可以声明一个实现 [`RestClientHttpServiceGroupConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/support/RestClientHttpServiceGroupConfigurer.html) 的 bean。
+对于由 `WebClient` 支持的 HTTP Service 客户端，你可以声明一个实现 [`WebClientHttpServiceGroupConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/support/WebClientHttpServiceGroupConfigurer.html) 的 bean。
 
-Both work in the same way and will be automatically applied by Spring Boot’s auto-configuration.
+两者的工作方式相同，并且将由 Spring Boot 的自动配置自动应用。
 
-For example, the following configuration would add a group customizer that adds an HTTP header to each outgoing request containing the group name:
+例如，以下配置将添加一个分组自定义器，该自定义器向每个传出请求添加一个包含分组名称的 HTTP 头：
 
 ::: code-group
 ```java [Java]
@@ -1094,29 +1094,29 @@ class MyHttpServiceGroupConfiguration {
 ```
 :::
 
-### Advanced Configuration {#io.rest-client.httpservice.advanced-configuration}
+### 高级配置 {#io.rest-client.httpservice.advanced-configuration}
 
-As well as the [`@ImportHttpServices`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/registry/ImportHttpServices.html) annotation, Spring Framework also offers an [`AbstractHttpServiceRegistrar`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/registry/AbstractHttpServiceRegistrar.html) class.
-You can [`@Import`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Import.html) your own extension of this class to perform programmatic configuration.
-For more details, see [Spring Framework reference documentation](https://docs.spring.io/spring-framework/reference/7.0/integration/rest-clients.html#rest-http-service-client-group-config).
+除了 [`@ImportHttpServices`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/registry/ImportHttpServices.html) 注解之外，Spring Framework 还提供了一个 [`AbstractHttpServiceRegistrar`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/service/registry/AbstractHttpServiceRegistrar.html) 类。
+你可以 [`@Import`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Import.html) 此类的你自己的扩展来执行编程配置。
+有关更多详细信息，请参阅 [Spring Framework 参考文档](https://docs.spring.io/spring-framework/reference/7.0/integration/rest-clients.html#rest-http-service-client-group-config)。
 
-Regardless of which method you use to register HTTP Service clients, Spring Boot’s support remains the same.
+无论你使用哪种方法来注册 HTTP Service 客户端，Spring Boot 的支持都保持不变。
 
-## Applying Global Configuration to All HTTP Clients {#io.rest-client.global-configuration}
+## 将全局配置应用于所有 HTTP 客户端 {#io.rest-client.global-configuration}
 
-Regardless of the underlying technology being used, all HTTP clients have common settings that can be configured.
+无论使用的底层技术是什么，所有 HTTP 客户端都有可以配置的通用设置。
 
-These include:
+这些包括：
 
-- Connection Timeouts.
-- Read Timeouts.
-- How HTTP redirects should be handled.
-- How HTTP cookies should be handled.
-- Which SSL bundle should be used when connecting.
+- 连接超时。
+- 读取超时。
+- 如何处理 HTTP 重定向。
+- 如何处理 HTTP cookie。
+- 连接时应使用哪个 SSL bundle。
 
-These common settings are represented by the [`HttpClientSettings`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/HttpClientSettings.html) class which can be passed into the `build(...)` methods of [`ClientHttpConnectorBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/reactive/ClientHttpConnectorBuilder.html) and [`ClientHttpRequestFactoryBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/ClientHttpRequestFactoryBuilder.html).
+这些通用设置由 [`HttpClientSettings`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/HttpClientSettings.html) 类表示，该类可以传递给 [`ClientHttpConnectorBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/reactive/ClientHttpConnectorBuilder.html) 和 [`ClientHttpRequestFactoryBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/ClientHttpRequestFactoryBuilder.html) 的 `build(...)` 方法。
 
-If you want to apply the same configuration to all auto-configured clients, you can use `spring.http.clients` properties to do so:
+如果你想将相同的配置应用于所有自动配置的客户端，你可以使用 `spring.http.clients` 属性来实现：
 
 ::: code-group
 ```properties [Properties]
@@ -1137,20 +1137,20 @@ spring:
 ```
 :::
 
-When `spring.http.clients.cookie-handling` is not set, the default cookie handling of the underlying HTTP client library is used.
-These defaults vary: for example, the Apache HttpComponents and Jetty clients store cookies and send them with subsequent requests whereas the JDK client ignores them.
-When cookie handling is enabled, each underlying HTTP client instance uses its own cookie store.
-Reactor Netty and the `simple` request factory do not support cookie handling so `enable` will fail with those clients and `enable-when-possible` will leave them unchanged.
+当未设置 `spring.http.clients.cookie-handling` 时，将使用底层 HTTP 客户端库的默认 cookie 处理方式。
+这些默认值各不相同：例如，Apache HttpComponents 和 Jetty 客户端会存储 cookie 并在后续请求中发送它们，而 JDK 客户端会忽略它们。
+当启用 cookie 处理时，每个底层 HTTP 客户端实例都使用自己的 cookie 存储。
+Reactor Netty 和 `simple` 请求工厂不支持 cookie 处理，因此 `enable` 将在这些客户端上失败，而 `enable-when-possible` 将保持它们不变。
 
-### InetAddress Filtering and SSRF Protection {#io.rest-client.global-configuration.inetaddress-filtering}
+### InetAddress 过滤和 SSRF 防护 {#io.rest-client.global-configuration.inetaddress-filtering}
 
-It’s sometimes useful to limit the remote addresses that an HTTP client is permitted to call.
-This technique can be especially useful when hardening your application against Server-Side Request Forgery (SSRF) attacks.
+有时限制 HTTP 客户端允许调用的远程地址是有用的。
+这种技术在加固你的应用程序以防止服务器端请求伪造（SSRF）攻击时特别有用。
 
-To limit the address that a client can call, you can use an [`InetAddressFilter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/InetAddressFilter.html) which will only allow outgoing calls to addresses that match the filter.
-The filter is a functional interface and you can either create your own implementation, or use one of the convenient factory methods.
+要限制客户端可以调用的地址，你可以使用 [`InetAddressFilter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/InetAddressFilter.html)，它只允许对匹配过滤器的地址进行传出调用。
+该过滤器是一个函数式接口，你可以创建自己的实现，或者使用便捷的工厂方法之一。
 
-Filters may be applied to the [`HttpClientSettings`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/HttpClientSettings.html) you used when building a client:
+过滤器可以应用于你在构建客户端时使用的 [`HttpClientSettings`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/HttpClientSettings.html)：
 
 ::: code-group
 ```java [Java]
@@ -1209,7 +1209,7 @@ class MyService {
 ```
 :::
 
-Or you can also define one as a [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) if you want to apply it to all auto-configured HTTP client builders:
+或者，如果你想将其应用于所有自动配置的 HTTP 客户端构建器，你也可以将其定义为 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)：
 
 ::: code-group
 ```java [Java]
@@ -1245,14 +1245,14 @@ class MyHttpClientConfiguration {
 ```
 :::
 
-::: info NOTE
-The [`InetAddressFilter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/InetAddressFilter.html) can only be used to filter requests that originate from your Spring Boot application.
-If your HTTP client is configured to use a proxy, for example if you’re using the Jetty HTTP Client and configure a [`HttpProxy`](https://javadoc.jetty.org/jetty-12/org/eclipse/jetty/client/HttpProxy.html), the filter will not restrict calls that the proxy makes on your behalf.
+::: info 注意
+[`InetAddressFilter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/InetAddressFilter.html) 只能用于过滤源自你的 Spring Boot 应用程序的请求。
+如果你的 HTTP 客户端配置为使用代理，例如如果你使用 Jetty HTTP Client 并配置了 [`HttpProxy`](https://javadoc.jetty.org/jetty-12/org/eclipse/jetty/client/HttpProxy.html)，该过滤器将不会限制代理代表你发出的调用。
 
-This is due to the fact that the `InetAddressFilter` only filters IP addresses.
-When a proxy server is used, the requested host is sent as an HTTP header and the proxy server performs the IP resolution.
-The Spring Boot application may not be able to resolve the host, or may get a different IP address than the proxy server if the a load balancing DNS is being used.
+这是因为 `InetAddressFilter` 只过滤 IP 地址。
+当使用代理服务器时，请求的主机作为 HTTP 头发送，代理服务器执行 IP 解析。
+如果使用负载均衡 DNS，Spring Boot 应用程序可能无法解析主机，或者可能获得与代理服务器不同的 IP 地址。
 
-If you use a proxy, you should add the restrictions you need on the proxy server iteself.
-In your Spring Boot application, you can use an [`InetAddressFilter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/InetAddressFilter.html) to ensure that only the proxy server can be reached.
+如果你使用代理，你应该在代理服务器本身上添加所需的限制。
+在你的 Spring Boot 应用程序中，你可以使用 [`InetAddressFilter`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/client/InetAddressFilter.html) 来确保只能访问代理服务器。
 :::

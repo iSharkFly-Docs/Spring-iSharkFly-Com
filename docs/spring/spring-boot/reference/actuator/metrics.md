@@ -1546,19 +1546,19 @@ Spring Boot 提供一个 `metrics` 端点，你可以用它来诊断性地检查
 有关更多详细信息，请参阅[公开端点](/spring/spring-boot/reference/actuator/endpoints#actuator.endpoints.exposing)。
 
 导航到 `/actuator/metrics` 会显示可用仪表名称的列表。
-你可以通过将其名称作为选择器来深入查看特定仪表的信息 — for example, `/actuator/metrics/jvm.memory.max`.
+你可以通过将其名称作为选择器来深入查看特定仪表的信息 — 例如， `/actuator/metrics/jvm.memory.max`.
 
 ::: tip 提示
 你在这里使用的名称应该与代码中使用的名称匹配，而不是为监控系统进行命名规范化后的名称。
 换句话说，如果 `jvm.memory.max` 由于其蛇形命名规范在 Prometheus 中显示为 `jvm_memory_max`，你在 `metrics` 端点检查仪表时仍应使用 `jvm.memory.max` 作为选择器。
 :::
 
-你还可以在 URL 末尾添加任意数量的 `tag=KEY:VALUE` 查询参数来对仪表进行维度下钻 — for example, `/actuator/metrics/jvm.memory.max?tag=area:nonheap`.
+你还可以在 URL 末尾添加任意数量的 `tag=KEY:VALUE` 查询参数来对仪表进行维度下钻 — 例如， `/actuator/metrics/jvm.memory.max?tag=area:nonheap`.
 
 ::: tip 提示
 报告的测量值是与仪表名称和已应用的任何标签匹配的所有仪表的统计信息的*总和*。
 在前面的示例中，返回的 `Value` 统计信息是堆的”Code Cache”、”Compressed Class Space”和”Metaspace”区域的最大内存占用量的总和。
-如果你只想查看”Metaspace”的最大大小，你可以添加额外的 `tag=id:Metaspace` — that is, `/actuator/metrics/jvm.memory.max?tag=area:nonheap&tag=id:Metaspace`.
+如果你只想查看”Metaspace”的最大大小，你可以添加额外的 `tag=id:Metaspace` — 即 `/actuator/metrics/jvm.memory.max?tag=area:nonheap&tag=id:Metaspace`.
 :::
 
 ## 与 Micrometer Observation 的集成 {#actuator.metrics.micrometer-observation}

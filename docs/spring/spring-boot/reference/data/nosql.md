@@ -964,21 +964,21 @@ spring:
 ```
 :::
 
-::: info NOTE
-The Cassandra driver has its own configuration infrastructure that loads an `application.conf` at the root of the classpath.
+::: info 注意
+Cassandra 驱动程序有自己的配置基础设施，它在类路径根目录加载 `application.conf`。
 
-Spring Boot does not look for such a file by default but can load one using `spring.cassandra.config`.
-If a property is both present in `spring.cassandra.*` and the configuration file, the value in `spring.cassandra.*` takes precedence.
+Spring Boot 默认不会查找这样的文件，但可以使用 `spring.cassandra.config` 加载一个。
+如果属性同时存在于 `spring.cassandra.*` 和配置文件中，则 `spring.cassandra.*` 中的值优先。
 
-For more advanced driver customizations, you can register an arbitrary number of beans that implement [`DriverConfigLoaderBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cassandra/autoconfigure/DriverConfigLoaderBuilderCustomizer.html).
-The `CqlSession` can be customized with a bean of type [`CqlSessionBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cassandra/autoconfigure/CqlSessionBuilderCustomizer.html).
+对于更高级的驱动程序自定义，你可以注册任意数量的实现 [`DriverConfigLoaderBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cassandra/autoconfigure/DriverConfigLoaderBuilderCustomizer.html) 的 bean。
+可以使用类型为 [`CqlSessionBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cassandra/autoconfigure/CqlSessionBuilderCustomizer.html) 的 bean 来自定义 `CqlSession`。
 :::
 
-::: info NOTE
-If you use `CqlSessionBuilder` to create multiple `CqlSession` beans, keep in mind the builder is mutable so make sure to inject a fresh copy for each session.
+::: info 注意
+如果你使用 `CqlSessionBuilder` 创建多个 `CqlSession` bean，请记住构建器是可变的，因此请确保为每个会话注入一个新的副本。
 :::
 
-The following code listing shows how to inject a Cassandra bean:
+以下代码清单展示了如何注入 Cassandra bean：
 
 ::: code-group
 ```java [Java]
