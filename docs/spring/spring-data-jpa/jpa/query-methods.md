@@ -1,26 +1,26 @@
-# JPA Query Methods {#jpa.query-methods}
+# JPA 查询方法 {#jpa.query-methods}
 
-This section describes the various ways to create a query with Spring Data JPA.
+本节介绍使用 Spring Data JPA 创建查询的各种方式。
 
-## Query Lookup Strategies {#jpa.sample-app.finders.strategies}
+## 查询查找策略 {#jpa.sample-app.finders.strategies}
 
-The JPA module supports defining a query manually as a String or having it being derived from the method name.
+JPA 模块支持以字符串形式手动定义查询，也支持从方法名派生查询。
 
-Derived queries with the predicates `IsStartingWith`, `StartingWith`, `StartsWith`, `IsEndingWith`, `EndingWith`, `EndsWith`,
-`IsNotContaining`, `NotContaining`, `NotContains`, `IsContaining`, `Containing`, `Contains` the respective arguments for these queries will get sanitized.
-This means if the arguments actually contain characters recognized by `LIKE` as wildcards these will get escaped so they match only as literals.
-The escape character used can be configured by setting the `escapeCharacter` of the `@EnableJpaRepositories` annotation.
-Compare with [Using Value Expressions](/spring/spring-data-jpa/jpa/query-methods#jpa.query.spel-expressions).
+对于使用谓词 `IsStartingWith`、`StartingWith`、`StartsWith`、`IsEndingWith`、`EndingWith`、`EndsWith`、
+`IsNotContaining`、`NotContaining`、`NotContains`、`IsContaining`、`Containing`、`Contains` 的派生查询，其相应的参数会被清理（sanitize）。
+也就是说，如果参数中确实包含被 `LIKE` 识别为通配符的字符，这些字符会被转义，从而只作为字面量进行匹配。
+所使用的转义字符可以通过设置 `@EnableJpaRepositories` 注解的 `escapeCharacter` 来配置。
+请对比 [使用值表达式](/spring/spring-data-jpa/jpa/query-methods#jpa.query.spel-expressions)。
 
-### Declared Queries {#jpa.query-methods.declared-queries}
+### 声明式查询 {#jpa.query-methods.declared-queries}
 
-Although getting a query derived from the method name is quite convenient, one might face the situation in which either the method name parser does not support the keyword one wants to use or the method name would get unnecessarily ugly. So you can either use JPA named queries through a naming convention (see [Using JPA Named Queries](/spring/spring-data-jpa/jpa/query-methods#jpa.query-methods.named-queries) for more information) or rather annotate your query method with `@Query` (see [Using `@Query`](/spring/spring-data-jpa/jpa/query-methods#jpa.query-methods.at-query) for details).
+尽管从方法名派生查询相当方便，但你可能会遇到这样的情况：方法名解析器不支持你想使用的关键字，或者方法名会变得不必要地冗长难看。此时，你可以通过命名约定使用 JPA 命名查询（更多信息请参阅 [使用 JPA 命名查询](/spring/spring-data-jpa/jpa/query-methods#jpa.query-methods.named-queries)），或者用 `@Query` 注解你的查询方法（详情请参阅 [使用 `@Query`](/spring/spring-data-jpa/jpa/query-methods#jpa.query-methods.at-query)）。
 
-## Query Creation {#jpa.query-methods.query-creation}
+## 查询创建 {#jpa.query-methods.query-creation}
 
-Generally, the query creation mechanism for JPA works as described in [Query Methods](https://docs.spring.io/spring-data/commons/reference/4.1/repositories/query-methods.html). The following example shows what a JPA query method translates into:
+一般来说，JPA 的查询创建机制如 [查询方法](https://docs.spring.io/spring-data/commons/reference/4.1/repositories/query-methods.html) 中所述的方式工作。下面的示例展示了一个 JPA 查询方法会被转换成什么：
 
-**Query creation from method names**
+**从方法名创建查询**
 
 ```java
 public interface UserRepository extends Repository<User, Long> {
@@ -29,18 +29,18 @@ public interface UserRepository extends Repository<User, Long> {
 }
 ```
 
-We create a query using JPQL  translating into the following query: `select u from User u where u.emailAddress = ?1 and u.lastname = ?2`. Spring Data JPA does a property check and traverses nested properties, as described in [Property Expressions](/spring/spring-data-jpa/repositories/query-methods-details#repositories.query-methods.query-property-expressions).
+我们使用 JPQL 创建查询，该查询会被转换为：`select u from User u where u.emailAddress = ?1 and u.lastname = ?2`。Spring Data JPA 会执行属性检查并遍历嵌套属性，如 [属性表达式](/spring/spring-data-jpa/repositories/query-methods-details#repositories.query-methods.query-property-expressions) 中所述。
 
-The following table describes the keywords supported for JPA and what a method containing that keyword translates to:
+下表描述了 JPA 支持的关键字，以及包含该关键字的方法会被转换成什么：
 
-**Supported keywords inside method names**
+**方法名中支持的关键字**
 
-| Keyword | Sample | JPQL snippet |
+| 关键字 | 示例 | JPQL 片段 |
 | --- | --- | --- |
 | `Distinct` | `findDistinctByLastnameAndFirstname` | `select distinct ... where x.lastname = ?1 and x.firstname = ?2` |
 | `And` | `findByLastnameAndFirstname` | `… where x.lastname = ?1 and x.firstname = ?2` |
 | `Or` | `findByLastnameOrFirstname` | `… where x.lastname = ?1 or x.firstname = ?2` |
-| `Is`, `Equals` | `findByFirstname`,`findByFirstnameIs`,`findByFirstnameEquals` | `… where x.firstname = ?1` (or `… where x.firstname IS NULL` if the argument is `null`) |
+| `Is`, `Equals` | `findByFirstname`,`findByFirstnameIs`,`findByFirstnameEquals` | `… where x.firstname = ?1`（如果参数为 `null`，则为 `… where x.firstname IS NULL`） |
 | `Between` | `findByStartDateBetween` | `… where x.startDate between ?1 and ?2` |
 | `LessThan` | `findByAgeLessThan` | `… where x.age < ?1` |
 | `LessThanEqual` | `findByAgeLessThanEqual` | `… where x.age \<= ?1` |
@@ -52,45 +52,45 @@ The following table describes the keywords supported for JPA and what a method c
 | `IsNotNull`, `NotNull` | `findByAge(Is)NotNull` | `… where x.age is not null` |
 | `Like` | `findByFirstnameLike` | `… where x.firstname like ?1` |
 | `NotLike` | `findByFirstnameNotLike` | `… where x.firstname not like ?1` |
-| `StartingWith` | `findByFirstnameStartingWith` | `… where x.firstname like ?1` (parameter bound with appended `%`) |
-| `EndingWith` | `findByFirstnameEndingWith` | `… where x.firstname like ?1` (parameter bound with prepended `%`) |
-| `Containing` | `findByFirstnameContaining` | `… where x.firstname like ?1` (parameter bound wrapped in `%`) |
+| `StartingWith` | `findByFirstnameStartingWith` | `… where x.firstname like ?1`（绑定的参数末尾追加 `%`） |
+| `EndingWith` | `findByFirstnameEndingWith` | `… where x.firstname like ?1`（绑定的参数开头添加 `%`） |
+| `Containing` | `findByFirstnameContaining` | `… where x.firstname like ?1`（绑定的参数两端用 `%` 包裹） |
 | `OrderBy` | `findByAgeOrderByLastnameDesc` | `… where x.age = ?1 order by x.lastname desc` |
-| `Not` | `findByLastnameNot` | `… where x.lastname <> ?1` (or `… where x.lastname IS NOT NULL` if the argument is `null`) |
+| `Not` | `findByLastnameNot` | `… where x.lastname <> ?1`（如果参数为 `null`，则为 `… where x.lastname IS NOT NULL`） |
 | `In` | `findByAgeIn(Collection<Age> ages)` | `… where x.age in ?1` |
 | `NotIn` | `findByAgeNotIn(Collection<Age> ages)` | `… where x.age not in ?1` |
 | `True` | `findByActiveTrue()` | `… where x.active = true` |
 | `False` | `findByActiveFalse()` | `… where x.active = false` |
 | `IgnoreCase` | `findByFirstnameIgnoreCase` | `… where UPPER(x.firstname) = UPPER(?1)` |
 
-::: info NOTE
-`In` and `NotIn` also take any subclass of `Collection` as a parameter as well as arrays or varargs. For other syntactical versions of the same logical operator, check [Repository query keywords](/spring/spring-data-jpa/repositories/query-keywords-reference).
+::: info 注意
+`In` 和 `NotIn` 也接受 `Collection` 的任意子类、数组或可变参数作为参数。同一逻辑运算符的其他语法形式，请查阅 [仓库查询关键字](/spring/spring-data-jpa/repositories/query-keywords-reference)。
 :::
 
-::: warning WARNING
-`DISTINCT` can be tricky and not always producing the results you expect.
-For example, `select distinct u from User u` will produce a complete different result than `select distinct u.lastname from User u`.
-In the first case, since you are including `User.id`, nothing will be duplicated, hence you’ll get the whole table, and it would be of `User` objects.
+::: warning 警告
+`DISTINCT` 可能比较棘手，并不总能产生你期望的结果。
+例如，`select distinct u from User u` 产生的结果与 `select distinct u.lastname from User u` 完全不同。
+在第一种情况下，由于包含了 `User.id`，不会有任何重复，因此你会得到整张表，并且结果是 `User` 对象。
 
-However, that latter query would narrow the focus to just `User.lastname` and find all unique last names for that table.
-This would also yield a `List<String>` result set instead of a `List<User>` result set.
+而后一个查询会把关注点缩小到 `User.lastname` 上，找出该表中所有不重复的姓氏。
+这也会产生 `List<String>` 结果集，而不是 `List<User>` 结果集。
 
-`countDistinctByLastname(String lastname)` can also produce unexpected results.
-Spring Data JPA will derive `select count(distinct u.id) from User u where u.lastname = ?1`.
-Again, since `u.id` won’t hit any duplicates, this query will count up all the users that had the binding last name.
-Which would be the same as `countByLastname(String lastname)`!
+`countDistinctByLastname(String lastname)` 也可能产生意外的结果。
+Spring Data JPA 会派生出 `select count(distinct u.id) from User u where u.lastname = ?1`。
+同样，由于 `u.id` 不会出现任何重复，该查询会统计所有具有所绑定姓氏的用户。
+这与 `countByLastname(String lastname)` 是一样的！
 
-What is the point of this query anyway? To find the number of people with a given last name? To find the number of *distinct* people with that binding last name?
-To find the number of *distinct last names*? (That last one is an entirely different query!)
-Using `distinct` sometimes requires writing the query by hand and using `@Query` to best capture the information you seek, since you also may be needing a projection
-to capture the result set.
+那么这个查询到底有什么意义？是为了查找具有给定姓氏的人数？还是为了查找具有所绑定姓氏的 *不同* 人数？
+还是为了查找 *不同姓氏* 的数量？（最后这个是完全不同的查询！）
+使用 `distinct` 有时需要手写查询并使用 `@Query` 来最好地获取你想要的信息，因为你可能还需要一个投影
+来承接结果集。
 :::
 
-### Annotation-based Configuration {#jpa.query-methods.named-queries.annotation-based-configuration}
+### 基于注解的配置 {#jpa.query-methods.named-queries.annotation-based-configuration}
 
-Annotation-based configuration has the advantage of not needing another configuration file to be edited, lowering maintenance effort. You pay for that benefit by the need to recompile your domain class for every new query declaration.
+基于注解的配置的优点是不需要编辑另一个配置文件，从而降低维护工作量。为此付出的代价是，每新增一个查询声明都需要重新编译领域类。
 
-**Annotation-based named query configuration**
+**基于注解的命名查询配置**
 
 ```java
 @Entity
@@ -101,17 +101,17 @@ public class User {
 }
 ```
 
-## Using JPA Named Queries {#jpa.query-methods.named-queries}
+## 使用 JPA 命名查询 {#jpa.query-methods.named-queries}
 
-::: info NOTE
-The examples use the `<named-query />` element and `@NamedQuery` annotation. The queries for these configuration elements have to be defined in the JPA query language. Of course, you can use `<named-native-query />` or `@NamedNativeQuery` too. These elements let you define the query in native SQL by losing the database platform independence.
+::: info 注意
+这些示例使用了 `<named-query />` 元素和 `@NamedQuery` 注解。这些配置元素中的查询必须使用 JPA 查询语言定义。当然，你也可以使用 `<named-native-query />` 或 `@NamedNativeQuery`。这些元素允许你用原生 SQL 定义查询，但会失去数据库平台无关性。
 :::
 
-### XML Named Query Definition {#jpa.query-methods.named-queries.xml-named-query-definition}
+### XML 命名查询定义 {#jpa.query-methods.named-queries.xml-named-query-definition}
 
-To use XML configuration, add the necessary `<named-query />` element to the `orm.xml` JPA configuration file located in the `META-INF` folder of your classpath. Automatic invocation of named queries is enabled by using some defined naming convention. For more details, see below.
+要使用 XML 配置，请将所需的 `<named-query />` 元素添加到位于类路径 `META-INF` 文件夹下的 `orm.xml` JPA 配置文件中。通过使用某种既定的命名约定，可以启用命名查询的自动调用。更多详情见下文。
 
-**XML named query configuration**
+**XML 命名查询配置**
 
 ```xml
 <named-query name="User.findByLastname">
@@ -119,13 +119,13 @@ To use XML configuration, add the necessary `<named-query />` element to the `or
 </named-query>
 ```
 
-The query has a special name that is used to resolve it at runtime.
+该查询有一个特殊的名称，用于在运行时解析它。
 
-### Declaring Interfaces {#jpa.query-methods.named-queries.declaring-interfaces}
+### 声明接口 {#jpa.query-methods.named-queries.declaring-interfaces}
 
-To allow these named queries, specify the `UserRepository` as follows:
+要使用这些命名查询，请按如下方式定义 `UserRepository`：
 
-**Query method declaration in UserRepository**
+**在 UserRepository 中声明查询方法**
 
 ```java
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -136,18 +136,18 @@ public interface UserRepository extends JpaRepository<User, Long> {
 }
 ```
 
-Spring Data tries to resolve a call to these methods to a named query, starting with the simple name of the configured domain class, followed by the method name separated by a dot.
-So the preceding example would use the named queries defined earlier instead of trying to create a query from the method name.
+Spring Data 会尝试将对这些方法的调用解析为命名查询，名称以所配置领域类的简单名称开头，后跟以点号分隔的方法名。
+因此，前面的示例会使用之前定义的命名查询，而不是尝试从方法名创建查询。
 
-## Using `@Query` {#jpa.query-methods.at-query}
+## 使用 `@Query` {#jpa.query-methods.at-query}
 
-Using named queries to declare queries for entities is a valid approach and works fine for a small number of queries. As the queries themselves are tied to the Java method that runs them, you can actually bind them directly by using the Spring Data JPA `@Query` annotation rather than annotating them to the domain class. This frees the domain class from persistence specific information and co-locates the query to the repository interface.
+使用命名查询为实体声明查询是一种可行的方法，在查询数量较少时效果很好。由于查询本身与运行它们的 Java 方法相关联，你实际上可以使用 Spring Data JPA 的 `@Query` 注解将查询直接绑定到方法上，而不是将它们注解到领域类上。这样可以使领域类摆脱持久化相关的信息，并将查询与仓库接口放在一起。
 
-Queries annotated to the query method take precedence over queries defined using `@NamedQuery` or named queries declared in `orm.xml`.
+注解在查询方法上的查询优先于使用 `@NamedQuery` 定义的查询或在 `orm.xml` 中声明的命名查询。
 
-The following example shows a query created with the `@Query` annotation:
+下面的示例展示了使用 `@Query` 注解创建的查询：
 
-**Declare query at the query method using `@Query`**
+**使用 `@Query` 在查询方法上声明查询**
 
 ```java
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -157,11 +157,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
 }
 ```
 
-### Using Advanced `LIKE` Expressions {#jpa.query-methods.at-query.advanced-like}
+### 使用高级 `LIKE` 表达式 {#jpa.query-methods.at-query.advanced-like}
 
-The query running mechanism for manually defined queries created with `@Query` allows the definition of advanced `LIKE` expressions inside the query definition, as shown in the following example:
+对于使用 `@Query` 手动定义的查询，其运行机制允许在查询定义中使用高级 `LIKE` 表达式，如下例所示：
 
-**Advanced `like` expressions in @Query**
+**@Query 中的高级 `like` 表达式**
 
 ```java
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -171,13 +171,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
 }
 ```
 
-In the preceding example, the `LIKE` delimiter character (`%`) is recognized, and the query is transformed into a valid JPQL query (removing the `%`). Upon running the query, the parameter passed to the method call gets augmented with the previously recognized `LIKE` pattern.
+在前面的示例中，`LIKE` 分隔字符（`%`）会被识别，查询会被转换为有效的 JPQL 查询（移除 `%`）。运行查询时，传递给方法调用的参数会用先前识别出的 `LIKE` 模式进行补充。
 
-### Native Queries {#jpa.query-methods.at-query.native}
+### 原生查询 {#jpa.query-methods.at-query.native}
 
-Using the `@NativeQuery` annotation allows running native queries, as shown in the following example:
+使用 `@NativeQuery` 注解可以运行原生查询，如下例所示：
 
-**Declare a native query at the query method using `@NativeQuery`**
+**使用 `@NativeQuery` 在查询方法上声明原生查询**
 
 ```java
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -187,17 +187,17 @@ public interface UserRepository extends JpaRepository<User, Long> {
 }
 ```
 
-::: info NOTE
-The `@NativeQuery` annotation is mostly a composed annotation for `@Query(nativeQuery=true)` but it also provides additional attributes such as `sqlResultSetMapping` to leverage JPA’s `@SqlResultSetMapping(…)`.
+::: info 注意
+`@NativeQuery` 注解主要是 `@Query(nativeQuery=true)` 的组合注解，但它还提供了额外的属性，例如 `sqlResultSetMapping`，以便利用 JPA 的 `@SqlResultSetMapping(…)`。
 :::
 
-::: info NOTE
-Spring Data can rewrite simple queries for pagination and sorting.
-More complex queries require either [JSqlParser](https://github.com/JSQLParser/JSqlParser) to be on the class path or a `countQuery` declared in your code.
-See the example below for more details.
+::: info 注意
+Spring Data 可以为分页和排序重写简单查询。
+更复杂的查询则需要类路径上有 [JSqlParser](https://github.com/JSQLParser/JSqlParser)，或者在代码中声明 `countQuery`。
+更多详情请参见下面的示例。
 :::
 
-**Declare native count queries for pagination at the query method by using `@NativeQuery`**
+**使用 `@NativeQuery` 在查询方法上为分页声明原生计数查询**
 
 ```java
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -208,12 +208,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
 }
 ```
 
-A similar approach also works with named native queries, by adding the `.count` suffix to a copy of your query. You probably need to register a result set mapping for your count query, though.
+类似的方法也适用于命名原生查询：为查询复制一份并添加 `.count` 后缀即可。不过，你可能需要为计数查询注册一个结果集映射。
 
-Next to obtaining mapped results, native queries allow you to read the raw `Tuple` from the database by choosing a `Map` container as the method’s return type.
-The resulting map contains key/value pairs representing the actual database column name and the value.
+除了获取映射后的结果，原生查询还允许你通过选择 `Map` 容器作为方法的返回类型，从数据库读取原始的 `Tuple`。
+结果 Map 包含表示实际数据库列名及其值的键值对。
 
-**Native query returning raw column name/value pairs**
+**返回原始列名/值对的原生查询**
 
 ```java
 interface UserRepository extends JpaRepository<User, Long> {
@@ -226,35 +226,35 @@ interface UserRepository extends JpaRepository<User, Long> {
 }
 ```
 
-1. Single `Map` result backed by a `Tuple`.
-2. Multiple `Map` results backed by `Tuple`s.
+1. 由 `Tuple` 支撑的单个 `Map` 结果。
+2. 由多个 `Tuple` 支撑的多个 `Map` 结果。
 
-::: info NOTE
-String-based Tuple Queries are only supported by Hibernate.
-Eclipselink supports only Criteria-based Tuple Queries.
+::: info 注意
+基于字符串的 Tuple 查询仅受 Hibernate 支持。
+Eclipselink 仅支持基于 Criteria 的 Tuple 查询。
 :::
 
-### Query Introspection and Rewriting {#jpa.query-methods.query-introspection-rewriting}
+### 查询内省与重写 {#jpa.query-methods.query-introspection-rewriting}
 
-Spring Data JPA provides a wide range of functionality that can be used to run various flavors of queries.
-Specifically, given a declared query, Spring Data JPA can:
+Spring Data JPA 提供了丰富的功能，可用于运行各种形式的查询。
+具体来说，对于一个声明的查询，Spring Data JPA 可以：
 
-- Introspect a query for its projection and run a tuple query for interface projections
-- Use DTO projections if the query uses constructor expressions and rewrite the projection when the query declares the entity alias or just a multi-select of expressions
-- Apply dynamic sorting
-- Derive a `COUNT` query
+- 内省查询的投影，并为接口投影运行 tuple 查询
+- 如果查询使用构造器表达式，则使用 DTO 投影；当查询声明了实体别名或只是多个表达式的 multi-select 时，重写投影
+- 应用动态排序
+- 派生 `COUNT` 查询
 
-For this purpose, we ship with Query Parsers specific to HQL (Hibernate) and EQL (EclipseLink) dialects as these dialects are well-defined.
-SQL on the other hand allows for quite some variance across dialects.
-Because of this, there is no way Spring Data will ever be able to support all levels of query complexity.
-We are not general purpose SQL parser library but one to increase developer productivity through making query execution simpler.
-Our built-in SQL query enhancer supports only simple queries for introspection `COUNT` query derivation.
-A more complex query will require either the usage of [JSqlParser](https://github.com/JSQLParser/JSqlParser) or that you provide a `COUNT` query through `@Query(countQuery=…)`.
-If JSqlParser is on the class path, Spring Data JPA will use it for native queries.
+为此，我们提供了专门针对 HQL（Hibernate）和 EQL（EclipseLink）方言的查询解析器，因为这些方言定义明确。
+而 SQL 在不同方言之间存在相当大的差异。
+因此，Spring Data 永远不可能支持所有复杂程度的查询。
+我们并不是通用的 SQL 解析库，而是一个通过简化查询执行来提高开发者生产力的库。
+我们内置的 SQL 查询增强器仅支持对简单查询进行内省和 `COUNT` 查询派生。
+更复杂的查询则需要使用 [JSqlParser](https://github.com/JSQLParser/JSqlParser)，或者通过 `@Query(countQuery=…)` 提供 `COUNT` 查询。
+如果类路径上有 JSqlParser，Spring Data JPA 会将其用于原生查询。
 
-For a fine-grained control over selection, you can configure [`QueryEnhancerSelector`](https://docs.spring.io/spring-data/jpa/reference/4.1/api/java/org/springframework/data/jpa/repository/query/QueryEnhancerSelector.html) using `@EnableJpaRepositories`:
+如需对选择进行细粒度控制，可以使用 `@EnableJpaRepositories` 配置 [`QueryEnhancerSelector`](https://docs.spring.io/spring-data/jpa/reference/4.1/api/java/org/springframework/data/jpa/repository/query/QueryEnhancerSelector.html)：
 
-**Spring Data JPA repositories using JavaConfig**
+**使用 JavaConfig 配置 Spring Data JPA 仓库**
 
 ```java
 @Configuration
@@ -264,19 +264,19 @@ class ApplicationConfig {
 }
 ```
 
-`QueryEnhancerSelector` is a strategy interface intended to select a [`QueryEnhancer`](https://docs.spring.io/spring-data/jpa/reference/4.1/api/java/org/springframework/data/jpa/repository/query/QueryEnhancer.html) based on a specific query.
-You can also provide your own `QueryEnhancer` implementation if you want.
+`QueryEnhancerSelector` 是一个策略接口，用于根据具体查询选择 [`QueryEnhancer`](https://docs.spring.io/spring-data/jpa/reference/4.1/api/java/org/springframework/data/jpa/repository/query/QueryEnhancer.html)。
+如果需要，你也可以提供自己的 `QueryEnhancer` 实现。
 
-### Applying a QueryRewriter {#jpa.query-methods.query-rewriter}
+### 应用 QueryRewriter {#jpa.query-methods.query-rewriter}
 
-Sometimes, no matter how many features you try to apply, it seems impossible to get Spring Data JPA to apply every thing you’d like to a query before it is sent to the `EntityManager`.
+有时，无论你尝试应用多少特性，似乎都无法让 Spring Data JPA 在查询发送到 `EntityManager` 之前对其应用你想要的所有处理。
 
-You have the ability to get your hands on the query, right before it’s sent to the `EntityManager` and "rewrite" it.
-That is, you can make any alterations at the last moment.
-Query rewriting applies to the actual query and, when applicable, to count queries.
-Count queries are optimized and therefore, either not necessary or a count is obtained through other means, such as derived from a Hibernate `SelectionQuery` if there is an enclosing transaction.
+你可以在查询发送到 `EntityManager` 之前拿到它并对其进行“重写”。
+也就是说，你可以在最后一刻做任何修改。
+查询重写会应用于实际查询，并在适用时应用于计数查询。
+计数查询经过了优化，因此要么不需要，要么通过其他方式获取计数，例如在存在外围事务时从 Hibernate 的 `SelectionQuery` 派生。
 
-**Declare a QueryRewriter using `@Query` and `@NativeQuery`**
+**使用 `@Query` 和 `@NativeQuery` 声明 QueryRewriter**
 
 ```java
 public interface MyRepository extends JpaRepository<User, Long> {
@@ -291,12 +291,12 @@ public interface MyRepository extends JpaRepository<User, Long> {
 }
 ```
 
-This example shows both a native (pure SQL) rewriter as well as a JPQL query, both leveraging the same `QueryRewriter`.
-In this scenario, Spring Data JPA will look for a bean registered in the application context of the corresponding type.
+此示例同时展示了一个原生（纯 SQL）重写器和一个 JPQL 查询，二者使用同一个 `QueryRewriter`。
+在这种情况下，Spring Data JPA 会在应用上下文中查找已注册的相应类型的 bean。
 
-You can write a query rewriter like this:
+你可以像这样编写查询重写器：
 
-**Example `QueryRewriter`**
+**`QueryRewriter` 示例**
 
 ```java
 public class MyQueryRewriter implements QueryRewriter {
@@ -308,12 +308,12 @@ public class MyQueryRewriter implements QueryRewriter {
 }
 ```
 
-You have to ensure your `QueryRewriter` is registered in the application context, whether it’s by applying one of Spring Framework’s
-`@Component`-based annotations, or having it as part of a `@Bean` method inside an `@Configuration` class.
+你必须确保 `QueryRewriter` 已注册到应用上下文中，无论是通过使用 Spring Framework 的某个
+基于 `@Component` 的注解，还是将其作为 `@Configuration` 类中 `@Bean` 方法的一部分。
 
-Another option is to have the repository itself implement the interface.
+另一种选择是让仓库本身实现该接口。
 
-**Repository that provides the `QueryRewriter`**
+**提供 `QueryRewriter` 的仓库**
 
 ```java
 public interface MyRepository extends JpaRepository<User, Long>, QueryRewriter {
@@ -334,26 +334,26 @@ public interface MyRepository extends JpaRepository<User, Long>, QueryRewriter {
 }
 ```
 
-Depending on what you’re doing with your `QueryRewriter`, it may be advisable to have more than one, each registered with the application context.
+根据你使用 `QueryRewriter` 所做的事情，可能建议使用多个重写器，并分别注册到应用上下文中。
 
-::: info NOTE
-In a CDI-based environment, Spring Data JPA will search the `BeanManager` for instances of your implementation of
-`QueryRewriter`.
+::: info 注意
+在基于 CDI 的环境中，Spring Data JPA 会在 `BeanManager` 中搜索你对
+`QueryRewriter` 的实现的实例。
 :::
 
-## Using Sort {#jpa.query-methods.sorting}
+## 使用 Sort {#jpa.query-methods.sorting}
 
-Sorting can be done by either providing a `PageRequest` or by using `Sort` directly. The properties actually used within the `Order` instances of `Sort` need to match your domain model, which means they need to resolve to either a property or an alias used within the query. The JPQL defines this as a state field path expression.
+排序可以通过提供 `PageRequest` 或直接使用 `Sort` 来完成。`Sort` 的 `Order` 实例中实际使用的属性需要与你的领域模型匹配，这意味着它们需要解析为查询中使用的某个属性或别名。JPQL 将其定义为状态字段路径表达式（state field path expression）。
 
-::: info NOTE
-Using any non-referenceable path expression leads to an `Exception`.
+::: info 注意
+使用任何不可引用的路径表达式都会导致 `Exception`。
 :::
 
-However, using `Sort` together with [`@Query`](/spring/spring-data-jpa/jpa/query-methods#jpa.query-methods.at-query) lets you sneak in non-path-checked `Order` instances containing functions within the `ORDER BY` clause. This is possible because the `Order` is appended to the given query string. By default, Spring Data JPA rejects any `Order` instance containing function calls, but you can use `JpaSort.unsafe` to add potentially unsafe ordering.
+不过，将 `Sort` 与 [`@Query`](/spring/spring-data-jpa/jpa/query-methods#jpa.query-methods.at-query) 一起使用时，可以在 `ORDER BY` 子句中混入未经路径检查、包含函数的 `Order` 实例。之所以可行，是因为 `Order` 会被追加到给定的查询字符串之后。默认情况下，Spring Data JPA 会拒绝任何包含函数调用的 `Order` 实例，但你可以使用 `JpaSort.unsafe` 添加可能不安全的排序。
 
-The following example uses `Sort` and `JpaSort`, including an unsafe option on `JpaSort`:
+下面的示例使用了 `Sort` 和 `JpaSort`，其中包括 `JpaSort` 上的 unsafe 选项：
 
-**Using `Sort` and `JpaSort`**
+**使用 `Sort` 和 `JpaSort`**
 
 ```java
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -371,51 +371,51 @@ repo.findByAndSort("targaryen", JpaSort.unsafe("LENGTH(firstname)")); (3)
 repo.findByAsArrayAndSort("bolton", Sort.by("fn_len"));               (4)
 ```
 
-1. Valid `Sort` expression pointing to property in domain model.
-2. Invalid `Sort` containing function call.
-   Throws Exception.
-3. Valid `Sort` containing explicitly *unsafe* `Order`.
-4. Valid `Sort` expression pointing to aliased function.
+1. 指向领域模型中属性的有效 `Sort` 表达式。
+2. 包含函数调用的无效 `Sort`。
+   会抛出异常。
+3. 包含显式 *不安全* `Order` 的有效 `Sort`。
+4. 指向带别名函数的有效 `Sort` 表达式。
 
-### JpaSort.unsafe(…) limitations {#jpasort-unsafe-limitations}
+### JpaSort.unsafe(…) 的限制 {#jpasort-unsafe-limitations}
 
-`JpaSort.unsafe(…)` operates in two modes:
+`JpaSort.unsafe(…)` 以两种模式运行：
 
-- When used with derived Queries or String-based Queries, the order string is appended to the query.
-- When used with Query by Example or Specifications (that use `CriteriaQuery`), order expressions are parsed and added to the `CriteriaQuery` as expressions.
-- `JpaSort.JpaOrder.withUnsafe(…)` creates a new `JpaSort` applying current direction, case-sensitivity, and null-handling the given properties.
-  Query expressions can contain function calls, various clauses (such as `CASE WHEN`, arithmetic expressions) or property paths.
-  Order translation does not support subquery expressions, `TREAT` and `CAST`.
+- 与派生查询或基于字符串的查询一起使用时，排序字符串会被追加到查询之后。
+- 与按示例查询（Query by Example）或 Specification（使用 `CriteriaQuery`）一起使用时，排序表达式会被解析并作为表达式添加到 `CriteriaQuery` 中。
+- `JpaSort.JpaOrder.withUnsafe(…)` 会创建一个新的 `JpaSort`，将当前的排序方向、大小写敏感性和 null 处理方式应用于给定的属性。
+  查询表达式可以包含函数调用、各种子句（例如 `CASE WHEN`、算术表达式）或属性路径。
+  排序转换不支持子查询表达式、`TREAT` 和 `CAST`。
 
-## Scrolling Large Query Results {#jpa.query-methods.scroll}
+## 滚动遍历大型查询结果 {#jpa.query-methods.scroll}
 
-When working with large data sets, [scrolling](/spring/spring-data-jpa/repositories/query-methods-details#repositories.scrolling) can help to process those results efficiently without loading all results into memory.
+在处理大型数据集时，[滚动](/spring/spring-data-jpa/repositories/query-methods-details#repositories.scrolling) 可以帮助你高效地处理这些结果，而无需将所有结果加载到内存中。
 
-You have multiple options to consume large query results:
+你有多种方式来消费大型查询结果：
 
-1. [Paging](/spring/spring-data-jpa/repositories/query-methods-details#repositories.paging-and-sorting).
-   You have learned in the previous chapter about `Pageable` and `PageRequest`.
-2. [Offset-based scrolling](/spring/spring-data-jpa/repositories/query-methods-details#repositories.scrolling.offset).
-   This is a lighter variant than paging because it does not require the total result count.
-3. [Keyset-based scrolling](/spring/spring-data-jpa/repositories/query-methods-details#repositories.scrolling.keyset).
-   This method avoids [the shortcomings of offset-based result retrieval by leveraging database indexes](https://use-the-index-luke.com/no-offset).
+1. [分页](/spring/spring-data-jpa/repositories/query-methods-details#repositories.paging-and-sorting)。
+   你已经在上一章中了解了 `Pageable` 和 `PageRequest`。
+2. [基于偏移量的滚动](/spring/spring-data-jpa/repositories/query-methods-details#repositories.scrolling.offset)。
+   这是一种比分页更轻量的方式，因为它不需要结果总数。
+3. [基于键集的滚动](/spring/spring-data-jpa/repositories/query-methods-details#repositories.scrolling.keyset)。
+   这种方式通过 [利用数据库索引，避免了基于偏移量获取结果的缺点](https://use-the-index-luke.com/no-offset)。
 
-Read more on [which method to use best](/spring/spring-data-jpa/repositories/query-methods-details#repositories.scrolling.guidance) for your particular arrangement.
+关于针对你的具体场景 [最适合使用哪种方式](/spring/spring-data-jpa/repositories/query-methods-details#repositories.scrolling.guidance)，请阅读更多内容。
 
-You can use the Scroll API with query methods, [Query-by-Example](/spring/spring-data-jpa/repositories/query-by-example), and [Querydsl](/spring/spring-data-jpa/repositories/core-extensions#core.extensions.querydsl).
+你可以将 Scroll API 用于查询方法、[Query-by-Example](/spring/spring-data-jpa/repositories/query-by-example) 和 [Querydsl](/spring/spring-data-jpa/repositories/core-extensions#core.extensions.querydsl)。
 
-::: info NOTE
-Scrolling with String-based query methods is not yet supported.
-Scrolling is also not supported using stored `@Procedure` query methods.
+::: info 注意
+目前尚不支持使用基于字符串的查询方法进行滚动。
+使用存储过程 `@Procedure` 查询方法同样不支持滚动。
 :::
 
-## Using Named Parameters {#jpa.named-parameters}
+## 使用命名参数 {#jpa.named-parameters}
 
-By default, Spring Data JPA uses position-based parameter binding, as described in all the preceding examples.
-This makes query methods a little error-prone when refactoring regarding the parameter position.
-To solve this issue, you can use `@Param` annotation to give a method parameter a concrete name and bind the name in the query, as shown in the following example:
+默认情况下，Spring Data JPA 使用基于位置的参数绑定，如前面所有示例所示。
+这使得查询方法在涉及参数位置的重构时容易出错。
+为了解决这个问题，你可以使用 `@Param` 注解为方法参数指定一个具体名称，并在查询中绑定该名称，如下例所示：
 
-**Using named parameters**
+**使用命名参数**
 
 ```java
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -426,33 +426,33 @@ public interface UserRepository extends JpaRepository<User, Long> {
 }
 ```
 
-::: info NOTE
-The method parameters are switched according to their order in the defined query.
+::: info 注意
+方法参数的顺序根据它们在所定义查询中的顺序进行了调换。
 :::
 
-::: info NOTE
-As of version 4, Spring fully supports Java 8’s parameter name discovery based on the `-parameters` compiler flag. By using this flag in your build as an alternative to debug information, you can omit the `@Param` annotation for named parameters.
+::: info 注意
+从版本 4 开始，Spring 完全支持基于 `-parameters` 编译器标志的 Java 8 参数名发现。在构建中使用此标志作为调试信息的替代方案，即可对命名参数省略 `@Param` 注解。
 :::
 
-## Templated Queries and Expressions {#jpa.query.spel-expressions}
+## 模板化查询与表达式 {#jpa.query.spel-expressions}
 
-We support the usage of restricted expressions in manually defined queries that are defined with `@Query`.
-Upon the query being run, these expressions are evaluated against a predefined set of variables.
+我们支持在使用 `@Query` 手动定义的查询中使用受限的表达式。
+运行查询时，这些表达式会基于一组预定义的变量进行求值。
 
-::: info NOTE
-If you are not familiar with Value Expressions, please refer to [Value Expressions Fundamentals](/spring/spring-data-jpa/jpa/value-expressions) to learn about SpEL Expressions and Property Placeholders.
+::: info 注意
+如果你不熟悉值表达式，请参阅 [值表达式基础](/spring/spring-data-jpa/jpa/value-expressions)，了解 SpEL 表达式和属性占位符。
 :::
 
-Spring Data JPA supports a template variable called `entityName`.
-Its usage is `select x from #{#entityName} x`.
-It inserts the `entityName` of the domain type associated with the given repository.
-The `entityName` is resolved as follows:
-\* If the domain type has set the name property on the `@Entity` annotation, it is used.
-\* Otherwise, the simple class-name of the domain type is used.
+Spring Data JPA 支持一个名为 `entityName` 的模板变量。
+其用法为 `select x from #{#entityName} x`。
+它会插入与给定仓库关联的领域类型的 `entityName`。
+`entityName` 的解析规则如下：
+\* 如果领域类型在 `@Entity` 注解上设置了 name 属性，则使用该名称。
+\* 否则，使用领域类型的简单类名。
 
-The following example demonstrates one use case for the `#{#entityName}` expression in a query string where you want to define a repository interface with a query method and a manually defined query:
+下面的示例演示了在查询字符串中使用 `#{#entityName}` 表达式的一个用例：你希望定义一个包含查询方法和手动定义查询的仓库接口：
 
-**Using SpEL expressions in repository query methods: entityName**
+**在仓库查询方法中使用 SpEL 表达式：entityName**
 
 ```java
 @Entity
@@ -472,20 +472,20 @@ public interface UserRepository extends JpaRepository<User,Long> {
 }
 ```
 
-To avoid stating the actual entity name in the query string of a `@Query` annotation, you can use the `#{#entityName}` variable.
+为了避免在 `@Query` 注解的查询字符串中写明实际的实体名称，你可以使用 `#{#entityName}` 变量。
 
-::: info NOTE
-The `entityName` can be customized by using the `@Entity` annotation.
-Customizations in `orm.xml` are not supported for the SpEL expressions.
+::: info 注意
+`entityName` 可以通过 `@Entity` 注解进行自定义。
+SpEL 表达式不支持 `orm.xml` 中的自定义。
 :::
 
-Of course, you could have just used `User` in the query declaration directly, but that would require you to change the query as well.
-The reference to `#entityName` picks up potential future remappings of the `User` class to a different entity name (for example, by using `@Entity(name = "MyUser")`.
+当然，你也可以直接在查询声明中使用 `User`，但那样的话你还需要同时修改查询。
+对 `#entityName` 的引用能够感知将来可能将 `User` 类重新映射为其他实体名称的情况（例如，通过使用 `@Entity(name = "MyUser")`）。
 
-Another use case for the `#{#entityName}` expression in a query string is if you want to define a generic repository interface with specialized repository interfaces for a concrete domain type.
-To not repeat the definition of custom query methods on the concrete interfaces, you can use the entity name expression in the query string of the `@Query` annotation in the generic repository interface, as shown in the following example:
+在查询字符串中使用 `#{#entityName}` 表达式的另一个用例是：你希望定义一个通用的仓库接口，并为具体的领域类型定义专门的仓库接口。
+为了不在具体接口上重复定义自定义查询方法，你可以在通用仓库接口的 `@Query` 注解的查询字符串中使用实体名称表达式，如下例所示：
 
-**Using SpEL expressions in Repository Query Methods: entityName with Inheritance**
+**在仓库查询方法中使用 SpEL 表达式：带继承的 entityName**
 
 ```java
 @MappedSuperclass
@@ -509,85 +509,85 @@ public interface ConcreteRepository
   extends MappedTypeRepository<ConcreteType> { … }
 ```
 
-In the preceding example, the `MappedTypeRepository` interface is the common parent interface for a few domain types extending `AbstractMappedType`.
-It also defines the generic `findAllByAttribute(…)` method, which can be used on instances of the specialized repository interfaces.
-If you now invoke `findAllByAttribute(…)` on `ConcreteRepository`, the query becomes `select t from ConcreteType t where t.attribute = ?1`.
+在前面的示例中，`MappedTypeRepository` 接口是若干继承自 `AbstractMappedType` 的领域类型的公共父接口。
+它还定义了通用的 `findAllByAttribute(…)` 方法，该方法可用于专门仓库接口的实例。
+如果你现在在 `ConcreteRepository` 上调用 `findAllByAttribute(…)`，查询就会变成 `select t from ConcreteType t where t.attribute = ?1`。
 
-You can also use expressions to control method arguments.
-In these expressions the entity name is not available, but the arguments are.
-They can be accessed by name or index as demonstrated in the following example.
+你还可以使用表达式来控制方法参数。
+在这些表达式中，实体名称不可用，但参数可用。
+可以通过名称或索引访问它们，如下例所示。
 
-**Using Value Expressions in Repository Query Methods: Accessing Arguments**
+**在仓库查询方法中使用值表达式：访问参数**
 
 ```java
 @Query("select u from User u where u.firstname = ?1 and u.firstname=?#{[0]} and u.emailAddress = ?#{principal.emailAddress}")
 List<User> findByFirstnameAndCurrentUserWithCustomQuery(String firstname);
 ```
 
-For `like`-conditions one often wants to append `%` to the beginning or the end of a String valued parameter.
-This can be done by appending or prefixing a bind parameter marker or a SpEL expression with `%`.
-Again the following example demonstrates this.
+对于 `like` 条件，人们经常希望在字符串类型参数的开头或结尾追加 `%`。
+这可以通过在绑定参数标记或 SpEL 表达式的前面或后面加上 `%` 来实现。
+下面的示例同样演示了这一点。
 
-**Using Value Expressions in Repository Query Methods: Wildcard shortcut**
+**在仓库查询方法中使用值表达式：通配符快捷方式**
 
 ```java
 @Query("select u from User u where u.lastname like %:#{[0]}% and u.lastname like %:lastname%")
 List<User> findByLastnameWithSpelExpression(@Param("lastname") String lastname);
 ```
 
-When using `like`-conditions with values that are coming from a not secure source the values should be sanitized so they can’t contain any wildcards and thereby allow attackers to select more data than they should be able to.
-For this purpose the `escape(String)` method is made available in the SpEL context.
-It prefixes all instances of `_` and `%` in the first argument with the single character from the second argument.
-In combination with the `escape` clause of the `like` expression available in JPQL and standard SQL this allows easy cleaning of bind parameters.
+当 `like` 条件使用的值来自不安全的来源时，应当对这些值进行清理，使其不能包含任何通配符，从而防止攻击者选取超出其权限范围的数据。
+为此，SpEL 上下文中提供了 `escape(String)` 方法。
+它会在第一个参数中所有 `_` 和 `%` 的实例前加上第二个参数中的单个字符作为前缀。
+结合 JPQL 和标准 SQL 中 `like` 表达式可用的 `escape` 子句，可以轻松地清理绑定参数。
 
-**Using Value Expressions in Repository Query Methods: Sanitizing Input Values**
+**在仓库查询方法中使用值表达式：清理输入值**
 
 ```java
 @Query("select u from User u where u.firstname like %?#{escape([0])}% escape ?#{escapeCharacter()}")
 List<User> findContainingEscaped(String namePart);
 ```
 
-Given this method declaration in a repository interface `findContainingEscaped("Peter_")` will find `Peter_Parker` but not `Peter Parker`.
-The escape character used can be configured by setting the `escapeCharacter` of the `@EnableJpaRepositories` annotation.
-Note that the method `escape(String)` available in the SpEL context will only escape the SQL and JPQL standard wildcards `_` and `%`.
-If the underlying database or the JPA implementation supports additional wildcards these will not get escaped.
+在仓库接口中有了这个方法声明后，`findContainingEscaped("Peter_")` 会找到 `Peter_Parker`，但不会找到 `Peter Parker`。
+所使用的转义字符可以通过设置 `@EnableJpaRepositories` 注解的 `escapeCharacter` 来配置。
+注意，SpEL 上下文中可用的 `escape(String)` 方法只会转义 SQL 和 JPQL 的标准通配符 `_` 和 `%`。
+如果底层数据库或 JPA 实现支持其他通配符，这些通配符不会被转义。
 
-**Using Value Expressions in Repository Query Methods: Configuration Properties**
+**在仓库查询方法中使用值表达式：配置属性**
 
 ```java
 @Query("select u from User u where u.applicationName = ?${spring.application.name:unknown}")
 List<User> findContainingEscaped(String namePart);
 ```
 
-You can refer in your query methods also to configuration property names including fallbacks if you wish to resolve a property from `Environment` during runtime.
-The property is being evaluated upon query execution.
-Typically, property placeholders resolve to String-like values.
+如果你希望在运行时从 `Environment` 解析某个属性，也可以在查询方法中引用配置属性名称，包括回退值。
+该属性在查询执行时进行求值。
+通常，属性占位符会解析为类似字符串的值。
 
-## Other Methods {#jpa.query.other-methods}
+## 其他方法 {#jpa.query.other-methods}
 
-Spring Data JPA offers many ways to build queries.
-But sometimes, your query may simply be too complicated for the techniques offered.
-In that situation, consider:
+Spring Data JPA 提供了许多构建查询的方式。
+但有时，你的查询可能过于复杂，以上提供的技术无法应对。
+在这种情况下，可以考虑：
 
-- If you haven’t already, simply write the query yourself using [`@Query`](/spring/spring-data-jpa/jpa/query-methods#jpa.query-methods.at-query).
+- 如果你还没有这样做，可以直接使用 [`@Query`](/spring/spring-data-jpa/jpa/query-methods#jpa.query-methods.at-query) 自己编写查询。
 
-- If that doesn’t fit your needs, consider implementing a [custom implementation](/spring/spring-data-jpa/repositories/custom-implementations). This lets you register a method in your repository while leaving the implementation completely up to you. This gives you the ability to:
+- 如果这仍不能满足你的需求，可以考虑实现一个 [自定义实现](/spring/spring-data-jpa/repositories/custom-implementations)。这让你可以在仓库中注册一个方法，而实现则完全由你决定。这使你能够：
 
-  - Talk directly to the `EntityManager` (writing pure HQL/JPQL/EQL/native SQL or using the **Criteria API**)
-  - Leverage Spring Framework’s `JdbcTemplate` (native SQL)
-  - Use another 3rd-party database toolkit.
+  - 直接与 `EntityManager` 交互（编写纯 HQL/JPQL/EQL/原生 SQL 或使用 **Criteria API**）
+  - 利用 Spring Framework 的 `JdbcTemplate`（原生 SQL）
+  - 使用其他第三方数据库工具包。
 
-- Another option is putting your query inside the database and then using either Spring Data JPA’s [`@StoredProcedure` annotation](/spring/spring-data-jpa/jpa/stored-procedures) or if it’s a database function using the [`@Query` annotation](/spring/spring-data-jpa/jpa/query-methods#jpa.query-methods.at-query) and invoking it with a `CALL`.
+- 另一种选择是将查询放到数据库中，然后使用 Spring Data JPA 的 [`@StoredProcedure` 注解](/spring/spring-data-jpa/jpa/stored-procedures)；如果是数据库函数，则使用 [`@Query` 注解](/spring/spring-data-jpa/jpa/query-methods#jpa.query-methods.at-query) 并通过 `CALL` 调用它。
 
-These tactics may be most effective when you need maximum control of your query, while still letting Spring Data JPA provide resource management.
+当你需要最大程度地控制查询，同时仍希望由 Spring Data JPA 提供资源管理时，这些策略可能最为有效。
 
-## Modifying Queries {#jpa.modifying-queries}
+## 修改查询 {#jpa.modifying-queries}
 
-All the previous sections describe how to declare queries to access a given entity or collection of entities.
-You can add custom modifying behavior by using the custom method facilities described in [Custom Implementations for Spring Data Repositories](https://docs.spring.io/spring-data/commons/reference/4.1/repositories/custom-implementations.html).
-As this approach is feasible for comprehensive custom functionality, you can modify queries that only need parameter binding by annotating the query method with `@Modifying`, as shown in the following example:
+前面的所有章节都介绍了如何声明查询来访问给定的实体或实体集合。
+你可以使用 [Spring Data 仓库的自定义实现](https://docs.spring.io/spring-data/commons/reference/4.1/repositories/custom-implementations.html) 中介绍的自定义方法机制来添加自定义的修改行为。
+这种方法适用于实现全面的自定义功能；而对于只需要参数绑定的修改查询，你可以通过在查询方法上添加 `@Modifying` 注解来实现，如下例所示：
 
-**Declaring manipulating queries**
+**声明修改查询**
 
 ```java
 @Modifying
@@ -595,17 +595,17 @@ As this approach is feasible for comprehensive custom functionality, you can mod
 int setFixedFirstnameFor(String firstname, String lastname);
 ```
 
-Doing so triggers the query annotated to the method as an updating query instead of a selecting one. As the `EntityManager` might contain outdated entities after the execution of the modifying query, we do not automatically clear it (see the [JavaDoc](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/EntityManager.html) of `EntityManager.clear()` for details), since this effectively drops all non-flushed changes still pending in the `EntityManager`.
-If you wish the `EntityManager` to be cleared automatically, you can set the `@Modifying` annotation’s `clearAutomatically` attribute to `true`.
+这样做会将注解在该方法上的查询作为更新查询而非选择查询来触发。由于执行修改查询后 `EntityManager` 中可能包含过时的实体，我们不会自动清除它（详情请参阅 `EntityManager.clear()` 的 [JavaDoc](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/EntityManager.html)），因为这实际上会丢弃 `EntityManager` 中所有仍待处理的未刷新更改。
+如果你希望自动清除 `EntityManager`，可以将 `@Modifying` 注解的 `clearAutomatically` 属性设置为 `true`。
 
-The `@Modifying` annotation is only relevant in combination with the `@Query` annotation.
-Derived query methods or custom methods do not require this annotation.
+`@Modifying` 注解仅在与 `@Query` 注解结合使用时才有意义。
+派生查询方法或自定义方法不需要此注解。
 
-### Derived Delete Queries {#jpa.modifying-queries.derived-delete}
+### 派生删除查询 {#jpa.modifying-queries.derived-delete}
 
-Spring Data JPA also supports derived delete queries that let you avoid having to declare the JPQL query explicitly, as shown in the following example:
+Spring Data JPA 还支持派生删除查询，让你不必显式声明 JPQL 查询，如下例所示：
 
-**Using a derived delete query**
+**使用派生删除查询**
 
 ```java
 interface UserRepository extends Repository<User, Long> {
@@ -618,25 +618,25 @@ interface UserRepository extends Repository<User, Long> {
 }
 ```
 
-Although the `deleteByRoleId(…)` method looks like it basically produces the same result as the `deleteInBulkByRoleId(…)`, there is an important difference between the two method declarations in terms of the way they are run.
-As the name suggests, the latter method issues a single JPQL query (the one defined in the annotation) against the database.
-This means even currently loaded instances of `User` do not see lifecycle callbacks invoked.
+尽管 `deleteByRoleId(…)` 方法看起来与 `deleteInBulkByRoleId(…)` 产生的结果基本相同，但这两个方法声明在运行方式上存在一个重要区别。
+顾名思义，后一个方法会对数据库发出单条 JPQL 查询（即注解中定义的那条）。
+这意味着，即使是当前已加载的 `User` 实例也不会触发生命周期回调。
 
-To make sure lifecycle queries are actually invoked, an invocation of `deleteByRoleId(…)` runs a query and then deletes the returned instances one by one, so that the persistence provider can actually invoke `@PreRemove` callbacks on those entities.
+为了确保生命周期回调真正被调用，对 `deleteByRoleId(…)` 的调用会先运行一个查询，然后逐个删除返回的实例，以便持久化提供者能够在这些实体上真正调用 `@PreRemove` 回调。
 
-In fact, a derived delete query is a shortcut for running the query and then calling `CrudRepository.delete(Iterable<User> users)` on the result and keeping behavior in sync with the implementations of other `delete(…)` methods in `CrudRepository`.
+实际上，派生删除查询是运行查询然后对结果调用 `CrudRepository.delete(Iterable<User> users)` 的快捷方式，并使其行为与 `CrudRepository` 中其他 `delete(…)` 方法的实现保持一致。
 
-::: info NOTE
-When deleting a lot of objects you will need to consider the performance implications to ensure sufficient memory availability.
-All resulting objects are loaded into memory before being deleted and are held in the session until flushing or completing the transaction.
+::: info 注意
+删除大量对象时，你需要考虑性能影响，以确保有足够的可用内存。
+所有结果对象在删除之前都会被加载到内存中，并保存在会话中，直到刷新或事务完成。
 :::
 
-## Applying Query Hints {#jpa.query-hints}
+## 应用查询提示 {#jpa.query-hints}
 
-To apply JPA query hints to the queries declared in your repository interface, you can use the `@QueryHints` annotation.
-It takes an array of JPA `@QueryHint` annotations plus a boolean flag to potentially disable the hints applied to the additional count query triggered when applying pagination, as shown in the following example:
+要将 JPA 查询提示应用于仓库接口中声明的查询，可以使用 `@QueryHints` 注解。
+它接受一个 JPA `@QueryHint` 注解数组，以及一个布尔标志，用于在应用分页时禁用对额外触发的计数查询应用这些提示，如下例所示：
 
-**Using QueryHints with a repository method**
+**在仓库方法上使用 QueryHints**
 
 ```java
 public interface UserRepository extends Repository<User, Long> {
@@ -647,22 +647,22 @@ public interface UserRepository extends Repository<User, Long> {
 }
 ```
 
-The preceding declaration would apply the configured `@QueryHint` for the actual query but omit applying it to the count query triggered to calculate the total number of pages.
+前面的声明会对实际查询应用所配置的 `@QueryHint`，但不会将其应用于为计算总页数而触发的计数查询。
 
-::: info NOTE
-When using Java `Stream<T>`, review the [`Stream` semantics and resource handling](/spring/spring-data-jpa/repositories/query-return-types-reference#return-type.stream) in the context of your JPA provider and JDBC driver considering specifically provider-specific fetch behavior and driver fetch-size settings.
+::: info 注意
+使用 Java `Stream<T>` 时，请结合你的 JPA 提供者和 JDBC 驱动查看 [`Stream` 语义与资源处理](/spring/spring-data-jpa/repositories/query-return-types-reference#return-type.stream)，尤其要考虑提供者特定的获取行为以及驱动的 fetch-size 设置。
 :::
 
-### Adding Comments to Queries {#jpa.query-hints.comments}
+### 为查询添加注释 {#jpa.query-hints.comments}
 
-Sometimes, you need to debug a query based upon database performance.
-The query your database administrator shows you may look VERY different than what you wrote using `@Query`, or it may look
-nothing like what you presume Spring Data JPA has generated regarding a custom finder or if you used query by example.
+有时，你需要根据数据库性能来调试某个查询。
+数据库管理员给你看的查询可能与你使用 `@Query` 编写的查询看起来 **非常** 不同，或者
+与你所设想的 Spring Data JPA 为自定义查找方法或按示例查询生成的查询完全不一样。
 
-To make this process easier, you can insert custom comments into almost any JPA operation, whether its a query or other operation
-by applying the `@Meta` annotation.
+为了让这个过程更轻松，你可以通过应用 `@Meta` 注解，向几乎任何 JPA 操作（无论是查询还是其他操作）
+插入自定义注释。
 
-**Apply `@Meta` annotation to repository operations**
+**将 `@Meta` 注解应用于仓库操作**
 
 ```java
 public interface RoleRepository extends JpaRepository<Role, Integer> {
@@ -683,25 +683,25 @@ public interface RoleRepository extends JpaRepository<Role, Integer> {
 }
 ```
 
-This sample repository has a mixture of custom finders as well as overriding the inherited operations from `JpaRepository`.
-Either way, the `@Meta` annotation lets you add a `comment` that will be inserted into queries before they are sent to the database.
+这个示例仓库既有自定义查找方法，也有对从 `JpaRepository` 继承的操作的重写。
+无论哪种方式，`@Meta` 注解都可以让你添加一个 `comment`，它会在查询发送到数据库之前被插入到查询中。
 
-It’s also important to note that this feature isn’t confined solely to queries. It extends to the `count` and `exists` operations.
-And while not shown, it also extends to certain `delete` operations.
+还需要注意的是，此功能并不仅限于查询。它还扩展到了 `count` 和 `exists` 操作。
+虽然这里没有展示，但它也扩展到了某些 `delete` 操作。
 
-::: warning IMPORTANT
-While we have attempted to apply this feature everywhere possible, some operations of the underlying `EntityManager` don’t support comments. For example, `entityManager.createQuery()` is clearly documented as supporting comments, but `entityManager.find()` operations do not.
+::: warning 重要
+尽管我们已尝试在所有可能的地方应用此功能，但底层 `EntityManager` 的某些操作并不支持注释。例如，`entityManager.createQuery()` 被明确记录为支持注释，但 `entityManager.find()` 操作则不支持。
 :::
 
-Neither JPQL logging nor SQL logging is a standard in JPA, so each provider requires custom configuration, as shown the sections below.
+JPQL 日志和 SQL 日志都不是 JPA 中的标准，因此每个提供者都需要自定义配置，如下面各节所示。
 
-#### Activating Hibernate comments {#activating-hibernate-comments}
+#### 激活 Hibernate 注释 {#activating-hibernate-comments}
 
-To activate query comments in Hibernate, you must set `hibernate.use_sql_comments` to `true`.
+要在 Hibernate 中激活查询注释，必须将 `hibernate.use_sql_comments` 设置为 `true`。
 
-If you are using Java-based configuration settings, this can be done like this:
+如果你使用基于 Java 的配置，可以这样做：
 
-**Java-based JPA configuration**
+**基于 Java 的 JPA 配置**
 
 ```java
 @Bean
@@ -713,9 +713,9 @@ public Properties jpaProperties() {
 }
 ```
 
-If you have a `persistence.xml` file, you can apply it there:
+如果你有 `persistence.xml` 文件，可以在其中进行设置：
 
-**`persistence.xml`-based configuration**
+**基于 `persistence.xml` 的配置**
 
 ```xml
 <persistence-unit name="my-persistence-unit">
@@ -728,21 +728,21 @@ If you have a `persistence.xml` file, you can apply it there:
 </persistence-unit>
 ```
 
-Finally, if you are using Spring Boot, then you can set it up inside your `application.properties` file:
+最后，如果你使用的是 Spring Boot，则可以在 `application.properties` 文件中进行设置：
 
-**Spring Boot property-based configuration**
+**基于 Spring Boot 属性的配置**
 
 ```
 spring.jpa.properties.hibernate.use_sql_comments=true
 ```
 
-#### Activating EclipseLink comments {#activating-eclipselink-comments}
+#### 激活 EclipseLink 注释 {#activating-eclipselink-comments}
 
-To activate query comments in EclipseLink, you must set `eclipselink.logging.level.sql` to `FINE`.
+要在 EclipseLink 中激活查询注释，必须将 `eclipselink.logging.level.sql` 设置为 `FINE`。
 
-If you are using Java-based configuration settings, this can be done like this:
+如果你使用基于 Java 的配置，可以这样做：
 
-**Java-based JPA configuration**
+**基于 Java 的 JPA 配置**
 
 ```java
 @Bean
@@ -754,9 +754,9 @@ public Properties jpaProperties() {
 }
 ```
 
-If you have a `persistence.xml` file, you can apply it there:
+如果你有 `persistence.xml` 文件，可以在其中进行设置：
 
-**`persistence.xml`-based configuration**
+**基于 `persistence.xml` 的配置**
 
 ```xml
 <persistence-unit name="my-persistence-unit">
@@ -769,21 +769,21 @@ If you have a `persistence.xml` file, you can apply it there:
 </persistence-unit>
 ```
 
-Finally, if you are using Spring Boot, then you can set it up inside your `application.properties` file:
+最后，如果你使用的是 Spring Boot，则可以在 `application.properties` 文件中进行设置：
 
-**Spring Boot property-based configuration**
+**基于 Spring Boot 属性的配置**
 
 ```
 spring.jpa.properties.eclipselink.logging.level.sql=FINE
 ```
 
-## Configuring Fetch- and LoadGraphs {#jpa.entity-graph}
+## 配置 Fetch 图与 Load 图 {#jpa.entity-graph}
 
-The JPA 2.1 specification introduced support for specifying Fetch- and LoadGraphs that we also support with the `@EntityGraph` annotation, which lets you reference a `@NamedEntityGraph` definition. You can use that annotation on an entity to configure the fetch plan of the resulting query. The type (`Fetch` or `Load`) of the fetching can be configured by using the `type` attribute on the `@EntityGraph` annotation. See the JPA 2.1 Spec 3.7.4 for further reference.
+JPA 2.1 规范引入了对指定 Fetch 图和 Load 图的支持，我们也通过 `@EntityGraph` 注解提供支持，它允许你引用 `@NamedEntityGraph` 定义。你可以在实体上使用该注解来配置所生成查询的获取计划。获取的类型（`Fetch` 或 `Load`）可以通过 `@EntityGraph` 注解的 `type` 属性进行配置。更多参考请参阅 JPA 2.1 规范 3.7.4 节。
 
-The following example shows how to define a named entity graph on an entity:
+下面的示例展示了如何在实体上定义命名实体图：
 
-**Defining a named entity graph on an entity.**
+**在实体上定义命名实体图。**
 
 ```java
 @Entity
@@ -799,9 +799,9 @@ public class GroupInfo {
 }
 ```
 
-The following example shows how to reference a named entity graph on a repository query method:
+下面的示例展示了如何在仓库查询方法上引用命名实体图：
 
-**Referencing a named entity graph definition on a repository query method.**
+**在仓库查询方法上引用命名实体图定义。**
 
 ```java
 public interface GroupRepository extends CrudRepository<GroupInfo, String> {
@@ -812,9 +812,9 @@ public interface GroupRepository extends CrudRepository<GroupInfo, String> {
 }
 ```
 
-It is also possible to define ad hoc entity graphs by using `@EntityGraph`. The provided `attributePaths` are translated into the according `EntityGraph` without needing to explicitly add `@NamedEntityGraph` to your domain types, as shown in the following example:
+也可以使用 `@EntityGraph` 定义临时（ad hoc）实体图。所提供的 `attributePaths` 会被转换为相应的 `EntityGraph`，而无需在领域类型上显式添加 `@NamedEntityGraph`，如下例所示：
 
-**Using ad-hoc entity graph definitions on a repository query method**
+**在仓库查询方法上使用临时实体图定义**
 
 ```java
 public interface GroupRepository extends CrudRepository<GroupInfo, String> {
@@ -825,15 +825,15 @@ public interface GroupRepository extends CrudRepository<GroupInfo, String> {
 }
 ```
 
-## Scrolling {#repositories.scrolling}
+## 滚动 {#repositories.scrolling}
 
-Scrolling is a more fine-grained approach to iterating through chunks of larger result sets.
-Scrolling consists of a stable sort, a scroll type (Offset- or Keyset-based scrolling) and result limiting.
-You can define simple sorting expressions by using property names and define static result limiting using the [`Top` or `First` keyword](/spring/spring-data-jpa/repositories/query-methods-details#repositories.limit-query-result) through query derivation.
-You can concatenate expressions to collect multiple criteria into one expression.
+滚动是一种更细粒度的方式，用于分块遍历较大的结果集。
+滚动由稳定排序、滚动类型（基于偏移量或基于键集的滚动）以及结果限制组成。
+你可以使用属性名定义简单的排序表达式，并通过查询派生使用 [`Top` 或 `First` 关键字](/spring/spring-data-jpa/repositories/query-methods-details#repositories.limit-query-result) 定义静态的结果限制。
+你可以连接多个表达式，将多个条件收集到一个表达式中。
 
-Scroll queries return a `Window<T>` that allows obtaining the element’s scroll position to fetch the next `Window<T>` until your application has consumed the entire query result.
-Similar to consuming a Java `Iterator<List<…>>` by obtaining the next batch of results, query result scrolling lets you access a `ScrollPosition` through `Window.positionAt(…)`, as in the following example:
+滚动查询返回一个 `Window<T>`，通过它可以获取元素的滚动位置以获取下一个 `Window<T>`，直到你的应用程序消费完整个查询结果。
+与通过获取下一批结果来消费 Java `Iterator<List<…>>` 类似，查询结果滚动允许你通过 `Window.positionAt(…)` 访问 `ScrollPosition`，如下例所示：
 
 ```java
 Window<User> users = repository.findFirst10ByLastnameOrderByFirstname("Doe", ScrollPosition.offset());
@@ -852,22 +852,22 @@ do {
 } while (!users.isEmpty());
 ```
 
-::: info NOTE
-The `ScrollPosition` identifies the exact position of an element with the entire query result.
-Query execution treats the position parameter *exclusive*, results will start *after* the given position.
-`ScrollPosition#offset()` and `ScrollPosition#keyset()` as special incarnations of a `ScrollPosition` indicating the start of a scroll operation.
+::: info 注意
+`ScrollPosition` 标识元素在整个查询结果中的确切位置。
+查询执行将位置参数视为 *排他的*，结果将从给定位置 *之后* 开始。
+`ScrollPosition#offset()` 和 `ScrollPosition#keyset()` 是 `ScrollPosition` 的特殊形式，表示滚动操作的开始。
 :::
 
-::: info NOTE
-The above example shows static sorting and limiting.
-You can define query methods alternatively that accept a `Sort` object define a more complex sorting order or sorting on a per-request basis.
-In a similar way, providing a `Limit` object allows you to define a dynamic limit on a per-request basis instead of applying a static limitation.
-Read more on dynamic sorting and limiting in the [Query Methods Details](/spring/spring-data-jpa/repositories/query-methods-details#repositories.special-parameters).
+::: info 注意
+上面的示例展示了静态排序和限制。
+你也可以定义接受 `Sort` 对象的查询方法，以定义更复杂的排序顺序或按请求进行排序。
+同样，提供 `Limit` 对象可以让你按请求定义动态限制，而不是应用静态限制。
+关于动态排序和限制的更多内容，请阅读 [查询方法详解](/spring/spring-data-jpa/repositories/query-methods-details#repositories.special-parameters)。
 :::
 
-Scrolling through consuming `Window` instances requires quite a few conditionals to reach optimum database round-trips and can quickly become a repetitive task that can be simplified using `WindowIterator`.
+通过消费 `Window` 实例进行滚动需要相当多的条件判断才能达到最优的数据库往返次数，并且很快就会变成一项重复性的工作，而使用 `WindowIterator` 可以简化这项工作。
 
-`WindowIterator` provides a utility to simplify scrolling across `Window`s by removing the need to check for the presence of a next `Window` and applying the `ScrollPosition`.
+`WindowIterator` 提供了一个工具，无需检查是否存在下一个 `Window` 以及应用 `ScrollPosition`，从而简化了跨多个 `Window` 的滚动。
 
 ```java
 WindowIterator<User> users = WindowIterator.of(position -> repository.findFirst10ByLastnameOrderByFirstname("Doe", position))
@@ -879,13 +879,13 @@ while (users.hasNext()) {
 }
 ```
 
-### Scrolling using Offset {#repositories.scrolling.offset}
+### 使用偏移量滚动 {#repositories.scrolling.offset}
 
-Offset scrolling uses similar to pagination, an Offset counter to skip a number of results and let the data source only return results beginning at the given Offset.
-This simple mechanism avoids large results being sent to the client application.
-However, most databases require materializing the full query result before your server can return the results.
+与分页类似，偏移量滚动使用一个偏移量计数器来跳过若干结果，让数据源只返回从给定偏移量开始的结果。
+这种简单的机制避免了将大量结果发送到客户端应用程序。
+然而，大多数数据库需要先物化完整的查询结果，然后服务器才能返回结果。
 
-**Using `OffsetScrollPosition` with Repository Query Methods**
+**在仓库查询方法中使用 `OffsetScrollPosition`**
 
 ```java
 interface UserRepository extends Repository<User, Long> {
@@ -897,35 +897,35 @@ WindowIterator<User> users = WindowIterator.of(position -> repository.findFirst1
   .startingAt(OffsetScrollPosition.initial()); (1)
 ```
 
-1. Start with no offset to include the element at position `0`.
+1. 从无偏移量开始，以包含位置 `0` 处的元素。
 
-::: danger CAUTION
-There is a difference between `ScrollPosition.offset()` and `ScrollPosition.offset(0L)`.
-The former indicates the start of scroll operation, pointing to no specific offset whereas the latter identifies the first element (at position `0`) of the result.
-Given the *exclusive* nature of scrolling, using `ScrollPosition.offset(0)` skips the first element and translate to an offset of `1`.
+::: danger 小心
+`ScrollPosition.offset()` 和 `ScrollPosition.offset(0L)` 之间存在区别。
+前者表示滚动操作的开始，不指向任何特定偏移量；而后者标识结果的第一个元素（位于位置 `0`）。
+由于滚动的 *排他* 特性，使用 `ScrollPosition.offset(0)` 会跳过第一个元素，相当于偏移量 `1`。
 :::
 
-### Scrolling using Keyset-Filtering {#repositories.scrolling.keyset}
+### 使用键集过滤滚动 {#repositories.scrolling.keyset}
 
-Offset-based scrolling requires most databases to materialize the entire result before the server can return it.
-So while the client only sees the portion of the requested results, your server needs to build the full result, which causes additional load.
+基于偏移量的滚动需要大多数数据库先物化整个结果，然后服务器才能返回它。
+因此，虽然客户端只能看到所请求结果的一部分，但服务器需要构建完整的结果，这会造成额外的负载。
 
-Keyset-Filtering approaches result subset retrieval by leveraging built-in capabilities of your database aiming to reduce the computation and I/O requirements for individual queries.
-This approach maintains a set of keys to resume scrolling by passing keys into the query, effectively amending your filter criteria.
+键集过滤（Keyset-Filtering）通过利用数据库的内置能力来获取结果子集，旨在降低单个查询的计算和 I/O 需求。
+这种方式维护一组键，通过将键传入查询来恢复滚动，从而有效地修正你的过滤条件。
 
-The core idea of Keyset-Filtering is to start retrieving results using a stable sorting order.
-Once you want to scroll to the next chunk, you obtain a `ScrollPosition` that is used to reconstruct the position within the sorted result.
-The `ScrollPosition` captures the keyset of the last entity within the current `Window`.
-To run the query, reconstruction rewrites the criteria clause to include all sort fields and the primary key so that the database can leverage potential indexes to run the query.
-The database needs only constructing a much smaller result from the given keyset position without the need to fully materialize a large result and then skipping results until reaching a particular offset.
+键集过滤的核心思想是使用稳定的排序顺序开始获取结果。
+当你想滚动到下一个数据块时，会获得一个 `ScrollPosition`，用于在已排序的结果中重建位置。
+`ScrollPosition` 捕获了当前 `Window` 中最后一个实体的键集。
+为了运行查询，重建过程会重写条件子句，使其包含所有排序字段和主键，以便数据库能够利用潜在的索引来运行查询。
+数据库只需从给定的键集位置构建一个小得多的结果，而无需完全物化一个大型结果，然后再跳过结果直到到达特定的偏移量。
 
-::: warning WARNING
-Keyset-Filtering requires the keyset properties (those used for sorting) to be non-nullable.
-This limitation applies due to the store specific `null` value handling of comparison operators as well as the need to run queries against an indexed source.
-Keyset-Filtering on nullable properties will lead to unexpected results.
+::: warning 警告
+键集过滤要求键集属性（用于排序的属性）不可为 null。
+之所以有此限制，是因为比较运算符对 `null` 值的处理因存储而异，并且需要针对有索引的数据源运行查询。
+在可为 null 的属性上进行键集过滤会导致意外的结果。
 :::
 
-**Using `KeysetScrollPosition` with Repository Query Methods**
+**在仓库查询方法中使用 `KeysetScrollPosition`**
 
 ```java
 interface UserRepository extends Repository<User, Long> {
@@ -937,13 +937,13 @@ WindowIterator<User> users = WindowIterator.of(position -> repository.findFirst1
   .startingAt(ScrollPosition.keyset()); (1)
 ```
 
-1. Start at the very beginning and do not apply additional filtering.
+1. 从最开始处开始，不应用额外的过滤。
 
-Keyset-Filtering works best when your database contains an index that matches the sort fields, hence a static sort works well.
-Scroll queries applying Keyset-Filtering require to the properties used in the sort order to be returned by the query, and these must be mapped in the returned entity.
+当数据库中包含与排序字段匹配的索引时，键集过滤的效果最佳，因此静态排序效果很好。
+应用键集过滤的滚动查询要求查询返回排序顺序中使用的属性，并且这些属性必须映射到返回的实体中。
 
-You can use interface and DTO projections, however make sure to include all properties that you’ve sorted by to avoid keyset extraction failures.
+你可以使用接口投影和 DTO 投影，但请确保包含所有用于排序的属性，以避免键集提取失败。
 
-When specifying your `Sort` order, it is sufficient to include sort properties relevant to your query;
-You do not need to ensure unique query results if you do not want to.
-The keyset query mechanism amends your sort order by including the primary key (or any remainder of composite primary keys) to ensure each query result is unique.
+指定 `Sort` 顺序时，只需包含与查询相关的排序属性即可；
+如果不想，你无需确保查询结果唯一。
+键集查询机制会通过包含主键（或复合主键的其余部分）来修正你的排序顺序，以确保每个查询结果都是唯一的。
