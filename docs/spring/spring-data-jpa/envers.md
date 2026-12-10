@@ -1,3 +1,3 @@
 # Envers {#envers}
 
-This chapter points out the specialties for repository support for Envers. This builds on the core repository support explained earlier. Make sure you have a sound understanding of the basic concepts explained there.
+本章介绍 Envers 仓库支持的特殊之处。本章建立在前面介绍的核心仓库支持之上。请确保你已充分理解其中所讲解的基本概念。

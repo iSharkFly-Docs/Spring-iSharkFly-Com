@@ -1,6 +1,6 @@
-# Usage {#envers.usage}
+# 使用 {#envers.usage}
 
-You can now use the methods from `RevisionRepository` to query the revisions of the entity, as the following test case shows:
+现在，你可以使用 `RevisionRepository` 中的方法来查询实体的修订版本，如下面的测试用例所示：
 
 ```java
 @ExtendWith(SpringExtension.class)
@@ -76,14 +76,14 @@ class EnversIntegrationTests {
 }
 ```
 
-1. This references the application context configuration presented earlier (in the [Configuration](/spring/spring-data-jpa/envers/configuration#envers.configuration) section).
+1. 这里引用的是前面（[配置](/spring/spring-data-jpa/envers/configuration#envers.configuration)一节中）介绍的应用上下文配置。
 
-## Further Resources {#envers.resources}
+## 更多资源 {#envers.resources}
 
-You can download the [Spring Data Envers example in the Spring Data Examples repository](https://github.com/spring-projects/spring-data-examples) and play around with to get a feel for how the library works.
+你可以下载 [Spring Data Examples 仓库中的 Spring Data Envers 示例](https://github.com/spring-projects/spring-data-examples)并动手试用，以了解该库的工作方式。
 
-You should also check out the [Javadoc for `RevisionRepository`](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/repository/history/RevisionRepository.html) and related classes.
+你还应该查看 [`RevisionRepository` 的 Javadoc](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/repository/history/RevisionRepository.html) 以及相关类。
 
-You can ask questions at [Stackoverflow by using the `spring-data-envers` tag](https://stackoverflow.com/questions/tagged/spring-data-envers).
+你可以[在 Stackoverflow 上使用 `spring-data-envers` 标签](https://stackoverflow.com/questions/tagged/spring-data-envers)提问。
 
-The [source code and issue tracker for Spring Data Envers is hosted at GitHub](https://github.com/spring-projects/spring-data-jpa) (as a module of Spring Data JPA).
+[Spring Data Envers 的源代码和问题跟踪器托管在 GitHub 上](https://github.com/spring-projects/spring-data-jpa)（作为 Spring Data JPA 的一个模块）。

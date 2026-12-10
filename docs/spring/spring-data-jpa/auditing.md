@@ -1,21 +1,21 @@
-# Auditing {#auditing}
+# 审计 {#auditing}
 
-## Basics {#auditing.basics}
+## 基础 {#auditing.basics}
 
-Spring Data provides sophisticated support to transparently keep track of who created or changed an entity and when the change happened.
-To benefit from that functionality, you have to equip your entity classes with auditing metadata that can be defined either using annotations or by implementing an interface.
-Additionally, auditing has to be enabled either through Annotation configuration or XML configuration to register the required infrastructure components.
-Please refer to the store-specific section for configuration samples.
+Spring Data 提供了完善的支持，能够透明地跟踪是谁创建或修改了实体，以及修改发生的时间。
+要使用该功能，你需要为实体类配备审计元数据，这些元数据可以通过注解定义，也可以通过实现接口来定义。
+此外，还必须通过注解配置或 XML 配置来启用审计，以注册所需的基础设施组件。
+配置示例请参阅特定存储的相关章节。
 
-::: info NOTE
-Applications that only track creation and modification dates are not required to make their entities implement [`AuditorAware`](#auditing.auditor-aware).
+::: info 注意
+仅跟踪创建日期和修改日期的应用，无需让其实体实现 [`AuditorAware`](#auditing.auditor-aware)。
 :::
 
-### Annotation-based Auditing Metadata {#auditing.annotations}
+### 基于注解的审计元数据 {#auditing.annotations}
 
-We provide `@CreatedBy` and `@LastModifiedBy` to capture the user who created or modified the entity as well as `@CreatedDate` and `@LastModifiedDate` to capture when the change happened.
+我们提供了 `@CreatedBy` 和 `@LastModifiedBy` 用于记录创建或修改实体的用户，以及 `@CreatedDate` 和 `@LastModifiedDate` 用于记录修改发生的时间。
 
-**An audited entity**
+**一个被审计的实体**
 
 ```java
 class Customer {
@@ -30,16 +30,16 @@ class Customer {
 }
 ```
 
-As you can see, the annotations can be applied selectively, depending on which information you want to capture.
-The annotations, indicating to capture when changes are made, can be used on properties of type JDK8 date and time types, `long`, `Long`, and legacy Java `Date` and `Calendar`.
+如你所见，可以根据想要记录的信息有选择地使用这些注解。
+用于记录修改时间的注解可以用在以下类型的属性上：JDK8 日期和时间类型、`long`、`Long`，以及旧版 Java 的 `Date` 和 `Calendar`。
 
-The time giving instance is provided by a `org.springframework.data.auditing.DateTimeProvider`.
-By default this is a `CurrentDateTimeProvider`.
-This can be changed via the `dateTimeProviderRef` attribute when enabling auditing, or a dedicated `AuditingHandler` or `DateTimeProvider` bean being present in the `ApplicationContext`.
+时间由 `org.springframework.data.auditing.DateTimeProvider` 实例提供。
+默认情况下是 `CurrentDateTimeProvider`。
+可以在启用审计时通过 `dateTimeProviderRef` 属性来更改，或者在 `ApplicationContext` 中提供专门的 `AuditingHandler` 或 `DateTimeProvider` bean。
 
-Auditing metadata does not necessarily need to live in the root level entity but can be added to an embedded one (depending on the actual store in use), as shown in the snippet below.
+审计元数据不一定非要放在根级实体中，也可以添加到嵌入对象中（取决于实际使用的存储），如下面的代码片段所示。
 
-**Audit metadata in embedded entity**
+**嵌入实体中的审计元数据**
 
 ```java
 class Customer {
@@ -60,17 +60,17 @@ class AuditMetadata {
 }
 ```
 
-### Interface-based Auditing Metadata {#auditing.interfaces}
+### 基于接口的审计元数据 {#auditing.interfaces}
 
-In case you do not want to use annotations to define auditing metadata, you can let your domain class implement the `Auditable` interface. It exposes setter methods for all of the auditing properties.
+如果你不想使用注解来定义审计元数据，可以让领域类实现 `Auditable` 接口。该接口为所有审计属性提供了 setter 方法。
 
 ### `AuditorAware` {#auditing.auditor-aware}
 
-In case you use either `@CreatedBy` or `@LastModifiedBy`, the auditing infrastructure somehow needs to become aware of the current principal. To do so, we provide an `AuditorAware<T>` SPI interface that you have to implement to tell the infrastructure who the current user or system interacting with the application is. The generic type `T` defines what type the properties annotated with `@CreatedBy` or `@LastModifiedBy` have to be.
+如果你使用了 `@CreatedBy` 或 `@LastModifiedBy`，审计基础设施需要以某种方式知晓当前的主体（principal）。为此，我们提供了 `AuditorAware<T>` SPI 接口，你需要实现该接口，以告知基础设施当前与应用交互的用户或系统是谁。泛型类型 `T` 定义了使用 `@CreatedBy` 或 `@LastModifiedBy` 注解的属性必须是什么类型。
 
-The following example shows an implementation of the interface that uses Spring Security’s `Authentication` object:
+以下示例展示了该接口的一个实现，它使用了 Spring Security 的 `Authentication` 对象：
 
-**Implementation of `AuditorAware` based on Spring Security**
+**基于 Spring Security 的 `AuditorAware` 实现**
 
 ```java
 class SpringSecurityAuditorAware implements AuditorAware<User> {
@@ -87,16 +87,16 @@ class SpringSecurityAuditorAware implements AuditorAware<User> {
 }
 ```
 
-The implementation accesses the `Authentication` object provided by Spring Security and looks up the custom `UserDetails` instance that you have created in your `UserDetailsService` implementation. We assume here that you are exposing the domain user through the `UserDetails` implementation but that, based on the `Authentication` found, you could also look it up from anywhere.
+该实现访问由 Spring Security 提供的 `Authentication` 对象，并查找你在 `UserDetailsService` 实现中创建的自定义 `UserDetails` 实例。这里我们假设你通过 `UserDetails` 实现暴露领域用户，但根据找到的 `Authentication`，你也可以从任何地方查找该用户。
 
 ### `ReactiveAuditorAware` {#auditing.reactive-auditor-aware}
 
-When using reactive infrastructure you might want to make use of contextual information to provide `@CreatedBy` or `@LastModifiedBy` information.
-We provide an `ReactiveAuditorAware<T>` SPI interface that you have to implement to tell the infrastructure who the current user or system interacting with the application is. The generic type `T` defines what type the properties annotated with `@CreatedBy` or `@LastModifiedBy` have to be.
+在使用响应式基础设施时，你可能希望利用上下文信息来提供 `@CreatedBy` 或 `@LastModifiedBy` 信息。
+我们提供了 `ReactiveAuditorAware<T>` SPI 接口，你需要实现该接口，以告知基础设施当前与应用交互的用户或系统是谁。泛型类型 `T` 定义了使用 `@CreatedBy` 或 `@LastModifiedBy` 注解的属性必须是什么类型。
 
-The following example shows an implementation of the interface that uses reactive Spring Security’s `Authentication` object:
+以下示例展示了该接口的一个实现，它使用了响应式 Spring Security 的 `Authentication` 对象：
 
-**Implementation of `ReactiveAuditorAware` based on Spring Security**
+**基于 Spring Security 的 `ReactiveAuditorAware` 实现**
 
 ```java
 class SpringSecurityAuditorAware implements ReactiveAuditorAware<User> {
@@ -113,15 +113,15 @@ class SpringSecurityAuditorAware implements ReactiveAuditorAware<User> {
 }
 ```
 
-The implementation accesses the `Authentication` object provided by Spring Security and looks up the custom `UserDetails` instance that you have created in your `UserDetailsService` implementation. We assume here that you are exposing the domain user through the `UserDetails` implementation but that, based on the `Authentication` found, you could also look it up from anywhere.
+该实现访问由 Spring Security 提供的 `Authentication` 对象，并查找你在 `UserDetailsService` 实现中创建的自定义 `UserDetails` 实例。这里我们假设你通过 `UserDetails` 实现暴露领域用户，但根据找到的 `Authentication`，你也可以从任何地方查找该用户。
 
-There is also a convenience base class, `AbstractAuditable`, which you can extend to avoid the need to manually implement the interface methods. Doing so increases the coupling of your domain classes to Spring Data, which might be something you want to avoid. Usually, the annotation-based way of defining auditing metadata is preferred as it is less invasive and more flexible.
+此外还有一个便利的基类 `AbstractAuditable`，你可以继承它，从而无需手动实现接口方法。但这样做会增加领域类与 Spring Data 之间的耦合，而这可能是你希望避免的。通常更推荐使用基于注解的方式来定义审计元数据，因为它侵入性更低、也更灵活。
 
-## General Auditing Configuration {#jpa.auditing.configuration}
+## 通用审计配置 {#jpa.auditing.configuration}
 
-Spring Data JPA ships with an entity listener that can be used to trigger the capturing of auditing information. First, you must register the `AuditingEntityListener` to be used for all entities in your persistence contexts inside your `orm.xml` file, as shown in the following example:
+Spring Data JPA 自带一个实体监听器，可用于触发审计信息的采集。首先，你必须在 `orm.xml` 文件中注册 `AuditingEntityListener`，使其用于持久化上下文中的所有实体，如下例所示：
 
-**Auditing configuration orm.xml**
+**审计配置 orm.xml**
 
 ```xml
 <persistence-unit-metadata>
@@ -133,7 +133,7 @@ Spring Data JPA ships with an entity listener that can be used to trigger the ca
 </persistence-unit-metadata>
 ```
 
-You can also enable the `AuditingEntityListener` on a per-entity basis by using the `@EntityListeners` annotation, as follows:
+你也可以使用 `@EntityListeners` 注解，按实体逐个启用 `AuditingEntityListener`，如下所示：
 
 ```java
 @Entity
@@ -143,21 +143,21 @@ public class MyEntity {
 }
 ```
 
-::: info NOTE
-The auditing feature requires `spring-aspects.jar` to be on the classpath.
+::: info 注意
+审计功能要求类路径中存在 `spring-aspects.jar`。
 :::
 
-With `orm.xml` suitably modified and `spring-aspects.jar` on the classpath, activating auditing functionality is a matter of adding the Spring Data JPA `auditing` namespace element to your configuration, as follows:
+在适当修改 `orm.xml` 并将 `spring-aspects.jar` 放到类路径中之后，只需在配置中添加 Spring Data JPA 的 `auditing` 命名空间元素即可激活审计功能，如下所示：
 
-**Activating auditing using XML configuration**
+**使用 XML 配置激活审计**
 
 ```xml
 <jpa:auditing auditor-aware-ref="yourAuditorAwareBean" />
 ```
 
-As of Spring Data JPA 1.5, you can enable auditing by annotating a configuration class with the `@EnableJpaAuditing` annotation. You must still modify the `orm.xml` file and have `spring-aspects.jar` on the classpath. The following example shows how to use the `@EnableJpaAuditing` annotation:
+从 Spring Data JPA 1.5 开始，你可以通过在配置类上添加 `@EnableJpaAuditing` 注解来启用审计。你仍然需要修改 `orm.xml` 文件，并将 `spring-aspects.jar` 放到类路径中。以下示例展示了如何使用 `@EnableJpaAuditing` 注解：
 
-**Activating auditing with Java configuration**
+**使用 Java 配置激活审计**
 
 ```java
 @Configuration
@@ -171,4 +171,4 @@ class Config {
 }
 ```
 
-If you expose a bean of type `AuditorAware` to the `ApplicationContext`, the auditing infrastructure automatically picks it up and uses it to determine the current user to be set on domain types. If you have multiple implementations registered in the `ApplicationContext`, you can select the one to be used by explicitly setting the `auditorAwareRef` attribute of `@EnableJpaAuditing`.
+如果你向 `ApplicationContext` 暴露了一个 `AuditorAware` 类型的 bean，审计基础设施会自动获取它，并用它来确定要设置到领域类型上的当前用户。如果在 `ApplicationContext` 中注册了多个实现，可以通过显式设置 `@EnableJpaAuditing` 的 `auditorAwareRef` 属性来选择要使用的实现。

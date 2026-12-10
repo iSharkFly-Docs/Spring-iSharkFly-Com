@@ -1,8 +1,8 @@
-# Frequently Asked Questions {#faq}
+# 常见问题 {#faq}
 
-## Common {#faq.common}
+## 通用 {#faq.common}
 
-- **I’d like to get more detailed logging information on what methods are called inside `JpaRepository` for example. How can I gain them?**: You can make use of `CustomizableTraceInterceptor` provided by Spring, as shown in the following example:
+- **我想获得更详细的日志信息，例如 `JpaRepository` 内部调用了哪些方法。该如何获取？**：你可以使用 Spring 提供的 `CustomizableTraceInterceptor`，如下例所示：
 
   ```xml
   <bean id="customizableTraceInterceptor" class="
@@ -17,6 +17,6 @@
   </aop:config>
   ```
 
-## Auditing {#faq.auditing}
+## 审计 {#faq.auditing}
 
-- **I want to use Spring Data JPA auditing capabilities but have my database already configured to set modification and creation date on entities. How can I prevent Spring Data from setting the date programmatically?**: Set the `set-dates` attribute of the `auditing` namespace element to `false`.
+- **我想使用 Spring Data JPA 的审计功能，但数据库已经配置为在实体上设置修改日期和创建日期。如何防止 Spring Data 以编程方式设置日期？**：将 `auditing` 命名空间元素的 `set-dates` 属性设置为 `false`。

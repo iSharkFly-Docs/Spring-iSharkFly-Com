@@ -549,6 +549,16 @@ class Writer {
     return (head + this.blocks(doc)).replace(/\n{3,}/g, '\n\n').trim() + '\n';
   }
 
+  // Asciidoctor replaces passthroughs (`+...+`, $$...$$, pass:[]) with placeholders
+  // (\u0096<n>\u0097) before the other substitutions and restores them at the end. Text that is
+  // protected here never reaches that last step, so restore the passthroughs it contains first.
+  // The placeholders are stored on the block whose text is being substituted: the node's parent.
+  restorePass(node, s) {
+    if (typeof s !== 'string' || !s.includes('\u0096')) return s;
+    const owner = node.getParent?.();
+    return owner?.$restore_passthroughs ? owner.$restore_passthroughs(s) : s;
+  }
+
   inlineNode(name, node) {
     const P = s => this.p.protect(s);
     switch (name) {
@@ -557,7 +567,7 @@ class Writer {
         switch (node.getType()) {
           // Attribute references are substituted after quotes: do it here, before the code span
           // is protected from later substitutions.
-          case 'monospaced': return P(codeSpan(decodeEntities(this.p.restore(this.doc.$sub_attributes(text)), true)));
+          case 'monospaced': return P(codeSpan(decodeEntities(this.p.restore(this.restorePass(node, this.doc.$sub_attributes(text))), true)));
           case 'strong': return P('**') + text + P('**');
           case 'emphasis': return P('*') + text + P('*');
           case 'superscript': return P('<sup>') + text + P('</sup>');
@@ -572,9 +582,9 @@ class Writer {
         const type = node.getType();
         const text = node.getText();
         if (type === 'link') {
-          const target = node.getTarget();
+          const target = this.restorePass(node, node.getTarget());
           let label = text ?? target;
-          if (node.getAttribute('role') === 'javadoc') label = P(codeSpan(decodeEntities(String(text), true)));
+          if (node.getAttribute('role') === 'javadoc') label = P(codeSpan(decodeEntities(this.restorePass(node, String(text)), true)));
           if (!text || text === target || node.hasRole?.('bare')) return P(`<${target}>`);
           const url = /[\s()<>]/.test(target) ? `<${target}>` : target;
           return P('[') + label + P(`](${url})`);

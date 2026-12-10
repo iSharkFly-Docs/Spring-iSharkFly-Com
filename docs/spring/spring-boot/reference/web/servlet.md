@@ -363,7 +363,7 @@ It can be enabled using the `server.servlet.register-default-servlet` property.
 
 在单机web应用中，容器会启动默认的servlet，并用它加载[`ServletContext`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/ServletContext.html)根目录下的内容以响应那些Spring不处理的请求。大多数情况下这都不会发生（除非你修改默认的MVC配置），因为Spring总能够通过[`DispatcherServlet`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/DispatcherServlet.html)处理这些请求。
 
-By default, resources are mapped on `0`, but you can tune that with the `spring.mvc.static-path-pattern` property.
+By default, resources are mapped on `/**`, but you can tune that with the `spring.mvc.static-path-pattern` property.
 For instance, relocating all resources to `/resources/**` can be achieved as follows:
 
 ::: code-group
@@ -382,7 +382,7 @@ You can also customize the static resource locations by using the `spring.web.re
 The root servlet context path, `"/"`, is automatically added as a location as well.
 
 In addition to the “standard” static resource locations mentioned earlier, a special case is made for [Webjars content](https://www.webjars.org/).
-By default, any resources with a path in `0` are served from jar files if they are packaged in the Webjars format.
+By default, any resources with a path in `/webjars/**` are served from jar files if they are packaged in the Webjars format.
 The path can be customized with the `spring.mvc.webjars-path-pattern` property.
 
 ::: tip TIP
@@ -557,7 +557,7 @@ spring:
 :::
 
 Spring MVC will throw a [`NoHandlerFoundException`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/NoHandlerFoundException.html) if a handler is not found for a request.
-Note that, by default, the [serving of static content](/spring/spring-boot/reference/web/servlet#web.servlet.spring-mvc.static-content) is mapped to `0` and will, therefore, provide a handler for all requests.
+Note that, by default, the [serving of static content](/spring/spring-boot/reference/web/servlet#web.servlet.spring-mvc.static-content) is mapped to `/**` and will, therefore, provide a handler for all requests.
 If no static content is available, [`ResourceHttpRequestHandler`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/resource/ResourceHttpRequestHandler.html) will throw a [`NoResourceFoundException`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/resource/NoResourceFoundException.html).
 For a [`NoHandlerFoundException`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/NoHandlerFoundException.html) to be thrown, set `spring.mvc.static-path-pattern` to a more specific value such as `/resources/**` or set `spring.web.resources.add-mappings` to `false` to disable serving of static content entirely.
 
@@ -1105,7 +1105,7 @@ This can be particularly convenient if you want to refer to a value from your `a
 
 By default, if the context contains only a single Servlet, it is mapped to `/`.
 In the case of multiple servlet beans, the bean name is used as a path prefix.
-Filters map to `0`.
+Filters map to `/*`.
 
 If convention-based mapping is not flexible enough, you can use the [`ServletRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistrationBean.html), [`FilterRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/FilterRegistrationBean.html), and [`ServletListenerRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletListenerRegistrationBean.html) classes for complete control.
 If you prefer annotations over [`ServletRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistrationBean.html) and [`FilterRegistrationBean`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/FilterRegistrationBean.html), you can also use [`@ServletRegistration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/web/servlet/ServletRegistration.html) and

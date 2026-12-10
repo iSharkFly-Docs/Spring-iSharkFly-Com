@@ -1,8 +1,8 @@
-# Locking {#locking}
+# 锁定 {#locking}
 
-To specify the lock mode to be used, you can use the `@Lock` annotation on query methods, as shown in the following example:
+要指定所使用的锁模式，可以在查询方法上使用 `@Lock` 注解，如下例所示：
 
-**Defining lock metadata on query methods**
+**在查询方法上定义锁元数据**
 
 ```java
 interface UserRepository extends Repository<User, Long> {
@@ -13,9 +13,9 @@ interface UserRepository extends Repository<User, Long> {
 }
 ```
 
-This method declaration causes the query being triggered to be equipped with a `LockModeType` of `READ`. You can also define locking for CRUD methods by redeclaring them in your repository interface and adding the `@Lock` annotation, as shown in the following example:
+该方法声明会使所触发的查询带有 `READ` 的 `LockModeType`。你也可以在仓库接口中重新声明 CRUD 方法并添加 `@Lock` 注解，从而为 CRUD 方法定义锁定，如下例所示：
 
-**Defining lock metadata on CRUD methods**
+**在 CRUD 方法上定义锁元数据**
 
 ```java
 interface UserRepository extends Repository<User, Long> {

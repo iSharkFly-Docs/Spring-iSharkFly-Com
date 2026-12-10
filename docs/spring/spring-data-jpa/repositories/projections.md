@@ -1,14 +1,14 @@
-# Projections {#jpa.projections}
+# 投影 {#jpa.projections}
 
-## Introduction {#introduction}
+## 简介 {#introduction}
 
-Spring Data query methods usually return one or multiple instances of the aggregate root managed by the repository.
-However, it might sometimes be desirable to create projections based on certain attributes of those types.
-Spring Data allows modeling dedicated return types, to more selectively retrieve partial views of the managed aggregates.
+Spring Data 查询方法通常返回由仓库管理的聚合根的一个或多个实例。
+不过，有时可能需要基于这些类型的某些属性来创建投影。
+Spring Data 允许对专用的返回类型进行建模，从而更有选择性地获取所管理聚合的部分视图。
 
-Imagine a repository and aggregate root type such as the following example:
+设想有如下示例所示的仓库和聚合根类型：
 
-**A sample aggregate and repository**
+**示例聚合与仓库**
 
 ```java
 class Person {
@@ -28,20 +28,20 @@ interface PersonRepository extends Repository<Person, UUID> {
 }
 ```
 
-Now imagine that we want to retrieve the person’s name attributes only.
-What means does Spring Data offer to achieve this?
-The rest of this chapter answers that question.
+现在假设我们只想获取此人的姓名属性。
+Spring Data 提供了哪些手段来实现这一点？
+本章其余部分将回答这个问题。
 
-::: info NOTE
-Projection types are types residing outside the entity’s type hierarchy.
-Superclasses and interfaces implemented by the entity are inside the type hierarchy hence returning a supertype (or implemented interface) returns an instance of the fully materialized entity.
+::: info 注意
+投影类型是位于实体类型层次结构之外的类型。
+实体的超类以及实体实现的接口都位于该类型层次结构之内，因此返回超类型（或已实现的接口）时，返回的是完全实例化的实体实例。
 :::
 
-### Interface-based Projections {#projections.interfaces}
+### 基于接口的投影 {#projections.interfaces}
 
-The easiest way to limit the result of the queries to only the name attributes is by declaring an interface that exposes accessor methods for the properties to be read, as shown in the following example:
+将查询结果限制为仅包含姓名属性的最简单方法，是声明一个接口，为要读取的属性暴露访问器方法，如下例所示：
 
-**A projection interface to retrieve a subset of attributes**
+**用于获取部分属性的投影接口**
 
 ```java
 interface NamesOnly {
@@ -51,10 +51,10 @@ interface NamesOnly {
 }
 ```
 
-The important bit here is that the properties defined here exactly match properties in the aggregate root.
-Doing so lets a query method be added as follows:
+这里的关键在于，此处定义的属性与聚合根中的属性完全匹配。
+这样就可以添加如下查询方法：
 
-**A repository using an interface based projection with a query method**
+**在查询方法中使用基于接口的投影的仓库**
 
 ```java
 interface PersonRepository extends Repository<Person, UUID> {
@@ -63,20 +63,20 @@ interface PersonRepository extends Repository<Person, UUID> {
 }
 ```
 
-The query execution engine creates proxy instances of that interface at runtime for each element returned and forwards calls to the exposed methods to the target object.
+查询执行引擎会在运行时为返回的每个元素创建该接口的代理实例，并将对所暴露方法的调用转发给目标对象。
 
-::: info NOTE
-Declaring a method in your `Repository` that overrides a base method (e.g. declared in  `CrudRepository`, a store-specific repository interface, or the `Simple…Repository`) results in a call to the base method regardless of the declared return type.
-Make sure to use a compatible return type as base methods cannot be used for projections.
-Some store modules support `@Query` annotations to turn an overridden base method into a query method that then can be used to return projections.
+::: info 注意
+在 `Repository` 中声明一个覆盖基础方法的方法（例如在 `CrudRepository`、特定存储的仓库接口或 `Simple…Repository` 中声明的方法），无论声明的返回类型是什么，都会调用基础方法。
+请确保使用兼容的返回类型，因为基础方法不能用于投影。
+某些存储模块支持通过 `@Query` 注解将被覆盖的基础方法转换为查询方法，从而可以用来返回投影。
 :::
 
 <a id="projections.interfaces.nested"></a>
 
-Projections can be used recursively.
-If you want to include some of the `Address` information as well, create a projection interface for that and return that interface from the declaration of `getAddress()`, as shown in the following example:
+投影可以递归使用。
+如果还想包含部分 `Address` 信息，可以为其创建一个投影接口，并在 `getAddress()` 的声明中返回该接口，如下例所示：
 
-**A projection interface to retrieve a subset of attributes**
+**用于获取部分属性的投影接口**
 
 ```java
 interface PersonSummary {
@@ -91,14 +91,14 @@ interface PersonSummary {
 }
 ```
 
-On method invocation, the `address` property of the target instance is obtained and wrapped into a projecting proxy in turn.
+方法调用时，会获取目标实例的 `address` 属性，并依次将其包装到一个投影代理中。
 
-#### Closed Projections {#projections.interfaces.closed}
+#### 封闭投影 {#projections.interfaces.closed}
 
-A projection interface whose accessor methods all match properties of the target aggregate is considered to be a closed projection.
-The following example (which we used earlier in this chapter, too) is a closed projection:
+如果投影接口的所有访问器方法都与目标聚合的属性相匹配，则该投影被视为封闭投影（closed projection）。
+下面的示例（本章前面也用过）就是一个封闭投影：
 
-**A closed projection**
+**封闭投影**
 
 ```java
 interface NamesOnly {
@@ -108,16 +108,16 @@ interface NamesOnly {
 }
 ```
 
-If you use a closed projection, Spring Data can optimize the query execution, because we know about all the attributes that are needed to back the projection proxy.
-For more details on that, see the module-specific part of the reference documentation.
+如果使用封闭投影，Spring Data 可以优化查询执行，因为我们知道支撑投影代理所需的全部属性。
+更多详细信息，请参阅参考文档中特定于模块的部分。
 
-#### Open Projections {#projections.interfaces.open}
+#### 开放投影 {#projections.interfaces.open}
 
-Accessor methods in projection interfaces can also be used to compute new values by using the `@Value` annotation, as shown in the following example:
+投影接口中的访问器方法也可以通过 `@Value` 注解来计算新值，如下例所示：
 
 <a id="projections.interfaces.open.simple"></a>
 
-**An Open Projection**
+**开放投影**
 
 ```java
 interface NamesOnly {
@@ -128,16 +128,16 @@ interface NamesOnly {
 }
 ```
 
-The aggregate root backing the projection is available in the `target` variable.
-A projection interface using `@Value` is an open projection.
-Spring Data cannot apply query execution optimizations in this case, because the SpEL expression could use any attribute of the aggregate root.
+支撑该投影的聚合根可通过 `target` 变量访问。
+使用了 `@Value` 的投影接口就是开放投影（open projection）。
+在这种情况下，Spring Data 无法应用查询执行优化，因为 SpEL 表达式可能使用聚合根的任意属性。
 
-The expressions used in `@Value` should not be too complex — you want to avoid programming in `String` variables.
-For very simple expressions, one option might be to resort to default methods (introduced in Java 8), as shown in the following example:
+`@Value` 中使用的表达式不应过于复杂——应避免在 `String` 变量中编程。
+对于非常简单的表达式，可以考虑改用默认方法（Java 8 引入），如下例所示：
 
 <a id="projections.interfaces.open.default"></a>
 
-**A projection interface using a default method for custom logic**
+**使用默认方法实现自定义逻辑的投影接口**
 
 ```java
 interface NamesOnly {
@@ -151,12 +151,12 @@ interface NamesOnly {
 }
 ```
 
-This approach requires you to be able to implement logic purely based on the other accessor methods exposed on the projection interface.
-A second, more flexible, option is to implement the custom logic in a Spring bean and then invoke that from the SpEL expression, as shown in the following example:
+这种方式要求你能够完全基于投影接口上暴露的其他访问器方法来实现逻辑。
+第二种更灵活的方式是在 Spring bean 中实现自定义逻辑，然后从 SpEL 表达式中调用它，如下例所示：
 
 <a id="projections.interfaces.open.bean-reference"></a>
 
-**Sample Person object**
+**示例 Person 对象**
 
 ```java
 @Component
@@ -175,12 +175,12 @@ interface NamesOnly {
 }
 ```
 
-Notice how the SpEL expression refers to `myBean` and invokes the `getFullName(…)` method and forwards the projection target as a method parameter.
-Methods backed by SpEL expression evaluation can also use method parameters, which can then be referred to from the expression.
-The method parameters are available through an `Object` array named `args`.
-The following example shows how to get a method parameter from the `args` array:
+注意 SpEL 表达式是如何引用 `myBean`、调用 `getFullName(…)` 方法并将投影目标作为方法参数传入的。
+由 SpEL 表达式求值支撑的方法也可以使用方法参数，并在表达式中引用这些参数。
+方法参数可以通过名为 `args` 的 `Object` 数组获取。
+下例展示了如何从 `args` 数组中获取方法参数：
 
-**Sample Person object**
+**示例 Person 对象**
 
 ```java
 interface NamesOnly {
@@ -190,19 +190,19 @@ interface NamesOnly {
 }
 ```
 
-Again, for more complex expressions, you should use a Spring bean and let the expression invoke a method, as described  [earlier](#projections.interfaces.open.bean-reference).
+同样，对于更复杂的表达式，应当使用 Spring bean，并让表达式调用其方法，如[前文](#projections.interfaces.open.bean-reference)所述。
 
-#### Nullable Wrappers {#projections.interfaces.nullable-wrappers}
+#### 可空包装器 {#projections.interfaces.nullable-wrappers}
 
-Getters in projection interfaces can make use of nullable wrappers for improved null-safety.
-Currently supported wrapper types are:
+投影接口中的 getter 可以使用可空包装器来提高空值安全性。
+目前支持的包装器类型有：
 
 - `java.util.Optional`
 - `com.google.common.base.Optional`
 - `scala.Option`
 - `io.vavr.control.Option`
 
-**A projection interface using nullable wrappers**
+**使用可空包装器的投影接口**
 
 ```java
 interface NamesOnly {
@@ -211,36 +211,36 @@ interface NamesOnly {
 }
 ```
 
-If the underlying projection value is not `null`, then values are returned using the present-representation of the wrapper type.
-In case the backing value is `null`, then the getter method returns the empty representation of the used wrapper type.
+如果底层投影值不为 `null`，则使用包装器类型的“存在值”表示形式返回值。
+如果支撑值为 `null`，则 getter 方法返回所用包装器类型的空表示形式。
 
-### Class-based Projections (DTOs) {#projections.dtos}
+### 基于类的投影（DTO） {#projections.dtos}
 
-Another way of defining projections is by using value type DTOs (Data Transfer Objects) that hold properties for the fields that are supposed to be retrieved.
-These DTO types can be used in exactly the same way projection interfaces are used, except that no proxying happens and no nested projections can be applied.
+定义投影的另一种方式是使用值类型 DTO（数据传输对象），由其持有需要获取的字段所对应的属性。
+这些 DTO 类型的使用方式与投影接口完全相同，只是不会发生代理，也不能应用嵌套投影。
 
-If the store optimizes the query execution by limiting the fields to be loaded, the fields to be loaded are determined from the parameter names of the constructor that is exposed.
+如果存储通过限制要加载的字段来优化查询执行，则要加载的字段由所暴露构造函数的参数名决定。
 
-The following example shows a projecting DTO:
+下例展示了一个用于投影的 DTO：
 
-**A projecting DTO**
+**用于投影的 DTO**
 
 ```java
 record NamesOnly(String firstname, String lastname) {
 }
 ```
 
-Java Records are ideal to define DTO types since they adhere to value semantics:
-All fields are `private final` and `equals(…)`/`hashCode()`/`toString()` methods are created automatically.
-Alternatively, you can use any class that defines the properties you want to project.
+Java Record 非常适合用来定义 DTO 类型，因为它们遵循值语义：
+所有字段都是 `private final`，并且会自动生成 `equals(…)`/`hashCode()`/`toString()` 方法。
+此外，也可以使用任何定义了待投影属性的类。
 
-#### Dynamic Projections {#projection.dynamic}
+#### 动态投影 {#projection.dynamic}
 
-So far, we have used the projection type as the return type or element type of a collection.
-However, you might want to select the type to be used at invocation time (which makes it dynamic).
-To apply dynamic projections, use a query method such as the one shown in the following example:
+到目前为止，我们一直把投影类型用作返回类型或集合的元素类型。
+不过，你可能希望在调用时再选择要使用的类型（这使其成为动态的）。
+要应用动态投影，请使用如下例所示的查询方法：
 
-**A repository using a dynamic projection parameter**
+**使用动态投影参数的仓库**
 
 ```java
 interface PersonRepository extends Repository<Person, UUID> {
@@ -249,9 +249,9 @@ interface PersonRepository extends Repository<Person, UUID> {
 }
 ```
 
-This way, the method can be used to obtain the aggregates as is or with a projection applied, as shown in the following example:
+这样，该方法既可以按原样获取聚合，也可以在应用投影后获取，如下例所示：
 
-**Using a repository with dynamic projections**
+**使用带动态投影的仓库**
 
 ```java
 void someMethod(PersonRepository people) {
@@ -264,16 +264,16 @@ void someMethod(PersonRepository people) {
 }
 ```
 
-::: info NOTE
-Query parameters of type `Class` are inspected whether they qualify as dynamic projection parameter.
-If the actual return type of the query equals the generic parameter type of the `Class` parameter, then the matching `Class` parameter is not available for usage within the query or SpEL expressions.
-If you want to use a `Class` parameter as query argument then make sure to use a different generic parameter, for example `Class<?>`.
+::: info 注意
+系统会检查 `Class` 类型的查询参数是否符合动态投影参数的条件。
+如果查询的实际返回类型等于 `Class` 参数的泛型参数类型，则匹配的 `Class` 参数不能在查询或 SpEL 表达式中使用。
+如果想将 `Class` 参数用作查询实参，请确保使用不同的泛型参数，例如 `Class<?>`。
 :::
 
-::: info NOTE
-When using [Class-based projection](#projections.dtos), types must declare a single constructor so that Spring Data can determine their input properties.
-If your class defines more than one constructor, then you cannot use the type without further hints for DTO projections.
-In such a case annotate the desired constructor with `@PersistenceCreator` as outlined below so that Spring Data can determine which properties to select:
+::: info 注意
+使用[基于类的投影](#projections.dtos)时，类型必须只声明一个构造函数，以便 Spring Data 能够确定其输入属性。
+如果类定义了多个构造函数，则在没有进一步提示的情况下，无法将该类型用于 DTO 投影。
+这种情况下，请按下文所示，使用 `@PersistenceCreator` 注解所需的构造函数，以便 Spring Data 能够确定要选择哪些属性：
 
 ```java
 public class NamesOnly {
@@ -294,43 +294,43 @@ public class NamesOnly {
 ```
 :::
 
-## Using Projections with JPA {#using-projections-with-jpa}
+## 在 JPA 中使用投影 {#using-projections-with-jpa}
 
-You can use Projections with JPA in several ways.
-Depending on the technique and query type, you need to apply specific considerations.
+在 JPA 中可以通过多种方式使用投影。
+根据所用技术和查询类型的不同，需要考虑特定的注意事项。
 
-Spring Data JPA uses generally `Tuple` queries to construct interface proxies for [Interface-based Projections](#projections.interfaces).
+Spring Data JPA 通常使用 `Tuple` 查询来为[基于接口的投影](#projections.interfaces)构造接口代理。
 
-### Derived queries {#derived-queries}
+### 派生查询 {#derived-queries}
 
-Query derivation supports both, class-based and interface projections by introspecting the returned type.
-Class-based projections use JPA’s instantiation mechanism (constructor expressions) to create the projection instance.
+查询派生通过内省返回类型，同时支持基于类的投影和接口投影。
+基于类的投影使用 JPA 的实例化机制（构造函数表达式）来创建投影实例。
 
-Projections limit the selection to top-level properties of the target entity.
-Any nested properties resolving to joins select the entire nested property causing the full join to materialize.
+投影将选择范围限制为目标实体的顶层属性。
+任何解析为连接（join）的嵌套属性都会选择整个嵌套属性，从而导致完整的连接被实例化。
 
-### String-based queries {#string-based-queries}
+### 基于字符串的查询 {#string-based-queries}
 
-Support for string-based queries covers both JPQL queries (`@Query`) and native queries (`@NativeQuery`).
+对基于字符串的查询的支持涵盖 JPQL 查询（`@Query`）和原生查询（`@NativeQuery`）。
 
-#### JPQL Queries {#jpql-queries}
+#### JPQL 查询 {#jpql-queries}
 
-JPA’s mechanism to return [Class-based projections](#projections.dtos) using JPQL is **constructor expressions**.
-Therefore, your query must define a constructor expression such as `SELECT new com.example.NamesOnly(u.firstname, u.lastname) from User u`.
-(Note the usage of a FQDN for the DTO type!) This JPQL expression can be used in `@Query` annotations as well where you define any named queries.
-As a workaround you may use named queries with `ResultSetMapping` or the Hibernate-specific [`ResultListTransformer`](https://docs.hibernate.org/orm/7.4/javadocs/org/hibernate/query/ResultListTransformer.html).
+JPA 使用 JPQL 返回[基于类的投影](#projections.dtos)的机制是**构造函数表达式**。
+因此，查询必须定义一个构造函数表达式，例如 `SELECT new com.example.NamesOnly(u.firstname, u.lastname) from User u`。
+（注意 DTO 类型要使用全限定名！）该 JPQL 表达式同样可以用在 `@Query` 注解中，也可以用在定义命名查询的任何地方。
+作为变通方案，你可以使用带 `ResultSetMapping` 的命名查询，或 Hibernate 特有的 [`ResultListTransformer`](https://docs.hibernate.org/orm/7.4/javadocs/org/hibernate/query/ResultListTransformer.html)。
 
-Spring Data JPA can aid with rewriting your query to a constructor expression if your query selects the primary entity or a list of select items.
+如果查询选择的是主实体或一组选择项，Spring Data JPA 可以帮助将查询重写为构造函数表达式。
 
-##### DTO Projection JPQL Query Rewriting {#dto-projection-jpql-query-rewriting}
+##### DTO 投影的 JPQL 查询重写 {#dto-projection-jpql-query-rewriting}
 
-JPQL queries allow selection of the root object, individual properties, and DTO objects through constructor expressions.
-Using a constructor expression can quickly add a lot of text to a query and make it difficult to read the actual query.
-Spring Data JPA can support you with your JPQL queries by introducing constructor expressions for your convenience.
+JPQL 查询允许选择根对象、单个属性，以及通过构造函数表达式选择 DTO 对象。
+使用构造函数表达式会迅速给查询增加大量文本，使实际查询难以阅读。
+为方便起见，Spring Data JPA 可以为你的 JPQL 查询引入构造函数表达式。
 
-Consider the following queries:
+考虑以下查询：
 
-**Projection Queries**
+**投影查询**
 
 ```java
 interface UserRepository extends Repository<User, Long> {
@@ -345,25 +345,25 @@ interface UserRepository extends Repository<User, Long> {
 record UserDto(String firstname, String lastname){}
 ```
 
-1. Selection of the top-level entity.
-   This query gets rewritten to `SELECT new UserDto(u.firstname, u.lastname) FROM User u WHERE u.lastname = :lastname`.
-2. Multi-select of `firstname` and `lastname` properties.
-   This query gets rewritten to `SELECT new UserDto(u.firstname, u.lastname) FROM User u WHERE u.lastname = :lastname`.
+1. 选择顶层实体。
+   该查询会被重写为 `SELECT new UserDto(u.firstname, u.lastname) FROM User u WHERE u.lastname = :lastname`。
+2. 多选 `firstname` 和 `lastname` 属性。
+   该查询会被重写为 `SELECT new UserDto(u.firstname, u.lastname) FROM User u WHERE u.lastname = :lastname`。
 
-::: warning WARNING
-JPQL constructor expressions must not contain aliases for selected columns and query rewriting will not remove them for you.
-While `SELECT u as user, count(u.roles) as roleCount FROM User u …` is a valid query for interface-based projections that rely on column names from the returned `Tuple`, the same construct is invalid when requesting a DTO where it needs to be `SELECT u, count(u.roles) FROM User u …`.<br>
-Some persistence providers may be lenient about this, others not.
+::: warning 警告
+JPQL 构造函数表达式中不得包含所选列的别名，并且查询重写不会替你移除这些别名。
+对于依赖返回的 `Tuple` 中列名的基于接口的投影，`SELECT u as user, count(u.roles) as roleCount FROM User u …` 是有效的查询；但在请求 DTO 时，同样的写法就是无效的，此时必须写成 `SELECT u, count(u.roles) FROM User u …`。<br>
+有些持久化提供程序对此可能比较宽松，有些则不然。
 :::
 
-Repository query methods that return a DTO projection type (a Java type outside the domain type hierarchy) are subject to query rewriting.
-If an `@Query`-annotated query already uses constructor expressions, then Spring Data backs off and doesn’t apply DTO constructor expression rewriting.
+返回 DTO 投影类型（位于领域类型层次结构之外的 Java 类型）的仓库查询方法会进行查询重写。
+如果带 `@Query` 注解的查询已经使用了构造函数表达式，Spring Data 就会退让，不再应用 DTO 构造函数表达式重写。
 
-Make sure that your DTO types provide an all-args constructor for the projection, otherwise the query will fail.
+请确保 DTO 类型为投影提供了全参构造函数，否则查询将会失败。
 
-#### Native Queries {#native-queries}
+#### 原生查询 {#native-queries}
 
-When using [Class-based projections](#projections.dtos), their usage requires slightly more consideration depending on your use case:
+使用[基于类的投影](#projections.dtos)时，根据具体用例，需要多做一些考虑：
 
-- If properties of the result type map directly to the result (the order of columns and their types match the constructor arguments), then you can declare the query result type as the DTO type without further hints (or use the DTO class through dynamic projections).
-- If the properties do not match or require transformation, use `@SqlResultSetMapping` through JPA’s annotations to map the result set to the DTO and provide the result mapping name through `@NativeQuery(resultSetMapping = "…")`.
+- 如果结果类型的属性直接映射到结果（列的顺序及其类型与构造函数参数匹配），则可以直接将查询结果类型声明为 DTO 类型，无需进一步提示（或通过动态投影使用 DTO 类）。
+- 如果属性不匹配或需要转换，请通过 JPA 的注解使用 `@SqlResultSetMapping` 将结果集映射到 DTO，并通过 `@NativeQuery(resultSetMapping = "…")` 提供结果映射名称。

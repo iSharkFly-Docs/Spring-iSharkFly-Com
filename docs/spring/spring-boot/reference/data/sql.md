@@ -59,7 +59,7 @@ Production database connections can also be auto-configured by using a pooling [
 
 ### DataSource Configuration {#data.sql.datasource.configuration}
 
-DataSource configuration is controlled by external configuration properties in `0`.
+DataSource configuration is controlled by external configuration properties in `spring.datasource.*`.
 For example, you might declare the following section in `application.properties`:
 
 ::: code-group
@@ -93,7 +93,7 @@ Spring Boot 可以从 URL 推断大多数数据库的 JDBC 驱动程序类。
 
 See [`DataSourceProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/autoconfigure/DataSourceProperties.html) API documentation for more of the supported options.
 These are the standard options that work regardless of [the actual implementation](/spring/spring-boot/reference/data/sql#data.sql.datasource.connection-pool).
-It is also possible to fine-tune implementation-specific settings by using their respective prefix (`0`, `1`, `2`, and `3`).
+It is also possible to fine-tune implementation-specific settings by using their respective prefix (`spring.datasource.hikari.*`, `spring.datasource.tomcat.*`, `spring.datasource.dbcp2.*`, and `spring.datasource.oracleucp.*`).
 See the documentation of the connection pool implementation you are using for more details.
 
 For instance, if you use the [Tomcat connection pool](https://tomcat.apache.org/tomcat-11.0-doc/jdbc-pool.html#Common_Attributes), you could customize many additional settings, as shown in the following example:
@@ -515,7 +515,7 @@ For more details, check the [Spring Data Envers reference documentation](https:/
 ### 创建和删除JPA数据库 {#data.sql.jpa-and-spring-data.creating-and-dropping}
 
 By default, JPA databases are automatically created **only** if you use an embedded database, that is H2, HSQL, or Derby (deprecated).
-You can explicitly configure JPA settings by using `0` properties.
+You can explicitly configure JPA settings by using `spring.jpa.*` properties.
 For example, to create and drop tables you can add the following line to your `application.properties`:
 
 ::: code-group
@@ -532,7 +532,7 @@ spring:
 
 ::: info NOTE
 Hibernate’s own internal property name for this (if you happen to remember it better) is `hibernate.hbm2ddl.auto`.
-You can set it, along with other Hibernate native properties, by using `0` (the prefix is stripped before adding them to the entity manager).
+You can set it, along with other Hibernate native properties, by using `spring.jpa.properties.*` (the prefix is stripped before adding them to the entity manager).
 The following line shows an example of setting JPA properties for Hibernate:
 :::
 
@@ -724,7 +724,7 @@ The Reactive Relational Database Connectivity ([R2DBC](https://r2dbc.io)) projec
 R2DBC’s [`Connection`](https://r2dbc.io/spec/1.0.0.RELEASE/api/io/r2dbc/spi/Connection.html) provides a standard method of working with non-blocking database connections.
 Connections are provided by using a [`ConnectionFactory`](https://r2dbc.io/spec/1.0.0.RELEASE/api/io/r2dbc/spi/ConnectionFactory.html), similar to a [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) with jdbc.
 
-[`ConnectionFactory`](https://r2dbc.io/spec/1.0.0.RELEASE/api/io/r2dbc/spi/ConnectionFactory.html) configuration is controlled by external configuration properties in `0`.
+[`ConnectionFactory`](https://r2dbc.io/spec/1.0.0.RELEASE/api/io/r2dbc/spi/ConnectionFactory.html) configuration is controlled by external configuration properties in `spring.r2dbc.*`.
 For example, you might declare the following section in `application.properties`:
 
 ::: code-group

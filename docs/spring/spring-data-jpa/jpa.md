@@ -1,6 +1,6 @@
 # JPA {#jpa.repositories}
 
-This chapter points out the specialties for repository support for JPA.
-Before continuing to the JPA specifics, make sure you have a sound understanding of the basic concepts explained in [Working with Spring Data Repositories](/spring/spring-data-jpa/repositories/core-concepts).
+本章介绍 JPA 仓库支持的特殊之处。
+在继续了解 JPA 的具体内容之前，请确保你已充分理解[使用 Spring Data 仓库](/spring/spring-data-jpa/repositories/core-concepts)中讲解的基本概念。
 
-The goal of the Spring Data repository abstraction is to significantly reduce the amount of boilerplate code required to implement data access layers for various persistence stores.
+Spring Data 仓库抽象的目标是显著减少为各种持久化存储实现数据访问层所需的样板代码量。

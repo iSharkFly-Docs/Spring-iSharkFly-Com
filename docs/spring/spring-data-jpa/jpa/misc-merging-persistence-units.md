@@ -1,8 +1,8 @@
-# Merging persistence units {#jpa.misc.merging-persistence-units}
+# 合并持久化单元 {#jpa.misc.merging-persistence-units}
 
-Spring supports having multiple persistence units. Sometimes, however, you might want to modularize your application but still make sure that all these modules run inside a single persistence unit. To enable that behavior, Spring Data JPA offers a `PersistenceUnitManager` implementation that automatically merges persistence units based on their name, as shown in the following example:
+Spring 支持使用多个持久化单元。然而有时，你可能希望将应用程序模块化，但仍确保所有这些模块都运行在单个持久化单元中。为了实现这一行为，Spring Data JPA 提供了一个 `PersistenceUnitManager` 实现，它会根据持久化单元的名称自动合并它们，如下例所示：
 
-**Using MergingPersistenceUnitManager**
+**使用 MergingPersistenceUnitManager**
 
 ```xml
 <bean class="….LocalContainerEntityManagerFactoryBean">
@@ -12,11 +12,11 @@ Spring supports having multiple persistence units. Sometimes, however, you might
 </bean>
 ```
 
-## Classpath Scanning for @Entity Classes and JPA Mapping Files {#jpa.misc.entity-scanning}
+## 对 @Entity 类和 JPA 映射文件进行类路径扫描 {#jpa.misc.entity-scanning}
 
-A plain JPA setup requires all annotation-mapped entity classes to be listed in `orm.xml`. The same applies to XML mapping files. Spring Data JPA provides a `ClasspathScanningPersistenceUnitPostProcessor` that gets a base package configured and optionally takes a mapping filename pattern. It then scans the given package for classes annotated with `@Entity` or `@MappedSuperclass`, loads the configuration files that match the filename pattern, and hands them to the JPA configuration. The post-processor must be configured as follows:
+普通的 JPA 配置要求在 `orm.xml` 中列出所有通过注解映射的实体类，XML 映射文件也是如此。Spring Data JPA 提供了一个 `ClasspathScanningPersistenceUnitPostProcessor`，它需要配置一个基础包，并可选择接收一个映射文件名模式。随后，它会扫描给定包中带有 `@Entity` 或 `@MappedSuperclass` 注解的类，加载与文件名模式匹配的配置文件，并将它们交给 JPA 配置。该后置处理器必须按如下方式配置：
 
-**Using ClasspathScanningPersistenceUnitPostProcessor**
+**使用 ClasspathScanningPersistenceUnitPostProcessor**
 
 ```xml
 <bean class="….LocalContainerEntityManagerFactoryBean">
@@ -31,6 +31,6 @@ A plain JPA setup requires all annotation-mapped entity classes to be listed in 
 </bean>
 ```
 
-::: info NOTE
-As of Spring 3.1, a package to scan can be configured on the `LocalContainerEntityManagerFactoryBean` directly to enable classpath scanning for entity classes. See the [JavaDoc](<https://docs.spring.io/spring-framework/docs/7.0.11/javadoc-api/org/springframework/orm/jpa/LocalContainerEntityManagerFactoryBean.html#setPackagesToScan(java.lang.String&#8230;&#8203;)$$>) for details.
+::: info 注意
+从 Spring 3.1 开始，可以直接在 `LocalContainerEntityManagerFactoryBean` 上配置要扫描的包，以启用对实体类的类路径扫描。详情请参阅 [JavaDoc](<https://docs.spring.io/spring-framework/docs/7.0.11/javadoc-api/org/springframework/orm/jpa/LocalContainerEntityManagerFactoryBean.html#setPackagesToScan(java.lang.String&#8230;&#8203;)$$>)。
 :::

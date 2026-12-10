@@ -1,28 +1,28 @@
-# Repository query keywords {#repository-query-keywords}
+# 仓库查询关键字 {#repository-query-keywords}
 
-## Supported query method subject keywords {#appendix.query.method.subject}
+## 支持的查询方法主语关键字 {#appendix.query.method.subject}
 
-The following table lists the subject keywords generally supported by the Spring Data repository query derivation mechanism to express the predicate.
-Consult the store-specific documentation for the exact list of supported keywords, because some keywords listed here might not be supported in a particular store.
+下表列出了 Spring Data 仓库查询派生机制通常支持的、用于表达谓词的主语关键字。
+请查阅特定存储的文档以获取所支持关键字的确切列表，因为此处列出的某些关键字可能在特定存储中不受支持。
 
-**Query subject keywords**
+**查询主语关键字**
 
-| Keyword | Description |
+| 关键字 | 描述 |
 | --- | --- |
-| `find…By`, `read…By`, `get…By`, `query…By`, `search…By`, `stream…By` | General query method returning typically the repository type, a `Collection` or `Streamable` subtype or a result wrapper such as `Page`, `GeoResults` or any other store-specific result wrapper. Can be used as `findBy…`, `findMyDomainTypeBy…` or in combination with additional keywords. |
-| `exists…By` | Exists projection, returning typically a `boolean` result. |
-| `count…By` | Count projection returning a numeric result. |
-| `delete…By`, `remove…By` | Delete query method returning either no result (`void`) or the delete count. |
-| `…First<number>…`, `…Top<number>…` | Limit the query results to the first `<number>` of results. This keyword can occur in any place of the subject between `find` (and the other keywords) and `by`. |
-| `…Distinct…` | Use a distinct query to return only unique results. Consult the store-specific documentation whether that feature is supported. This keyword can occur in any place of the subject between `find` (and the other keywords) and `by`. |
+| `find…By`、`read…By`、`get…By`、`query…By`、`search…By`、`stream…By` | 通用查询方法，通常返回仓库类型、`Collection` 或 `Streamable` 子类型，或者 `Page`、`GeoResults` 等结果包装器或任何其他特定于存储的结果包装器。可以用作 `findBy…`、`findMyDomainTypeBy…`，或与其他关键字组合使用。 |
+| `exists…By` | 存在性投影，通常返回 `boolean` 结果。 |
+| `count…By` | 计数投影，返回数值结果。 |
+| `delete…By`、`remove…By` | 删除查询方法，不返回结果（`void`）或返回删除数量。 |
+| `…First<number>…`、`…Top<number>…` | 将查询结果限制为前 `<number>` 个结果。该关键字可以出现在主语中 `find`（及其他关键字）与 `by` 之间的任意位置。 |
+| `…Distinct…` | 使用去重查询，只返回唯一结果。请查阅特定存储的文档以确认是否支持该功能。该关键字可以出现在主语中 `find`（及其他关键字）与 `by` 之间的任意位置。 |
 
-## Reserved methods {#appendix.query.method.reserved}
+## 保留方法 {#appendix.query.method.reserved}
 
-The following table lists reserved methods that use predefined functionality (as defined in `CrudRepository`).
-These methods are directly invoked on the backing (store-specific) implementation of the repository proxy.
-See also “[Defining Query Methods](/spring/spring-data-jpa/repositories/query-methods-details#repositories.query-methods.reserved-methods)”.
+下表列出了使用预定义功能（如 `CrudRepository` 中所定义）的保留方法。
+这些方法会直接在仓库代理背后（特定于存储）的实现上调用。
+另请参阅“[定义查询方法](/spring/spring-data-jpa/repositories/query-methods-details#repositories.query-methods.reserved-methods)”。
 
-**Reserved methods**
+**保留方法**
 
 |   |
 | --- |
@@ -32,14 +32,14 @@ See also “[Defining Query Methods](/spring/spring-data-jpa/repositories/query-
 | `findAllById(Iterable<ID> identifiers)` |
 | `findById(ID identifier)` |
 
-## Supported query method predicate keywords and modifiers {#appendix.query.method.predicate}
+## 支持的查询方法谓词关键字与修饰符 {#appendix.query.method.predicate}
 
-The following table lists the predicate keywords generally supported by the Spring Data repository query derivation mechanism.
-However, consult the store-specific documentation for the exact list of supported keywords, because some keywords listed here might not be supported in a particular store.
+下表列出了 Spring Data 仓库查询派生机制通常支持的谓词关键字。
+不过，请查阅特定存储的文档以获取所支持关键字的确切列表，因为此处列出的某些关键字可能在特定存储中不受支持。
 
-**Query predicate keywords**
+**查询谓词关键字**
 
-| Logical keyword | Keyword expressions |
+| 逻辑关键字 | 关键字表达式 |
 | --- | --- |
 | `AND` | `And` |
 | `OR` | `Or` |
@@ -53,7 +53,7 @@ However, consult the store-specific documentation for the exact list of supporte
 | `GREATER_THAN` | `GreaterThan`, `IsGreaterThan` |
 | `GREATER_THAN_EQUALS` | `GreaterThanEqual`, `IsGreaterThanEqual` |
 | `IN` | `In`, `IsIn` |
-| `IS` | `Is`, `Equals`, (or no keyword) |
+| `IS` | `Is`, `Equals`,（或不使用关键字） |
 | `IS_EMPTY` | `IsEmpty`, `Empty` |
 | `IS_NOT_EMPTY` | `IsNotEmpty`, `NotEmpty` |
 | `IS_NOT_NULL` | `NotNull`, `IsNotNull` |
@@ -70,12 +70,12 @@ However, consult the store-specific documentation for the exact list of supporte
 | `TRUE` | `True`, `IsTrue` |
 | `WITHIN` | `Within`, `IsWithin` |
 
-In addition to filter predicates, the following list of modifiers is supported:
+除了过滤谓词之外，还支持以下修饰符：
 
-**Query predicate modifier keywords**
+**查询谓词修饰符关键字**
 
-| Keyword | Description |
+| 关键字 | 描述 |
 | --- | --- |
-| `IgnoreCase`, `IgnoringCase` | Used with a predicate keyword for case-insensitive comparison. |
-| `AllIgnoreCase`, `AllIgnoringCase` | Ignore case for all suitable properties. Used somewhere in the query method predicate. |
-| `OrderBy…` | Specify a static sorting order followed by the property path and direction (e.g. `OrderByFirstnameAscLastnameDesc`). |
+| `IgnoreCase`、`IgnoringCase` | 与谓词关键字一起使用，进行不区分大小写的比较。 |
+| `AllIgnoreCase`、`AllIgnoringCase` | 对所有合适的属性忽略大小写。可用在查询方法谓词中的任意位置。 |
+| `OrderBy…` | 指定静态排序顺序，后跟属性路径和排序方向（例如 `OrderByFirstnameAscLastnameDesc`）。 |

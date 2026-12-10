@@ -303,8 +303,8 @@ Dynatrace 自动配置适用于由 OneAgent 或 Dynatrace Kubernetes Operator �
 
 Metrics API v2 摄取端点的 URL 根据你的部署选项而不同：
 
-- SaaS: `0`
-- 托管部署： `0`
+- SaaS: `https://{your-environment-id}.live.dynatrace.com/api/v2/metrics/ingest`
+- 托管部署： `https://{your-domain}/e/{your-environment-id}/api/v2/metrics/ingest`
 
 以下示例使用 `example` 环境 ID 配置度量指标导出：
 

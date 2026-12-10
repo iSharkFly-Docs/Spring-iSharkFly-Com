@@ -15,9 +15,9 @@ Spring Boot 使用非常特定的 [`PropertySource`](https://docs.spring.io/spri
 1. Default properties (specified by setting [`SpringApplication.setDefaultProperties(Map)`](<https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringApplication.html#setDefaultProperties(java.util.Map)>)).
 2. [`@PropertySource`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/PropertySource.html) annotations on your [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) classes.
    Please note that such property sources are not added to the [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) until the application context is being refreshed.
-   This is too late to configure certain properties such as `0` and `1` which are read before refresh begins.
+   This is too late to configure certain properties such as `logging.*` and `spring.main.*` which are read before refresh begins.
 3. Config data (such as `application.properties` files).
-4. A [`RandomValuePropertySource`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/env/RandomValuePropertySource.html) that has properties only in `0`.
+4. A [`RandomValuePropertySource`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/env/RandomValuePropertySource.html) that has properties only in `random.*`.
 5. OS environment variables.
 6. Java System properties (`System.getProperties()`).
 7. JNDI attributes from `java:comp/env`.
@@ -859,7 +859,7 @@ my:
 ```
 :::
 
-The `0` syntax is `OPEN value (,max) CLOSE` where the `OPEN,CLOSE` are any character and `value,max` are integers.
+The `random.int*` syntax is `OPEN value (,max) CLOSE` where the `OPEN,CLOSE` are any character and `value,max` are integers.
 If `max` is provided, then `value` is the minimum value and `max` is the maximum value (exclusive).
 
 ## Configuring System Environment Properties {#features.external-config.system-environment}

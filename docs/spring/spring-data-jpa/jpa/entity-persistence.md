@@ -1,30 +1,30 @@
-# Persisting Entities {#jpa.entity-persistence}
+# 持久化实体 {#jpa.entity-persistence}
 
-This section describes how to persist (save) entities with Spring Data JPA.
+本节介绍如何使用 Spring Data JPA 持久化（保存）实体。
 
-## Saving Entities {#jpa.entity-persistence.saving-entities}
+## 保存实体 {#jpa.entity-persistence.saving-entities}
 
-Saving an entity can be performed with the `CrudRepository.save(…)` method. It persists or merges the given entity by using the underlying JPA `EntityManager`. If the entity has not yet been persisted, Spring Data JPA saves the entity with a call to the `entityManager.persist(…)` method. Otherwise, it calls the `entityManager.merge(…)` method.
+保存实体可以通过 `CrudRepository.save(…)` 方法完成。它使用底层的 JPA `EntityManager` 来持久化或合并给定的实体。如果该实体尚未被持久化，Spring Data JPA 会调用 `entityManager.persist(…)` 方法保存该实体；否则，它会调用 `entityManager.merge(…)` 方法。
 
-### Entity State-detection Strategies {#jpa.entity-persistence.saving-entities.strategies}
+### 实体状态检测策略 {#jpa.entity-persistence.saving-entities.strategies}
 
-Spring Data JPA offers the following strategies to detect whether an entity is new or not:
+Spring Data JPA 提供了以下策略来检测实体是否为新实体：
 
-1. Version-Property and Id-Property inspection (**default**):
-      By default Spring Data JPA inspects first if there is a Version-property of non-primitive type.
-      If there is, the entity is considered new if the value of that property is `null`.
-      Without such a Version-property Spring Data JPA inspects the identifier property of the given entity.
-      If the identifier property is `null`, then the entity is assumed to be new.
-      Otherwise, it is assumed to be not new.
-   In contrast to other Spring Data modules, JPA considers `0` (zero) as the first inserted version of an entity and therefore, a primitive version property cannot be used to determine whether an entity is new or not.
-2. Implementing `Persistable`: If an entity implements `Persistable`, Spring Data JPA delegates the new detection to the `isNew(…)` method of the entity.
-   See the [JavaDoc](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/domain/Persistable.html) for details.
-3. Implementing `EntityInformation`: You can customize the `EntityInformation` abstraction used in the `SimpleJpaRepository` implementation by creating a subclass of `JpaRepositoryFactory` and overriding the `getEntityInformation(…)` method accordingly. You then have to register the custom implementation of `JpaRepositoryFactory` as a Spring bean. Note that this should be rarely necessary. See the [`JavaDoc`](https://docs.spring.io/spring-data/jpa/reference/4.1/api/java/org/springframework/data/jpa/repository/support/JpaRepositoryFactory.html) for details.
+1. 检查 Version 属性和 Id 属性（**默认**）：
+      默认情况下，Spring Data JPA 首先检查是否存在非基本类型的 Version 属性。
+      如果存在，当该属性的值为 `null` 时，实体被视为新实体。
+      如果没有这样的 Version 属性，Spring Data JPA 会检查给定实体的标识符属性。
+      如果标识符属性为 `null`，则认为该实体是新实体。
+      否则，认为它不是新实体。
+   与其他 Spring Data 模块不同，JPA 将 `0`（零）视为实体第一次插入时的版本，因此不能使用基本类型的版本属性来判断实体是否为新实体。
+2. 实现 `Persistable`：如果实体实现了 `Persistable`，Spring Data JPA 会将新实体检测委托给该实体的 `isNew(…)` 方法。
+   详情请参阅 [JavaDoc](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/domain/Persistable.html)。
+3. 实现 `EntityInformation`：你可以通过创建 `JpaRepositoryFactory` 的子类并相应地重写 `getEntityInformation(…)` 方法，来自定义 `SimpleJpaRepository` 实现中所使用的 `EntityInformation` 抽象。然后，你需要将 `JpaRepositoryFactory` 的自定义实现注册为 Spring bean。请注意，这种做法很少需要。详情请参阅 [`JavaDoc`](https://docs.spring.io/spring-data/jpa/reference/4.1/api/java/org/springframework/data/jpa/repository/support/JpaRepositoryFactory.html)。
 
-Option 1 is not an option for entities that use manually assigned identifiers and no version attribute as with those the identifier will always be non-`null`.
-A common pattern in that scenario is to use a common base class with a transient flag defaulting to indicate a new instance and using JPA lifecycle callbacks to flip that flag on persistence operations:
+对于使用手动分配标识符且没有版本属性的实体，选项 1 并不适用，因为这类实体的标识符始终不为 `null`。
+在这种场景下，一种常见模式是使用一个公共基类，其中包含一个默认表示新实例的瞬态标志，并借助 JPA 生命周期回调在持久化操作时翻转该标志：
 
-**A base class for entities with manually assigned identifiers**
+**用于手动分配标识符的实体的基类**
 
 ```java
 @MappedSuperclass
@@ -48,6 +48,6 @@ public abstract class AbstractEntity<ID> implements Persistable<ID> {
 }
 ```
 
-1. Declare a flag to hold the new state. Transient so that it’s not persisted to the database.
-2. Return the flag in the implementation of `Persistable.isNew()` so that Spring Data repositories know whether to call `EntityManager.persist()` or `….merge()`.
-3. Declare a method using JPA entity callbacks so that the flag is switched to indicate an existing entity after a repository call to `save(…)` or an instance creation by the persistence provider.
+1. 声明一个标志用于保存“新”状态。将其声明为瞬态（transient），以免被持久化到数据库。
+2. 在 `Persistable.isNew()` 的实现中返回该标志，以便 Spring Data 仓库知道应调用 `EntityManager.persist()` 还是 `….merge()`。
+3. 声明一个使用 JPA 实体回调的方法，以便在仓库调用 `save(…)` 之后或持久化提供者创建实例之后，将该标志切换为表示已存在的实体。

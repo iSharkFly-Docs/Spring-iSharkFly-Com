@@ -1,11 +1,11 @@
-# Stored Procedures {#jpa.stored-procedures}
+# 存储过程 {#jpa.stored-procedures}
 
-The JPA 2.1 specification introduced support for calling stored procedures via the `StoredProcedureQuery` API.
-We Introduced the `@Procedure` annotation for declaring stored procedure metadata on a repository method.
+JPA 2.1 规范引入了通过 `StoredProcedureQuery` API 调用存储过程的支持。
+我们引入了 `@Procedure` 注解，用于在仓库方法上声明存储过程元数据。
 
-The examples to follow use the following stored procedure:
+后续示例使用以下存储过程：
 
-**The definition of the `plus1inout` procedure in HSQL DB.**
+**HSQL DB 中 `plus1inout` 存储过程的定义。**
 
 ```sql
 /;
@@ -18,11 +18,11 @@ END
 /;
 ```
 
-Metadata for stored procedures can be configured by using the `NamedStoredProcedureQuery` annotation on an entity type.
+可以在实体类型上使用 `NamedStoredProcedureQuery` 注解来配置存储过程的元数据。
 
 <a id="jpa.stored-procedure-entity-metadata"></a>
 
-**StoredProcedure metadata definitions on an entity.**
+**实体上的存储过程元数据定义。**
 
 ```java
 @Entity
@@ -32,64 +32,64 @@ Metadata for stored procedures can be configured by using the `NamedStoredProced
 public class User {}
 ```
 
-Note that `@NamedStoredProcedureQuery` has two different names for the stored procedure.
-`name` is the name JPA uses. `procedureName` is the name the stored procedure has in the database.
+请注意，`@NamedStoredProcedureQuery` 为存储过程提供了两个不同的名称。
+`name` 是 JPA 使用的名称，`procedureName` 是存储过程在数据库中的名称。
 
-You can reference stored procedures from a repository method in multiple ways.
-The stored procedure to be called can either be defined directly by using the `value` or `procedureName` attribute of the `@Procedure` annotation.
-This refers directly to the stored procedure in the database and ignores any configuration via `@NamedStoredProcedureQuery`.
+你可以通过多种方式从仓库方法中引用存储过程。
+要调用的存储过程可以直接通过 `@Procedure` 注解的 `value` 或 `procedureName` 属性来定义。
+这会直接引用数据库中的存储过程，并忽略通过 `@NamedStoredProcedureQuery` 进行的任何配置。
 
-Alternatively you may specify the `@NamedStoredProcedureQuery.name` attribute as the `@Procedure.name` attribute.
-If neither `value`, `procedureName` nor `name` is configured, the name of the repository method is used as the `name` attribute.
+或者，你也可以将 `@NamedStoredProcedureQuery.name` 属性指定为 `@Procedure.name` 属性。
+如果 `value`、`procedureName` 和 `name` 都未配置，则使用仓库方法的名称作为 `name` 属性。
 
-The following example shows how to reference an explicitly mapped procedure:
+下例展示了如何引用显式映射的存储过程：
 
 <a id="jpa.stored-procedure-reference"></a>
 
-**Referencing explicitly mapped procedure with name "plus1inout" in database.**
+**引用数据库中名为“plus1inout”的显式映射存储过程。**
 
 ```java
 @Procedure("plus1inout")
 Integer explicitlyNamedPlus1inout(Integer arg);
 ```
 
-The following example is equivalent to the previous one but uses the `procedureName` alias:
+下例与上一个示例等效，但使用了 `procedureName` 别名：
 
-**Referencing implicitly mapped procedure with name "plus1inout" in database via `procedureName` alias.**
+**通过 `procedureName` 别名引用数据库中名为“plus1inout”的隐式映射存储过程。**
 
 ```java
 @Procedure(procedureName = "plus1inout")
 Integer callPlus1InOut(Integer arg);
 ```
 
-The following is again equivalent to the previous two but using the method name instead of an explicit annotation attribute.
+下例同样与前两个示例等效，但使用方法名代替显式的注解属性。
 
-**Referencing implicitly mapped named stored procedure "User.plus1" in `EntityManager` by using the method name.**
+**通过方法名引用 `EntityManager` 中隐式映射的命名存储过程“User.plus1”。**
 
 ```java
 @Procedure
 Integer plus1inout(@Param("arg") Integer arg);
 ```
 
-The following example shows how to reference a stored procedure by referencing the `@NamedStoredProcedureQuery.name` attribute.
+下例展示了如何通过引用 `@NamedStoredProcedureQuery.name` 属性来引用存储过程。
 
-**Referencing explicitly mapped named stored procedure "User.plus1" in `EntityManager`.**
+**引用 `EntityManager` 中显式映射的命名存储过程“User.plus1”。**
 
 ```java
 @Procedure(name = "User.plus1")
 Integer entityAnnotatedCustomNamedProcedurePlus1(@Param("arg") Integer arg);
 ```
 
-If the stored procedure getting called has a single out parameter that parameter may be returned as the return value of the method.
-If there are multiple out parameters specified in a `@NamedStoredProcedureQuery` annotation those can be returned as a `Map` with the key being the parameter name given in the `@NamedStoredProcedureQuery` annotation.
+如果被调用的存储过程只有一个输出参数，则该参数可以作为方法的返回值返回。
+如果在 `@NamedStoredProcedureQuery` 注解中指定了多个输出参数，则可以将它们作为 `Map` 返回，其键为 `@NamedStoredProcedureQuery` 注解中给定的参数名。
 
-::: info NOTE
-Note that if the stored procedure returns a `ResultSet` then any `OUT` parameters are omitted as Java can only return a single method return value unless the method declares a `Map` return type.
+::: info 注意
+请注意，如果存储过程返回 `ResultSet`，则所有 `OUT` 参数都会被忽略，因为 Java 只能返回单个方法返回值，除非该方法声明了 `Map` 返回类型。
 :::
 
-The following example shows how to obtain multiple `OUT` parameters if the stored procedure has multiple `OUT` parameters and is registered as `@NamedStoredProcedureQuery`. `@NamedStoredProcedureQuery` registration is required to provide parameter metadata.
+下例展示了当存储过程有多个 `OUT` 参数并注册为 `@NamedStoredProcedureQuery` 时，如何获取多个 `OUT` 参数。需要通过 `@NamedStoredProcedureQuery` 注册来提供参数元数据。
 
-**StoredProcedure metadata definitions on an entity.**
+**实体上的存储过程元数据定义。**
 
 ```java
 @Entity
@@ -100,7 +100,7 @@ The following example shows how to obtain multiple `OUT` parameters if the store
 public class User {}
 ```
 
-**Returning multiple OUT parameters**
+**返回多个 OUT 参数**
 
 ```java
 @Procedure(name = "User.multiple_out_parameters")

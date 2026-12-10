@@ -1,14 +1,14 @@
-# Custom Repository Implementations {#repositories.custom-implementations}
+# 自定义仓库实现 {#repositories.custom-implementations}
 
-Spring Data provides various options to create query methods with little coding.
-But when those options don’t fit your needs you can also provide your own custom implementation for repository methods.
-This section describes how to do that.
+Spring Data 提供了多种方式，只需少量编码即可创建查询方法。
+但如果这些方式无法满足你的需求，你也可以为仓库方法提供自己的自定义实现。
+本节介绍如何实现这一点。
 
-## Customizing Individual Repositories {#repositories.single-repository-behavior}
+## 自定义单个仓库 {#repositories.single-repository-behavior}
 
-To enrich a repository with custom functionality, you must first define a fragment interface and an implementation for the custom functionality, as follows:
+要为仓库添加自定义功能，必须先为该自定义功能定义一个片段（fragment）接口及其实现，如下所示：
 
-**Interface for custom repository functionality**
+**自定义仓库功能的接口**
 
 ```java
 interface CustomizedUserRepository {
@@ -16,7 +16,7 @@ interface CustomizedUserRepository {
 }
 ```
 
-**Implementation of custom repository functionality**
+**自定义仓库功能的实现**
 
 ```java
 class CustomizedUserRepositoryImpl implements CustomizedUserRepository {
@@ -28,30 +28,30 @@ class CustomizedUserRepositoryImpl implements CustomizedUserRepository {
 }
 ```
 
-::: info NOTE
-The most important part of the class name that corresponds to the fragment interface is the `Impl` postfix.
-You can customize the store-specific postfix by setting `@Enable<StoreModule>Repositories(repositoryImplementationPostfix = …)`.
+::: info 注意
+与片段接口相对应的类名中，最重要的部分是 `Impl` 后缀。
+你可以通过设置 `@Enable<StoreModule>Repositories(repositoryImplementationPostfix = …)` 来自定义特定存储的后缀。
 :::
 
-::: warning WARNING
-Historically, Spring Data custom repository implementation discovery followed a
-[naming pattern](https://docs.spring.io/spring-data/commons/docs/1.9.0.RELEASE/reference/html/#repositories.single-repository-behaviour)
-that derived the custom implementation class name from the repository allowing effectively a single custom implementation.
+::: warning 警告
+过去，Spring Data 自定义仓库实现的发现遵循一种
+[命名模式](https://docs.spring.io/spring-data/commons/docs/1.9.0.RELEASE/reference/html/#repositories.single-repository-behaviour)，
+即根据仓库推导出自定义实现的类名，这实际上只允许存在一个自定义实现。
 
-A type located in the same package as the repository interface, matching *repository interface name* followed by *implementation postfix*,
-is considered a custom implementation and will be treated as a custom implementation.
-A class following that name can lead to undesired behavior.
+位于仓库接口同一包中、名称为 *仓库接口名* 加 *实现后缀* 的类型，
+会被视为自定义实现，并作为自定义实现来处理。
+遵循该命名的类可能会导致意外的行为。
 
-We consider the single-custom implementation naming deprecated and recommend not using this pattern.
-Instead, migrate to a fragment-based programming model.
+我们认为这种单一自定义实现的命名方式已被弃用，建议不要再使用该模式。
+请改为迁移到基于片段的编程模型。
 :::
 
-The implementation itself does not depend on Spring Data and can be a regular Spring bean.
-Consequently, you can use standard dependency injection behavior to inject references to other beans (such as a `JdbcTemplate`), take part in aspects, and so on.
+实现本身并不依赖 Spring Data，可以是一个普通的 Spring bean。
+因此，你可以使用标准的依赖注入方式注入对其他 bean（例如 `JdbcTemplate`）的引用、参与切面等。
 
-Then you can let your repository interface extend the fragment interface, as follows:
+然后，你可以让仓库接口继承该片段接口，如下所示：
 
-**Changes to your repository interface**
+**修改你的仓库接口**
 
 ```java
 interface UserRepository extends CrudRepository<User, Long>, CustomizedUserRepository {
@@ -60,16 +60,16 @@ interface UserRepository extends CrudRepository<User, Long>, CustomizedUserRepos
 }
 ```
 
-Extending the fragment interface with your repository interface combines the CRUD and custom functionality and makes it available to clients.
+让仓库接口继承片段接口，即可将 CRUD 功能与自定义功能组合起来，并提供给客户端使用。
 
-Spring Data repositories are implemented by using fragments that form a repository composition.
-Fragments are the base repository, functional aspects (such as [Querydsl](/spring/spring-data-jpa/repositories/core-extensions#core.extensions.querydsl)), and custom interfaces along with their implementations.
-Each time you add an interface to your repository interface, you enhance the composition by adding a fragment.
-The base repository and repository aspect implementations are provided by each Spring Data module.
+Spring Data 仓库是通过片段来实现的，这些片段构成了仓库组合（repository composition）。
+片段包括基础仓库、功能切面（例如 [Querydsl](/spring/spring-data-jpa/repositories/core-extensions#core.extensions.querydsl)），以及自定义接口及其实现。
+每当你向仓库接口添加一个接口时，就相当于添加了一个片段来增强该组合。
+基础仓库和仓库切面的实现由各个 Spring Data 模块提供。
 
-The following example shows custom interfaces and their implementations:
+以下示例展示了自定义接口及其实现：
 
-**Fragments with their implementations**
+**片段及其实现**
 
 ```java
 interface HumanRepository {
@@ -105,9 +105,9 @@ class ContactRepositoryImpl implements ContactRepository {
 }
 ```
 
-The following example shows the interface for a custom repository that extends `CrudRepository`:
+以下示例展示了一个继承 `CrudRepository` 的自定义仓库接口：
 
-**Changes to your repository interface**
+**修改你的仓库接口**
 
 ```java
 interface UserRepository extends CrudRepository<User, Long>, HumanRepository, ContactRepository {
@@ -116,15 +116,15 @@ interface UserRepository extends CrudRepository<User, Long>, HumanRepository, Co
 }
 ```
 
-Repositories may be composed of multiple custom implementations that are imported in the order of their declaration.
-Custom implementations have a higher priority than the base implementation and repository aspects.
-This ordering lets you override base repository and aspect methods and resolves ambiguity if two fragments contribute the same method signature.
-Repository fragments are not limited to use in a single repository interface.
-Multiple repositories may use a fragment interface, letting you reuse customizations across different repositories.
+仓库可以由多个自定义实现组合而成，这些实现按照声明顺序导入。
+自定义实现的优先级高于基础实现和仓库切面。
+这种顺序使你可以覆盖基础仓库和切面的方法，并在两个片段提供相同方法签名时消除歧义。
+仓库片段并不局限于在单个仓库接口中使用。
+多个仓库可以使用同一个片段接口，从而让你在不同仓库之间复用自定义逻辑。
 
-The following example shows a repository fragment and its implementation:
+以下示例展示了一个仓库片段及其实现：
 
-**Fragments overriding `save(…)`**
+**覆盖 `save(…)` 的片段**
 
 ```java
 interface CustomizedSave<T> {
@@ -140,9 +140,9 @@ class CustomizedSaveImpl<T> implements CustomizedSave<T> {
 }
 ```
 
-The following example shows a repository that uses the preceding repository fragment:
+以下示例展示了一个使用上述仓库片段的仓库：
 
-**Customized repository interfaces**
+**自定义的仓库接口**
 
 ```java
 interface UserRepository extends CrudRepository<User, Long>, CustomizedSave<User> {
@@ -152,14 +152,14 @@ interface PersonRepository extends CrudRepository<Person, Long>, CustomizedSave<
 }
 ```
 
-### Configuration {#repositories.configuration}
+### 配置 {#repositories.configuration}
 
-The repository infrastructure tries to autodetect custom implementation fragments by scanning for classes below the package in which it found a repository.
-These classes need to follow the naming convention of appending a postfix defaulting to `Impl`.
+仓库基础设施会扫描发现仓库所在包及其子包中的类，尝试自动检测自定义实现片段。
+这些类需要遵循追加后缀的命名约定，后缀默认为 `Impl`。
 
-The following example shows a repository that uses the default postfix and a repository that sets a custom value for the postfix:
+以下示例展示了一个使用默认后缀的仓库，以及一个为后缀设置自定义值的仓库：
 
-**Configuration example**
+**配置示例**
 
 ::: code-group
 ```java [Java]
@@ -174,17 +174,17 @@ class Configuration { … }
 ```
 :::
 
-The first configuration in the preceding example tries to look up a class called `com.acme.repository.CustomizedUserRepositoryImpl` to act as a custom repository implementation.
-The second example tries to look up `com.acme.repository.CustomizedUserRepositoryMyPostfix`.
+上例中的第一个配置会尝试查找名为 `com.acme.repository.CustomizedUserRepositoryImpl` 的类作为自定义仓库实现。
+第二个示例会尝试查找 `com.acme.repository.CustomizedUserRepositoryMyPostfix`。
 
-#### Resolution of Ambiguity {#repositories.single-repository-behaviour.ambiguity}
+#### 歧义的解决 {#repositories.single-repository-behaviour.ambiguity}
 
-If multiple implementations with matching class names are found in different packages, Spring Data uses the bean names to identify which one to use.
+如果在不同的包中找到多个类名匹配的实现，Spring Data 会使用 bean 名称来确定使用哪一个。
 
-Given the following two custom implementations for the `CustomizedUserRepository` shown earlier, the first implementation is used.
-Its bean name is `customizedUserRepositoryImpl`, which matches that of the fragment interface (`CustomizedUserRepository`) plus the postfix `Impl`.
+对于前面展示的 `CustomizedUserRepository`，给定以下两个自定义实现时，会使用第一个实现。
+它的 bean 名称是 `customizedUserRepositoryImpl`，与片段接口（`CustomizedUserRepository`）加上后缀 `Impl` 的名称相匹配。
 
-**Resolution of ambiguous implementations**
+**解决有歧义的实现**
 
 ```java
 package com.acme.impl.one;
@@ -205,16 +205,16 @@ class CustomizedUserRepositoryImpl implements CustomizedUserRepository {
 }
 ```
 
-If you annotate the `UserRepository` interface with `@Component("specialCustom")`, the bean name plus `Impl` then matches the one defined for the repository implementation in `com.acme.impl.two`, and it is used instead of the first one.
+如果你在 `UserRepository` 接口上标注 `@Component("specialCustom")`，那么该 bean 名称加上 `Impl` 就与 `com.acme.impl.two` 中为仓库实现定义的名称相匹配，于是会使用它而不是第一个实现。
 
-#### Manual Wiring {#repositories.manual-wiring}
+#### 手动装配 {#repositories.manual-wiring}
 
-If your custom implementation uses annotation-based configuration and autowiring only, the preceding approach shown works well, because it is treated as any other Spring bean.
-If your implementation fragment bean needs special wiring, you can declare the bean and name it according to the conventions described in the [preceding section](/spring/spring-data-jpa/repositories/custom-implementations#repositories.single-repository-behaviour.ambiguity).
-The infrastructure then refers to the manually defined bean definition by name instead of creating one itself.
-The following example shows how to manually wire a custom implementation:
+如果你的自定义实现只使用基于注解的配置和自动装配，那么前面展示的方式就能很好地工作，因为它会像其他任何 Spring bean 一样被处理。
+如果你的实现片段 bean 需要特殊的装配，你可以声明该 bean，并按照[上一节](/spring/spring-data-jpa/repositories/custom-implementations#repositories.single-repository-behaviour.ambiguity)中描述的约定为其命名。
+这样，基础设施就会按名称引用这个手动定义的 bean 定义，而不是自行创建一个。
+以下示例展示了如何手动装配自定义实现：
 
-**Manual wiring of custom implementations**
+**手动装配自定义实现**
 
 ::: code-group
 ```java [Java]
@@ -234,18 +234,18 @@ class MyClass {
 ```
 :::
 
-#### Registering Fragments with spring.factories {#repositories.spring-factories}
+#### 通过 spring.factories 注册片段 {#repositories.spring-factories}
 
-As already mentioned in the [repositories.configuration](#repositories.configuration) section, the infrastructure only auto-detects fragments within the repository base-package.
-Therefore, fragments residing in another location or want to be contributed by an external archive will not be found if they do not share a common namespace.
-Registering fragments within `spring.factories` allows you to circumvent this restriction as explained in the following section.
+正如在 [repositories.configuration](#repositories.configuration) 一节中提到的，基础设施只会在仓库的基础包（base-package）内自动检测片段。
+因此，位于其他位置或希望由外部归档包提供的片段，如果它们不共享一个公共命名空间，就不会被发现。
+在 `spring.factories` 中注册片段可以绕过这一限制，具体如下一节所述。
 
-Imagine you’d like to provide some custom search functionality usable across multiple repositories for your organization leveraging a text search index.
+假设你希望为组织提供一些可在多个仓库中使用的自定义搜索功能，并借助文本搜索索引来实现。
 
-First all you need is the fragment interface.
-Note the generic `<T>` parameter to align the fragment with the repository domain type.
+首先，你只需要一个片段接口。
+注意其中的泛型参数 `<T>`，它用于使片段与仓库的领域类型保持一致。
 
-**Fragment Interface**
+**片段接口**
 
 ```java
 package com.acme.search;
@@ -256,10 +256,10 @@ public interface SearchExtension<T> {
 }
 ```
 
-Let’s assume the actual full-text search is available via a `SearchService` that is registered as a `Bean` within the context so you can consume it in our `SearchExtension` implementation.
-All you need to run the search is the collection (or index) name and an object mapper that converts the search results into actual domain objects as sketched out below.
+假设实际的全文搜索功能由一个 `SearchService` 提供，它作为 `Bean` 注册在上下文中，因此你可以在 `SearchExtension` 实现中使用它。
+运行搜索所需的只是集合（或索引）名称，以及一个将搜索结果转换为实际领域对象的对象映射器，大致如下所示。
 
-**Fragment implementation**
+**片段实现**
 
 ```java
 package com.acme.search;
@@ -293,16 +293,16 @@ class DefaultSearchExtension<T> implements SearchExtension<T> {
 }
 ```
 
-In the example above `RepositoryMethodContext.getContext()` is used to retrieve metadata for the actual method invocation.
-`RepositoryMethodContext` exposes information attached to the repository such as the domain type.
-In this case we use the repository domain type to identify the name of the index to be searched.
+在上面的示例中，`RepositoryMethodContext.getContext()` 用于获取实际方法调用的元数据。
+`RepositoryMethodContext` 公开了与仓库相关的信息，例如领域类型。
+在本例中，我们使用仓库的领域类型来确定要搜索的索引名称。
 
-Exposing invocation metadata is costly, hence it is disabled by default.
-To access `RepositoryMethodContext.getContext()` you need to advise the repository factory responsible for creating the actual repository to expose method metadata.
+公开调用元数据的开销较大，因此默认是禁用的。
+要访问 `RepositoryMethodContext.getContext()`，你需要通知负责创建实际仓库的仓库工厂公开方法元数据。
 
-**Marker Interface**
+**标记接口**
 
-Adding the `RepositoryMetadataAccess` marker interface to the fragments implementation will trigger the infrastructure and enable metadata exposure for those repositories using the fragment.
+为片段实现添加 `RepositoryMetadataAccess` 标记接口，会触发基础设施，为使用该片段的仓库启用元数据公开。
 
 ```java
 package com.acme.search;
@@ -318,9 +318,9 @@ class DefaultSearchExtension<T> implements SearchExtension<T>, RepositoryMetadat
 }
 ```
 
-**Bean Post Processor**
+**Bean 后置处理器**
 
-The `exposeMetadata` flag can be set directly on the repository factory bean via a `BeanPostProcessor`.
+`exposeMetadata` 标志可以通过 `BeanPostProcessor` 直接在仓库工厂 bean 上设置。
 
 ```java
 import org.springframework.beans.factory.config.BeanPostProcessor;
@@ -348,19 +348,19 @@ class MyConfiguration {
 }
 ```
 
-Please do not just copy/paste the above but consider your actual use case which may require a more fine-grained approach as the above will simply enable the flag on every repository.
+请不要直接复制粘贴上述代码，而应结合你的实际用例进行考虑，你的场景可能需要更细粒度的方式，因为上述代码会直接在每个仓库上启用该标志。
 
-Having both, the fragment declaration and implementation in place you can register the extension in the `META-INF/spring.factories` file and package things up if needed.
+片段声明和实现都准备好之后，你就可以在 `META-INF/spring.factories` 文件中注册该扩展，并在需要时进行打包。
 
-**Register the fragment in `META-INF/spring.factories`**
+**在 `META-INF/spring.factories` 中注册片段**
 
 ```properties
 com.acme.search.SearchExtension=com.acme.search.DefaultSearchExtension
 ```
 
-Now you are ready to make use of your extension; Simply add the interface to your repository.
+现在就可以使用你的扩展了：只需将该接口添加到你的仓库中即可。
 
-**Using it**
+**使用扩展**
 
 ```java
 package io.my.movies;
@@ -373,13 +373,13 @@ interface MovieRepository extends CrudRepository<Movie, String>, SearchExtension
 }
 ```
 
-## Customize the Base Repository {#repositories.customize-base-repository}
+## 自定义基础仓库 {#repositories.customize-base-repository}
 
-The approach described in the [preceding section](/spring/spring-data-jpa/repositories/custom-implementations#repositories.manual-wiring) requires customization of each repository interfaces when you want to customize the base repository behavior so that all repositories are affected.
-To instead change behavior for all repositories, you can create an implementation that extends the persistence technology-specific repository base class.
-This class then acts as a custom base class for the repository proxies, as shown in the following example:
+当你希望自定义基础仓库的行为、使所有仓库都受到影响时，[上一节](/spring/spring-data-jpa/repositories/custom-implementations#repositories.manual-wiring)中描述的方式需要对每个仓库接口进行定制。
+如果想改为一次性修改所有仓库的行为，你可以创建一个继承特定持久化技术的仓库基类的实现。
+该类随后会作为仓库代理的自定义基类，如下例所示：
 
-**Custom repository base class**
+**自定义仓库基类**
 
 ```java
 class MyRepositoryImpl<T, ID>
@@ -403,15 +403,15 @@ class MyRepositoryImpl<T, ID>
 }
 ```
 
-::: danger CAUTION
-The class needs to have a constructor of the super class which the store-specific repository factory implementation uses.
-If the repository base class has multiple constructors, override the one taking an `EntityInformation` plus a store specific infrastructure object (such as an `EntityManager` or a template class).
+::: danger 小心
+该类需要具有特定存储的仓库工厂实现所使用的那个父类构造函数。
+如果仓库基类有多个构造函数，请覆盖接收 `EntityInformation` 以及特定存储基础设施对象（例如 `EntityManager` 或模板类）的那个构造函数。
 :::
 
-The final step is to make the Spring Data infrastructure aware of the customized repository base class.
-In configuration, you can do so by using the `repositoryBaseClass`, as shown in the following example:
+最后一步是让 Spring Data 基础设施感知到自定义的仓库基类。
+在配置中，你可以通过 `repositoryBaseClass` 来实现，如下例所示：
 
-**Configuring a custom repository base class**
+**配置自定义仓库基类**
 
 ::: code-group
 ```java [Java]
@@ -426,11 +426,11 @@ class ApplicationConfiguration { … }
 ```
 :::
 
-## Customizing the Repository Factory {#repositories.customize-repository-factory}
+## 自定义仓库工厂 {#repositories.customize-repository-factory}
 
-Customizing the [repository factory](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/repository/core/support/RepositoryFactorySupport.html) through [`RepositoryFactoryCustomizer`](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/repository/core/support/RepositoryFactoryCustomizer.html) provides direct access to components involved with repository instance creation.
-This mechanism is useful when you want to adjust selected aspects of proxy creation without introducing a fully custom repository factory bean.
-The following example, demonstrates registering additional listeners and proxy advisors:
+通过 [`RepositoryFactoryCustomizer`](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/repository/core/support/RepositoryFactoryCustomizer.html) 自定义[仓库工厂](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/repository/core/support/RepositoryFactorySupport.html)，可以直接访问参与仓库实例创建的各个组件。
+当你希望调整代理创建的某些方面，而又不想引入一个完全自定义的仓库工厂 bean 时，这一机制非常有用。
+以下示例演示了如何注册额外的监听器和代理通知器（advisor）：
 
 ```java
 factoryBean.addRepositoryFactoryCustomizer(repositoryFactory -> {
@@ -441,33 +441,33 @@ factoryBean.addRepositoryFactoryCustomizer(repositoryFactory -> {
 });
 ```
 
-A `RepositoryFactoryCustomizer` is associated with a particular repository factory bean, ideally through `BeanPostProcessor` so that only specific repositories are affected.
-Note that customizer beans are not applied automatically to prevent unwanted wiring that become especially relevant in multi-repository arrangements or when using multiple Spring Data modules.
+`RepositoryFactoryCustomizer` 与特定的仓库工厂 bean 相关联，最好通过 `BeanPostProcessor` 进行关联，以便只影响特定的仓库。
+注意，定制器 bean 不会被自动应用，以防止产生意外的装配，这一点在多仓库配置或同时使用多个 Spring Data 模块时尤为重要。
 
-## Customize the Repository Factory Bean {#repositories.customize-repository-factory-bean}
+## 自定义仓库工厂 Bean {#repositories.customize-repository-factory-bean}
 
-The most powerful approach to customize repository creation is to provide a custom repository factory bean, typically a subclass of [`RepositoryFactorySupport`](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/repository/core/support/RepositoryFactorySupport.html),
-[`TransactionalRepositoryFactoryBeanSupport`](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/repository/core/support/TransactionalRepositoryFactoryBeanSupport.html) or the store-specific repository factory bean.
+自定义仓库创建过程最强大的方式是提供一个自定义的仓库工厂 bean，通常是 [`RepositoryFactorySupport`](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/repository/core/support/RepositoryFactorySupport.html)、
+[`TransactionalRepositoryFactoryBeanSupport`](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/repository/core/support/TransactionalRepositoryFactoryBeanSupport.html) 或特定存储的仓库工厂 bean 的子类。
 
-Customizing the repository factory bean allows you to change repository creation entirely with full access to the underlying repository factory.
+自定义仓库工厂 bean 使你能够完全改变仓库的创建过程，并完全访问底层的仓库工厂。
 
-Note that this approach requires the most effort and is typically only needed when you want to change core aspects of repository creation.
-Also, you need to take into consideration repository metadata derivation that is used to identify query methods, base implementation methods and custom implementations.
-The following summary outlines the key aspects:
+注意，这种方式需要付出的工作量最大，通常只有在你希望改变仓库创建的核心方面时才需要。
+此外，你还需要考虑仓库元数据的推导，它用于识别查询方法、基础实现方法和自定义实现。
+以下概述列出了关键方面：
 
-- `repositoryBaseClass`: The repository base class defines which methods are implemented by the base class and which methods require additional handling through aspects or custom implementations.
-- `repositoryFragmentsContributor`: A [`RepositoryFragmentsContributor`](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/repository/core/support/RepositoryFragmentsContributor.html) allows contributions to repository composition after all standard fragments have been collected.
-  Store modules use this mechanism to add features such as Querydsl or Query-by-Example support.
-  It also serves as an SPI for third-party extensions.
-- `exposeMetadata`: Controls whether [invocation metadata](#expose-repository-metadata) is available through `RepositoryMethodContext.getContext()`.
+- `repositoryBaseClass`：仓库基类定义了哪些方法由基类实现，以及哪些方法需要通过切面或自定义实现进行额外处理。
+- `repositoryFragmentsContributor`：[`RepositoryFragmentsContributor`](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/repository/core/support/RepositoryFragmentsContributor.html) 允许在收集完所有标准片段之后，向仓库组合中贡献内容。
+  存储模块使用这一机制来添加 Querydsl 或按示例查询（Query by Example）支持等功能。
+  它也可作为第三方扩展的 SPI。
+- `exposeMetadata`：控制是否可以通过 `RepositoryMethodContext.getContext()` 获取[调用元数据](#expose-repository-metadata)。
 
-## Using `JpaContext` in Custom Implementations {#jpa.misc.jpa-context}
+## 在自定义实现中使用 `JpaContext` {#jpa.misc.jpa-context}
 
-When working with multiple `EntityManager` instances and [custom repository implementations](/spring/spring-data-jpa/repositories/custom-implementations#repositories.custom-implementations), you need to wire the correct `EntityManager` into the repository implementation class. You can do so by explicitly naming the `EntityManager` in the `@PersistenceContext` annotation or, if the `EntityManager` is `@Autowired`, by using `@Qualifier`.
+当使用多个 `EntityManager` 实例和[自定义仓库实现](/spring/spring-data-jpa/repositories/custom-implementations#repositories.custom-implementations)时，你需要将正确的 `EntityManager` 装配到仓库实现类中。你可以通过在 `@PersistenceContext` 注解中显式指定 `EntityManager` 的名称来实现；如果 `EntityManager` 是通过 `@Autowired` 注入的，则可以使用 `@Qualifier`。
 
-As of Spring Data JPA 1.9, Spring Data JPA includes an interface called `JpaContext` that lets you obtain the `EntityManager` by managed domain class, assuming it is managed by only one of the `EntityManager` instances in the application. The following example shows how to use `JpaContext` in a custom repository:
+从 Spring Data JPA 1.9 开始，Spring Data JPA 提供了一个名为 `JpaContext` 的接口，它允许你按受管领域类获取 `EntityManager`，前提是该领域类只由应用程序中的某一个 `EntityManager` 实例管理。以下示例展示了如何在自定义仓库中使用 `JpaContext`：
 
-**Using `JpaContext` in a custom repository implementation**
+**在自定义仓库实现中使用 `JpaContext`**
 
 ```java
 class UserRepositoryImpl implements UserRepositoryCustom {
@@ -483,4 +483,4 @@ class UserRepositoryImpl implements UserRepositoryCustom {
 }
 ```
 
-The advantage of this approach is that, if the domain type gets assigned to a different persistence unit, the repository does not have to be touched to alter the reference to the persistence unit.
+这种方式的优点是，如果领域类型被分配给其他持久化单元，无需修改仓库就能更改对持久化单元的引用。

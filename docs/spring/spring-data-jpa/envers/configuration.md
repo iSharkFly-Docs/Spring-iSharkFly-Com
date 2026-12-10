@@ -1,6 +1,6 @@
-# Configuration {#envers.configuration}
+# 配置 {#envers.configuration}
 
-As a starting point for using Spring Data Envers, you need a project with Spring Data JPA on the classpath and an additional `spring-data-envers` dependency:
+要开始使用 Spring Data Envers，你需要一个类路径中包含 Spring Data JPA 的项目，并额外添加 `spring-data-envers` 依赖：
 
 ```xml
 <dependencies>
@@ -16,10 +16,10 @@ As a starting point for using Spring Data Envers, you need a project with Spring
 </dependencies>
 ```
 
-This also brings `hibernate-envers` into the project as a transient dependency.
+这也会将 `hibernate-envers` 作为传递依赖引入项目。
 
-To enable Spring Data Envers and Spring Data JPA, we need to configure three beans (`DataSource`, `EntityManagerFactory`, and `PlatformTransactionManager`).
-`@EnableEnversRepositories` already supplies the `repositoryFactoryBeanClass` automatically:
+要启用 Spring Data Envers 和 Spring Data JPA，我们需要配置三个 bean（`DataSource`、`EntityManagerFactory` 和 `PlatformTransactionManager`）。
+`@EnableEnversRepositories` 已经自动提供了 `repositoryFactoryBeanClass`：
 
 ```java
 @Configuration
@@ -57,7 +57,7 @@ public class EnversDemoConfiguration {
 }
 ```
 
-To actually use Spring Data Envers, make one or more repositories into a [`RevisionRepository`](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/repository/history/RevisionRepository.html) by adding it as an extended interface:
+要真正使用 Spring Data Envers，请将一个或多个仓库变为 [`RevisionRepository`](https://docs.spring.io/spring-data/commons/reference/4.1/api/java/org/springframework/data/repository/history/RevisionRepository.html)，方法是将其添加为继承的接口：
 
 ```java
 interface PersonRepository
@@ -66,10 +66,10 @@ interface PersonRepository
 {}
 ```
 
-1. The first type parameter (`Person`) denotes the entity type, the second (`Long`) denotes the type of the id property, and the last one (`Long`) is the type of the revision number.
-   For Envers in default configuration, the revision number parameter should be `Integer` or `Long`.
+1. 第一个类型参数（`Person`）表示实体类型，第二个（`Long`）表示 id 属性的类型，最后一个（`Long`）是修订版本号的类型。
+   对于默认配置下的 Envers，修订版本号参数应为 `Integer` 或 `Long`。
 
-The entity for that repository must be an entity with Envers auditing enabled (that is, it must have an `@Audited` annotation):
+该仓库对应的实体必须是启用了 Envers 审计的实体（即它必须带有 `@Audited` 注解）：
 
 ```java
 @Entity

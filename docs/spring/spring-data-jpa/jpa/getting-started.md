@@ -1,14 +1,14 @@
-# Getting Started {#jpa.getting-started}
+# 入门 {#jpa.getting-started}
 
-An easy way to bootstrap setting up a working environment is to create a Spring-based project via [start.spring.io](https://start.spring.io/#!type=maven-project&amp;dependencies=h2,data-jpa) or create a Spring project in [Spring Tools](https://spring.io/tools).
+快速搭建可用工作环境的一种简单方法是通过 [start.spring.io](https://start.spring.io/#!type=maven-project&amp;dependencies=h2,data-jpa) 创建基于 Spring 的项目，或者在 [Spring Tools](https://spring.io/tools) 中创建 Spring 项目。
 
-## Examples Repository {#jpa.examples-repo}
+## 示例仓库 {#jpa.examples-repo}
 
-The GitHub [spring-data-examples repository](https://github.com/spring-projects/spring-data-examples) hosts several examples that you can download and play around with to get a feel for how the library works.
+GitHub 上的 [spring-data-examples 仓库](https://github.com/spring-projects/spring-data-examples)托管了多个示例，你可以下载并动手试用，以了解该库的工作方式。
 
 ## Hello World {#jpa.hello-world}
 
-Let’s start with a simple entity and its corresponding repository:
+让我们从一个简单的实体及其对应的仓库开始：
 
 ```java
 @Entity
@@ -29,7 +29,7 @@ interface PersonRepository extends Repository<Person, Long> {
 }
 ```
 
-Create the main application to run, as the following example shows:
+创建要运行的主应用程序，如下例所示：
 
 ```java
 @SpringBootApplication
@@ -53,10 +53,10 @@ public class DemoApplication {
 }
 ```
 
-Even in this simple example, there are a few notable things to point out:
+即使在这个简单的示例中，也有几点值得注意：
 
-- Repository instances are automatically implemented.
-  When used as parameters of `@Bean` methods, these will be autowired without further need for annotations.
-- The basic repository extends `Repository`.
-  We suggest to consider how much API surface you want to expose towards your application.
-  More complex repository interfaces are `ListCrudRepository` or `JpaRepository`.
+- 仓库实例是自动实现的。
+  当它们作为 `@Bean` 方法的参数使用时，无需额外注解即可自动装配。
+- 基础仓库继承自 `Repository`。
+  我们建议你考虑要向应用程序暴露多少 API。
+  更复杂的仓库接口有 `ListCrudRepository` 或 `JpaRepository`。

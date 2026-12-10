@@ -249,9 +249,9 @@ When not configured, the following defaults are used:
 Spring WebFlux uses the [`HttpMessageReader`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/codec/HttpMessageReader.html) and [`HttpMessageWriter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/codec/HttpMessageWriter.html) interfaces to convert HTTP requests and responses.
 They are configured with [`CodecConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/codec/CodecConfigurer.html) to have sensible defaults by looking at the libraries available in your classpath.
 
-Spring Boot provides dedicated configuration properties for codecs, `0`.
+Spring Boot provides dedicated configuration properties for codecs, `spring.http.codecs.*`.
 It also applies further customization by using [`CodecCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/codec/CodecCustomizer.html) instances.
-For example, `1` configuration keys are applied to the Jackson codec.
+For example, `spring.jackson.*` configuration keys are applied to the Jackson codec.
 
 If you need to add or customize codecs, you can create a custom [`CodecCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/http/codec/CodecCustomizer.html) component, as shown in the following example:
 
@@ -304,7 +304,7 @@ You can also leverage [Boot’s custom JSON serializers and deserializers](/spri
 By default, Spring Boot serves static content from a directory called `/static` (or `/public` or `/resources` or `/META-INF/resources`) in the classpath.
 It uses the [`ResourceWebHandler`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/resource/ResourceWebHandler.html) from Spring WebFlux so that you can modify that behavior by adding your own [`WebFluxConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/config/WebFluxConfigurer.html) and overriding the `addResourceHandlers` method.
 
-By default, resources are mapped on `0`, but you can tune that by setting the `spring.webflux.static-path-pattern` property.
+By default, resources are mapped on `/**`, but you can tune that by setting the `spring.webflux.static-path-pattern` property.
 For instance, relocating all resources to `/resources/**` can be achieved as follows:
 
 ::: code-group
@@ -325,7 +325,7 @@ If you do so, the default welcome page detection switches to your custom locatio
 So, if there is an `index.html` in any of your locations on startup, it is the home page of the application.
 
 In addition to the “standard” static resource locations listed earlier, a special case is made for [Webjars content](https://www.webjars.org/).
-By default, any resources with a path in `0` are served from jar files if they are packaged in the Webjars format.
+By default, any resources with a path in `/webjars/**` are served from jar files if they are packaged in the Webjars format.
 The path can be customized with the `spring.webflux.webjars-path-pattern` property.
 
 ::: tip TIP

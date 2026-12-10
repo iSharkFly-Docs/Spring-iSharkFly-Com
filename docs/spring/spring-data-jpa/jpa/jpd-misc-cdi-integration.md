@@ -1,8 +1,8 @@
-# CDI Integration {#jpd.misc.cdi-integration}
+# CDI 集成 {#jpd.misc.cdi-integration}
 
-Instances of the repository interfaces are usually created by a container, for which Spring is the most natural choice when working with Spring Data. Spring offers sophisticated support for creating bean instances, as documented in [Creating Repository Instances](https://docs.spring.io/spring-data/commons/reference/4.1/repositories/create-instances.html). As of version 1.1.0, Spring Data JPA ships with a custom CDI extension that allows using the repository abstraction in CDI environments. The extension is part of the JAR. To activate it, include the Spring Data JPA JAR on your classpath.
+仓库接口的实例通常由容器创建，而在使用 Spring Data 时，Spring 是最自然的选择。Spring 为创建 bean 实例提供了完善的支持，如[创建仓库实例](https://docs.spring.io/spring-data/commons/reference/4.1/repositories/create-instances.html)中所述。从 1.1.0 版本开始，Spring Data JPA 附带了一个自定义 CDI 扩展，允许在 CDI 环境中使用仓库抽象。该扩展是 JAR 的一部分。要激活它，只需将 Spring Data JPA 的 JAR 包含在类路径中。
 
-You can now set up the infrastructure by implementing a CDI Producer for the `EntityManagerFactory` and `EntityManager`, as shown in the following example:
+现在，你可以通过为 `EntityManagerFactory` 和 `EntityManager` 实现 CDI Producer 来搭建基础设施，如下例所示：
 
 ```java
 class EntityManagerFactoryProducer {
@@ -29,7 +29,7 @@ class EntityManagerFactoryProducer {
 }
 ```
 
-The necessary setup can vary depending on the JavaEE environment. You may need to do nothing more than redeclare a `EntityManager` as a CDI bean, as follows:
+所需的配置因 JavaEE 环境而异。你可能只需将 `EntityManager` 重新声明为 CDI bean 即可，如下所示：
 
 ```java
 class CdiConfig {
@@ -41,9 +41,9 @@ class CdiConfig {
 }
 ```
 
-In the preceding example, the container has to be capable of creating JPA `EntityManagers` itself. All the configuration does is re-export the JPA `EntityManager` as a CDI bean.
+在上例中，容器必须能够自行创建 JPA `EntityManagers`。该配置所做的只是将 JPA `EntityManager` 重新导出为 CDI bean。
 
-The Spring Data JPA CDI extension picks up all available `EntityManager` instances as CDI beans and creates a proxy for a Spring Data repository whenever a bean of a repository type is requested by the container. Thus, obtaining an instance of a Spring Data repository is a matter of declaring an `@Inject` property, as shown in the following example:
+Spring Data JPA CDI 扩展会将所有可用的 `EntityManager` 实例作为 CDI bean 获取，并在容器请求仓库类型的 bean 时，为 Spring Data 仓库创建代理。因此，获取 Spring Data 仓库实例只需声明一个 `@Inject` 属性即可，如下例所示：
 
 ```java
 class RepositoryClient {

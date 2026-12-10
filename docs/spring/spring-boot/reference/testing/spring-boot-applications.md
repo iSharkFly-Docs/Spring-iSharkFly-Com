@@ -2789,7 +2789,7 @@ Alternatively, additional auto-configurations can be added for any use of a slic
 com.example.IntegrationAutoConfiguration
 ```
 
-In this example, the `0` is enabled on every test annotated with [`@JdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/JdbcTest.html).
+In this example, the `com.example.IntegrationAutoConfiguration` is enabled on every test annotated with [`@JdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/JdbcTest.html).
 
 ::: tip TIP
 You can use comments with `#` in this file.

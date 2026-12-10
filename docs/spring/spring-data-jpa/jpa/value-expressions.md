@@ -1,21 +1,21 @@
-# Value Expressions Fundamentals {#valueexpressions.fundamentals}
+# 值表达式基础 {#valueexpressions.fundamentals}
 
-Value Expressions are a combination of [Spring Expression Language (SpEL)](https://docs.spring.io/spring-framework/reference/7.0/core/expressions.html) and [Property Placeholder Resolution](https://docs.spring.io/spring-framework/reference/7.0/core/beans/annotation-config/value-annotations.html).
-They combine powerful evaluation of programmatic expressions with the simplicity to resort to property-placeholder resolution to obtain values from the `Environment` such as configuration properties.
+值表达式（Value Expression）是 [Spring 表达式语言（SpEL）](https://docs.spring.io/spring-framework/reference/7.0/core/expressions.html)与[属性占位符解析](https://docs.spring.io/spring-framework/reference/7.0/core/beans/annotation-config/value-annotations.html)的结合。
+它既具备对编程式表达式进行强大求值的能力，又能简单地借助属性占位符解析，从 `Environment` 中获取配置属性等值。
 
-Expressions are expected to be defined by a trusted input such as an annotation value and not to be determined from user input.
+表达式应当由可信输入（例如注解的值）来定义，而不应根据用户输入来确定。
 
-## Scope {#scope}
+## 作用范围 {#scope}
 
-Value Expressions are used in contexts across annotations.
-Spring Data offers Value Expression evaluation in two main contexts:
+值表达式可在各类注解的上下文中使用。
+Spring Data 主要在两类上下文中提供值表达式求值：
 
-- **Mapping Model Annotations**: such as `@Document`, `@Field`, `@Value` and other annotations in Spring Data modules that ship with their own mapping models respective Entity Readers such as MongoDB, Elasticsearch, Cassandra, Neo4j.
-  Modules that build on libraries providing their own mapping models (JPA, LDAP) do not support Value Expressions in mapping annotations.
+- **映射模型注解**：例如 `@Document`、`@Field`、`@Value`，以及那些自带映射模型及相应实体读取器（Entity Reader）的 Spring Data 模块（如 MongoDB、Elasticsearch、Cassandra、Neo4j）中的其他注解。
+  构建在自带映射模型的类库之上的模块（JPA、LDAP）不支持在映射注解中使用值表达式。
 
-  The following code demonstrates how to use expressions in the context of mapping model annotations.
+  以下代码演示了如何在映射模型注解的上下文中使用表达式。
 
-  **`@Document` Annotation Usage**
+  **`@Document` 注解用法**
 
   ```java
   @Document("orders-#{tenantService.getOrderCollection()}-${tenant-config.suffix}")
@@ -24,11 +24,11 @@ Spring Data offers Value Expression evaluation in two main contexts:
   }
   ```
 
-- **Repository Query Methods**: primarily through `@Query`.
+- **仓库查询方法**：主要通过 `@Query` 使用。
 
-  The following code demonstrates how to use expressions in the context of repository query methods.
+  以下代码演示了如何在仓库查询方法的上下文中使用表达式。
 
-  **`@Query` Annotation Usage**
+  **`@Query` 注解用法**
 
   ```java
   class OrderRepository extends Repository<Order, String> {
@@ -38,16 +38,16 @@ Spring Data offers Value Expression evaluation in two main contexts:
   }
   ```
 
-::: info NOTE
-Consult your module’s documentation to determine the actual parameter by-name/by-index binding syntax.
-Typically, expressions are prefixed with `:#{…}`/`:${…}` or `?#{…}`/`?${…}`.
+::: info 注意
+请查阅你所用模块的文档，以确定实际的按名称/按索引参数绑定语法。
+通常，表达式以 `:#{…}`/`:${…}` 或 `?#{…}`/`?${…}` 作为前缀。
 :::
 
-## Expression Syntax {#expression-syntax}
+## 表达式语法 {#expression-syntax}
 
-Value Expressions can be defined from a sole SpEL Expression, a Property Placeholder or a composite expression mixing various expressions including literals.
+值表达式可以由单个 SpEL 表达式、单个属性占位符，或混合了包括字面量在内的多种表达式的复合表达式来定义。
 
-**Expression Examples**
+**表达式示例**
 
 ```
 #{tenantService.getOrderCollection()}                          (1)
@@ -57,25 +57,25 @@ orders-${tenant-config.suffix}                                 (4)
 #{tenantService.getOrderCollection()}-${tenant-config.suffix}  (5)
 ```
 
-1. Value Expression using a single SpEL Expression.
-2. Value Expression using a static SpEL Expression evaluating to `2-hello-world`.
-3. Value Expression using a single Property Placeholder.
-4. Composite expression comprised of the literal `orders-` and the Property Placeholder `${tenant-config.suffix}`.
-5. Composite expression using SpEL, Property Placeholders and literals.
+1. 使用单个 SpEL 表达式的值表达式。
+2. 使用静态 SpEL 表达式的值表达式，求值结果为 `2-hello-world`。
+3. 使用单个属性占位符的值表达式。
+4. 由字面量 `orders-` 与属性占位符 `${tenant-config.suffix}` 组成的复合表达式。
+5. 使用 SpEL、属性占位符和字面量的复合表达式。
 
-::: info NOTE
-Using value expressions introduces a lot of flexibility to your code.
-Doing so requires evaluation of the expression on each usage and, therefore, value expression evaluation has an impact on the performance profile.
+::: info 注意
+使用值表达式能为代码带来很大的灵活性。
+但这样做需要在每次使用时对表达式求值，因此值表达式求值会对性能表现产生影响。
 :::
 
-[Spring Expression Language (SpEL)](https://docs.spring.io/spring-framework/reference/7.0/core/expressions/language-ref.html) and [Property Placeholder Resolution](https://docs.spring.io/spring-framework/reference/7.0/core/beans/annotation-config/value-annotations.html) explain the syntax and capabilities of SpEL and Property Placeholders in detail.
+[Spring 表达式语言（SpEL）](https://docs.spring.io/spring-framework/reference/7.0/core/expressions/language-ref.html)和[属性占位符解析](https://docs.spring.io/spring-framework/reference/7.0/core/beans/annotation-config/value-annotations.html)详细介绍了 SpEL 和属性占位符的语法与功能。
 
-## Parsing and Evaluation {#valueexpressions.api}
+## 解析与求值 {#valueexpressions.api}
 
-Value Expressions are parsed by the `ValueExpressionParser` API.
-Instances of `ValueExpression` are thread-safe and can be cached for later use to avoid repeated parsing.
+值表达式由 `ValueExpressionParser` API 进行解析。
+`ValueExpression` 实例是线程安全的，可以缓存起来供后续使用，以避免重复解析。
 
-The following example shows the Value Expression API usage:
+以下示例展示了值表达式 API 的用法：
 
 ::: code-group
 ```java [Java]
@@ -97,25 +97,25 @@ val result: Any = expression.evaluate(context)
 ```
 :::
 
-## SpEL Expressions {#valueexpressions.spel}
+## SpEL 表达式 {#valueexpressions.spel}
 
-[SpEL Expressions](https://docs.spring.io/spring-framework/reference/7.0/core/expressions.html) follow the Template style where the expression is expected to be enclosed within the `#{…}` format.
-Expressions are evaluated using an `EvaluationContext` that is provided by `EvaluationContextProvider`.
-The context itself is a powerful `StandardEvaluationContext` allowing a wide range of operations, access to static types and context extensions.
+[SpEL 表达式](https://docs.spring.io/spring-framework/reference/7.0/core/expressions.html)采用模板风格，表达式需要包含在 `#{…}` 格式之中。
+表达式使用由 `EvaluationContextProvider` 提供的 `EvaluationContext` 进行求值。
+该上下文本身是一个功能强大的 `StandardEvaluationContext`，支持广泛的操作、对静态类型的访问以及上下文扩展。
 
-::: info NOTE
-Make sure to parse and evaluate only expressions from trusted sources such as annotations.
-Accepting user-provided expressions can create an entry path to exploit the application context and your system resulting in a potential security vulnerability.
+::: info 注意
+请确保只解析和求值来自可信来源（例如注解）的表达式。
+接受用户提供的表达式可能会为利用应用上下文和你的系统打开入口，从而导致潜在的安全漏洞。
 :::
 
-### Extending the Evaluation Context {#extending-the-evaluation-context}
+### 扩展求值上下文 {#extending-the-evaluation-context}
 
-`EvaluationContextProvider` and its reactive variant `ReactiveEvaluationContextProvider` provide access to an `EvaluationContext`.
-`ExtensionAwareEvaluationContextProvider` and its reactive variant `ReactiveExtensionAwareEvaluationContextProvider` are default implementations that determine context extensions from an application context, specifically `ListableBeanFactory`.
+`EvaluationContextProvider` 及其响应式变体 `ReactiveEvaluationContextProvider` 提供对 `EvaluationContext` 的访问。
+`ExtensionAwareEvaluationContextProvider` 及其响应式变体 `ReactiveExtensionAwareEvaluationContextProvider` 是默认实现，它们从应用上下文（具体而言是 `ListableBeanFactory`）中确定上下文扩展。
 
-Extensions implement either `EvaluationContextExtension` or `ReactiveEvaluationContextExtension` to hydrate an `EvaluationContext` with: a root object, named properties, and functions (top-level methods).
+扩展需实现 `EvaluationContextExtension` 或 `ReactiveEvaluationContextExtension`，以便为 `EvaluationContext` 填充：根对象、命名属性和函数（顶层方法）。
 
-The following example shows a context extension that provides a root object, properties, functions and an aliased function.
+以下示例展示了一个提供根对象、属性、函数以及别名函数的上下文扩展。
 
 ::: code-group
 ```java [Java]
@@ -224,9 +224,9 @@ class CustomExtensionRootObject {
 ```
 :::
 
-Once the above shown extension is registered, you can use its exported methods, properties and root object to evaluate SpEL expressions:
+注册上述扩展后，就可以使用它导出的方法、属性和根对象来对 SpEL 表达式求值：
 
-**Expression Evaluation Examples**
+**表达式求值示例**
 
 ```
 #{add(1, 2)}                                             (1)
@@ -236,17 +236,17 @@ Once the above shown extension is registered, you can use its exported methods, 
 #{rootObjectInstanceMethod()}                            (5)
 ```
 
-1. Invoke the method `add` declared by `MyExtension` resulting in `3` as the method adds both numeric parameters and returns the sum.
-2. Invoke the method `extensionMethod` declared by `MyExtension` resulting in `Hello World`.
-3. Invoke the method `aliasedMethod`.
-   The method is exposed as function and redirects into the method `extensionMethod` declared by `MyExtension` resulting in `Hello World`.
-4. Evaluate the `key` property resulting in `Hello`.
-5. Invoke the method `rootObjectInstanceMethod` on the root object instance `CustomExtensionRootObject`.
+1. 调用 `MyExtension` 声明的 `add` 方法，结果为 `3`，因为该方法将两个数值参数相加并返回其和。
+2. 调用 `MyExtension` 声明的 `extensionMethod` 方法，结果为 `Hello World`。
+3. 调用 `aliasedMethod` 方法。
+   该方法以函数形式暴露，并重定向到 `MyExtension` 声明的 `extensionMethod` 方法，结果为 `Hello World`。
+4. 对 `key` 属性求值，结果为 `Hello`。
+5. 在根对象实例 `CustomExtensionRootObject` 上调用 `rootObjectInstanceMethod` 方法。
 
-You can find real-life context extensions at [`SecurityEvaluationContextExtension`](https://github.com/spring-projects/spring-security/blob/main/data/src/main/java/org/springframework/security/data/repository/query/SecurityEvaluationContextExtension.java).
+你可以在 [`SecurityEvaluationContextExtension`](https://github.com/spring-projects/spring-security/blob/main/data/src/main/java/org/springframework/security/data/repository/query/SecurityEvaluationContextExtension.java) 中找到实际使用的上下文扩展。
 
-## Property Placeholders {#valueexpressions.property-placeholders}
+## 属性占位符 {#valueexpressions.property-placeholders}
 
-Property placeholders following the form `${…}` refer to properties provided typically by a `PropertySource` through `Environment`.
-Properties are useful to resolve against system properties, application configuration files, environment configuration or property sources contributed by secret management systems.
-You can find more details on the property placeholders in [Spring Framework’s documentation on `@Value` usage](https://docs.spring.io/spring-framework/reference/7.0/core/beans/annotation-config/value-annotations.html#page-title).
+采用 `${…}` 形式的属性占位符引用的属性，通常由 `PropertySource` 通过 `Environment` 提供。
+属性可用于解析系统属性、应用配置文件、环境配置，或由密钥管理系统提供的属性源。
+关于属性占位符的更多细节，请参阅 [Spring Framework 文档中关于 `@Value` 用法的说明](https://docs.spring.io/spring-framework/reference/7.0/core/beans/annotation-config/value-annotations.html#page-title)。

@@ -1,24 +1,24 @@
-# Specifications {#specifications}
+# Specification {#specifications}
 
-JPA’s Criteria API lets you build queries programmatically.
-Spring Data JPA `Specification` provides a small, focused API to express predicates over entities and reuse them across repositories.
-Based on the concept of a specification from Eric Evans' book “Domain Driven Design”, specifications follow the same semantics providing an API to define criteria using JPA.
-To support specifications, you can extend your repository interface with the `JpaSpecificationExecutor` interface, as follows:
+JPA 的 Criteria API 允许你以编程方式构建查询。
+Spring Data JPA 的 `Specification` 提供了一套小巧而专注的 API，用于表达针对实体的谓词，并可在多个仓库之间复用。
+Specification 基于 Eric Evans 所著《领域驱动设计》（Domain Driven Design）一书中的规约（specification）概念，遵循相同的语义，提供了一套使用 JPA 定义查询条件的 API。
+要支持 Specification，可以让你的仓库接口继承 `JpaSpecificationExecutor` 接口，如下所示：
 
 ```java
 public interface CustomerRepository extends CrudRepository<Customer, Long>, JpaSpecificationExecutor<Customer> {
 }
 ```
 
-A specification is a predicate over an entity expressed with the Criteria API.
-Spring Data JPA offers two entry points:
+Specification 是使用 Criteria API 表达的针对实体的谓词。
+Spring Data JPA 提供两个入口：
 
-- [`PredicateSpecification`](#predicate-specification): A flexible, query-type-agnostic interface introduced with Spring Data JPA 4.0.
-- [`Specification`](#specification-interfaces) (and `UpdateSpecification`, `DeleteSpecification`): Query-bound variants.
+- [`PredicateSpecification`](#predicate-specification)：Spring Data JPA 4.0 引入的一个灵活且与查询类型无关的接口。
+- [`Specification`](#specification-interfaces)（以及 `UpdateSpecification`、`DeleteSpecification`）：与特定查询类型绑定的变体。
 
 ## PredicateSpecification {#predicate-specification}
 
-The `PredicateSpecification` interface is defined with a minimal set of dependencies allowing broad functional composition:
+`PredicateSpecification` 接口以最少的依赖进行定义，从而支持广泛的函数式组合：
 
 ```java
 public interface PredicateSpecification<T> {
@@ -26,9 +26,9 @@ public interface PredicateSpecification<T> {
 }
 ```
 
-Specifications can easily be used to build an extensible set of predicates and used with `JpaRepository` removing the need to declare a query (method) for every needed combination as shown in the following example:
+Specification 可以很方便地用来构建一组可扩展的谓词，并与 `JpaRepository` 配合使用，从而无需为每一种所需的组合都声明一个查询（方法），如下例所示：
 
-**Specifications for a Customer**
+**Customer 的 Specification**
 
 ```java
 class CustomerSpecs {
@@ -48,17 +48,17 @@ class CustomerSpecs {
 }
 ```
 
-The `Customer_` type is a metamodel type generated using the JPA Metamodel generator (see the [Hibernate implementation’s documentation for an example](0)).
-So the expression, `Customer_.createdAt`, assumes the `Customer` has a `createdAt` attribute of type `LocalDate`.
-Besides that, we have expressed some criteria on a business requirement abstraction level and created executable `Specifications`.
+`Customer_` 类型是使用 JPA Metamodel 生成器生成的元模型类型（示例请参见 [Hibernate 实现的文档](https://docs.jboss.org/hibernate/jpamodelgen/1.0/reference/en-US/html_single/#whatisit)）。
+因此，表达式 `Customer_.createdAt` 假定 `Customer` 有一个类型为 `LocalDate` 的 `createdAt` 属性。
+除此之外，我们在业务需求的抽象层面上表达了一些条件，并创建了可执行的 `Specifications`。
 
-Use a specification directly with a repository:
+直接在仓库中使用 Specification：
 
 ```java
 List<Customer> customers = customerRepository.findAll(isLongTermCustomer());
 ```
 
-Specifications become most valuable when composed:
+Specification 在组合使用时最能体现其价值：
 
 ```java
 MonetaryAmount amount = new MonetaryAmount(200.0, Currencies.DOLLAR);
@@ -67,10 +67,10 @@ List<Customer> customers = customerRepository.findAll(
 );
 ```
 
-## `Specification`, `UpdateSpecification`, `DeleteSpecification` {#specification-interfaces}
+## `Specification`、`UpdateSpecification`、`DeleteSpecification` {#specification-interfaces}
 
-The [`Specification`](https://docs.spring.io/spring-data/jpa/reference/4.1/api/java/org/springframework/data/jpa/domain/Specification.html) interface has been available for a much longer time and is tied a particular query type (select, update, delete) as per Criteria API restrictions.
-The three specification interfaces are defined as follows:
+[`Specification`](https://docs.spring.io/spring-data/jpa/reference/4.1/api/java/org/springframework/data/jpa/domain/Specification.html) 接口已经存在了很长时间，并且受 Criteria API 的限制，它与特定的查询类型（select、update、delete）绑定。
+这三个 Specification 接口的定义如下：
 
 **Specification**
 
@@ -99,9 +99,9 @@ public interface DeleteSpecification<T> {
 }
 ```
 
-`Specification` objects can be constructed either directly or by reusing `PredicateSpecification` instances, as shown in the following example:
+`Specification` 对象既可以直接构造，也可以通过复用 `PredicateSpecification` 实例来构造，如下例所示：
 
-**Specifications for a Customer**
+**Customer 的 Specification**
 
 ```java
 public class CustomerSpecs {
@@ -126,43 +126,43 @@ public class CustomerSpecs {
 }
 ```
 
-## Fluent API {#specification-fluent}
+## 流式 API {#specification-fluent}
 
-`JpaSpecificationExecutor` defines fluent query methods for flexible execution of queries based on `Specification` instances:
+`JpaSpecificationExecutor` 定义了流式查询方法，用于基于 `Specification` 实例灵活地执行查询：
 
-1. For `PredicateSpecification`: `findBy(PredicateSpecification<T> spec, Function<? super SpecificationFluentQuery<S>, R> queryFunction)`
-2. For `Specification`: `findBy(Specification<T> spec, Function<? super SpecificationFluentQuery<S>, R> queryFunction)`
+1. 对于 `PredicateSpecification`：`findBy(PredicateSpecification<T> spec, Function<? super SpecificationFluentQuery<S>, R> queryFunction)`
+2. 对于 `Specification`：`findBy(Specification<T> spec, Function<? super SpecificationFluentQuery<S>, R> queryFunction)`
 
-As with other methods, it executes a query derived from a `Specification`.
-However, the query function allows you to take control over aspects of query execution that you cannot dynamically control otherwise.
-You do so by invoking the various intermediate and terminal methods of `SpecificationFluentQuery`.
+与其他方法一样，它会执行从 `Specification` 派生出的查询。
+不过，查询函数让你能够控制查询执行中那些无法以其他方式动态控制的方面。
+你可以通过调用 `SpecificationFluentQuery` 的各种中间方法和终止方法来实现这一点。
 
-**Intermediate methods**
+**中间方法**
 
-- `sortBy`: Apply an ordering for your result.
-  Repeated method calls append each `Sort` (note that `page(Pageable)` using a sorted `Pageable` overrides any previous sort order).
-- `limit`: Limit the result count.
-- `as`: Specify the type to be read or projected to.
-- `project`: Limit the queries properties.
+- `sortBy`：为结果指定排序。
+  重复调用该方法会依次追加每个 `Sort`（注意，使用带排序的 `Pageable` 调用 `page(Pageable)` 会覆盖之前的任何排序）。
+- `limit`：限制结果数量。
+- `as`：指定要读取或投影到的类型。
+- `project`：限制查询的属性。
 
-**Terminal methods**
+**终止方法**
 
-- `first`, `firstValue`: Return the first value. `first` returns an `Optional<T>` or `Optional.empty()` if the query did not yield any result. `firstValue` is its nullable variant without the need to use `Optional`.
-- `one`, `oneValue`: Return the one value. `one` returns an `Optional<T>` or `Optional.empty()` if the query did not yield any result. `oneValue` is its nullable variant without the need to use `Optional`.
-  Throws `IncorrectResultSizeDataAccessException` if more than one match found.
-- `all`: Return all results as a `List<T>`.
-- `page(Pageable)`: Return all results as a `Page<T>`.
-- `slice(Pageable)`: Return all results as a `Slice<T>`.
-- `scroll(ScrollPosition)`: Use scrolling (offset, keyset) to retrieve results as a `Window<T>`.
-- `stream()`: Return a `Stream<T>` to process results as a stream rather than a materialized `Collection` (see [`Stream` semantics](/spring/spring-data-jpa/repositories/query-return-types-reference#return-type.stream)).
-  The stream is stateful and must be closed after use.
-- `count` and `exists`: Return the count of matching entities or whether any match exists.
+- `first`、`firstValue`：返回第一个值。`first` 返回 `Optional<T>`，如果查询没有任何结果则返回 `Optional.empty()`。`firstValue` 是其可为空的变体，无需使用 `Optional`。
+- `one`、`oneValue`：返回唯一的值。`one` 返回 `Optional<T>`，如果查询没有任何结果则返回 `Optional.empty()`。`oneValue` 是其可为空的变体，无需使用 `Optional`。
+  如果找到多个匹配项，则抛出 `IncorrectResultSizeDataAccessException`。
+- `all`：以 `List<T>` 形式返回所有结果。
+- `page(Pageable)`：以 `Page<T>` 形式返回所有结果。
+- `slice(Pageable)`：以 `Slice<T>` 形式返回所有结果。
+- `scroll(ScrollPosition)`：使用滚动（offset、keyset）以 `Window<T>` 形式获取结果。
+- `stream()`：返回 `Stream<T>`，以流的方式处理结果，而不是物化为 `Collection`（参见 [`Stream` 语义](/spring/spring-data-jpa/repositories/query-return-types-reference#return-type.stream)）。
+  该流是有状态的，使用后必须关闭。
+- `count` 和 `exists`：返回匹配实体的数量，或者是否存在任何匹配项。
 
-::: info NOTE
-Intermediate and terminal methods must be invoked within the query function.
+::: info 注意
+中间方法和终止方法必须在查询函数内部调用。
 :::
 
-**Use the fluent API to get a projected `Page`, ordered by `lastname`**
+**使用流式 API 获取按 `lastname` 排序的投影 `Page`**
 
 ```java
 Page<CustomerProjection> page = repository.findBy(spec,
@@ -171,7 +171,7 @@ Page<CustomerProjection> page = repository.findBy(spec,
 );
 ```
 
-**Use the fluent API to get the last of potentially many results, ordered by `lastname`**
+**使用流式 API 获取按 `lastname` 排序的可能多个结果中的最后一个**
 
 ```java
 Optional<Customer> match = repository.findBy(spec,
