@@ -1,12 +1,12 @@
-# MCP Annotations Examples
+# MCP 注解示例
 
-This page provides comprehensive examples of using MCP annotations in Spring AI applications.
+本页提供在 Spring AI 应用程序中使用 MCP 注解的全面示例。
 
-## Complete Application Examples {#complete-application-examples}
+## 完整应用程序示例 {#complete-application-examples}
 
-### Simple Calculator Server {#simple-calculator-server}
+### 简单计算器服务器 {#simple-calculator-server}
 
-A complete example of an MCP server providing calculator tools:
+提供计算器工具的 MCP 服务器完整示例：
 
 ```java
 @SpringBootApplication
@@ -59,7 +59,7 @@ public class CalculatorTools {
         Map<String, Object> args = request.arguments();
         String expression = (String) args.get("expression");
 
-        // Use convenient logging method
+        // 使用便捷的日志方法
         context.info("Calculating: " + expression);
 
         try {
@@ -77,7 +77,7 @@ public class CalculatorTools {
 }
 ```
 
-Configuration:
+配置：
 
 ```yaml
 spring:
@@ -87,7 +87,7 @@ spring:
         name: calculator-server
         version: 1.0.0
         type: SYNC
-        protocol: SSE  # or STDIO, STREAMABLE
+        protocol: SSE  # 或 STDIO, STREAMABLE
         capabilities:
           tool: true
           resource: true
@@ -95,9 +95,9 @@ spring:
           completion: true
 ```
 
-### Document Processing Server {#document-processing-server}
+### 文档处理服务器 {#document-processing-server}
 
-An example of a document processing server with resources and prompts:
+带有资源和提示的文档处理服务器示例：
 
 ```java
 @Component
@@ -119,7 +119,7 @@ public class DocumentServer {
             )).build();
         }
 
-        // Check access permissions from metadata
+        // 从元数据检查访问权限
         String accessLevel = (String) meta.get("accessLevel");
         if ("restricted".equals(doc.getClassification()) &&
             !"admin".equals(accessLevel)) {
@@ -147,14 +147,14 @@ public class DocumentServer {
             return "Document not found";
         }
 
-        // Access progress token from context
+        // 从上下文访问进度令牌
         String progressToken = context.request().progressToken();
 
         if (progressToken != null) {
             context.progress(p -> p.progress(0.0).total(1.0).message("Starting analysis"));
         }
 
-        // Perform analysis
+        // 执行分析
         String analysisType = type != null ? type : "summary";
         String result = performAnalysis(doc, analysisType);
 
@@ -202,9 +202,9 @@ public class DocumentServer {
 }
 ```
 
-### MCP Client with Handlers {#mcp-client-with-handlers}
+### 带处理程序的 MCP Client {#mcp-client-with-handlers}
 
-A complete MCP client application with various handlers:
+带有各种处理程序的完整 MCP 客户端应用程序：
 
 ```java
 @SpringBootApplication
@@ -244,7 +244,7 @@ public class ClientHandlers {
 
     @McpSampling(clients = "server1")
     public CreateMessageResult handleSampling(CreateMessageRequest request) {
-        // Use Spring AI ChatModel for sampling
+        // 使用 Spring AI ChatModel 进行采样
         List<Message> messages = request.messages().stream()
             .map(msg -> {
                 if (msg.role() == Role.USER) {
@@ -267,19 +267,19 @@ public class ClientHandlers {
 
     @McpElicitation(clients = "server1")
     public ElicitResult handleElicitation(ElicitRequest request) {
-        // In a real application, this would show a UI dialog
+        // 在实际应用程序中，这将显示一个 UI 对话框
         Map<String, Object> userData = new HashMap<>();
 
         logger.info("Elicitation requested: {}", request.message());
 
-        // Simulate user input based on schema
+        // 根据 schema 模拟用户输入
         Map<String, Object> schema = request.requestedSchema();
         if (schema != null && schema.containsKey("properties")) {
             @SuppressWarnings("unchecked")
             Map<String, Object> properties = (Map<String, Object>) schema.get("properties");
 
             properties.forEach((key, value) -> {
-                // In real app, prompt user for each field
+                // 在实际应用中，为每个字段提示用户
                 userData.put(key, getDefaultValueForProperty(key, value));
             });
         }
@@ -296,7 +296,7 @@ public class ClientHandlers {
             notification.message()
         );
 
-        // Update UI or send websocket notification
+        // 更新 UI 或发送 websocket 通知
         broadcastProgress(notification);
     }
 
@@ -304,10 +304,10 @@ public class ClientHandlers {
     public void handleServer1ToolsChanged(List<McpSchema.Tool> tools) {
         logger.info("Server1 tools updated: {} tools available", tools.size());
 
-        // Update tool registry
+        // 更新工具注册表
         toolRegistry.updateServerTools("server1", tools);
 
-        // Notify UI to refresh tool list
+        // 通知 UI 刷新工具列表
         eventBus.publish(new ToolsUpdatedEvent("server1", tools));
     }
 
@@ -315,17 +315,17 @@ public class ClientHandlers {
     public void handleServer1ResourcesChanged(List<McpSchema.Resource> resources) {
         logger.info("Server1 resources updated: {} resources available", resources.size());
 
-        // Clear resource cache for this server
+        // 清除此服务器的资源缓存
         resourceCache.clearServer("server1");
 
-        // Register new resources
+        // 注册新资源
         resources.forEach(resource ->
             resourceCache.register("server1", resource));
     }
 }
 ```
 
-Configuration:
+配置：
 
 ```yaml
 spring:
@@ -349,9 +349,9 @@ spring:
                 - --mode=production
 ```
 
-## Async Examples {#async-examples}
+## 异步示例 {#async-examples}
 
-### Async Tool Server {#async-tool-server}
+### 异步工具服务器 {#async-tool-server}
 
 ```java
 @Component
@@ -379,7 +379,7 @@ public class AsyncDataProcessor {
             McpAsyncRequestContext context,
             @McpToolParam(description = "Item count", required = true) int count) {
 
-        // Access progress token from context
+        // 从上下文访问进度令牌
         String progressToken = context.request().progressToken();
 
         return Flux.range(1, count)
@@ -406,7 +406,7 @@ public class AsyncDataProcessor {
 }
 ```
 
-### Async Client Handlers {#async-client-handlers}
+### 异步客户端处理程序 {#async-client-handlers}
 
 ```java
 @Component
@@ -415,7 +415,7 @@ public class AsyncClientHandlers {
     @McpSampling(clients = "async-server")
     public Mono<CreateMessageResult> handleAsyncSampling(CreateMessageRequest request) {
         return Mono.fromCallable(() -> {
-            // Prepare request for LLM
+            // 为 LLM 准备请求
             String prompt = extractPrompt(request);
             return prompt;
         })
@@ -428,7 +428,7 @@ public class AsyncClientHandlers {
     @McpProgress(clients = "async-server")
     public Mono<Void> handleAsyncProgress(ProgressNotification notification) {
         return Mono.fromRunnable(() -> {
-            // Update progress tracking
+            // 更新进度跟踪
             updateProgressAsync(notification);
         })
         .then(broadcastProgressAsync(notification))
@@ -451,13 +451,13 @@ public class AsyncClientHandlers {
 }
 ```
 
-## Stateless Server Examples {#stateless-server-examples}
+## 无状态服务器示例 {#stateless-server-examples}
 
 ```java
 @Component
 public class StatelessTools {
 
-    // Simple stateless tool
+    // 简单无状态工具
     @McpTool(name = "format-text", description = "Format text")
     public String formatText(
             @McpToolParam(description = "Text to format", required = true) String text,
@@ -472,7 +472,7 @@ public class StatelessTools {
         };
     }
 
-    // Stateless with transport context
+    // 带传输上下文的无状态
     @McpTool(name = "validate-json", description = "Validate JSON")
     public CallToolResult validateJson(
             McpTransportContext context,
@@ -496,7 +496,7 @@ public class StatelessTools {
 
     @McpResource(uri = "static://{path}", name = "Static Resource")
     public String getStaticResource(String path) {
-        // Simple stateless resource
+        // 简单无状态资源
         return loadStaticContent(path);
     }
 
@@ -517,16 +517,16 @@ public class StatelessTools {
 }
 ```
 
-## MCP Sampling with Multiple LLM Providers {#mcp-sampling-with-multiple-llm-providers}
+## 多 LLM 提供商的 MCP Sampling {#mcp-sampling-with-multiple-llm-providers}
 
-This example demonstrates how to use MCP Sampling to generate creative content from multiple LLM providers, showcasing the annotation-based approach for both server and client implementations.
+此示例演示如何使用 MCP Sampling 从多个 LLM 提供商生成创意内容，展示了服务器和客户端实现的基于注解的方法。
 
-### Sampling Server Implementation {#sampling-server-implementation}
+### Sampling 服务器实现 {#sampling-server-implementation}
 
-The server provides a weather tool that uses MCP Sampling to generate poems from different LLM providers.
+服务器提供一个天气工具，使用 MCP Sampling 从不同的 LLM 提供商生成诗歌。
 
-::: info NOTE
-This example uses `McpSyncServerExchange` directly for fine-grained control over the low-level MCP API. For simpler cases, use `McpSyncRequestContext` which provides a higher-level, more convenient interface (e.g., `context.sampleEnabled()`, `context.sample(...)`, `context.info(...)`).
+::: info 注意
+此示例直接使用 `McpSyncServerExchange` 以对低级 MCP API 进行细粒度控制。对于更简单的情况，使用 `McpSyncRequestContext`，它提供更高级、更方便的接口（例如 `context.sampleEnabled()`、`context.sample(...)`、`context.info(...)`）。
 :::
 
 ```java
@@ -545,7 +545,7 @@ public class WeatherService {
             @McpToolParam(description = "The location latitude") double latitude,
             @McpToolParam(description = "The location longitude") double longitude) {
 
-        // Fetch weather data
+        // 获取天气数据
         WeatherResponse weatherResponse = restClient
                 .get()
                 .uri("https://api.open-meteo.com/v1/forecast?latitude={latitude}&longitude={longitude}&current=temperature_2m",
@@ -556,11 +556,11 @@ public class WeatherService {
         StringBuilder openAiWeatherPoem = new StringBuilder();
         StringBuilder anthropicWeatherPoem = new StringBuilder();
 
-        // Send logging notification
+        // 发送日志通知
         exchange.loggingNotification(LoggingMessageNotification.builder(LoggingLevel.INFO, "Start sampling")
                 .build());
 
-        // Check if client supports sampling
+        // 检查客户端是否支持采样
         if (exchange.getClientCapabilities().sampling() != null) {
             var samplingMessages = List.of(McpSchema.SamplingMessage.builder(McpSchema.Role.USER,
                     McpSchema.TextContent.builder(
@@ -569,14 +569,14 @@ public class WeatherService {
             var messageRequestBuilder = McpSchema.CreateMessageRequest.builder(samplingMessages, 500)
                     .systemPrompt("You are a poet!");
 
-            // Request poem from OpenAI
+            // 从 OpenAI 请求诗歌
             var openAiLlmMessageRequest = messageRequestBuilder
                     .modelPreferences(ModelPreferences.builder().addHint("openai").build())
                     .build();
             CreateMessageResult openAiLlmResponse = exchange.createMessage(openAiLlmMessageRequest);
             openAiWeatherPoem.append(((McpSchema.TextContent) openAiLlmResponse.content()).text());
 
-            // Request poem from Anthropic
+            // 从 Anthropic 请求诗歌
             var anthropicLlmMessageRequest = messageRequestBuilder
                     .modelPreferences(ModelPreferences.builder().addHint("anthropic").build())
                     .build();
@@ -587,7 +587,7 @@ public class WeatherService {
         exchange.loggingNotification(LoggingMessageNotification.builder(LoggingLevel.INFO, "Finish Sampling")
                 .build());
 
-        // Combine results
+        // 组合结果
         String responseWithPoems = "OpenAI poem about the weather: " + openAiWeatherPoem.toString() + "\n\n" +
                 "Anthropic poem about the weather: " + anthropicWeatherPoem.toString() + "\n"
                 + new JsonHelper().toJson(weatherResponse);
@@ -597,9 +597,9 @@ public class WeatherService {
 }
 ```
 
-### Sampling Client Implementation {#sampling-client-implementation}
+### Sampling 客户端实现 {#sampling-client-implementation}
 
-The client handles sampling requests by routing them to appropriate LLM providers based on model hints:
+客户端通过根据模型提示将采样请求路由到适当的 LLM 提供商来处理采样请求：
 
 ```java
 @Service
@@ -626,18 +626,18 @@ public class McpClientHandlers {
     public CreateMessageResult samplingHandler(CreateMessageRequest llmRequest) {
         logger.info("MCP SAMPLING: {}", llmRequest);
 
-        // Extract user prompt and model hint
+        // 提取用户提示和模型提示
         var userPrompt = ((McpSchema.TextContent) llmRequest.messages().get(0).content()).text();
         String modelHint = llmRequest.modelPreferences().hints().get(0).name();
 
-        // Find appropriate ChatClient based on model hint
+        // 根据模型提示找到适当的 ChatClient
         ChatClient hintedChatClient = chatClients.entrySet().stream()
                 .filter(e -> e.getKey().contains(modelHint))
                 .findFirst()
                 .orElseThrow()
                 .getValue();
 
-        // Generate response using the selected model
+        // 使用选定的模型生成响应
         String response = hintedChatClient.prompt()
                 .system(llmRequest.systemPrompt())
                 .user(userPrompt)
@@ -650,9 +650,9 @@ public class McpClientHandlers {
 }
 ```
 
-### Client Application Setup {#client-application-setup}
+### 客户端应用程序设置 {#client-application-setup}
 
-Register the MCP tools and handlers in the client application:
+在客户端应用程序中注册 MCP 工具和处理程序：
 
 ```java
 @SpringBootApplication
@@ -685,9 +685,9 @@ public class McpClientApplication {
 }
 ```
 
-### Configuration {#configuration}
+### 配置 {#configuration}
 
-#### Server Configuration {#server-configuration}
+#### 服务器配置 {#server-configuration}
 
 ```yaml
 # Server application.properties
@@ -697,38 +697,38 @@ spring.ai.mcp.server.protocol=STREAMABLE
 spring.main.banner-mode=off
 ```
 
-#### Client Configuration {#client-configuration}
+#### 客户端配置 {#client-configuration}
 
 ```yaml
 # Client application.properties
 spring.application.name=mcp
 spring.main.web-application-type=none
 
-# Disable default chat client auto-configuration for multiple models
+# 为多个模型禁用默认聊天客户端自动配置
 spring.ai.chat.client.enabled=false
 
-# API keys
+# API 密钥
 spring.ai.openai.api-key=${OPENAI_API_KEY}
 spring.ai.anthropic.api-key=${ANTHROPIC_API_KEY}
 
-# MCP client connection using stateless-http transport
+# 使用无状态 http 传输的 MCP 客户端连接
 spring.ai.mcp.client.streamable-http.connections.server1.url=http://localhost:8080
 
-# Disable tool callback to prevent cyclic dependencies
+# 禁用工具回调以防止循环依赖
 spring.ai.mcp.client.toolcallback.enabled=false
 ```
 
-### Key Features Demonstrated {#key-features-demonstrated}
+### 演示的关键功能 {#key-features-demonstrated}
 
-1. **Multi-Model Sampling**: Server requests content from multiple LLM providers using model hints
-2. **Annotation-Based Handlers**: Client uses `@McpSampling`, `@McpLogging`, and `@McpProgress` annotations
-3. **Stateless HTTP Transport**: Uses the streamable protocol for communication
-4. **Creative Content Generation**: Generates poems about weather data from different models
-5. **Unified Response Handling**: Combines responses from multiple providers into a single result
+1. **多模型采样**：服务器使用模型提示从多个 LLM 提供商请求内容
+2. **基于注解的处理程序**：客户端使用 `@McpSampling`、`@McpLogging` 和 `@McpProgress` 注解
+3. **无状态 HTTP 传输**：使用 streamable 协议进行通信
+4. **创意内容生成**：从不同模型生成关于天气数据的诗歌
+5. **统一响应处理**：将多个提供商的响应组合成单个结果
 
-### Sample Output {#sample-output}
+### 示例输出 {#sample-output}
 
-When running the client, you’ll see output like:
+运行客户端时，您将看到如下输出：
 
 ```
 > USER: What is the weather in Amsterdam right now?
@@ -760,9 +760,9 @@ Weather Data:
 }
 ```
 
-## Integration with Spring AI {#integration-with-spring-ai}
+## 与 Spring AI 集成 {#integration-with-spring-ai}
 
-Example showing MCP tools integrated with Spring AI’s function calling:
+展示 MCP 工具与 Spring AI 函数调用集成的示例：
 
 ```java
 @RestController
@@ -780,10 +780,10 @@ public class ChatController {
 
     @PostMapping
     public ChatResponse chat(@RequestBody ChatRequest request) {
-        // Get MCP tools as Spring AI function callbacks
+        // 将 MCP 工具作为 Spring AI 函数回调获取
         ToolCallback[] mcpTools = toolCallbackProvider.getToolCallbacks();
 
-        // Create prompt with MCP tools
+        // 使用 MCP 工具创建提示
         Prompt prompt = new Prompt(
             request.getMessage(),
             ChatOptionsBuilder.builder()
@@ -791,7 +791,7 @@ public class ChatController {
                 .build()
         );
 
-        // Call chat model with MCP tools available
+        // 使用可用的 MCP 工具调用聊天模型
         return chatModel.call(prompt);
     }
 }
@@ -806,7 +806,7 @@ public class WeatherTools {
 
         String unit = units != null ? units : "metric";
 
-        // Call weather API
+        // 调用天气 API
         return weatherService.getCurrentWeather(city, unit);
     }
 
@@ -822,10 +822,10 @@ public class WeatherTools {
 }
 ```
 
-## Additional Resources {#additional-resources}
+## 其他资源 {#additional-resources}
 
-- [MCP Annotations Overview](/spring/spring-ai/api/mcp/mcp-annotations-overview)
-- [Server Annotations Reference](/spring/spring-ai/api/mcp/mcp-annotations-server)
-- [Client Annotations Reference](/spring/spring-ai/api/mcp/mcp-annotations-client)
-- [Special Parameters Reference](/spring/spring-ai/api/mcp/mcp-annotations-special-params)
-- [Spring AI MCP Examples on GitHub](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol)
+- [MCP 注解概述](/spring/spring-ai/api/mcp/mcp-annotations-overview)
+- [Server 注解参考](/spring/spring-ai/api/mcp/mcp-annotations-server)
+- [Client 注解参考](/spring/spring-ai/api/mcp/mcp-annotations-client)
+- [特殊参数参考](/spring/spring-ai/api/mcp/mcp-annotations-special-params)
+- [GitHub 上的 Spring AI MCP 示例](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol)

@@ -1,1 +1,1 @@
-# Glossary {#appendix}
+# 术语表 {#appendix}

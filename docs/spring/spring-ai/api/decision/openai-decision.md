@@ -1,21 +1,21 @@
-# OpenAI Decision Models
+# OpenAI Decision 模型
 
-Spring AI supports the [OpenAI Decisions API](https://developers.openai.com/api/reference/resources/decisions/methods/create) through the [Decision Models](/spring/spring-ai/api/decision) API.
-A decision model picks one result from a known set of possible results, such as yes or no, one of a few categories, or a level on a scale, and tells you how likely each result is.
+Spring AI 通过 [Decision 模型](/spring/spring-ai/api/decision) API 支持 [OpenAI Decisions API](https://developers.openai.com/api/reference/resources/decisions/methods/create)。
+Decision 模型从一组已知的可能结果中选择一个结果，例如是或否、几个类别之一或量表上的一个级别，并告诉您每个结果的可能性。
 
-`OpenAiDecisionModel` uses the Decisions API, an endpoint that is separate from chat completions.
-By default, it uses the `gpt-6-luna` model.
+`OpenAiDecisionModel` 使用 Decisions API，这是一个与聊天补全分开的端点。
+默认情况下，它使用 `gpt-6-luna` 模型。
 
-## Prerequisites {#prerequisites}
+## 先决条件 {#prerequisites}
 
-1. Create an OpenAI account and get an API key.
-   You can sign up on the [OpenAI signup page](https://platform.openai.com/signup) and create an API key on the [API Keys page](https://platform.openai.com/account/api-keys).
-2. Add the Spring AI OpenAI starter to your project, as described in [auto-configuration](#auto-configuration).
+1. 创建 OpenAI 账户并获取 API 密钥。
+   您可以在 [OpenAI 注册页面](https://platform.openai.com/signup)注册，并在 [API 密钥页面](https://platform.openai.com/account/api-keys)创建 API 密钥。
+2. 将 Spring AI OpenAI starter 添加到您的项目，如[自动配置](#auto-configuration)中所述。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-Spring AI provides Spring Boot auto-configuration for the OpenAI decision model.
-To enable it, add the following dependency to your Maven `pom.xml` or Gradle `build.gradle` build files:
+Spring AI 为 OpenAI decision 模型提供 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到您的 Maven `pom.xml` 或 Gradle `build.gradle` 构建文件中：
 
 ::: code-group
 ```xml [Maven]
@@ -32,64 +32,64 @@ dependencies {
 ```
 :::
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-If your application doesn’t use the decision model, turn off its auto-configuration with `spring.ai.model.decision=none`, as described in [decision-properties](#decision-properties).
+如果您的应用程序不使用 decision 模型，请使用 `spring.ai.model.decision=none` 关闭其自动配置，如 [decision-properties](#decision-properties) 中所述。
 
-### Connection Properties {#connection-properties}
+### 连接属性 {#connection-properties}
 
-The prefix `spring.ai.openai` is the property prefix to configure the connection to OpenAI.
+前缀 `spring.ai.openai` 是用于配置与 OpenAI 连接的属性前缀。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.openai.base-url | The URL to connect to. | `https://api.openai.com` |
-| spring.ai.openai.api-key | The API key. | \- |
-| spring.ai.openai.organization-id | The organization to use for the requests, if any. | \- |
-| spring.ai.openai.timeout | The request timeout of the OpenAI client. | `60s` |
-| spring.ai.openai.max-retries | The maximum number of retries of the OpenAI client. | `3` |
-| spring.ai.openai.proxy | The proxy settings of the OpenAI client. | \- |
-| spring.ai.openai.custom-headers | Custom HTTP headers to add to the requests of the OpenAI client. | empty |
-| spring.ai.openai.connection-pool-metrics-enabled | Whether to enable connection pool metrics for the OkHttp client. | `false` |
+| 属性 | 描述 | 默认值 |
+| spring.ai.openai.base-url | 要连接的 URL。 | `https://api.openai.com` |
+| spring.ai.openai.api-key | API 密钥。 | \- |
+| spring.ai.openai.organization-id | 用于请求的组织（如果有）。 | \- |
+| spring.ai.openai.timeout | OpenAI 客户端的请求超时。 | `60s` |
+| spring.ai.openai.max-retries | OpenAI 客户端的最大重试次数。 | `3` |
+| spring.ai.openai.proxy | OpenAI 客户端的代理设置。 | \- |
+| spring.ai.openai.custom-headers | 添加到 OpenAI 客户端请求的自定义 HTTP 头。 | 空 |
+| spring.ai.openai.connection-pool-metrics-enabled | 是否为 OkHttp 客户端启用连接池指标。 | `false` |
 
-### Decision Properties {#decision-properties}
+### Decision 属性 {#decision-properties}
 
-::: info NOTE
-The `spring.ai.model.decision` property enables and disables the decision auto-configuration.
+::: info 注意
+`spring.ai.model.decision` 属性启用和禁用 decision 自动配置。
 
-To enable it, set `spring.ai.model.decision=openai` (this is the default).
+要启用它，请设置 `spring.ai.model.decision=openai`（这是默认值）。
 
-To disable it, set `spring.ai.model.decision=none`, or any value other than `openai`.
+要禁用它，请设置 `spring.ai.model.decision=none`，或任何与 `openai` 不匹配的值。
 :::
 
-The prefix `spring.ai.openai.decision` is the property prefix to configure the OpenAI decision model.
+前缀 `spring.ai.openai.decision` 是用于配置 OpenAI decision 模型的属性前缀。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.model.decision | Enables the OpenAI decision model. | `openai` |
-| spring.ai.openai.decision.base-url | The URL to connect to. | `https://api.openai.com` |
-| spring.ai.openai.decision.api-key | The API key. | \- |
-| spring.ai.openai.decision.organization-id | The organization to use for the requests, if any. | \- |
-| spring.ai.openai.decision.model | The name of the decision model to use. | `gpt-6-luna` |
-| spring.ai.openai.decision.safety-identifier | A stable identifier of the end user, sent to OpenAI to help detect abuse. | \- |
+| 属性 | 描述 | 默认值 |
+| spring.ai.model.decision | 启用 OpenAI decision 模型。 | `openai` |
+| spring.ai.openai.decision.base-url | 要连接的 URL。 | `https://api.openai.com` |
+| spring.ai.openai.decision.api-key | API 密钥。 | \- |
+| spring.ai.openai.decision.organization-id | 用于请求的组织（如果有）。 | \- |
+| spring.ai.openai.decision.model | 用于调节的模型名称。 | `gpt-6-luna` |
+| spring.ai.openai.decision.safety-identifier | 最终用户的稳定标识符，发送给 OpenAI 以帮助检测滥用。 | \- |
 
-::: info NOTE
-The `spring.ai.openai.decision.base-url`, `spring.ai.openai.decision.api-key` and `spring.ai.openai.decision.organization-id` properties, when set, take precedence over the common `spring.ai.openai` ones.
-This is useful when you use different OpenAI accounts for different models.
+::: info 注意
+当设置了 `spring.ai.openai.decision.base-url`、`spring.ai.openai.decision.api-key` 和 `spring.ai.openai.decision.organization-id` 属性时，它们优先于通用的 `spring.ai.openai` 属性。
+当您为不同的模型使用不同的 OpenAI 账户时，这很有用。
 :::
 
-::: tip TIP
-You can change the `spring.ai.openai.decision.model` and `spring.ai.openai.decision.safety-identifier` properties for one call, with the [decision-options](#decision-options) of the `DecisionPrompt`.
+::: tip 提示
+您可以使用 `DecisionPrompt` 的 [decision-options](#decision-options) 在一次调用中更改 `spring.ai.openai.decision.model` 和 `spring.ai.openai.decision.safety-identifier` 属性。
 :::
 
-## Runtime Options {#decision-options}
+## 运行时选项 {#decision-options}
 
-`OpenAiDecisionOptions` holds the settings of a decision call.
-At startup, the model uses the settings of the `spring.ai.openai.decision` properties.
-You can change some of them for one call by setting options on the prompt:
+`OpenAiDecisionOptions` 类保存 decision 调用的设置。
+启动时，模型使用 `spring.ai.openai.decision` 属性的设置。
+您可以通过在提示上设置选项来为一次调用更改其中的一些：
 
 ```java
 DecisionResponse response = openAiDecisionModel.call(DecisionPrompt.builder()
@@ -119,77 +119,77 @@ String topic = response.getChoice("topic").getValue();
 int satisfaction = response.getScore("satisfaction").getNearestLevel();
 ```
 
-When you only change the model, the portable `DecisionOptions` work too.
+当您只更改模型时，可移植的 `DecisionOptions` 也可以工作。
 
-On a prompt, you can set `model`, `safetyIdentifier`, `timeout`, `customHeaders` and `deploymentName`.
-The other settings, such as `baseUrl`, `apiKey`, `organizationId`, `maxRetries` and `proxy`, configure the client when the model is built, so they have no effect on a prompt.
+在提示上，您可以设置 `model`、`safetyIdentifier`、`timeout`、`customHeaders` 和 `deploymentName`。
+其他设置，如 `baseUrl`、`apiKey`、`organizationId`、`maxRetries` 和 `proxy`，在构建模型时配置客户端，因此它们对提示没有影响。
 
-::: info NOTE
-`deploymentName` and the Microsoft Foundry and GitHub Models settings exist for consistency with the other OpenAI models.
-Check the documentation of those platforms to see whether they offer the Decisions API.
+::: info 注意
+`deploymentName` 和 Microsoft Foundry 及 GitHub Models 设置存在是为了与其他 OpenAI 模型保持一致。
+请查阅这些平台的文档以了解它们是否提供 Decisions API。
 :::
 
-## Supported Features {#supported-features}
+## 支持的功能 {#supported-features}
 
-| Feature | Supported | Notes |
+| 功能 | 支持 | 说明 |
 | --- | --- | --- |
-| Text input | Yes |  |
-| Text with images | Yes | Only images, and only as inline data, not as hosted URLs. See [request-mapping](#request-mapping). |
-| Fields input | Yes |  |
-| Conversation input | Yes | Tool calls and tool results are sent as text, reasoning is not. |
-| Probabilities | Yes | For all three kinds of questions. |
-| Confidence | Yes | For choice and score answers. |
-| Refusals | Yes | OpenAI can refuse to answer one question and still answer the others. |
-| Response id | Yes | The request id of the `x-request-id` header. |
+| 文本输入 | 是 |  |
+| 带图像的文本 | 是 | 仅图像，且仅作为内联数据，不作为托管 URL。参见 [request-mapping](#request-mapping)。 |
+| 字段输入 | 是 |  |
+| 对话输入 | 是 | 工具调用和工具结果作为文本发送，推理不发送。 |
+| 概率 | 是 | 适用于所有三种问题类型。 |
+| 置信度 | 是 | 适用于选择和评分答案。 |
+| 拒绝 | 是 | OpenAI 可以拒绝回答一个问题但仍然回答其他问题。 |
+| 响应 ID | 是 | `x-request-id` 头的请求 ID。 |
 
-## Request Mapping {#request-mapping}
+## 请求映射 {#request-mapping}
 
-Each question becomes one entry of the `questions` of the request, under the name of the question.
+每个问题在请求的 `questions` 中成为一个条目，位于问题的名称下。
 
-| Spring AI question | OpenAI question type | Notes |
+| Spring AI 问题 | OpenAI 问题类型 | 说明 |
 | --- | --- | --- |
-| `YesNoQuestion` | `predicate` | The API has no field for criteria. When set, `whenYes` and `whenNo` are added to the instructions, as `Answer "yes" if: ...` and `Answer "no" if: ...` lines. |
-| `ChoiceQuestion` | `choice` | Each option becomes a choice, with its value and description. OpenAI recommends a fallback option, such as `other`, when the options don’t cover every input. |
-| `ScoreQuestion` | `score` | Each level becomes a level, with its label and description. |
+| `YesNoQuestion` | `predicate` | API 没有标准字段。设置后，`whenYes` 和 `whenNo` 作为 `Answer "yes" if: ...` 和 `Answer "no" if: ...` 行添加到指令中。 |
+| `ChoiceQuestion` | `choice` | 每个选项成为一个选择，带有其值和描述。OpenAI 建议使用后备选项，如 `other`，当选项不能覆盖每个输入时。 |
+| `ScoreQuestion` | `score` | 每个级别成为一个级别，带有其标签和描述。 |
 
-An input made of text only is sent as a string.
-Any other input is sent as one user message, made of these parts, in order:
+仅由文本组成的输入作为字符串发送。
+任何其他输入作为一个用户消息发送，由以下部分组成，按顺序：
 
-- for `DecisionInput.content(...)`: its content parts;
-- for `DecisionInput.fields(...)`: one text part for each field, as `name: value`, with maps and lists as JSON.
-  A field that holds content parts becomes a `name:` text part, followed by those parts;
-- for `DecisionInput.conversation(...)`: the parts of each message, after the role of the message.
-  Tool calls and tool results become extra text lines, and images become image parts where they appear.
+- 对于 `DecisionInput.content(...)`：其内容部分；
+- 对于 `DecisionInput.fields(...)`：每个字段一个文本部分，格式为 `name: value`，映射和列表作为 JSON。
+  包含内容部分的字段成为 `name:` 文本部分，后跟这些部分；
+- 对于 `DecisionInput.conversation(...)`：消息角色后每个消息的部分。
+  工具调用和工具结果成为额外的文本行，图像在它们出现的地方成为图像部分。
 
-Reasoning parts are not sent.
-The supported content parts are `TextPart` and `MediaPart`, and the only supported media are images.
+推理部分不发送。
+支持的内容部分是 `TextPart` 和 `MediaPart`，唯一支持的媒体是图像。
 
-The Decisions API accepts images only as inline base64 data URLs, not as hosted URLs.
-Give an image as bytes or as a `Resource`, for example `MediaPart.of(new Media(MimeTypeUtils.IMAGE_PNG, new ClassPathResource("photo.png")))`.
-A `Media` that holds a hosted URL is rejected.
+Decisions API 仅接受图像作为内联 base64 数据 URL，而不是托管 URL。
+将图像作为字节或 `Resource` 提供，例如 `MediaPart.of(new Media(MimeTypeUtils.IMAGE_PNG, new ClassPathResource("photo.png")))`。
+持有托管 URL 的 `Media` 会被拒绝。
 
-## Response Mapping {#response-mapping}
+## 响应映射 {#response-mapping}
 
-A `predicate` answer becomes a `YesNoAnswer`, a `choice` answer becomes a `ChoiceAnswer`, and a `score` answer becomes a `ScoreAnswer`.
-A refused question gets a `RefusalAnswer`.
+`predicate` 答案成为 `YesNoAnswer`，`choice` 答案成为 `ChoiceAnswer`，`score` 答案成为 `ScoreAnswer`。
+被拒绝的问题获得 `RefusalAnswer`。
 
-The model that answered and the token usage come from the response body.
-The usage includes the cached and cache-write input tokens.
+回答的模型和令牌使用情况来自响应体。
+使用情况包括缓存和缓存写入输入令牌。
 
-The Decisions API returns no id in the response body.
-Instead, Spring AI records the request id of the `x-request-id` header as the id of the response.
-You get it from `response.getMetadata().getId()` and from the `gen_ai.response.id` observation key.
-Use this id when you contact OpenAI about a decision.
+Decisions API 在响应体中不返回 ID。
+相反，Spring AI 将 `x-request-id` 头的请求 ID 记录为响应的 ID。
+您可以从 `response.getMetadata().getId()` 和 `gen_ai.response.id` 观测键获取它。
+当您联系 OpenAI 询问决策时，请使用此 ID。
 
-## Observability {#observability}
+## 可观测性 {#observability}
 
-Spring AI observes the calls as `decision` operations, with `openai` as the `gen_ai.system` key.
-See [Decision Model observability](/spring/spring-ai/observability/#_decision_model).
+Spring AI 将调用观测为 `decision` 操作，`gen_ai.system` 键为 `openai`。
+参见 [Decision Model 可观测性](/spring/spring-ai/observability/#_decision_model)。
 
-## Sample Controller {#sample-controller}
+## 示例控制器 {#sample-controller}
 
-The starter creates a `DecisionModel` bean that you can inject into your classes.
-Here is a simple `@RestController` that uses it to sort customer messages:
+starter 创建一个 `DecisionModel` bean，您可以将其注入到您的类中。
+这是一个简单的 `@RestController`，使用它来分类客户消息：
 
 ```java
 @RestController
@@ -217,10 +217,10 @@ public class DecisionController {
 }
 ```
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-If you don’t use Spring Boot, you can configure the `OpenAiDecisionModel` yourself.
-Add the `spring-ai-openai` dependency to your Maven `pom.xml` or Gradle `build.gradle` build files:
+如果您不使用 Spring Boot，您可以自己配置 `OpenAiDecisionModel`。
+将 `spring-ai-openai` 依赖项添加到您的 Maven `pom.xml` 或 Gradle `build.gradle` 构建文件中：
 
 ::: code-group
 ```xml [Maven]
@@ -237,11 +237,11 @@ dependencies {
 ```
 :::
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-Then create an `OpenAiDecisionModel`, and use it to sort a customer message:
+然后创建一个 `OpenAiDecisionModel`，并使用它来分类客户消息：
 
 ```java
 OpenAiDecisionModel decisionModel = OpenAiDecisionModel.builder()
@@ -256,11 +256,11 @@ DecisionResponse response = decisionModel.call("Where is my order? I ordered it 
                 "delivery", "product", "account", "other")));
 ```
 
-## Customizing the HTTP Client {#customizing-the-http-client}
+## 自定义 HTTP 客户端 {#customizing-the-http-client}
 
-Spring AI uses the official `openai-java` SDK under the hood and configures its HTTP transport with a custom OkHttp client built by `SpringAiOpenAiHttpClient.Builder`.
-You can intercept that builder before the underlying `OkHttpClient` is created by exposing one or more `OpenAiHttpClientBuilderCustomizer` beans.
-Each customizer receives the same builder used by every OpenAI model (chat, embedding, image, audio, moderation), so the customization applies uniformly.
+Spring AI 在底层使用官方的 `openai-java` SDK，并使用由 `SpringAiOpenAiHttpClient.Builder` 构建的自定义 OkHttp 客户端配置其 HTTP 传输。
+您可以通过暴露一个或多个 `OpenAiHttpClientBuilderCustomizer` bean 在底层 `OkHttpClient` 创建之前拦截该构建器。
+每个定制器接收每个 OpenAI 模型（chat、embedding、image、audio、moderation）使用的相同构建器，因此定制统一应用。
 
 ```java
 @FunctionalInterface
@@ -269,15 +269,15 @@ public interface OpenAiHttpClientBuilderCustomizer {
 }
 ```
 
-Typical use cases include:
+典型用例包括：
 
-- registering OkHttp `Interceptor` instances (authentication, propagation headers, custom logging);
-- swapping the dispatcher `ExecutorService` (for example, to route async I/O through virtual threads);
-- configuring proxy, SSL, hostname verification, or the connection-pool sizing exposed by the builder.
+- 注册 OkHttp `Interceptor` 实例（身份验证、传播头、自定义日志记录）；
+- 交换调度器 `ExecutorService`（例如，通过虚拟线程路由异步 I/O）；
+- 配置构建器公开的代理、SSL、主机名验证或连接池大小。
 
-When several customizers are present, they are applied in `@Order` / `Ordered` order, after Spring AI’s own defaults, so user code wins.
+当存在多个定制器时，它们按 `@Order` / `Ordered` 顺序应用，在 Spring AI 自己的默认值之后，因此用户代码获胜。
 
-The same hook is available when wiring a model manually via the `OpenAi*Model.Builder`:
+通过 `OpenAi*Model.Builder` 手动连接模型时，可以使用相同的钩子：
 
 ```java
 var chatModel = OpenAiChatModel.builder()
@@ -286,6 +286,6 @@ var chatModel = OpenAiChatModel.builder()
     .build();
 ```
 
-## Example Code {#example-code}
+## 示例代码 {#example-code}
 
-The `OpenAiDecisionModelIT` test has more examples of how to use the OpenAI decision model.
+`OpenAiDecisionModelIT` 测试有更多关于如何使用 OpenAI decision 模型的示例。

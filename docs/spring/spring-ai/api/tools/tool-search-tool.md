@@ -1,45 +1,45 @@
 # Tool Search Tool {#ToolSearchTool}
 
-As AI agents connect to more services — Slack, GitHub, Jira, MCP servers — tool libraries grow rapidly. A typical multi-server setup can easily aggregate 50+ tools consuming **55,000+ tokens** before any conversation starts. Tool selection accuracy also degrades when models face 30+ similarly-named tools.
+随着 AI 代理连接到更多服务——Slack、GitHub、Jira、MCP 服务器——工具库迅速增长。典型的多服务器设置很容易聚合 50+ 个工具，在任何对话开始之前就消耗 **55,000+ Token**。当模型面对 30+ 个名称相似的工具时，工具选择准确性也会下降。
 
-`ToolSearchToolCallingAdvisor` solves this by replacing the default `ToolCallingAdvisor` with an implementation of the **progressive tool disclosure** pattern: tool definitions are exposed to the model incrementally, on demand, rather than sent upfront. Benchmarks across OpenAI, Anthropic, and Gemini show **34–64% token reduction** while maintaining access to large tool catalogs — see the [Smart Tool Selection blog post](https://spring.io/blog/2025/12/11/spring-ai-tool-search-tools-tzolov) for measurements and methodology.
+`ToolSearchToolCallingAdvisor` 通过用**渐进式工具公开**模式的实现替换默认的 `ToolCallingAdvisor` 来解决这个问题：工具定义按需逐步暴露给模型，而不是预先发送。在 OpenAI、Anthropic 和 Gemini 上的基准测试显示 **34-64% 的 Token 减少**，同时保持对大型工具目录的访问——有关测量和方法论，请参阅[智能工具选择博客文章](https://spring.io/blog/2025/12/11/spring-ai-tool-search-tools-tzolov)。
 
-This page is the reference for the advisor, its `ToolIndex` strategies, configuration, and Spring Boot auto-configuration. For the conceptual placement of this advisor in the broader tool calling architecture, see [Scaling to Hundreds of Tools](/spring/spring-ai/api/tools#scaling-to-hundreds-of-tools).
+本页面是 advisor、其 `ToolIndex` 策略、配置和 Spring Boot 自动配置的参考。有关此 advisor 在更广泛的工具调用架构中的概念位置，请参阅[扩展到数百个工具](/spring/spring-ai/api/tools#scaling-to-hundreds-of-tools)。
 
-## How It Works {#how-it-works}
+## 工作原理 {#how-it-works}
 
-![Tool Search Tool Calling Flow](/spring/spring-ai/images/tools/spring-ai-tool-search-tool-calling-flow.png)
+![Tool Search Tool Calling 流程](/spring/spring-ai/images/tools/spring-ai-tool-search-tool-calling-flow.png)
 
-`ToolSearchToolCallingAdvisor` extends `ToolCallingAdvisor` and overrides the loop’s initialization and per-iteration hooks. The runtime flow:
+`ToolSearchToolCallingAdvisor` 扩展 `ToolCallingAdvisor` 并覆盖循环的初始化和每次迭代的钩子。运行时流程：
 
-1. **Indexing** — at session start, all registered tools are indexed in the configured `ToolIndex`. **No tool definitions are sent to the model.**
-2. **Initial request** — the first request to the LLM contains only the built-in `toolSearchTool` definition.
-3. **Discovery call** — when the model needs a capability, it calls `toolSearchTool` with a natural-language query.
-4. **Search &amp; expand** — the `ToolIndex` finds matching tools; their definitions are appended to the conversation for the next iteration.
-5. **Tool invocation** — the model, now equipped with the relevant definition, issues a normal tool call.
-6. **Tool execution** — `ToolCallingManager` executes the discovered tool and returns its result.
-7. **Response** — the model produces the final answer using the tool result.
+1. **索引**——在会话开始时，所有注册的工具在配置的 `ToolIndex` 中建立索引。**不向模型发送工具定义。**
+2. **初始请求**——发送给 LLM 的第一个请求只包含内置的 `toolSearchTool` 定义。
+3. **发现调用**——当模型需要某种能力时，它使用自然语言查询调用 `toolSearchTool`。
+4. **搜索与扩展**——`ToolIndex` 找到匹配的工具；它们的定义被附加到下一次迭代的对话中。
+5. **工具调用**——模型现在配备了相关定义，发出正常的工具调用。
+6. **工具执行**——`ToolCallingManager` 执行发现的工具并返回其结果。
+7. **响应**——模型使用工具结果生成最终答案。
 
-The indexed tool set is scoped per session (see [Session Scoping](/spring/spring-ai/api/tools/tool-search-tool#session-scoping)); concurrent conversations have isolated indexes.
+索引的工具集按会话范围限定（参见[会话范围](/spring/spring-ai/api/tools/tool-search-tool#session-scoping)）；并发对话有隔离的索引。
 
-## When to Use {#when-to-use}
+## 何时使用 {#when-to-use}
 
-**Good fit:**
+**适合的情况：**
 
-- 10+ tools registered with the `ChatClient`.
-- Tool definitions consuming more than 10K tokens per request.
-- Multi-server MCP setups where the aggregated tool catalog is large.
-- Symptoms of tool-selection accuracy issues with large tool sets.
+- 在 `ChatClient` 上注册了 10+ 个工具。
+- 每个请求的工具定义消耗超过 10K Token。
+- 聚合工具目录较大的多服务器 MCP 设置。
+- 大型工具集存在工具选择准确性问题的症状。
 
-**Stick with the default `ToolCallingAdvisor` when:**
+**在以下情况下坚持使用默认的 `ToolCallingAdvisor`：**
 
-- Your tool library is small (under 10 tools).
-- All tools are frequently used in every session.
-- Tool definitions are very compact (the search round-trips would outweigh the token savings).
+- 您的工具库很小（少于 10 个工具）。
+- 每个会话都频繁使用所有工具。
+- 工具定义非常紧凑（搜索往返会超过 Token 节省）。
 
-## Installation {#installation}
+## 安装 {#installation}
 
-Use the Spring Boot starter for the simplest setup (includes Lucene and auto-configuration):
+使用 Spring Boot starter 进行最简单的设置（包含 Lucene 和自动配置）：
 
 ::: code-group
 ```xml [Maven]
@@ -56,7 +56,7 @@ dependencies {
 ```
 :::
 
-Or use the library directly for manual configuration:
+或直接使用库进行手动配置：
 
 ::: code-group
 ```xml [Maven]
@@ -73,41 +73,41 @@ dependencies {
 ```
 :::
 
-## Quick Start {#quick-start}
+## 快速入门 {#quick-start}
 
-The fastest path is the auto-configuration — see [Spring Boot Auto-Configuration](/spring/spring-ai/api/tools/tool-search-tool#spring-boot-auto-configuration) below. For manual wiring:
+最快的路径是自动配置——请参阅下面的 [Spring Boot 自动配置](/spring/spring-ai/api/tools/tool-search-tool#spring-boot-auto-configuration)。对于手动配置：
 
 ```java
-// 1. Configure a ToolIndex (semantic, keyword, or regex)
+// 1. 配置 ToolIndex（语义、关键词或正则表达式）
 @Bean
 ToolIndex toolIndex(VectorStore vectorStore) {
     return new VectorToolIndex(vectorStore);
 }
 
-// 2. Build the advisor
+// 2. 构建 advisor
 var toolSearchAdvisor = ToolSearchToolCallingAdvisor.builder()
     .toolIndex(toolIndex)
     .maxResults(5)
     .build();
 
-// 3. Register with ChatClient — tools are indexed but NOT sent to the LLM up front
+// 3. 在 ChatClient 上注册——工具已索引但不会预先发送到 LLM
 ChatClient chatClient = ChatClient.builder(chatModel)
     .defaultTools(new MyTools())
     .defaultAdvisors(toolSearchAdvisor)
     .build();
 
-// 4. Make a request — supply a session ID via the advisor context
+// 4. 发出请求——通过 advisor 上下文提供会话 ID
 String answer = chatClient.prompt("Help me plan what to wear today in Amsterdam")
     .advisors(a -> a.param(MemoryAdvisor.CONVERSATION_ID, "user-42-session"))
     .call()
     .content();
 ```
 
-## Session Scoping {#session-scoping}
+## 会话范围 {#session-scoping}
 
-`ToolSearchToolCallingAdvisor` indexes tools **per session**. The session ID determines which tool index a request sees — this enables multi-tenant and multi-conversation isolation.
+`ToolSearchToolCallingAdvisor` **按会话**索引工具。会话 ID 决定请求看到哪个工具索引——这实现了多租户和多对话隔离。
 
-The caller must supply a session ID with every request. By default the advisor reads the session ID from the advisor context under the `MemoryAdvisor.CONVERSATION_ID` key:
+调用者必须在每个请求中提供会话 ID。默认情况下，advisor 从 advisor 上下文中 `MemoryAdvisor.CONVERSATION_ID` 键下读取会话 ID：
 
 ```java
 chatClient.prompt()
@@ -117,7 +117,7 @@ chatClient.prompt()
     .content();
 ```
 
-If your application already passes a session identifier under a different key — for example `tenantId` or `userId` — change the lookup key via `sessionIdKeyName(...)` (or the corresponding property):
+如果您的应用程序已经在不同的键下传递会话标识符——例如 `tenantId` 或 `userId`——通过 `sessionIdKeyName(...)`（或相应的属性）更改查找键：
 
 ```java
 var advisor = ToolSearchToolCallingAdvisor.builder()
@@ -126,24 +126,24 @@ var advisor = ToolSearchToolCallingAdvisor.builder()
     .build();
 ```
 
-::: info NOTE
-If memory advisors are configured with conversation IDs (the standard pattern with `SessionAdvisors`, or the deprecated `MessageChatMemoryAdvisor`), the same key is already in the context — you get session scoping "for free" by virtue of the memory setup.
+::: info 注意
+如果内存 advisor 配置了对话 ID（使用 `SessionAdvisors` 的标准模式，或已弃用的 `MessageChatMemoryAdvisor`），相同的键已经在上下文中——您通过内存设置"免费"获得会话范围。
 :::
 
-## Search Strategies {#search-strategies}
+## 搜索策略 {#search-strategies}
 
-The `ToolIndex` interface abstracts the search implementation. Four strategies are provided out of the box:
+`ToolIndex` 接口抽象了搜索实现。提供了四种开箱即用的策略：
 
-| Strategy | Implementation | Best for |
+| 策略 | 实现 | 最适合 |
 | --- | --- | --- |
-| **Semantic** | `VectorToolIndex` | Natural-language queries, fuzzy matching, novel phrasings — when callers describe what they need rather than naming the tool |
-| **Keyword** | `LuceneToolIndex` | Exact-term matching, fast retrieval, known vocabulary |
-| **Regex** | `RegexToolIndex` | Tool name patterns (e.g. `get_*_data`); lightweight default with no dependencies |
-| **Decision** | `DecisionToolIndex` | Picking the right tool from natural-language requests and declining when none applies; needs a `DecisionModel` |
+| **语义** | `VectorToolIndex` | 自然语言查询、模糊匹配、新颖的表述——当调用者描述他们需要什么而不是命名工具时 |
+| **关键词** | `LuceneToolIndex` | 精确术语匹配、快速检索、已知词汇 |
+| **正则表达式** | `RegexToolIndex` | 工具名称模式（例如 `get_*_data`）；无依赖的轻量级默认值 |
+| **决策** | `DecisionToolIndex` | 从自然语言请求中选择正确的工具，当没有适用时拒绝；需要 `DecisionModel` |
 
-### `VectorToolIndex` (Semantic) {#vector-tool-index}
+### `VectorToolIndex`（语义） {#vector-tool-index}
 
-Uses embedding-based similarity search. Best when callers describe what they need in natural language.
+使用基于嵌入的相似性搜索。当调用者用自然语言描述他们需要什么时最好。
 
 ```java
 @Bean
@@ -152,25 +152,25 @@ ToolIndex vectorToolIndex(VectorStore vectorStore) {
 }
 ```
 
-Requires a `VectorStore` bean (e.g. via `spring-ai-starter-vector-store-pgvector`). Tool name and description are embedded on indexing; queries from `toolSearchTool` are embedded and the top-K matches are returned.
+需要 `VectorStore` bean（例如通过 `spring-ai-starter-vector-store-pgvector`）。工具名称和描述在索引时嵌入；来自 `toolSearchTool` 的查询被嵌入并返回 top-K 匹配。
 
-### `LuceneToolIndex` (Keyword) {#lucene-tool-index}
+### `LuceneToolIndex`（关键词） {#lucene-tool-index}
 
-Uses Apache Lucene for keyword-based search. Fast, no embedding model required.
+使用 Apache Lucene 进行基于关键词的搜索。快速，不需要嵌入模型。
 
 ```java
 @Bean
 ToolIndex luceneToolIndex() {
-    return new LuceneToolIndex();          // default minimum score 0.25
-    // return new LuceneToolIndex(0.4f);   // custom minimum score threshold
+    return new LuceneToolIndex();          // 默认最小分数 0.25
+    // return new LuceneToolIndex(0.4f);   // 自定义最小分数阈值
 }
 ```
 
-Hits below the minimum score threshold are silently dropped. Raise the threshold to be more selective; lower it to be more permissive.
+低于最小分数阈值的命中被静默丢弃。提高阈值以更具选择性；降低它以更宽松。
 
-### `RegexToolIndex` (Pattern) {#regex-tool-index}
+### `RegexToolIndex`（模式） {#regex-tool-index}
 
-Uses regex pattern matching against tool names. Useful when tool names follow a strict naming convention (e.g. `get_*`, `**_database_**`). Zero additional dependencies.
+对工具名称使用正则表达式模式匹配。当工具名称遵循严格的命名约定（例如 `get_*`、`**_database_**`）时有用。零额外依赖。
 
 ```java
 @Bean
@@ -179,72 +179,72 @@ ToolIndex regexToolIndex() {
 }
 ```
 
-The default index when no explicit `tool-index-type` is configured.
+未配置显式 `tool-index-type` 时的默认索引。
 
-### `DecisionToolIndex` (Decision) {#decision-tool-index}
+### `DecisionToolIndex`（决策） {#decision-tool-index}
 
-Uses a [decision model](/spring/spring-ai/api/decision) to pick the tool that fits the request, instead of matching keywords or embeddings.
-Best when requests share few words with the tool descriptions, or when returning no tool is better than returning the wrong one.
+使用[决策模型](/spring/spring-ai/api/decision)选择适合请求的工具，而不是匹配关键词或嵌入。
+当请求与工具描述共享的词很少时，或当不返回工具比返回错误的工具更好时最好。
 
-Keyword and vector indexes always return their closest matches, even when none of the tools can handle the request.
-`DecisionToolIndex` can return nothing.
-For each search, it asks the model two questions in a single call:
+关键词和向量索引总是返回它们最接近的匹配，即使没有任何工具可以处理请求。
+`DecisionToolIndex` 可以不返回任何东西。
+对于每次搜索，它在单次调用中询问模型两个问题：
 
-- Which tool best fits the request?
-- Does any of the tools fit the request at all?
+- 哪个工具最适合请求？
+- 是否有任何工具适合请求？
 
-If the model’s confidence in the second answer is below the applicability threshold, the search returns no tools.
+如果模型对第二个答案的置信度低于适用性阈值，搜索不返回任何工具。
 
 ```java
 @Bean
 ToolIndex decisionToolIndex(DecisionModel decisionModel) {
     return DecisionToolIndex.builder(decisionModel)
-            .applicabilityThreshold(0.5)   // how confident the model must be that some tool fits
-            .minimumRelevance(0.0)         // drop tools with a lower probability
+            .applicabilityThreshold(0.5)   // 模型必须多确信某个工具适合
+            .minimumRelevance(0.0)         // 丢弃概率较低的工具
             .build();
 }
 ```
 
-| Builder method | Default | Description |
+| 构建器方法 | 默认值 | 描述 |
 | --- | --- | --- |
-| `applicabilityThreshold(double)` | `0.5` | How confident the model must be that at least one tool fits. Below this, no tools are returned. Raise it when calling the wrong tool is worse than calling none. |
-| `minimumRelevance(double)` | `0.0` | Lowest probability a tool needs to be returned. At zero, every tool the model gave a probability above zero is returned. |
-| `options(DecisionOptions)` | the model’s defaults | Options sent with every call to the model, such as the model name. |
+| `applicabilityThreshold(double)` | `0.5` | 模型必须多确信至少有一个工具适合。低于此值，不返回任何工具。当调用错误的工具比不调用更糟时提高它。 |
+| `minimumRelevance(double)` | `0.0` | 工具需要被返回的最低概率。为零时，模型给出概率高于零的每个工具都被返回。 |
+| `options(DecisionOptions)` | 模型的默认值 | 每次调用模型时发送的选项，例如模型名称。 |
 
-Each returned tool has the probability the model gave it as its `relevanceScore()`.
-The tool the model picked comes first, and is returned unless its probability is below `minimumRelevance`.
-The other tools follow in order of probability, and only those with a probability above zero are returned.
-So a clear-cut request often returns fewer tools than `maxResults`, which defaults to ten.
+每个返回的工具都有模型给它的概率作为其 `relevanceScore()`。
+模型选择的工具排在第一位，除非其概率低于 `minimumRelevance`，否则会被返回。
+其他工具按概率顺序排列，只有概率高于零的才会被返回。
+因此，明确的请求通常返回比 `maxResults`（默认为十）更少的工具。
 
-For example, "bill Acme Corp for last month" finds `createInvoice` even though it shares no word with the tool, and "what is the capital of Peru" returns no tools.
+例如，"bill Acme Corp for last month"找到 `createInvoice`，即使它与工具没有共同的词，而"what is the capital of Peru"不返回任何工具。
 
-A few more things to know:
+还有一些需要了解的事情：
 
-- A `categoryFilter` on the request limits the search to tools whose name or description contains it, and is ignored when no tool matches.
-- When the session has only one tool, the model is asked only whether that tool fits, and that probability becomes its score.
-- An unknown or empty session returns no tools without calling the model.
-- If the model refuses to answer, no tools are returned.
+- 请求上的 `categoryFilter` 将搜索限制在名称或描述包含它的工具，当没有工具匹配时被忽略。
+- 当会话只有一个工具时，只询问模型该工具是否适合，该概率成为其分数。
+- 未知或空的会话不调用模型就不返回任何工具。
+- 如果模型拒绝回答，不返回任何工具。
 
-All the tools in the session are sent to the model on every search.
-This works well for tens of tools, but the prompt grows with each tool you add.
-For hundreds of tools, shortlist them first with a cheaper index, such as `VectorToolIndex`, and let `DecisionToolIndex` choose from the shortlist.
+会话中的所有工具在每次搜索时都发送给模型。
+这对于数十个工具效果很好，但每添加一个工具，提示词就会增长。
+对于数百个工具，首先用更便宜的索引（如 `VectorToolIndex`）筛选它们，让 `DecisionToolIndex` 从筛选列表中选择。
 
-## Configuration {#configuration}
+## 配置 {#configuration}
 
-`ToolSearchToolCallingAdvisor.Builder` extends `ToolCallingAdvisor.Builder` and adds search-specific options. See [ToolCallingAdvisor Builder Options](/spring/spring-ai/api/tools/tool-calling-advisor#builder-options) for inherited settings.
+`ToolSearchToolCallingAdvisor.Builder` 扩展 `ToolCallingAdvisor.Builder` 并添加搜索特定的选项。有关继承的设置，请参阅 [ToolCallingAdvisor 构建器选项](/spring/spring-ai/api/tools/tool-calling-advisor#builder-options)。
 
-| Option | Description | Default |
+| 选项 | 描述 | 默认值 |
 | --- | --- | --- |
-| `toolIndex(ToolIndex)` | The search implementation to use. | **Required** |
-| `maxResults(Integer)` | Maximum tool references returned per `toolSearchTool` call. When `null`, the LLM decides (the built-in tool description hints at 5). | `null` |
-| `systemMessageSuffix(String)` | Custom prompt suffix appended to the system message to instruct the model on how to use `toolSearchTool`. | Built-in template (see `DEFAULT_SYSTEM_PROMPT_SUFFIX.md`) |
-| `referenceToolNameAccumulation(boolean)` | When `true`, tool names discovered across all prior `toolSearchTool` calls are accumulated and injected. When `false`, only the results from the most recent turn are used (including all parallel `toolSearchTool` calls within that turn). | `true` |
-| `sessionIdKeyName(String)` | Advisor context key used to look up the conversation/session ID. | `MemoryAdvisor.CONVERSATION_ID` |
-| `evictionStrategy(ToolIndexEvictionStrategy)` | Determines when session tool indexes are freed. See [Index Eviction](/spring/spring-ai/api/tools/tool-search-tool#index-eviction). | `LruEvictionStrategy(1000)` |
+| `toolIndex(ToolIndex)` | 要使用的搜索实现。 | **必需** |
+| `maxResults(Integer)` | 每次 `toolSearchTool` 调用返回的最大工具引用。当为 `null` 时，由 LLM 决定（内置工具描述提示为 5）。 | `null` |
+| `systemMessageSuffix(String)` | 附加到系统消息的自定义提示词后缀，以指导模型如何使用 `toolSearchTool`。 | 内置模板（参见 `DEFAULT_SYSTEM_PROMPT_SUFFIX.md`） |
+| `referenceToolNameAccumulation(boolean)` | 当为 `true` 时，在所有先前 `toolSearchTool` 调用中发现的工具名称被累积并注入。当为 `false` 时，只使用最近回合的结果（包括该回合内的所有并行 `toolSearchTool` 调用）。 | `true` |
+| `sessionIdKeyName(String)` | 用于查找对话/会话 ID 的 advisor 上下文键。 | `MemoryAdvisor.CONVERSATION_ID` |
+| `evictionStrategy(ToolIndexEvictionStrategy)` | 确定何时释放会话工具索引。参见[索引驱逐](/spring/spring-ai/api/tools/tool-search-tool#index-eviction)。 | `LruEvictionStrategy(1000)` |
 
 ## `ToolIndex` API {#tool-index-api}
 
-The `ToolIndex` interface and its companion types (`ToolSearchRequest`, `ToolSearchResponse`, `ToolReference`) live in the `spring-ai-tool-search-tool` module under `org.springframework.ai.tool.toolsearch`. The built-in implementations (`LuceneToolIndex`, `VectorToolIndex`, `RegexToolIndex`) are also in this module.
+`ToolIndex` 接口及其配套类型（`ToolSearchRequest`、`ToolSearchResponse`、`ToolReference`）位于 `spring-ai-tool-search-tool` 模块的 `org.springframework.ai.tool.toolsearch` 下。内置实现（`LuceneToolIndex`、`VectorToolIndex`、`RegexToolIndex`）也在此模块中。
 
 ```xml
 <dependency>
@@ -258,7 +258,7 @@ public interface ToolIndex {
 
     void indexTool(String sessionId, ToolReference toolReference);
 
-    /** Default implementation loops over indexTool. */
+    /** 默认实现循环调用 indexTool。 */
     void indexTools(String sessionId, List<ToolReference> toolReferences);
 
     ToolSearchResponse search(ToolSearchRequest request);
@@ -267,57 +267,57 @@ public interface ToolIndex {
 }
 ```
 
-Every operation is scoped by `sessionId`. Implement `ToolIndex` directly when you need a custom search strategy — for example, a database-backed catalog with role-based filtering, or a cached remote tool registry.
+每个操作都按 `sessionId` 范围限定。当您需要自定义搜索策略时直接实现 `ToolIndex`——例如，具有基于角色过滤的数据库支持目录，或缓存的远程工具注册表。
 
-## Index Eviction {#index-eviction}
+## 索引驱逐 {#index-eviction}
 
-Per-session tool indexes consume memory. The `ToolIndexEvictionStrategy` decides when to free them.
+每会话工具索引消耗内存。`ToolIndexEvictionStrategy` 决定何时释放它们。
 
-By default (`LruEvictionStrategy(1000)`), up to 1,000 active sessions are retained and the least-recently-used session is evicted once the cap is exceeded. Call `advisor.evictSession(sessionId)` to release a session eagerly (e.g. on logout).
+默认情况下（`LruEvictionStrategy(1000)`），保留最多 1,000 个活动会话，一旦超过上限就驱逐最近最少使用的会话。调用 `advisor.evictSession(sessionId)` 以急切地释放会话（例如在注销时）。
 
-Eviction is evaluated lazily on each request — no background thread is required.
+驱逐在每个请求上惰性评估——不需要后台线程。
 
-Five built-in strategies are provided:
+提供了五种内置策略：
 
-| Strategy | Behavior |
+| 策略 | 行为 |
 | --- | --- |
-| `LruEvictionStrategy(maxSessions)` (**default**) | Evicts the least-recently-used session once the number of active sessions exceeds `maxSessions`. |
-| `NeverEvictStrategy.INSTANCE` | Never evicts automatically; indexes persist until `evictSession()` is called explicitly. |
-| `AlwaysEvictStrategy.INSTANCE` | Clears a session’s index before every request, forcing a full re-index each turn. Useful for testing or when tool sets change every request. |
-| `TtlEvictionStrategy(duration)` | Evicts sessions whose last-access time exceeds the given TTL. |
-| `CompositeEvictionStrategy(strategies...)` | Delegates to multiple strategies; evicts a session if **any** delegate requests it. |
+| `LruEvictionStrategy(maxSessions)`（**默认**） | 一旦活动会话数超过 `maxSessions` 就驱逐最近最少使用的会话。 |
+| `NeverEvictStrategy.INSTANCE` | 从不自动驱逐；索引持续存在直到显式调用 `evictSession()`。 |
+| `AlwaysEvictStrategy.INSTANCE` | 在每个请求之前清除会话的索引，强制每回合完全重新索引。用于测试或工具集每个请求都更改时。 |
+| `TtlEvictionStrategy(duration)` | 驱逐最后访问时间超过给定 TTL 的会话。 |
+| `CompositeEvictionStrategy(strategies...)` | 委托给多个策略；如果**任何**委托请求，则驱逐会话。 |
 
 ```java
-// Default: LRU cap of 1000 sessions — no configuration needed
+// 默认：1000 个会话的 LRU 上限——无需配置
 var advisor = ToolSearchToolCallingAdvisor.builder()
     .toolIndex(toolIndex)
     .build();
 
-// Never evict — manage session lifetime yourself
+// 从不驱逐——自己管理会话生命周期
 var advisor = ToolSearchToolCallingAdvisor.builder()
     .toolIndex(toolIndex)
     .evictionStrategy(NeverEvictStrategy.INSTANCE)
     .build();
 
-// Always evict — re-index every request (useful for testing)
+// 总是驱逐——每个请求重新索引（用于测试）
 var advisor = ToolSearchToolCallingAdvisor.builder()
     .toolIndex(toolIndex)
     .evictionStrategy(AlwaysEvictStrategy.INSTANCE)
     .build();
 
-// LRU with custom cap
+// 自定义上限的 LRU
 var advisor = ToolSearchToolCallingAdvisor.builder()
     .toolIndex(toolIndex)
     .evictionStrategy(new LruEvictionStrategy(200))
     .build();
 
-// Evict sessions idle for more than 30 minutes
+// 驱逐空闲超过 30 分钟的会话
 var advisor = ToolSearchToolCallingAdvisor.builder()
     .toolIndex(toolIndex)
     .evictionStrategy(new TtlEvictionStrategy(Duration.ofMinutes(30)))
     .build();
 
-// Combine: TTL + LRU cap
+// 组合：TTL + LRU 上限
 var advisor = ToolSearchToolCallingAdvisor.builder()
     .toolIndex(toolIndex)
     .evictionStrategy(new CompositeEvictionStrategy(
@@ -326,52 +326,52 @@ var advisor = ToolSearchToolCallingAdvisor.builder()
     .build();
 ```
 
-## Spring Boot Auto-Configuration {#spring-boot-auto-configuration}
+## Spring Boot 自动配置 {#spring-boot-auto-configuration}
 
-The `spring-ai-starter-tool-search-advisor` starter provides zero-boilerplate setup. Enable it with a single property:
+`spring-ai-starter-tool-search-advisor` starter 提供零样板设置。使用单个属性启用它：
 
 ```properties
 spring.ai.chat.client.tool-search-advisor.enabled=true
 ```
 
-When enabled, the auto-configuration:
+启用时，自动配置：
 
-- Registers a `ToolSearchToolCallingAdvisor.Builder` bean typed as `ToolCallingAdvisor.Builder<?>`. This transparently replaces the default `ToolCallingAdvisor` thanks to the `@ConditionalOnMissingBean` guard on the default builder — no code changes to your `ChatClient` are needed. See [Custom ToolAdvisor: Auto-Configuration Integration](/spring/spring-ai/api/tools#custom-tool-advisor-autoconfig) for the underlying mechanism.
-- Auto-registers a `ToolIndex` bean unless your application declares one explicitly.
+- 注册一个类型为 `ToolCallingAdvisor.Builder<?>` 的 `ToolSearchToolCallingAdvisor.Builder` bean。由于默认构建器上的 `@ConditionalOnMissingBean` 保护，这透明地替换默认的 `ToolCallingAdvisor`——无需更改 `ChatClient` 的代码。有关底层机制，请参阅[自定义 ToolAdvisor：自动配置集成](/spring/spring-ai/api/tools#custom-tool-advisor-autoconfig)。
+- 除非您的应用程序显式声明，否则自动注册 `ToolIndex` bean。
 
-### `ToolIndex` Auto-Selection {#tool-index-auto-selection}
+### `ToolIndex` 自动选择 {#tool-index-auto-selection}
 
-Set `spring.ai.chat.client.tool-search-advisor.tool-index-type` to select the implementation:
+设置 `spring.ai.chat.client.tool-search-advisor.tool-index-type` 以选择实现：
 
-| Value | Implementation | Requirements |
+| 值 | 实现 | 要求 |
 | --- | --- | --- |
-| `regex` (**default**) | `RegexToolIndex` | No additional dependencies |
-| `lucene` | `LuceneToolIndex` | `org.apache.lucene:lucene-core` on the classpath (bundled in the starter) |
-| `vector` | `VectorToolIndex` | A `VectorStore` bean in the application context |
-| `decision` | `DecisionToolIndex` | A `DecisionModel` bean in the application context |
+| `regex`（**默认**） | `RegexToolIndex` | 无额外依赖 |
+| `lucene` | `LuceneToolIndex` | 类路径上有 `org.apache.lucene:lucene-core`（starter 中捆绑） |
+| `vector` | `VectorToolIndex` | 应用程序上下文中有 `VectorStore` bean |
+| `decision` | `DecisionToolIndex` | 应用程序上下文中有 `DecisionModel` bean |
 
-A custom `ToolIndex` bean declared by the application always takes precedence — `@ConditionalOnMissingBean` skips the auto-configured one.
+应用程序声明的自定义 `ToolIndex` bean 总是优先——`@ConditionalOnMissingBean` 跳过自动配置的那个。
 
-### Configuration Properties Reference {#properties-reference}
+### 配置属性参考 {#properties-reference}
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| `spring.ai.chat.client.tool-search-advisor.enabled` | Enable the advisor. Replaces the default `ToolCallingAdvisor` when `true`. | `false` |
-| `spring.ai.chat.client.tool-search-advisor.tool-index-type` | `ToolIndex` implementation: `regex`, `lucene`, `vector`, or `decision`. | `regex` |
-| `spring.ai.chat.client.tool-search-advisor.max-results` | Maximum tool references returned per search call. `null` uses the built-in default. | `null` |
-| `spring.ai.chat.client.tool-search-advisor.system-message-suffix` | Custom prompt suffix appended to the system message. `null` uses the built-in template. | `null` |
-| `spring.ai.chat.client.tool-search-advisor.reference-tool-name-accumulation` | When `true`, accumulate tool names across all search turns; when `false`, keep only the most recent turn (all parallel calls within it included). | `true` |
-| `spring.ai.chat.client.tool-search-advisor.session-id-key-name` | Advisor context key that carries the conversation/session ID. | `chat_memory_conversation_id` |
-| `spring.ai.chat.client.tool-search-advisor.advisor-order` | Position of this advisor in the advisor chain. | `HIGHEST_PRECEDENCE + 300` |
-| `spring.ai.chat.client.tool-search-advisor.eviction.lru-max-sessions` | Maximum active sessions retained by the LRU eviction strategy. | `1000` |
-| `spring.ai.chat.client.tool-search-advisor.eviction.ttl` | TTL for idle sessions. When set, a composite LRU+TTL strategy is used. Accepts a `java.time.Duration` string (e.g. `30m`, `1h`). | `null` |
-| `spring.ai.chat.client.tool-search-advisor.lucene.min-score-threshold` | Minimum Lucene score for a hit to be included. Applies when `tool-index-type=lucene`. | `0.25` |
-| `spring.ai.chat.client.tool-search-advisor.decision.applicability-threshold` | How confident the decision model must be that at least one tool fits before any tool is returned. Applies when `tool-index-type=decision`. | `0.5` |
-| `spring.ai.chat.client.tool-search-advisor.decision.minimum-relevance` | Lowest probability a tool needs to be returned. Applies when `tool-index-type=decision`. | `0.0` |
+| `spring.ai.chat.client.tool-search-advisor.enabled` | 启用 advisor。当为 `true` 时替换默认的 `ToolCallingAdvisor`。 | `false` |
+| `spring.ai.chat.client.tool-search-advisor.tool-index-type` | `ToolIndex` 实现：`regex`、`lucene`、`vector` 或 `decision`。 | `regex` |
+| `spring.ai.chat.client.tool-search-advisor.max-results` | 每次搜索调用返回的最大工具引用。`null` 使用内置默认值。 | `null` |
+| `spring.ai.chat.client.tool-search-advisor.system-message-suffix` | 附加到系统消息的自定义提示词后缀。`null` 使用内置模板。 | `null` |
+| `spring.ai.chat.client.tool-search-advisor.reference-tool-name-accumulation` | 当为 `true` 时，在所有搜索回合中累积工具名称；当为 `false` 时，只保留最近的回合（包括其中的所有并行调用）。 | `true` |
+| `spring.ai.chat.client.tool-search-advisor.session-id-key-name` | 携带对话/会话 ID 的 advisor 上下文键。 | `chat_memory_conversation_id` |
+| `spring.ai.chat.client.tool-search-advisor.advisor-order` | 此 advisor 在 advisor 链中的位置。 | `HIGHEST_PRECEDENCE + 300` |
+| `spring.ai.chat.client.tool-search-advisor.eviction.lru-max-sessions` | LRU 驱逐策略保留的最大活动会话数。 | `1000` |
+| `spring.ai.chat.client.tool-search-advisor.eviction.ttl` | 空闲会话的 TTL。设置时，使用复合 LRU+TTL 策略。接受 `java.time.Duration` 字符串（例如 `30m`、`1h`）。 | `null` |
+| `spring.ai.chat.client.tool-search-advisor.lucene.min-score-threshold` | 要包含的命中的最小 Lucene 分数。当 `tool-index-type=lucene` 时适用。 | `0.25` |
+| `spring.ai.chat.client.tool-search-advisor.decision.applicability-threshold` | 决策模型必须多确信至少有一个工具适合才返回任何工具。当 `tool-index-type=decision` 时适用。 | `0.5` |
+| `spring.ai.chat.client.tool-search-advisor.decision.minimum-relevance` | 工具需要被返回的最低概率。当 `tool-index-type=decision` 时适用。 | `0.0` |
 
-### Example Configurations {#example-configurations}
+### 示例配置 {#example-configurations}
 
-**Lucene with custom threshold and TTL eviction:**
+**带自定义阈值和 TTL 驱逐的 Lucene：**
 
 ```properties
 spring.ai.chat.client.tool-search-advisor.enabled=true
@@ -380,14 +380,14 @@ spring.ai.chat.client.tool-search-advisor.lucene.min-score-threshold=0.4
 spring.ai.chat.client.tool-search-advisor.eviction.ttl=30m
 ```
 
-**Vector search (requires a `VectorStore` bean):**
+**向量搜索（需要 `VectorStore` bean）：**
 
 ```properties
 spring.ai.chat.client.tool-search-advisor.enabled=true
 spring.ai.chat.client.tool-search-advisor.tool-index-type=vector
 ```
 
-**Decision index that returns tools only when the model is confident one fits (requires a `DecisionModel` bean):**
+**仅当模型确信某个工具适合时才返回工具的决策索引（需要 `DecisionModel` bean）：**
 
 ```properties
 spring.ai.chat.client.tool-search-advisor.enabled=true
@@ -395,7 +395,7 @@ spring.ai.chat.client.tool-search-advisor.tool-index-type=decision
 spring.ai.chat.client.tool-search-advisor.decision.applicability-threshold=0.7
 ```
 
-**Custom session-ID key for a multi-tenant deployment:**
+**多租户部署的自定义会话 ID 键：**
 
 ```properties
 spring.ai.chat.client.tool-search-advisor.enabled=true
@@ -403,10 +403,10 @@ spring.ai.chat.client.tool-search-advisor.tool-index-type=vector
 spring.ai.chat.client.tool-search-advisor.session-id-key-name=tenantId
 ```
 
-## See Also {#see-also}
+## 另请参阅 {#see-also}
 
-- [Tool Calling: Scaling to Hundreds of Tools](/spring/spring-ai/api/tools#scaling-to-hundreds-of-tools) — conceptual overview
-- [ToolCallingAdvisor](/spring/spring-ai/api/tools/tool-calling-advisor) — the base class and inherited builder options
-- [Tool Call Confirmation: Tool Search Tool](/spring/spring-ai/api/tools/tool-call-confirmation#tool-search) — pausing on disclosed tools that need a person’s confirmation
-- [Smart Tool Selection: 34–64% Token Savings](https://spring.io/blog/2025/12/11/spring-ai-tool-search-tools-tzolov) (Dec 2025) — benchmarks and methodology
-- [Dynamic Tool Discovery guide](/spring/spring-ai/guides/dynamic-tool-search) — worked example
+- [Tool Calling：扩展到数百个工具](/spring/spring-ai/api/tools#scaling-to-hundreds-of-tools)——概念概述
+- [ToolCallingAdvisor](/spring/spring-ai/api/tools/tool-calling-advisor)——基类和继承的构建器选项
+- [Tool Call 确认：Tool Search Tool](/spring/spring-ai/api/tools/tool-call-confirmation#tool-search)——在需要用户确认的公开工具上暂停
+- [智能工具选择：34-64% Token 节省](https://spring.io/blog/2025/12/11/spring-ai-tool-search-tools-tzolov)（2025 年 12 月）——基准测试和方法论
+- [动态工具发现指南](/spring/spring-ai/guides/dynamic-tool-search)——实践示例

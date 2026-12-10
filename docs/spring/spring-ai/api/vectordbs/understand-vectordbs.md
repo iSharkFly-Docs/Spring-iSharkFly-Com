@@ -1,80 +1,80 @@
-# Understanding Vectors {#understand-vector-databases}
+# 理解向量 {#understand-vector-databases}
 
-![vector 2d coordinates](/spring/spring-ai/images/vector_2d_coordinates.png)
+![向量二维坐标](/spring/spring-ai/images/vector_2d_coordinates.png)
 
-Vectors have dimensionality and a direction.
-For example, the following image depicts a two-dimensional vector `\vec{a}` in the cartesian coordinate system pictured as an arrow.
+向量具有维度和方向。
+例如，下图描绘了笛卡尔坐标系中的二维向量 `\vec{a}`，以箭头的形式展示。
 
-The head of the vector `\vec{a}` is at the point `(a_1, a_2)`.
-The **x** coordinate value is `a_1` and the **y** coordinate value is `a_2`. The coordinates are also referred to as the components of the vector.
+向量 `\vec{a}` 的头部在点 `(a_1, a_2)`。
+**x** 坐标值是 `a_1`，**y** 坐标值是 `a_2`。坐标也称为向量的分量。
 
-## Similarity {#vectordbs-similarity}
+## 相似度 {#vectordbs-similarity}
 
-Several mathematical formulas can be used to determine if two vectors are similar.
-One of the most intuitive to visualize and understand is cosine similarity.
-Consider the following images that show three sets of graphs:
+有多种数学公式可用于确定两个向量是否相似。
+其中最直观易懂的是余弦相似度。
+考虑下图显示的三组图表：
 
-![vector similarity](/spring/spring-ai/images/vector_similarity.png)
+![向量相似度](/spring/spring-ai/images/vector_similarity.png)
 
-The vectors `\vec{A}` and `\vec{B}` are considered similar, when they are pointing close to each other, as in the first diagram.
-The vectors are considered unrelated when pointing perpendicular to each other and opposite when they point away from each other.
+当向量 `\vec{A}` 和 `\vec{B}` 指向彼此接近的方向时，如第一个图所示，它们被认为是相似的。
+当它们相互垂直时被认为是不相关的，当它们指向相反方向时被认为是相反的。
 
-The angle between them, `\theta`, is a good measure of their similarity.
-How can the angle `\theta` be computed?
+它们之间的角度 `\theta` 是衡量它们相似性的良好指标。
+如何计算角度 `\theta`？
 
-![pythagorean triangle](/spring/spring-ai/images/pythagorean-triangle.png)
+![勾股三角形](/spring/spring-ai/images/pythagorean-triangle.png)
 
-We are all familiar with the [Pythagorean Theorem](https://en.wikipedia.org/wiki/Pythagorean_theorem#History).
+我们都熟悉[勾股定理](https://en.wikipedia.org/wiki/Pythagorean_theorem#History)。
 
-What about when the angle between **a** and **b** is not 90 degrees?
+那么当 **a** 和 **b** 之间的角度不是 90 度时呢？
 
-Enter the [Law of cosines](https://en.wikipedia.org/wiki/Law_of_cosines).
+这就需要[余弦定理](https://en.wikipedia.org/wiki/Law_of_cosines)。
 
-::: info Law of Cosines
+::: info 余弦定理
 `a^2 + b^2 - 2ab\cos\theta = c^2`
 :::
 
-The following image shows this approach as a vector diagram:
-![lawofcosines](/spring/spring-ai/images/lawofcosines.png)
+下图展示了这种方法作为向量图：
+![余弦定理](/spring/spring-ai/images/lawofcosines.png)
 
-The magnitude of this vector is defined in terms of its components as:
+此向量的模根据其分量定义为：
 
-::: info Magnitude
+::: info 模
 `\vec{A} * \vec{A} = ||\vec{A}||^2 = A_1^2 + A_2^2 `
 :::
 
-The dot product between two vectors `\vec{A}` and `\vec{B}` is defined in terms of its components as:
+两个向量 `\vec{A}` 和 `\vec{B}` 之间的点积根据其分量定义为：
 
-::: info Dot Product
+::: info 点积
 `\vec{A} * \vec{B} = A_1B_1 + A_2B_2`
 :::
 
-Rewriting the Law of Cosines with vector magnitudes and dot products gives the following:
+用向量模和点积重写余弦定理得到以下内容：
 
-::: info Law of Cosines in Vector form
+::: info 向量形式的余弦定理
 `||\vec{A}||^2 + ||\vec{B}||^2 - 2||\vec{A}||||\vec{B}||\cos\theta = ||\vec{C}||^2`
 :::
 
-Replacing `||\vec{C}||^2` with `||\vec{B} - \vec{A}||^2` gives the following:
+将 `||\vec{C}||^2` 替换为 `||\vec{B} - \vec{A}||^2` 得到以下内容：
 
-::: info Law of Cosines in Vector form only in terms of `\vec{A}` and `\vec{B}`
+::: info 仅用 `\vec{A}` 和 `\vec{B}` 表示的向量形式余弦定理
 `||\vec{A}||^2 + ||\vec{B}||^2 - 2||\vec{A}||||\vec{B}||\cos\theta = ||\vec{B} - \vec{A}||^2`
 :::
 
-[Expanding this out](https://towardsdatascience.com/cosine-similarity-how-does-it-measure-the-similarity-maths-behind-and-usage-in-python-50ad30aad7db) gives us the formula for [Cosine Similarity](https://en.wikipedia.org/wiki/Cosine_similarity).
+[展开后](https://towardsdatascience.com/cosine-similarity-how-does-it-measure-the-similarity-maths-behind-and-usage-in-python-50ad30aad7db)得到[余弦相似度](https://en.wikipedia.org/wiki/Cosine_similarity)的公式。
 
-::: info Cosine Similarity
+::: info 余弦相似度
 `similarity(vec{A},vec{B}) = \cos(\theta) = \frac{\vec{A}\cdot\vec{B}}{||\vec{A}\||\cdot||\vec{B}||`
 :::
 
-This formula works for dimensions higher than 2 or 3, though it is hard to visualize. However, [it can be visualized to some extent](https://projector.tensorflow.org/).
-It is common for vectors in AI/ML applications to have hundreds or even thousands of dimensions.
+此公式适用于 2 维或 3 维以上的维度，尽管难以可视化。但是，[它可以在一定程度上可视化](https://projector.tensorflow.org/)。
+在 AI/ML 应用中，向量通常具有数百甚至数千个维度。
 
-The similarity function in higher dimensions using the components of the vector is shown below.
-It expands the two-dimensional definitions of Magnitude and Dot Product given previously to **N** dimensions by using [Summation mathematical syntax](https://en.wikipedia.org/wiki/Summation).
+使用向量分量的高维相似度函数如下所示。
+它通过使用[求和数学语法](https://en.wikipedia.org/wiki/Summation)将前面给出的模和点积的二维定义扩展到 **N** 维。
 
-::: info Cosine Similarity with vector components
+::: info 带向量分量的余弦相似度
 `similarity(vec{A},vec{B}) = \cos(\theta) = \frac{ \sum_{i=1}^{n} {A_i  B_i} }{ \sqrt{\sum_{i=1}^{n}{A_i^2} \cdot \sum_{i=1}^{n}{B_i^2}}`
 :::
 
-This is the key formula used in the simple implementation of a vector store and can be found in the `SimpleVectorStore` implementation - applicable for testing and demonstration purposes only.
+这是向量存储简单实现中使用的关键公式，可以在 `SimpleVectorStore` 实现中找到 - 仅适用于测试和演示目的。

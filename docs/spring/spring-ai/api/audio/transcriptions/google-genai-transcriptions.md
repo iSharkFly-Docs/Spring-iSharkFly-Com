@@ -1,53 +1,53 @@
 # Google GenAI Transcriptions
 
-Spring AI supports audio transcription with Google’s [Gemini Transcribe](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-transcribe) models through the `GoogleGenAiTranscriptionModel`, an implementation of the portable `TranscriptionModel` interface.
-The audio is sent inline to a Gemini transcription model through the Google Gen AI SDK (`com.google.genai`), and the model replies with the transcription text.
-Both the Gemini Developer API and Vertex AI are supported.
+Spring AI 通过 `GoogleGenAiTranscriptionModel`（实现可移植的 `TranscriptionModel` 接口）支持使用 Google 的 [Gemini Transcribe](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-transcribe) 模型进行音频转录。
+音频通过 Google Gen AI SDK (`com.google.genai`) 内联发送到 Gemini transcription 模型，模型返回转录文本。
+支持 Gemini Developer API 和 Vertex AI。
 
-This implementation provides two authentication modes:
+此实现提供两种认证模式：
 
-- **Gemini Developer API**: Use an API key for quick prototyping and development
-- **Vertex AI**: Use Google Cloud credentials for production deployments with enterprise features
+- **Gemini Developer API**：使用 API 密钥进行快速原型开发和开发
+- **Vertex AI**：使用 Google Cloud 凭据进行具有企业功能的生产部署
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-Choose one of the following authentication methods:
+选择以下认证方法之一：
 
-### Option 1: Gemini Developer API (API Key) {#option-1-gemini-developer-api-api-key}
+### 选项 1：Gemini Developer API（API 密钥） {#option-1-gemini-developer-api-api-key}
 
-- Obtain an API key from the [Google AI Studio](https://aistudio.google.com/app/apikey)
-- Set the API key as an environment variable or in your application properties
+- 从 [Google AI Studio](https://aistudio.google.com/app/apikey) 获取 API 密钥
+- 将 API 密钥设置为环境变量或在应用程序属性中设置
 
-### Option 2: Vertex AI (Google Cloud) {#option-2-vertex-ai-google-cloud}
+### 选项 2：Vertex AI（Google Cloud） {#option-2-vertex-ai-google-cloud}
 
-- Install the [gcloud](https://cloud.google.com/sdk/docs/install) CLI, appropriate for your OS.
-- Authenticate by running the following command.
-  Replace `PROJECT_ID` with your Google Cloud project ID and `ACCOUNT` with your Google Cloud username.
+- 安装适合您操作系统的 [gcloud](https://cloud.google.com/sdk/docs/install) CLI。
+- 通过运行以下命令进行认证。
+  将 `PROJECT_ID` 替换为您的 Google Cloud 项目 ID，将 `ACCOUNT` 替换为您的 Google Cloud 用户名。
 
 ```
 gcloud config set project <PROJECT_ID> &&
 gcloud auth application-default login <ACCOUNT>
 ```
 
-Alternatively, point `spring.ai.google.genai.transcription.credentials-uri` at a service account JSON, together with `spring.ai.google.genai.transcription.project-id`.
-The default Vertex AI location is `global`.
+或者，将 `spring.ai.google.genai.transcription.credentials-uri` 指向服务账号 JSON，并配合 `spring.ai.google.genai.transcription.project-id`。
+默认 Vertex AI 位置是 `global`。
 
-### Add Repositories and BOM {#add-repositories-and-bom}
+### 添加仓库和 BOM {#add-repositories-and-bom}
 
-Spring AI artifacts are published in Maven Central and Spring Snapshot repositories.
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add these repositories to your build system.
+Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参阅 [构件仓库](/spring/spring-ai/getting-started#artifact-repositories) 部分，将这些仓库添加到您的构建系统中。
 
-To help with dependency management, Spring AI provides a BOM (bill of materials) to ensure that a consistent version of Spring AI is used throughout the entire project. Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build system.
+为了帮助依赖管理，Spring AI 提供了一个 BOM（物料清单）以确保在整个项目中使用一致的 Spring AI 版本。请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分，将 Spring AI BOM 添加到您的构建系统中。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的 artifact 名称已有重大变更。
+请参阅 [升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) 了解更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the Google GenAI Transcription Model.
-To enable it add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 Google GenAI Transcription Model 提供 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -56,7 +56,7 @@ To enable it add the following dependency to your project’s Maven `pom.xml` fi
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file:
+或添加到您的 Gradle `build.gradle` 构建文件中：
 
 ```groovy
 dependencies {
@@ -64,71 +64,71 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分，将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-## Transcription Properties {#transcription-properties}
+## Transcription 属性 {#transcription-properties}
 
-### Connection Properties {#connection-properties}
+### 连接属性 {#connection-properties}
 
-The prefix `spring.ai.google.genai.transcription` is used as the property prefix that lets you connect to the Gemini API.
+前缀 `spring.ai.google.genai.transcription` 用作属性前缀，让您可以连接到 Gemini API。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.google.genai.transcription.api-key | API key for Gemini Developer API. When provided, the client uses the Gemini Developer API instead of Vertex AI. | \- |
-| spring.ai.google.genai.transcription.project-id | Google Cloud Platform project ID (required for Vertex AI mode). | \- |
-| spring.ai.google.genai.transcription.location | Google Cloud region (required for Vertex AI mode), e.g. `global`, `us`, `eu`. | global |
-| spring.ai.google.genai.transcription.credentials-uri | URI to a Google Cloud credentials JSON. When provided, it is used to create a `GoogleCredentials` instance for authentication; when unset, Application Default Credentials (ADC) are used. | \- |
-| spring.ai.google.genai.transcription.vertex-ai | Explicitly enable Vertex AI mode. Useful when both an API key and Vertex AI configuration are present; otherwise the mode is determined automatically (API key wins). | false |
+| spring.ai.google.genai.transcription.api-key | Gemini Developer API 的 API 密钥。提供后，客户端使用 Gemini Developer API 而不是 Vertex AI。 | \- |
+| spring.ai.google.genai.transcription.project-id | Google Cloud Platform 项目 ID（Vertex AI 模式必需）。 | \- |
+| spring.ai.google.genai.transcription.location | Google Cloud 区域（Vertex AI 模式必需），例如 `global`、`us`、`eu`。 | global |
+| spring.ai.google.genai.transcription.credentials-uri | Google Cloud 凭据 JSON 的 URI。提供后，它将用于创建用于认证的 `GoogleCredentials` 实例；未设置时，使用应用程序默认凭据 (ADC)。 | \- |
+| spring.ai.google.genai.transcription.vertex-ai | 显式启用 Vertex AI 模式。当同时存在 API 密钥和 Vertex AI 配置时有用；否则模式自动确定（API 密钥优先）。 | false |
 
-### Enabling and Disabling Transcription Auto-Configuration {#enabling-and-disabling-transcription-auto-configuration}
+### 启用和禁用 Transcription 自动配置 {#enabling-and-disabling-transcription-auto-configuration}
 
-Spring AI uses the configuration property `spring.ai.model.audio.transcription` to let you enable or disable the transcription model.
+Spring AI 使用配置属性 `spring.ai.model.audio.transcription` 让您启用或禁用 transcription 模型。
 
-To enable, `spring.ai.model.audio.transcription` set to `google-genai` (It is enabled by default).
+要启用，将 `spring.ai.model.audio.transcription` 设置为 `google-genai`（默认启用）。
 
-To disable, `spring.ai.model.audio.transcription` set to `none` (or any value which doesn’t match `google-genai`).
+要禁用，将 `spring.ai.model.audio.transcription` 设置为 `none`（或任何不匹配 `google-genai` 的值）。
 
-This configuration is useful to allow multiple different transcription providers.
+此配置对于允许多个不同的 transcription 提供商很有用。
 
 ```application.properties
 spring.ai.model.audio.transcription=google-genai
 ```
 
-### Transcription Generation Properties {#transcription-generation-properties}
+### Transcription 生成属性 {#transcription-generation-properties}
 
-The prefix `spring.ai.google.genai.transcription` is the property prefix that lets you configure the transcription model.
+前缀 `spring.ai.google.genai.transcription` 是让您配置 transcription 模型的属性前缀。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.google.genai.transcription.model | The Gemini transcription model to use (`gemini-3.5-transcribe` or `gemini-3.5-transcribe-live`). | gemini-3.5-transcribe |
-| spring.ai.google.genai.transcription.prompt | Natural-language instruction guiding the transcription (e.g. formatting, vocabulary hints). | Transcribe the audio. |
-| spring.ai.google.genai.transcription.language | BCP-47 language code of the audio (e.g. `en-US`), used as a hint in the transcription instruction. | \- |
-| spring.ai.google.genai.transcription.temperature | Sampling temperature to use for the transcription request. | \- |
-| spring.ai.google.genai.transcription.top-p | The maximum cumulative probability of tokens to consider when sampling (nucleus sampling). | \- |
-| spring.ai.google.genai.transcription.top-k | The maximum number of tokens to consider when sampling (top-k sampling). | \- |
-| spring.ai.google.genai.transcription.candidate-count | Number of transcription candidates to generate. | \- |
-| spring.ai.google.genai.transcription.max-output-tokens | The maximum number of tokens to generate in the transcription. | \- |
-| spring.ai.google.genai.transcription.stop-sequences | Sequences where the model stops generating the transcription. | \- |
-| spring.ai.google.genai.transcription.response-mime-type | The MIME type of the transcription response (e.g. `text/plain`). | \- |
-| spring.ai.google.genai.transcription.presence-penalty | Penalty applied to tokens based on their presence in the generated transcription. | \- |
-| spring.ai.google.genai.transcription.frequency-penalty | Penalty applied to tokens based on their frequency in the generated transcription. | \- |
-| spring.ai.google.genai.transcription.seed | Seed used for deterministic sampling. | \- |
+| spring.ai.google.genai.transcription.model | 要使用的 Gemini transcription 模型（`gemini-3.5-transcribe` 或 `gemini-3.5-transcribe-live`）。 | gemini-3.5-transcribe |
+| spring.ai.google.genai.transcription.prompt | 指导转录的自然语言指令（例如格式化、词汇提示）。 | Transcribe the audio. |
+| spring.ai.google.genai.transcription.language | 音频的 BCP-47 语言代码（例如 `en-US`），作为转录指令中的提示使用。 | \- |
+| spring.ai.google.genai.transcription.temperature | 用于转录请求的采样温度。 | \- |
+| spring.ai.google.genai.transcription.top-p | 采样时考虑的令牌的最大累积概率（核采样）。 | \- |
+| spring.ai.google.genai.transcription.top-k | 采样时考虑的最大令牌数（top-k 采样）。 | \- |
+| spring.ai.google.genai.transcription.candidate-count | 要生成的转录候选数量。 | \- |
+| spring.ai.google.genai.transcription.max-output-tokens | 转录中生成的最大令牌数。 | \- |
+| spring.ai.google.genai.transcription.stop-sequences | 模型停止生成转录的序列。 | \- |
+| spring.ai.google.genai.transcription.response-mime-type | 转录响应的 MIME 类型（例如 `text/plain`）。 | \- |
+| spring.ai.google.genai.transcription.presence-penalty | 基于令牌在生成的转录中是否出现而应用的惩罚。 | \- |
+| spring.ai.google.genai.transcription.frequency-penalty | 基于令牌在生成的转录中出现的频率而应用的惩罚。 | \- |
+| spring.ai.google.genai.transcription.seed | 用于确定性采样的种子。 | \- |
 
-## Model Selection {#model-selection}
+## 模型选择 {#model-selection}
 
-Two Gemini transcription models are available:
+有两个 Gemini transcription 模型可用：
 
-- `gemini-3.5-transcribe` (the default) transcribes audio files through a standard `generateContent` request.
-- `gemini-3.5-transcribe-live` is designed for real-time (streaming) speech-to-text through the Gemini Live API.
+- `gemini-3.5-transcribe`（默认）通过标准 `generateContent` 请求转录音频文件。
+- `gemini-3.5-transcribe-live` 专为通过 Gemini Live API 进行实时（流式）语音到文本设计。
 
-## Runtime Options {#runtime-options}
+## 运行时选项 {#runtime-options}
 
-The `GoogleGenAiAudioTranscriptionOptions` class provides the options to use when making a transcription.
-On start up, the options specified by the `spring.ai.google.genai.transcription` properties are used, but you can override these at runtime.
+`GoogleGenAiAudioTranscriptionOptions` 类提供发出转录时使用的选项。
+在启动时，使用 `spring.ai.google.genai.transcription` 属性指定的选项，但您可以在运行时覆盖这些选项。
 
-For example:
+例如：
 
 ```java
 GoogleGenAiAudioTranscriptionOptions transcriptionOptions = GoogleGenAiAudioTranscriptionOptions.builder()
@@ -142,13 +142,13 @@ AudioTranscriptionPrompt transcriptionRequest = new AudioTranscriptionPrompt(aud
 AudioTranscriptionResponse response = transcriptionModel.call(transcriptionRequest);
 ```
 
-## Sample Controller {#sample-controller}
+## 示例 Controller {#sample-controller}
 
-Create a new Spring Boot project and add the `spring-ai-starter-model-google-genai-transcription` to your dependencies.
+创建一个新的 Spring Boot 项目并将 `spring-ai-starter-model-google-genai-transcription` 添加到您的依赖项中。
 
-Add an `application.properties` file under `src/main/resources` to enable and configure the Google GenAI transcription model:
+在 `src/main/resources` 下添加一个 `application.properties` 文件，以启用和配置 Google GenAI transcription 模型：
 
-### Using Gemini Developer API (API Key) {#using-gemini-developer-api-api-key}
+### 使用 Gemini Developer API（API 密钥） {#using-gemini-developer-api-api-key}
 
 ```application.properties
 spring.ai.google.genai.transcription.api-key=YOUR_API_KEY
@@ -156,7 +156,7 @@ spring.ai.google.genai.transcription.model=gemini-3.5-transcribe
 spring.ai.google.genai.transcription.language=en-US
 ```
 
-### Using Vertex AI {#using-vertex-ai}
+### 使用 Vertex AI {#using-vertex-ai}
 
 ```application.properties
 spring.ai.google.genai.transcription.project-id=YOUR_PROJECT_ID
@@ -186,9 +186,9 @@ public class TranscriptionController {
 }
 ```
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-Add the `spring-ai-google-genai-transcription` dependency to your project’s Maven `pom.xml` file:
+将 `spring-ai-google-genai-transcription` 依赖项添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -197,7 +197,7 @@ Add the `spring-ai-google-genai-transcription` dependency to your project’s Ma
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file:
+或添加到您的 Gradle `build.gradle` 构建文件中：
 
 ```groovy
 dependencies {
@@ -205,13 +205,13 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分，将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-Next, create a `GoogleGenAiTranscriptionModel`:
+接下来，创建一个 `GoogleGenAiTranscriptionModel`：
 
-### Using API Key {#using-api-key}
+### 使用 API 密钥 {#using-api-key}
 
 ```java
 var connectionDetails = GoogleGenAiTranscriptionConnectionDetails.builder()
@@ -231,7 +231,7 @@ AudioTranscriptionResponse response = transcriptionModel
 System.out.println(response.getResult().getOutput());
 ```
 
-### Using Vertex AI {#using-vertex-ai-2}
+### 使用 Vertex AI {#using-vertex-ai-2}
 
 ```java
 var connectionDetails = GoogleGenAiTranscriptionConnectionDetails.builder()

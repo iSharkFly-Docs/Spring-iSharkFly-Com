@@ -1,33 +1,33 @@
-# Azure AI Service
+# Azure AI 服务
 
-This section will walk you through setting up the `AzureVectorStore` to store document embeddings and perform similarity searches using the Azure AI Search Service.
+本节将引导您设置 `AzureVectorStore` 来存储文档嵌入向量并使用 Azure AI Search 服务执行相似性搜索。
 
-[Azure AI Search](https://azure.microsoft.com/en-us/products/ai-services/ai-search/) is a versatile cloud-hosted cloud information retrieval system that is part of Microsoft’s larger AI platform. Among other features, it allows users to query information using vector-based storage and retrieval.
+[Azure AI Search](https://azure.microsoft.com/en-us/products/ai-services/ai-search/) 是一个多功能的云托管云信息检索系统，是 Microsoft 更大的 AI 平台的一部分。除其他功能外，它允许用户使用基于向量的存储和检索来查询信息。
 
-## Prerequisites {#prerequisites}
+## 先决条件 {#prerequisites}
 
-1. Azure Subscription: You will need an [Azure subscription](https://azure.microsoft.com/en-us/free/) to use any Azure service.
-2. Azure AI Search Service: Create an [AI Search service](https://portal.azure.com/#create/Microsoft.Search). Once the service is created, obtain the admin apiKey from the `Keys` section under `Settings` and retrieve the endpoint from the `Url` field under the `Overview` section.
-3. (Optional) Azure OpenAI Service: Create an Azure [OpenAI service](https://portal.azure.com/#create/Microsoft.AIServicesOpenAI). **NOTE:** You may have to fill out a separate form to gain access to Azure Open AI services. Once the service is created, obtain the endpoint and apiKey from the `Keys and Endpoint` section under `Resource Management`.
+1. Azure 订阅：您需要一个 [Azure 订阅](https://azure.microsoft.com/en-us/free/)才能使用任何 Azure 服务。
+2. Azure AI Search 服务：创建一个 [AI Search 服务](https://portal.azure.com/#create/Microsoft.Search)。服务创建后，从 `Settings` 下的 `Keys` 部分获取管理员 apiKey，并从 `Overview` 部分下的 `Url` 字段检索端点。
+3. （可选）Azure OpenAI 服务：创建一个 Azure [OpenAI 服务](https://portal.azure.com/#create/Microsoft.AIServicesOpenAI)。**注意：**您可能需要填写单独的表单才能获得 Azure Open AI 服务的访问权限。服务创建后，从 `Resource Management` 下的 `Keys and Endpoint` 部分获取端点和 apiKey。
 
-## Configuration {#configuration}
+## 配置 {#configuration}
 
-On startup, the `AzureVectorStore` can  attempt to create a new index within your AI Search service instance if you’ve opted in by setting the relevant `initialize-schema` `boolean` property to `true` in the constructor or, if using Spring Boot, setting `...initialize-schema=true`  in your `application.properties` file.
+在启动时，如果您通过在构造函数中设置相关的 `initialize-schema` `boolean` 属性为 `true`，或者如果使用 Spring Boot，在 `application.properties` 文件中设置 `...initialize-schema=true`，`AzureVectorStore` 可以尝试在您的 AI Search 服务实例中创建新索引。
 
-::: info NOTE
-this is a breaking change! In earlier versions of Spring AI, this schema initialization happened by default.
+::: info 注意
+这是一个重大变更！在早期版本的 Spring AI 中，此模式初始化默认发生。
 :::
 
-Alternatively, you can create the index manually.
+或者，您可以手动创建索引。
 
-To set up an AzureVectorStore, you will need the settings retrieved from the prerequisites above along with your index name:
+要设置 AzureVectorStore，您需要从上述先决条件中检索的设置以及您的索引名称：
 
-- Azure AI Search Endpoint
-- Azure AI Search Key
-- (optional) Azure OpenAI API Endpoint
-- (optional) Azure OpenAI API Key
+- Azure AI Search 端点
+- Azure AI Search 密钥
+- （可选）Azure OpenAI API 端点
+- （可选）Azure OpenAI API 密钥
 
-You can provide these values as OS environment variables.
+您可以将这些值作为操作系统环境变量提供。
 
 ```bash
 export AZURE_AI_SEARCH_API_KEY=<My AI Search API Key>
@@ -35,20 +35,20 @@ export AZURE_AI_SEARCH_ENDPOINT=<My AI Search Index>
 export OPENAI_API_KEY=<My Azure AI API Key> (Optional)
 ```
 
-::: info NOTE
-You can replace Azure Open AI implementation with any valid OpenAI implementation that supports the Embeddings interface. For example, you could use Spring AI’s Open AI or `TransformersEmbedding` implementations for embeddings instead of the Azure implementation.
+::: info 注意
+您可以用任何支持 Embeddings 接口的有效 OpenAI 实现替换 Azure Open AI 实现。例如，您可以使用 Spring AI 的 Open AI 或 `TransformersEmbedding` 实现来生成嵌入向量，而不是使用 Azure 实现。
 :::
 
-## Dependencies {#dependencies}
+## 依赖项 {#dependencies}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的 artifact 名称发生了重大变化。
+请参阅[升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html)了解更多信息。
 :::
 
-Add these dependencies to your project:
+将这些依赖项添加到您的项目中：
 
-### \1. Select an Embeddings interface implementation. You can choose between: {#1-select-an-embeddings-interface-implementation-you-can-choose-between}
+### \1. 选择 Embeddings 接口实现。您可以选择： {#1-select-an-embeddings-interface-implementation-you-can-choose-between}
 
 ::: code-group
 ```xml [OpenAI Embedding]
@@ -82,15 +82,15 @@ Add these dependencies to your project:
 </dependency>
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-## Configuration Properties {#configuration-properties}
+## 配置属性 {#configuration-properties}
 
-You can use the following properties in your Spring Boot configuration to customize the Azure vector store.
+您可以在 Spring Boot 配置中使用以下属性来自定义 Azure Vector Store。
 
-| Property | Default value |
+| 属性 | 默认值 |
 | --- | --- |
 | `spring.ai.vectorstore.azure.url` |  |
 | `spring.ai.vectorstore.azure.api-key` |  |
@@ -103,9 +103,9 @@ You can use the following properties in your Spring Boot configuration to custom
 | `spring.ai.vectorstore.azure.embedding-field-name` | embedding |
 | `spring.ai.vectorstore.azure.metadata-field-name` | metadata |
 
-## Sample Code {#sample-code}
+## 示例代码 {#sample-code}
 
-To configure an Azure `SearchIndexClient` in your application, you can use the following code:
+要在您的应用程序中配置 Azure `SearchIndexClient`，可以使用以下代码：
 
 ```java
 @Bean
@@ -116,7 +116,7 @@ public SearchIndexClient searchIndexClient() {
 }
 ```
 
-To create a vector store, you can use the following code by injecting the `SearchIndexClient` bean created in the above sample along with an `EmbeddingModel` provided by the Spring AI library that implements the desired Embeddings interface.
+要创建向量存储，可以使用以下代码，注入上面示例中创建的 `SearchIndexClient` bean 以及 Spring AI 库提供的实现所需 Embeddings 接口的 `EmbeddingModel`。
 
 ```java
 @Bean
@@ -135,13 +135,13 @@ public VectorStore vectorStore(SearchIndexClient searchIndexClient, EmbeddingMod
 }
 ```
 
-::: info NOTE
-You must list explicitly all metadata field names and types for any metadata key used in the filter expression. The list above registers filterable metadata fields: `country` of type `TEXT`, `year` of type `INT64`, and `active` of type `BOOLEAN`.
+::: info 注意
+您必须明确列出在过滤器表达式中使用的任何元数据键的所有元数据字段名称和类型。上面的列表注册了可过滤的元数据字段：`TEXT` 类型的 `country`、`INT64` 类型的 `year` 和 `BOOLEAN` 类型的 `active`。
 
-If the filterable metadata fields are expanded with new entries, you have to (re)upload/update the documents with this metadata.
+如果可过滤的元数据字段扩展了新条目，您必须（重新）上传/更新带有此元数据的文档。
 :::
 
-In your main code, create some documents:
+在您的主代码中，创建一些文档：
 
 ```java
 List<Document> documents = List.of(
@@ -150,13 +150,13 @@ List<Document> documents = List.of(
 	new Document("You walk forward facing the past and you turn back toward the future.", Map.of("country", "NL", "year", 2023)));
 ```
 
-Add the documents to your vector store:
+将文档添加到您的向量存储中：
 
 ```java
 vectorStore.add(documents);
 ```
 
-And finally, retrieve documents similar to a query:
+最后，检索与查询相似的文档：
 
 ```java
 List<Document> results = vectorStore.similaritySearch(
@@ -165,13 +165,13 @@ List<Document> results = vectorStore.similaritySearch(
       .topK(5).build());
 ```
 
-If all goes well, you should retrieve the document containing the text "Spring AI rocks!!".
+如果一切顺利，您应该检索到包含文本"Spring AI rocks!!"的文档。
 
-### Metadata filtering {#metadata-filtering}
+### 元数据过滤 {#metadata-filtering}
 
-You can leverage the generic, portable [metadata filters](https://docs.spring.io/spring-ai/reference/api/vectordbs.html#_metadata_filters) with AzureVectorStore as well.
+您也可以利用通用、可移植的[元数据过滤器](https://docs.spring.io/spring-ai/reference/api/vectordbs.html#_metadata_filters)与 AzureVectorStore 一起使用。
 
-For example, you can use either the text expression language:
+例如，您可以使用文本表达式语言：
 
 ```java
 vectorStore.similaritySearch(
@@ -182,7 +182,7 @@ vectorStore.similaritySearch(
       .filterExpression("country in ['UK', 'NL'] && year >= 2020").build());
 ```
 
-or programmatically using the expression DSL:
+或使用表达式 DSL 以编程方式：
 
 ```java
 FilterExpressionBuilder b = new FilterExpressionBuilder();
@@ -197,39 +197,39 @@ vectorStore.similaritySearch(
          b.gte("year", 2020)).build()).build());
 ```
 
-The portable filter expressions get automatically converted into the proprietary Azure Search [OData filters](https://learn.microsoft.com/en-us/azure/search/search-query-odata-filter). For example, the following portable filter expression:
+可移植的过滤器表达式会自动转换为专有的 Azure Search [OData 过滤器](https://learn.microsoft.com/en-us/azure/search/search-query-odata-filter)。例如，以下可移植过滤器表达式：
 
 ```sql
 country in ['UK', 'NL'] && year >= 2020
 ```
 
-is converted into the following Azure OData [filter expression](https://learn.microsoft.com/en-us/azure/search/search-query-odata-filter):
+转换为以下 Azure OData [过滤器表达式](https://learn.microsoft.com/en-us/azure/search/search-query-odata-filter)：
 
 ```graphql
 $filter search.in(meta_country, 'UK,NL', ',') and meta_year ge 2020
 ```
 
-## Custom Field Names {#custom-field-names}
+## 自定义字段名称 {#custom-field-names}
 
-By default, the Azure Vector Store uses the following field names in the Azure AI Search index:
+默认情况下，Azure Vector Store 在 Azure AI Search 索引中使用以下字段名称：
 
-- `content` - for document text
-- `embedding` - for vector embeddings
-- `metadata` - for document metadata
+- `content` - 用于文档文本
+- `embedding` - 用于向量嵌入
+- `metadata` - 用于文档元数据
 
-However, when working with existing Azure AI Search indexes that use different field names, you can configure custom field names to match your index schema. This allows you to integrate Spring AI with pre-existing indexes without needing to modify them.
+但是，当使用使用不同字段名称的现有 Azure AI Search 索引时，您可以配置自定义字段名称以匹配您的索引模式。这允许您将 Spring AI 与预先存在的索引集成，而无需修改它们。
 
-### Use Cases {#use-cases}
+### 用例 {#use-cases}
 
-Custom field names are particularly useful when:
+自定义字段名称在以下情况下特别有用：
 
-- **Integrating with existing indexes**: Your organization already has Azure AI Search indexes with established field naming conventions (e.g., `chunk_text`, `vector`, `meta_data`).
-- **Following naming standards**: Your team follows specific naming conventions that differ from the defaults.
-- **Migrating from other systems**: You’re migrating from another vector database or search system and want to maintain consistent field names.
+- **与现有索引集成**：您的组织已经有使用既定字段命名约定的 Azure AI Search 索引（例如 `chunk_text`、`vector`、`meta_data`）。
+- **遵循命名标准**：您的团队遵循与默认值不同的特定命名约定。
+- **从其他系统迁移**：您正在从另一个向量数据库或搜索系统迁移，并希望保持一致的字段名称。
 
-### Configuration via Properties {#configuration-via-properties}
+### 通过属性配置 {#configuration-via-properties}
 
-You can configure custom field names using Spring Boot application properties:
+您可以使用 Spring Boot 应用程序属性配置自定义字段名称：
 
 ```properties
 spring.ai.vectorstore.azure.url=${AZURE_AI_SEARCH_ENDPOINT}
@@ -243,13 +243,13 @@ spring.ai.vectorstore.azure.embedding-field-name=vector
 spring.ai.vectorstore.azure.metadata-field-name=meta_data
 ```
 
-::: warning IMPORTANT
-When using an existing index with custom field names, set `initialize-schema=false` to prevent Spring AI from trying to create a new index with the default schema.
+::: warning 警告
+当使用具有自定义字段名称的现有索引时，设置 `initialize-schema=false` 以防止 Spring AI 尝试使用默认模式创建新索引。
 :::
 
-### Configuration via Builder API {#configuration-via-builder-api}
+### 通过 Builder API 配置 {#configuration-via-builder-api}
 
-Alternatively, you can configure custom field names programmatically using the builder API:
+或者，您可以使用 builder API 以编程方式配置自定义字段名称：
 
 ```java
 @Bean
@@ -269,9 +269,9 @@ public VectorStore vectorStore(SearchIndexClient searchIndexClient, EmbeddingMod
 }
 ```
 
-### Complete Example: Working with Existing Index {#complete-example-working-with-existing-index}
+### 完整示例：使用现有索引 {#complete-example-working-with-existing-index}
 
-Here’s a complete example showing how to use Spring AI with an existing Azure AI Search index that has custom field names:
+这是一个完整示例，展示如何将 Spring AI 与具有自定义字段名称的现有 Azure AI Search 索引一起使用：
 
 ```java
 @Configuration
@@ -308,7 +308,7 @@ public class VectorStoreConfig {
 }
 ```
 
-You can then use the vector store as normal:
+然后您可以正常使用向量存储：
 
 ```java
 // Search using the existing index with custom field names
@@ -323,9 +323,9 @@ List<Document> results = vectorStore.similaritySearch(
 results.forEach(doc -> System.out.println(doc.getText()));
 ```
 
-### Creating New Index with Custom Field Names {#creating-new-index-with-custom-field-names}
+### 使用自定义字段名称创建新索引 {#creating-new-index-with-custom-field-names}
 
-You can also create a new index with custom field names by setting `initializeSchema=true`:
+您还可以通过设置 `initializeSchema=true` 使用自定义字段名称创建新索引：
 
 ```java
 @Bean
@@ -345,11 +345,11 @@ public VectorStore vectorStore(SearchIndexClient searchIndexClient,
 }
 ```
 
-This will create a new Azure AI Search index with your custom field names, allowing you to establish your own naming conventions from the start.
+这将使用您的自定义字段名称创建新的 Azure AI Search 索引，允许您从一开始就建立自己的命名约定。
 
-## Accessing the Native Client {#accessing-the-native-client}
+## 访问原生客户端 {#accessing-the-native-client}
 
-The Azure Vector Store implementation provides access to the underlying native Azure Search client (`SearchClient`) through the `getNativeClient()` method:
+Azure Vector Store 实现通过 `getNativeClient()` 方法提供对底层原生 Azure Search 客户端（`SearchClient`）的访问：
 
 ```java
 AzureVectorStore vectorStore = context.getBean(AzureVectorStore.class);
@@ -361,4 +361,4 @@ if (nativeClient.isPresent()) {
 }
 ```
 
-The native client gives you access to Azure Search-specific features and operations that might not be exposed through the `VectorStore` interface.
+原生客户端使您可以访问可能未通过 `VectorStore` 接口公开的 Azure Search 特定功能和操作。

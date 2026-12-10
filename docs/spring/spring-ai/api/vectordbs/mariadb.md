@@ -1,29 +1,29 @@
 # MariaDB Vector Store
 
-This section walks you through setting up `MariaDBVectorStore` to store document embeddings and perform similarity searches.
+本节将引导您设置 `MariaDBVectorStore` 来存储文档嵌入向量并执行相似性搜索。
 
-[MariaDB Vector](https://mariadb.org/projects/mariadb-vector/) is part of MariaDB 11.7 and enables storing and searching over machine learning-generated embeddings.
-It provides efficient vector similarity search capabilities using vector indexes, supporting both cosine similarity and Euclidean distance metrics.
+[MariaDB Vector](https://mariadb.org/projects/mariadb-vector/) 是 MariaDB 11.7 的一部分，支持存储和搜索机器学习生成的嵌入向量。
+它使用向量索引提供高效的向量相似性搜索功能，支持余弦相似度和欧几里得距离度量。
 
-## Prerequisites {#prerequisites}
+## 先决条件 {#prerequisites}
 
-- A running MariaDB (11.7+) instance. The following options are available:
+- 一个正在运行的 MariaDB（11.7+）实例。以下选项可用：
 
-  - [Docker](https://hub.docker.com/_/mariadb) image
+  - [Docker](https://hub.docker.com/_/mariadb) 镜像
   - [MariaDB Server](https://mariadb.org/download/)
   - [MariaDB SkySQL](https://mariadb.com/products/skysql/)
 
-- If required, an API key for the [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) to generate the embeddings stored by the `MariaDBVectorStore`.
+- 如果需要，获取 [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) 的 API 密钥以生成 `MariaDBVectorStore` 存储的嵌入向量。
 
-## Auto-Configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的 artifact 名称发生了重大变化。
+请参阅[升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html)了解更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the MariaDB Vector Store.
-To enable it, add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 MariaDB Vector Store 提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到您项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -32,7 +32,7 @@ To enable it, add the following dependency to your project’s Maven `pom.xml` f
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到您的 Gradle `build.gradle` 构建文件中。
 
 ```groovy
 dependencies {
@@ -40,20 +40,20 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-The vector store implementation can initialize the required schema for you, but you must opt-in by specifying the `initializeSchema` boolean in the appropriate constructor or by setting `...initialize-schema=true` in the `application.properties` file.
+向量存储实现可以为您初始化所需的模式，但您必须通过在适当的构造函数中指定 `initializeSchema` 布尔值或在 `application.properties` 文件中设置 `...initialize-schema=true` 来选择启用。
 
-::: info NOTE
-This is a breaking change! In earlier versions of Spring AI, this schema initialization happened by default.
+::: info 注意
+这是一个重大变更！在早期版本的 Spring AI 中，此模式初始化默认发生。
 :::
 
-Additionally, you will need a configured `EmbeddingModel` bean.
-Refer to the [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) section for more information.
+此外，您还需要一个配置好的 `EmbeddingModel` bean。
+请参阅 [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) 部分了解更多信息。
 
-For example, to use the [OpenAI EmbeddingModel](/spring/spring-ai/api/embeddings/openai-embeddings), add the following dependency:
+例如，要使用 [OpenAI EmbeddingModel](/spring/spring-ai/api/embeddings/openai-embeddings)，请添加以下依赖项：
 
 ```xml
 <dependency>
@@ -62,11 +62,11 @@ For example, to use the [OpenAI EmbeddingModel](/spring/spring-ai/api/embeddings
 </dependency>
 ```
 
-::: tip TIP
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add Maven Central and/or Snapshot Repositories to your build file.
+::: tip 提示
+请参阅[Artifact 仓库](/spring/spring-ai/getting-started#artifact-repositories)部分将 Maven Central 和/或 Snapshot 仓库添加到您的构建文件中。
 :::
 
-Now you can auto-wire the `MariaDBVectorStore` in your application:
+现在您可以在应用程序中自动装配 `MariaDBVectorStore`：
 
 ```java
 @Autowired VectorStore vectorStore;
@@ -85,10 +85,10 @@ vectorStore.add(documents);
 List<Document> results = vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());
 ```
 
-### Configuration Properties {#mariadbvector-properties}
+### 配置属性 {#mariadbvector-properties}
 
-To connect to MariaDB and use the `MariaDBVectorStore`, you need to provide access details for your instance.
-A simple configuration can be provided via Spring Boot’s `application.yml`:
+要连接到 MariaDB 并使用 `MariaDBVectorStore`，您需要提供实例的访问详情。
+可以通过 Spring Boot 的 `application.yml` 提供简单配置：
 
 ```yaml
 spring:
@@ -104,33 +104,31 @@ spring:
         dimensions: 1536
 ```
 
-::: tip TIP
-If you run MariaDB Vector as a Spring Boot dev service via [Docker Compose](https://docs.spring.io/spring-boot/reference/features/dev-services.html#features.dev-services.docker-compose)
-or [Testcontainers](https://docs.spring.io/spring-boot/reference/features/dev-services.html#features.dev-services.testcontainers),
-you don’t need to configure URL, username and password since they are autoconfigured by Spring Boot.
+::: tip 提示
+如果您通过 [Docker Compose](https://docs.spring.io/spring-boot/reference/features/dev-services.html#features.dev-services.docker-compose) 或 [Testcontainers](https://docs.spring.io/spring-boot/reference/features/dev-services.html#features.dev-services.testcontainers) 将 MariaDB Vector 作为 Spring Boot 开发服务运行，则不需要配置 URL、用户名和密码，因为它们由 Spring Boot 自动配置。
 :::
 
-Properties starting with `spring.ai.vectorstore.mariadb.*` are used to configure the `MariaDBVectorStore`:
+以 `spring.ai.vectorstore.mariadb.*` 开头的属性用于配置 `MariaDBVectorStore`：
 
-| Property | Description | Default Value |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| `spring.ai.vectorstore.mariadb.initialize-schema` | Whether to initialize the required schema | `false` |
-| `spring.ai.vectorstore.mariadb.distance-type` | Search distance type. Use `COSINE` (default) or `EUCLIDEAN`. If vectors are normalized to length 1, you can use `EUCLIDEAN` for best performance. | `COSINE` |
-| `spring.ai.vectorstore.mariadb.dimensions` | Embeddings dimension. If not specified explicitly, will retrieve dimensions from the provided `EmbeddingModel`. | `1536` |
-| `spring.ai.vectorstore.mariadb.remove-existing-vector-store-table` | Deletes the existing vector store table on startup. | `false` |
-| `spring.ai.vectorstore.mariadb.schema-name` | Vector store schema name | `null` |
-| `spring.ai.vectorstore.mariadb.table-name` | Vector store table name | `vector_store` |
-| `spring.ai.vectorstore.mariadb.schema-validation` | Enables schema and table name validation to ensure they are valid and existing objects. | `false` |
+| `spring.ai.vectorstore.mariadb.initialize-schema` | 是否初始化所需的模式 | `false` |
+| `spring.ai.vectorstore.mariadb.distance-type` | 搜索距离类型。使用 `COSINE`（默认）或 `EUCLIDEAN`。如果向量已归一化为长度 1，可以使用 `EUCLIDEAN` 获得最佳性能。 | `COSINE` |
+| `spring.ai.vectorstore.mariadb.dimensions` | 嵌入向量维度。如果未明确指定，将从提供的 `EmbeddingModel` 检索维度。 | `1536` |
+| `spring.ai.vectorstore.mariadb.remove-existing-vector-store-table` | 在启动时删除现有的向量存储表 | `false` |
+| `spring.ai.vectorstore.mariadb.schema-name` | 向量存储模式名称 | `null` |
+| `spring.ai.vectorstore.mariadb.table-name` | 向量存储表名称 | `vector_store` |
+| `spring.ai.vectorstore.mariadb.schema-validation` | 启用模式和表名验证以确保它们是有效的现有对象 | `false` |
 
-::: tip TIP
-If you configure a custom schema and/or table name, consider enabling schema validation by setting `spring.ai.vectorstore.mariadb.schema-validation=true`.
-This ensures the correctness of the names and reduces the risk of SQL injection attacks.
+::: tip 提示
+如果您配置自定义模式和/或表名，请考虑通过设置 `spring.ai.vectorstore.mariadb.schema-validation=true` 启用模式验证。
+这确保了名称的正确性并降低了 SQL 注入攻击的风险。
 :::
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-Instead of using the Spring Boot auto-configuration, you can manually configure the MariaDB vector store.
-For this you need to add the following dependencies to your project:
+您可以手动配置 MariaDB 向量存储，而不是使用 Spring Boot 自动配置。
+为此，您需要将以下依赖项添加到您的项目中：
 
 ```xml
 <dependency>
@@ -150,11 +148,11 @@ For this you need to add the following dependencies to your project:
 </dependency>
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-Then create the `MariaDBVectorStore` bean using the builder pattern:
+然后使用 builder 模式创建 `MariaDBVectorStore` bean：
 
 ```java
 @Bean
@@ -182,20 +180,20 @@ public EmbeddingModel embeddingModel() {
 }
 ```
 
-## Upsert support {#upsert-support}
+## Upsert 支持 {#upsert-support}
 
-`MariaDBVectorStore` implements `upsert(List<EmbeddedDocument>)`, so you can write documents together with embeddings you computed elsewhere instead of having the store embed them.
-Writing the same id again replaces the content, the metadata and the embedding of the existing row, so a re-run with stable ids does not create duplicates.
-The id column is a `UUID`, so ids must be UUIDs.
-The vector size is taken from the configured `dimensions` or read from the `VECTOR(n)` type of the existing embedding column, so the embedding model is not called.
-Concurrent writes to a table with a vector index can fail with a MariaDB deadlock error, even for different ids, so retry a write that fails this way.
-See [Writing User-Supplied Embeddings](/spring/spring-ai/api/vectordbs#writing-precomputed-embeddings) for details.
+`MariaDBVectorStore` 实现了 `upsert(List<EmbeddedDocument>)`，因此您可以将文档与在其他地方计算的嵌入向量一起写入，而不是让存储嵌入它们。
+使用相同的 id 再次写入会替换现有行的内容、元数据和嵌入向量，因此使用稳定 id 的重新运行不会创建重复项。
+id 列是 `UUID`，因此 id 必须是 UUID。
+向量大小取自配置的 `dimensions` 或从现有嵌入向量列的 `VECTOR(n)` 类型读取，因此不会调用嵌入模型。
+对具有向量索引的表的并发写入可能会因 MariaDB 死锁错误而失败，即使是不同的 id，因此请重试以这种方式失败的写入。
+请参阅[写入用户提供的嵌入向量](/spring/spring-ai/api/vectordbs#writing-precomputed-embeddings)了解详情。
 
-## Metadata Filtering {#metadata-filtering}
+## 元数据过滤 {#metadata-filtering}
 
-You can leverage the generic, portable [metadata filters](/spring/spring-ai/api/vectordbs#metadata-filters) with MariaDB Vector store.
+您可以利用通用、可移植的[元数据过滤器](/spring/spring-ai/api/vectordbs#metadata-filters)与 MariaDB Vector 存储一起使用。
 
-For example, you can use either the text expression language:
+例如，您可以使用文本表达式语言：
 
 ```java
 vectorStore.similaritySearch(
@@ -206,7 +204,7 @@ vectorStore.similaritySearch(
         .filterExpression("author in ['john', 'jill'] && article_type == 'blog'").build());
 ```
 
-or programmatically using the `Filter.Expression` DSL:
+或使用 `Filter.Expression` DSL 以编程方式：
 
 ```java
 FilterExpressionBuilder b = new FilterExpressionBuilder();
@@ -220,27 +218,27 @@ vectorStore.similaritySearch(SearchRequest.builder()
         b.eq("article_type", "blog")).build()).build());
 ```
 
-::: info NOTE
-These filter expressions are automatically converted into the equivalent MariaDB JSON path expressions.
+::: info 注意
+这些过滤器表达式会自动转换为等效的 MariaDB JSON 路径表达式。
 :::
 
-## Similarity Scores {#similarity-scores}
+## 相似度分数 {#similarity-scores}
 
-The MariaDB Vector Store automatically calculates similarity scores for documents returned from similarity searches.
-These scores provide a normalized measure of how closely each document matches your search query.
+MariaDB Vector Store 自动计算相似性搜索返回的文档的相似度分数。
+这些分数提供了每个文档与您的搜索查询匹配程度的归一化度量。
 
-### Score Calculation {#score-calculation}
+### 分数计算 {#score-calculation}
 
-Similarity scores are calculated using the formula `score = 1.0 - distance`, where:
+相似度分数使用公式 `score = 1.0 - distance` 计算，其中：
 
-- Score: A value between `0.0` and `1.0`, where `1.0` indicates perfect similarity and `0.0` indicates no similarity
-- Distance: The raw distance value calculated using the configured distance type (`COSINE` or `EUCLIDEAN`)
+- 分数：0.0 到 1.0 之间的值，其中 1.0 表示完全相似，0.0 表示没有相似性
+- 距离：使用配置的距离类型（`COSINE` 或 `EUCLIDEAN`）计算的原始距离值
 
-This means that documents with smaller distances (more similar) will have higher scores, making the results more intuitive to interpret.
+这意味着距离较小（更相似）的文档将具有更高的分数，使结果更直观易懂。
 
-### Accessing Scores {#accessing-scores}
+### 访问分数 {#accessing-scores}
 
-You can access the similarity score for each document through the `getScore()` method:
+您可以通过 `getScore()` 方法访问每个文档的相似度分数：
 
 ```java
 List<Document> results = vectorStore.similaritySearch(
@@ -256,14 +254,14 @@ for (Document doc : results) {
 }
 ```
 
-### Search Results Ordering {#search-results-ordering}
+### 搜索结果排序 {#search-results-ordering}
 
-Search results are automatically ordered by similarity score in descending order (highest score first).
-This ensures that the most relevant documents appear at the top of your results.
+搜索结果自动按相似度分数降序排列（最高分数优先）。
+这确保最相关的文档出现在结果的顶部。
 
-### Distance Metadata {#distance-metadata}
+### 距离元数据 {#distance-metadata}
 
-In addition to the similarity score, the raw distance value is still available in the document metadata:
+除了相似度分数外，原始距离值仍可在文档元数据中获取：
 
 ```java
 for (Document doc : results) {
@@ -274,9 +272,9 @@ for (Document doc : results) {
 }
 ```
 
-### Similarity Threshold {#similarity-threshold}
+### 相似度阈值 {#similarity-threshold}
 
-When using similarity thresholds in your search requests, specify the threshold as a score value (`0.0` to `1.0`) rather than a distance:
+在搜索请求中使用相似度阈值时，请将阈值指定为分数值（0.0 到 1.0）而不是距离：
 
 ```java
 List<Document> results = vectorStore.similaritySearch(
@@ -287,11 +285,11 @@ List<Document> results = vectorStore.similaritySearch(
         .build());
 ```
 
-This makes threshold values consistent and intuitive - higher values mean more restrictive searches that only return highly similar documents.
+这使阈值值保持一致和直观 - 更高的值意味着更严格的搜索，只返回高度相似的文档。
 
-## Accessing the Native Client {#accessing-the-native-client}
+## 访问原生客户端 {#accessing-the-native-client}
 
-The MariaDB Vector Store implementation provides access to the underlying native JDBC client (`JdbcTemplate`) through the `getNativeClient()` method:
+MariaDB Vector Store 实现通过 `getNativeClient()` 方法提供对底层原生 JDBC 客户端（`JdbcTemplate`）的访问：
 
 ```java
 MariaDBVectorStore vectorStore = context.getBean(MariaDBVectorStore.class);
@@ -303,4 +301,4 @@ if (nativeClient.isPresent()) {
 }
 ```
 
-The native client gives you access to MariaDB-specific features and operations that might not be exposed through the `VectorStore` interface.
+原生客户端使您可以访问可能未通过 `VectorStore` 接口公开的 MariaDB 特定功能和操作。

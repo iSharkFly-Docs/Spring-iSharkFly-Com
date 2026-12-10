@@ -1,18 +1,18 @@
-# Recall {#session-recall}
+# 召回 {#session-recall}
 
-A compaction keeps the prompt small by taking older messages out of the active view.
-They stay in the log.
-Recall is how they are found again: a keyword search over the messages of a session, for your code and, through a tool, for the model.
+压缩通过将较旧的消息从活动视图中取出来保持提示词小。
+它们保留在日志中。
+召回是重新找到它们的方式：对会话消息的关键字搜索，供您的代码使用，也通过工具供模型使用。
 
-## Searching a session {#searching-a-session}
+## 搜索会话 {#searching-a-session}
 
-`SessionService.searchEvents(id, query)` returns the message events an `EventQuery` finds, oldest first, a page at a time.
+`SessionService.searchEvents(id, query)` 返回 `EventQuery` 找到的消息事件，最旧的在前，一次一页。
 
 ```java
-// The first page of the messages that contain "invoice", ignoring case
+// 包含 "invoice" 的消息的第一页，忽略大小写
 List<SessionEvent> found = sessionService.searchEvents(id, EventQuery.keyword("invoice"));
 
-// Messages that contain both words, from the last week, second page of 20
+// 包含两个词的消息，来自上周，20 个一页的第二页
 EventQuery query = EventQuery.builder()
     .keywords("invoice", "refund")
     .matchMode(EventQuery.MatchMode.ALL)
@@ -22,41 +22,41 @@ EventQuery query = EventQuery.builder()
     .build();
 ```
 
-| Option | Meaning |
+| 选项 | 含义 |
 | --- | --- |
-| `keywords` | One or more keywords, at most 20, each at most 200 characters. A keyword matches when the text of a message contains it, ignoring case. It is taken as text: `%`, `_` and `[` are not wildcards. |
-| `matchMode` | `ANY`, the default, matches a message that contains one of the keywords; `ALL` a message that contains every one. |
-| `messageTypes` | The message types to search; every type by default. |
-| `since` | Only events at or after this instant, to the microsecond. |
-| `page`, `pageSize` | The zero-based page of matches and its size, 10 by default and at most 100. A search pages within the first 1000 matches; a page beyond them is rejected. |
+| `keywords` | 一个或多个关键字，最多 20 个，每个最多 200 个字符。当消息的文本包含关键字时匹配，忽略大小写。它被视为文本：`%`、`_` 和 `[` 不是通配符。 |
+| `matchMode` | `ANY`（默认）匹配包含其中一个关键字的消息；`ALL` 匹配包含每个关键字的消息。 |
+| `messageTypes` | 要搜索的消息类型；默认为每种类型。 |
+| `since` | 只有在此时刻或之后的事件，精确到微秒。 |
+| `page`, `pageSize` | 匹配的从零开始的页和其大小，默认 10，最多 100。搜索在前 1000 个匹配中分页；超出它们的页被拒绝。 |
 
-The bounds keep the cost of one search bounded: a store reads the matches from the first one up to the page asked for.
+界限使一次搜索的成本有界：存储从第一个匹配读取到请求的页。
 
-What a search covers is the difference from an [`EventFilter`](/spring/spring-ai/api/session/event-filter) read, which serves the prompt:
+搜索覆盖的内容与 [`EventFilter`](/spring/spring-ai/api/session/event-filter) 读取（服务于提示词）的区别：
 
-- **The whole log.**
-  A search finds the events a compaction covered.
-  It does not look at the active view.
-- **Messages only, by their text.**
-  Events of other types are not searched.
-  A tool result carries its data outside the message text, so it is not found.
-- **Never synthetic events.**
-  A summary repeats what the log still holds.
-- **One session.**
-  A search never reads another session.
-  To search the sessions of one user, list them with `findByMetadata(SessionAttributes.PRINCIPAL_NAME, name)` and search each.
-- **Letters beyond ASCII follow the store.**
-  ASCII text is matched the same way everywhere.
-  For other text a database decides by its collation: MySQL and MariaDB, for example, ignore accents by default, so `cafe` finds `café` there and not on PostgreSQL.
-  The database folds the case of both the keyword and the text, so a message always matches its own words.
+- **整个日志。**
+  搜索找到压缩覆盖的事件。
+  它不查看活动视图。
+- **仅消息，按其文本。**
+  其他类型的事件不被搜索。
+  工具结果在消息文本之外携带其数据，所以不会被找到。
+- **永不合成事件。**
+  摘要重复日志仍然持有的内容。
+- **一个会话。**
+  搜索永远不会读取另一个会话。
+  要搜索一个用户的会话，用 `findByMetadata(SessionAttributes.PRINCIPAL_NAME, name)` 列出它们并搜索每一个。
+- **ASCII 之外的字母遵循存储。**
+  ASCII 文本到处以相同方式匹配。
+  对于其他文本，数据库根据其排序规则决定：例如，MySQL 和 MariaDB 默认忽略重音，所以 `cafe` 在那里找到 `café`，在 PostgreSQL 上不会。
+  数据库对关键字和文本都进行大小写折叠，所以消息总是匹配它自己的词。
 
-`JdbcSessionRepository` runs the search in SQL.
-A repository that does not implement it reads the session’s log and matches in memory, which is what `EventQuery.apply(events)` does.
+`JdbcSessionRepository` 在 SQL 中运行搜索。
+不实现它的存储库读取会话的日志并在内存中匹配，这就是 `EventQuery.apply(events)` 做的。
 
-## The `conversation_search` tool {#session-recall-tool}
+## `conversation_search` 工具 {#session-recall-tool}
 
-`SessionRecallTools` gives the model the same search as a tool.
-The model calls it when it needs something that is no longer in its context.
+`SessionRecallTools` 给模型相同的搜索作为工具。
+当模型需要不再在其上下文中的内容时调用它。
 
 ```java
 ChatClient client = ChatClient.builder(chatModel)
@@ -72,21 +72,21 @@ String reply = client.prompt()
     .content();
 ```
 
-1. The tool reads the session to search from the tool context.
-   A value that is not a `String`, a `UUID` for example, is taken by its text.
-   Advisor parameters do not reach a tool, so the session id is passed twice: to the advisors and to the tool context.
-   Both use the same key.
-   [session-recall-session-id](#session-recall-session-id) shows how to pass it once.
+1. 工具从工具上下文读取要搜索的会话。
+   不是 `String` 的值，例如 `UUID`，按其文本取。
+   Advisor 参数不会到达工具，所以会话 id 传递两次：给 advisor 和给工具上下文。
+   两者使用相同的键。
+   [session-recall-session-id](#session-recall-session-id) 展示如何只传递一次。
 
-The tool takes these arguments from the model:
+工具从模型接受这些参数：
 
-| Argument | Meaning |
+| 参数 | 含义 |
 | --- | --- |
-| `query` | One or more keywords, separated by commas. A keyword is literal text: `invoice, refund` looks for two words, `invoice refund` for that exact phrase. |
-| `match` | `any`, the default, or `all`. Another value gets an error text. |
-| `page` | The page of matches, starting at 0. |
+| `query` | 一个或多个关键字，用逗号分隔。关键字是字面文本：`invoice, refund` 寻找两个词，`invoice refund` 寻找那个确切的短语。 |
+| `match` | `any`（默认）或 `all`。另一个值得到错误文本。 |
+| `page` | 匹配的页，从 0 开始。 |
 
-It returns one page of matches as JSON, oldest first:
+它返回一页匹配作为 JSON，最旧的在前：
 
 ```json
 {
@@ -97,41 +97,41 @@ It returns one page of matches as JSON, oldest first:
 }
 ```
 
-`nextPage` is there when the page is full, so more matches may follow, and the search can still read that page.
-Without a match the tool answers "No results found.", and "No more results." on a later page.
-A query beyond the bounds above gets an error text the model can act on.
+当页满时 `nextPage` 存在，所以可能有更多匹配，搜索仍然可以读取该页。
+没有匹配时工具回答 "No results found."，在后面的页上是 "No more results."。
+超出上面界限的查询得到模型可以处理的错误文本。
 
-Two builder options bound what one call puts into the prompt:
+两个构建器选项限制一次调用放入提示词的内容：
 
-- `pageSize(n)`: the matches on a page, 10 by default.
-- `maxTextLength(n)`: the longest text of a result, 1000 characters by default.
-  A longer message is cut to an excerpt around the first keyword it holds, with `...` where it was cut.
-  Without this bound a search could put back into the prompt what a compaction took out.
+- `pageSize(n)`：一页上的匹配数，默认 10。
+- `maxTextLength(n)`：结果的最长文本，默认 1000 个字符。
+  更长的消息被截取为围绕它持有的第一个关键字的摘录，在截取处带 `...`。
+  没有这个界限，搜索可能将压缩取出的内容放回提示词。
 
-The search covers the whole log, the current turn included, so the message that asks the question can be among its own matches.
+搜索覆盖整个日志，包括当前轮次，所以问问题的消息可能在它自己的匹配中。
 
-The model never names the session.
-The tool searches the session of the tool context and nothing else, and it only reads.
+模型永远不会命名会话。
+工具搜索工具上下文的会话，仅此而已，它只读取。
 
-## Giving the tool the session id {#session-recall-session-id}
+## 给工具会话 id {#session-recall-session-id}
 
-The tool needs the session id in the tool context of the call.
-There are two ways to put it there.
+工具需要调用的工具上下文中的会话 id。
+有两种方式把它放在那里。
 
-### Pass it on every call {#pass-it-on-every-call}
+### 在每次调用时传递 {#pass-it-on-every-call}
 
-This is the default, shown above: `toolContext(Map.of(SessionRecallTools.SESSION_ID_CONTEXT_KEY, sessionId))` next to `advisors(SessionAdvisors.session(sessionId))`.
-Nothing reaches the tool context that your code did not put there.
+这是默认方式，如上所示：`toolContext(Map.of(SessionRecallTools.SESSION_ID_CONTEXT_KEY, sessionId))` 紧挨着 `advisors(SessionAdvisors.session(sessionId))`。
+没有任何东西到达您的代码没有放在那里的工具上下文。
 
-A call that leaves it out goes wrong in one of two ways, and only when the model decides to search:
+遗漏它的调用以两种方式之一出错，只有当模型决定搜索时：
 
-- With a tool context that does not hold the session id, the tool searches nothing and tells the model that the search is unavailable.
-- With no tool context at all, the call fails with an `IllegalArgumentException`: Spring AI does not call a tool that takes a `ToolContext` then.
+- 使用不持有会话 id 的工具上下文，工具什么都不搜索并告诉模型搜索不可用。
+- 完全没有工具上下文，调用失败并抛出 `IllegalArgumentException`：Spring AI 在那时不调用接受 `ToolContext` 的工具。
 
-### Let the turn advisor add it {#let-the-turn-advisor-add-it}
+### 让 turn advisor 添加它 {#let-the-turn-advisor-add-it}
 
-With `sessionIdInToolContext(true)` the `SessionTurnAdvisor` puts the session id into the tool context of every call it advises.
-The session id is then passed once:
+使用 `sessionIdInToolContext(true)`，`SessionTurnAdvisor` 将会话 id 放入它建议的每次调用的工具上下文中。
+然后会话 id 只传递一次：
 
 ```java
 ChatClient client = ChatClient.builder(chatModel)
@@ -148,19 +148,19 @@ String reply = client.prompt()
     .content();
 ```
 
-A session id your code sets in the tool context stands, and the other entries of the tool context are kept.
-The option is on the turn advisor, so it needs `SessionAdvisors` or a `SessionTurnAdvisor` of your own; the memory advisor alone does not add the id.
+您的代码在工具上下文中设置的会话 id 保留，工具上下文的其他条目保持。
+该选项在 turn advisor 上，所以它需要 `SessionAdvisors` 或您自己的 `SessionTurnAdvisor`；仅 memory advisor 不添加 id。
 
-It is off by default because the tool context is not private to the session tools.
-It goes to every tool of the call.
-Turning the option on has these consequences:
+它默认关闭，因为工具上下文不是会话工具私有的。
+它发送给调用的每个工具。
+打开该选项有这些后果：
 
-- **Every tool that takes a `ToolContext` sees the session id**, not only `conversation_search`.
+- **每个接受 `ToolContext` 的工具都看到会话 id**，不仅是 `conversation_search`。
 
-- **MCP servers receive it.**
-  Spring AI sends the entries of the tool context to an MCP server as the metadata of a tool call.
-  With the option on, every MCP tool the model calls carries the session id to its server.
-  To keep it out, declare a `ToolContextToMcpMetaConverter` bean that leaves the key out:
+- **MCP 服务器接收它。**
+  Spring AI 将工具上下文的条目作为工具调用的元数据发送给 MCP 服务器。
+  打开该选项后，模型调用的每个 MCP 工具都携带会话 id 到其服务器。
+  要将其排除，声明一个 `ToolContextToMcpMetaConverter` bean 省略该键：
 
   ```java
   @Bean
@@ -174,9 +174,9 @@ Turning the option on has these consequences:
   }
   ```
 
-- **A tool that takes a `ToolContext` is no longer refused for a missing tool context.**
-  Without the option, Spring AI fails a call that reaches such a tool with no tool context.
-  With it, the tool context is never empty, so the tool runs, with a context that holds the session id and none of the entries the tool may expect.
+- **接受 `ToolContext` 的工具不再因缺少工具上下文而被拒绝。**
+  没有该选项，Spring AI 在到达这样的工具而没有工具上下文时使调用失败。
+  有了它，工具上下文永不为空，所以工具运行，使用持有会话 id 而没有工具可能期望的条目的上下文。
 
-The first two consequences apply to the first way as well, from the moment your code puts the session id into the tool context.
-The difference is that there it is your code’s choice, call by call.
+前两个后果也适用于第一种方式，从您的代码将会话 id 放入工具上下文的那一刻起。
+区别在于那里它是您的代码的选择，逐个调用。

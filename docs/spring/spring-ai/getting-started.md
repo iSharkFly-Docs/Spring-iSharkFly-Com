@@ -1,29 +1,29 @@
-# Getting Started {#getting-started}
+# 入门指南 {#getting-started}
 
-This section offers jumping off points for how to get started using Spring AI.
+本节提供如何开始使用 Spring AI 的起点。
 
-You should follow the steps in each of the following sections according to your needs.
+您应该根据自己的需求按照以下各节中的步骤进行操作。
 
-::: info NOTE
-Spring AI 2.0.x supports Spring Boot 4.0.x and 4.1.x.
+::: info 注意
+Spring AI 2.0.x 支持 Spring Boot 4.0.x 和 4.1.x。
 :::
 
 ## Spring Initializr {#spring-initializr}
 
-Head on over to [start.spring.io](https://start.spring.io/) and select the AI Models and Vector Stores that you want to use in your new applications.
+前往 [start.spring.io](https://start.spring.io/) 并选择您想在新应用程序中使用的 AI 模型和 Vector Store。
 
-## Artifact Repositories {#artifact-repositories}
+## 构件仓库 {#artifact-repositories}
 
-### Releases - Use Maven Central {#releases-use-maven-central}
+### 正式版 - 使用 Maven Central {#releases-use-maven-central}
 
-Spring AI artifacts are available in Maven Central.
-No additional repository configuration is required. Just make sure you have Maven Central enabled in your build file.
+Spring AI 构件可在 Maven Central 获取。
+不需要额外的仓库配置。只需确保在构建文件中启用了 Maven Central。
 
 ::: code-group
 ```xml [Maven]
-<!-- Maven Central is included by default in Maven builds.
-     You usually don’t need to configure it explicitly,
-     but it's shown here for clarity. -->
+<!-- Maven 构建中默认包含 Maven Central。
+     通常不需要显式配置，
+     但这里为了清晰起见展示出来。 -->
 <repositories>
     <repository>
         <id>central</id>
@@ -39,11 +39,11 @@ repositories {
 ```
 :::
 
-### Snapshots - Add Snapshot Repositories {#snapshots-add-snapshot-repositories}
+### 快照版 - 添加快照仓库 {#snapshots-add-snapshot-repositories}
 
-To use the latest development versions (e.g. `2.0.0-SNAPSHOT`), you need to add the following snapshot repositories in your build file.
+要使用最新的开发版本（例如 `2.0.0-SNAPSHOT`），您需要在构建文件中添加以下快照仓库。
 
-Add the following repository definitions to your Maven or Gradle build file:
+在您的 Maven 或 Gradle 构建文件中添加以下仓库定义：
 
 ::: code-group
 ```xml [Maven]
@@ -83,7 +83,7 @@ repositories {
 ```
 :::
 
-**NOTE:** When using Maven with Spring AI snapshots, pay attention to your Maven mirror configuration. If you have configured a mirror in your `settings.xml` like this:
+**注意：** 使用带有 Spring AI 快照的 Maven 时，请注意您的 Maven 镜像配置。如果您在 `settings.xml` 中配置了如下镜像：
 
 ```xml
 <mirror>
@@ -93,7 +93,7 @@ repositories {
 </mirror>
 ```
 
-The wildcard `*` will redirect all repository requests to your mirror, preventing access to Spring snapshot repositories. To fix this, modify the `mirrorOf` configuration to exclude Spring repositories:
+通配符 `*` 会将所有仓库请求重定向到您的镜像，从而阻止对 Spring 快照仓库的访问。要解决此问题，请修改 `mirrorOf` 配置以排除 Spring 仓库：
 
 ```xml
 <mirror>
@@ -103,15 +103,15 @@ The wildcard `*` will redirect all repository requests to your mirror, preventin
 </mirror>
 ```
 
-This configuration allows Maven to access Spring snapshot repositories directly while still using your mirror for other dependencies.
+此配置允许 Maven 直接访问 Spring 快照仓库，同时仍然为其他依赖项使用您的镜像。
 
-## Dependency Management {#dependency-management}
+## 依赖管理 {#dependency-management}
 
-The Spring AI Bill of Materials (BOM) declares the recommended versions of all the dependencies used by a given release of Spring AI.
-This is a BOM-only version and it just contains dependency management and no plugin declarations or direct references to Spring or Spring Boot.
-You can use the Spring Boot parent POM, or use the BOM from Spring Boot (`spring-boot-dependencies`) to manage Spring Boot versions.
+Spring AI 物料清单（BOM）声明了给定 Spring AI 版本使用的所有依赖项的推荐版本。
+这是一个仅包含 BOM 的版本，它只包含依赖管理，没有插件声明或对 Spring 或 Spring Boot 的直接引用。
+您可以使用 Spring Boot 父 POM，或使用来自 Spring Boot 的 BOM（`spring-boot-dependencies`）来管理 Spring Boot 版本。
 
-Add the BOM to your project:
+将 BOM 添加到您的项目：
 
 **Maven**
 
@@ -134,24 +134,24 @@ Add the BOM to your project:
 ```groovy
 dependencies {
   implementation platform("org.springframework.ai:spring-ai-bom:2.0.0")
-  // Replace the following with the specific module dependencies (e.g., spring-ai-openai) or starter modules (e.g., spring-ai-starter-model-openai) that you wish to use
+  // 将以下内容替换为您希望使用的特定模块依赖项（例如 spring-ai-openai）或 starter 模块（例如 spring-ai-starter-model-openai）
   implementation 'org.springframework.ai:spring-ai-openai'
 }
 ```
 
-Gradle users can also use the Spring AI BOM by leveraging Gradle native support for declaring dependency constraints using a Maven BOM. This is implemented by adding a 'platform' dependency handler method to the dependencies section of your Gradle build script.
+Gradle 用户还可以通过利用 Gradle 对使用 Maven BOM 声明依赖约束的原生支持来使用 Spring AI BOM。这是通过在 Gradle 构建脚本的 dependencies 部分添加 'platform' 依赖处理器方法来实现的。
 
-## Add dependencies for specific components {#add-dependencies}
+## 添加特定组件的依赖 {#add-dependencies}
 
-Each of the following sections in the documentation shows which dependencies you need to add to your project build system.
+文档中以下各节展示了您需要添加到项目构建系统的依赖项。
 
-- [Chat Models](/spring/spring-ai/api/chatmodel)
-- [Embeddings Models](/spring/spring-ai/api/embeddings)
-- [Image Generation Models](/spring/spring-ai/api/imageclient)
-- [Transcription Models](/spring/spring-ai/api/audio/transcriptions)
-- [Text-To-Speech (TTS) Models](/spring/spring-ai/api/audio/speech)
-- [Vector Databases](/spring/spring-ai/api/vectordbs)
+- [Chat 模型](/spring/spring-ai/api/chatmodel)
+- [Embedding 模型](/spring/spring-ai/api/embeddings)
+- [Image 生成模型](/spring/spring-ai/api/imageclient)
+- [Transcription 转录模型](/spring/spring-ai/api/audio/transcriptions)
+- [Text-To-Speech (TTS) 文本转语音模型](/spring/spring-ai/api/audio/speech)
+- [Vector Database 向量数据库](/spring/spring-ai/api/vectordbs)
 
-## Spring AI samples {#spring-ai-samples}
+## Spring AI 示例 {#spring-ai-samples}
 
-Please refer to [this page](https://github.com/spring-ai-community/awesome-spring-ai) for more resources and samples related to Spring AI.
+请参阅[此页面](https://github.com/spring-ai-community/awesome-spring-ai)获取更多与 Spring AI 相关的资源和示例。

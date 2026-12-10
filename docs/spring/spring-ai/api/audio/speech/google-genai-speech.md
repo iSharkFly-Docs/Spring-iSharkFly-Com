@@ -1,43 +1,43 @@
 # Google GenAI Text-to-Speech (TTS)
 
-Spring AI supports text to speech with Google [Gemini-TTS](https://ai.google.dev/gemini-api/docs/speech-generation) models through the `GoogleGenAiTextToSpeechModel`, an implementation of the portable `TextToSpeechModel` interface.
+Spring AI 支持通过 `GoogleGenAiTextToSpeechModel`（实现可移植的 `TextToSpeechModel` 接口）使用 Google [Gemini-TTS](https://ai.google.dev/gemini-api/docs/speech-generation) 模型进行文本到语音转换。
 
-::: info NOTE
-Gemini-TTS is backed by the Google GenAI SDK (`com.google.genai`), the same client used by the Google GenAI chat, embedding and image models. Speech is generated through `generateContent` with the `AUDIO` response modality and a `speechConfig`, not through the legacy `google-cloud-texttospeech` library.
+::: info 注意
+Gemini-TTS 由 Google GenAI SDK (`com.google.genai`) 支持，这是 Google GenAI chat、embedding 和 image 模型使用的同一客户端。语音通过带有 `AUDIO` 响应模态和 `speechConfig` 的 `generateContent` 生成，而不是通过旧版 `google-cloud-texttospeech` 库。
 :::
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-Choose one of the following authentication methods:
+选择以下认证方法之一：
 
-### Option 1: Gemini Developer API (API Key) {#option-1-gemini-developer-api-api-key}
+### 选项 1：Gemini Developer API（API 密钥） {#option-1-gemini-developer-api-api-key}
 
-- Obtain an API key from the [Google AI Studio](https://aistudio.google.com/app/apikey)
-- Set the API key as an environment variable or in your application properties.
-  No Google Cloud project is required.
+- 从 [Google AI Studio](https://aistudio.google.com/app/apikey) 获取 API 密钥
+- 将 API 密钥设置为环境变量或在应用程序属性中设置。
+  无需 Google Cloud 项目。
 
-### Option 2: Vertex AI (Google Cloud) {#option-2-vertex-ai-google-cloud}
+### 选项 2：Vertex AI（Google Cloud） {#option-2-vertex-ai-google-cloud}
 
-- Install the [gcloud](https://cloud.google.com/sdk/docs/install) CLI, appropriate for your OS.
-- Authenticate by running the following command.
-  Replace `PROJECT_ID` with your Google Cloud project ID and `ACCOUNT` with your Google Cloud username.
+- 安装适合您操作系统的 [gcloud](https://cloud.google.com/sdk/docs/install) CLI。
+- 通过运行以下命令进行认证。
+  将 `PROJECT_ID` 替换为您的 Google Cloud 项目 ID，将 `ACCOUNT` 替换为您的 Google Cloud 用户名。
 
 ```
 gcloud config set project <PROJECT_ID> &&
 gcloud auth application-default login <ACCOUNT>
 ```
 
-- Alternatively, point `spring.ai.google.genai.credentials-uri` at a service account JSON.
+- 或者，将 `spring.ai.google.genai.credentials-uri` 指向服务账号 JSON。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的 artifact 名称已有重大变更。
+请参阅 [升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) 了解更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the Google GenAI Text To Speech Model.
-To enable it add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 Google GenAI Text To Speech Model 提供 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -46,7 +46,7 @@ To enable it add the following dependency to your project’s Maven `pom.xml` fi
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file:
+或添加到您的 Gradle `build.gradle` 构建文件中：
 
 ```groovy
 dependencies {
@@ -54,75 +54,75 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分，将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-## Text To Speech Properties {#text-to-speech-properties}
+## Text To Speech 属性 {#text-to-speech-properties}
 
-### Connection Properties {#connection-properties}
+### 连接属性 {#connection-properties}
 
-The prefix `spring.ai.google.genai` is used as the property prefix that lets you connect to the Gemini API.
+前缀 `spring.ai.google.genai` 用作属性前缀，让您可以连接到 Gemini API。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.google.genai.api-key | API key for the Gemini Developer API. When provided, the client uses the Gemini Developer API instead of Vertex AI. | \- |
-| spring.ai.google.genai.project-id | The Google Cloud project ID (required for Vertex AI mode). | \- |
-| spring.ai.google.genai.location | The Vertex AI location. | global |
-| spring.ai.google.genai.credentials-uri | Resource URI to a Google Cloud credentials JSON. When unset, Application Default Credentials (ADC) are used. Only applies to Vertex AI. | \- |
+| spring.ai.google.genai.api-key | Gemini Developer API 的 API 密钥。提供后，客户端使用 Gemini Developer API 而不是 Vertex AI。 | \- |
+| spring.ai.google.genai.project-id | Google Cloud 项目 ID（Vertex AI 模式必需）。 | \- |
+| spring.ai.google.genai.location | Vertex AI 位置。 | global |
+| spring.ai.google.genai.credentials-uri | Google Cloud 凭据 JSON 的资源 URI。未设置时，使用应用程序默认凭据 (ADC)。仅适用于 Vertex AI。 | \- |
 
-### Enabling and Disabling Text To Speech Auto-Configuration {#enabling-and-disabling-text-to-speech-auto-configuration}
+### 启用和禁用 Text To Speech 自动配置 {#enabling-and-disabling-text-to-speech-auto-configuration}
 
-Spring AI uses the configuration property `spring.ai.model.audio.speech` to let you enable or disable the tts model.
+Spring AI 使用配置属性 `spring.ai.model.audio.speech` 让您启用或禁用 tts 模型。
 
-To enable, `spring.ai.model.audio.speech` set to `google-genai` (It is enabled by default).
+要启用，将 `spring.ai.model.audio.speech` 设置为 `google-genai`（默认启用）。
 
-To disable, `spring.ai.model.audio.speech` set to `none` (or any value which doesn’t match `google-genai`).
+要禁用，将 `spring.ai.model.audio.speech` 设置为 `none`（或任何不匹配 `google-genai` 的值）。
 
-This configuration is useful to allow multiple different tts providers.
+此配置对于允许多个不同的 tts 提供商很有用。
 
 ```application.properties
 spring.ai.model.audio.speech=google-genai
 ```
 
-### Text To Speech generation Properties {#text-to-speech-generation-properties}
+### Text To Speech 生成属性 {#text-to-speech-generation-properties}
 
-The prefix `spring.ai.google.genai.tts` is the property prefix that lets you configure the tts model. These properties map to the `speechConfig` field of a `GenerateContentConfig` requested with the `AUDIO` response modality.
+前缀 `spring.ai.google.genai.tts` 是让您配置 tts 模型的属性前缀。这些属性映射到使用 `AUDIO` 响应模态请求的 `GenerateContentConfig` 的 `speechConfig` 字段。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.google.genai.tts.model | The Gemini-TTS model to use. One of `gemini-2.5-flash-tts`, `gemini-2.5-pro-tts`, `gemini-2.5-flash-lite-tts`. | gemini-2.5-flash-tts |
-| spring.ai.google.genai.tts.voice-name | The name of the prebuilt voice to use for single-speaker synthesis (maps to `speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName`), for example `Kore`, `Leda`, `Callirrhoe`. Mutually exclusive with `speaker-voice-configs`. | Kore |
-| spring.ai.google.genai.tts.language-code | The language code (ISO 639-1) for the speech synthesis (maps to `speechConfig.languageCode`), for example `en`. | \- |
-| spring.ai.google.genai.tts.style-prompt | Optional natural-language styling instructions describing how the text should be spoken, for example "Say the following in a curious way". It is prepended to the text carried by the `TextToSpeechPrompt`. | \- |
-| spring.ai.google.genai.tts.speaker-voice-configs | List of speaker-to-voice mappings for multi-speaker synthesis (maps to `speechConfig.multiSpeakerVoiceConfig.speakerVoiceConfigs`). Exactly two entries must be provided, each pairing a `speaker` (matching the speaker label used in the text) with a `voice-name` (a prebuilt voice). Mutually exclusive with `voice-name`. | \- |
-| spring.ai.google.genai.tts.multi-speaker-turns | List of multi-speaker turns to synthesize, rendered as `Speaker: text` lines and used instead of the plain text passed in the `TextToSpeechPrompt`. Each entry pairs a `speaker` (matching a speaker from `speaker-voice-configs`) with the `text` to speak for that turn. | \- |
-| spring.ai.google.genai.tts.audio-encoding | The format of the audio byte stream. The Gemini-TTS models always produce 24 kHz, 16-bit, mono PCM audio; `PCM` returns the raw bytes and `LINEAR16` wraps them in a WAV header. One of `LINEAR16`, `PCM`. | LINEAR16 |
+| spring.ai.google.genai.tts.model | 要使用的 Gemini-TTS 模型。可选值：`gemini-2.5-flash-tts`、`gemini-2.5-pro-tts`、`gemini-2.5-flash-lite-tts`。 | gemini-2.5-flash-tts |
+| spring.ai.google.genai.tts.voice-name | 用于单讲话者合成的预置声音名称（映射到 `speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName`），例如 `Kore`、`Leda`、`Callirrhoe`。与 `speaker-voice-configs` 互斥。 | Kore |
+| spring.ai.google.genai.tts.language-code | 语音合成的语言代码（ISO 639-1），例如 `en`。 | \- |
+| spring.ai.google.genai.tts.style-prompt | 可选的自然语言风格指令，描述文本应如何朗读，例如 "Say the following in a curious way"。它会添加到 `TextToSpeechPrompt` 携带的文本之前。 | \- |
+| spring.ai.google.genai.tts.speaker-voice-configs | 用于多讲话者合成的讲话者到声音映射列表（映射到 `speechConfig.multiSpeakerVoiceConfig.speakerVoiceConfigs`）。必须提供正好两个条目，每个条目将 `speaker`（与文本中使用的讲话者标签匹配）与 `voice-name`（预置声音）配对。与 `voice-name` 互斥。 | \- |
+| spring.ai.google.genai.tts.multi-speaker-turns | 要合成的多讲话者轮次列表，呈现为 `Speaker: text` 行，用于替代 `TextToSpeechPrompt` 中传递的纯文本。每个条目将 `speaker`（与 `speaker-voice-configs` 中的讲话者匹配）与该轮次要说的 `text` 配对。 | \- |
+| spring.ai.google.genai.tts.audio-encoding | 音频字节流的格式。Gemini-TTS 模型始终生成 24 kHz、16 位、单声道 PCM 音频；`PCM` 返回原始字节，`LINEAR16` 用 WAV 头包装它们。可选值：`LINEAR16`、`PCM`。 | LINEAR16 |
 
-::: info NOTE
-The Google GenAI SDK also supports voice cloning through `speechConfig.voiceConfig.replicatedVoiceConfig` (a voice sample plus a recorded consent). This is exposed programmatically via `GoogleGenAiAudioSpeechOptions.ReplicatedVoice` (see [runtime-options](#runtime-options)) and is not bindable through configuration properties.
+::: info 注意
+Google GenAI SDK 还通过 `speechConfig.voiceConfig.replicatedVoiceConfig`（声音样本加上录制的同意书）支持声音克隆。这通过 `GoogleGenAiAudioSpeechOptions.ReplicatedVoice` 以编程方式暴露（参见 [运行时选项](#runtime-options)），不能通过配置属性绑定。
 :::
 
-::: tip TIP
-The Gemini-TTS models are steered with natural language only: there are no `speed`, `pitch` or volume parameters. Control tone, pace, accent and emotion through the text itself or the `style-prompt` option.
+::: tip 提示
+Gemini-TTS 模型仅通过自然语言引导：没有 `speed`、`pitch` 或音量参数。通过文本本身或 `style-prompt` 选项控制语调、节奏、口音和情感。
 :::
 
-## Model Selection {#model-selection}
+## 模型选择 {#model-selection}
 
-Google offers different Gemini-TTS model generations with different capabilities:
+Google 提供具有不同功能的不同 Gemini-TTS 模型代：
 
-- `gemini-2.5-flash-tts` is low latency and cost-efficient, and supports both single- and multi-speaker synthesis. Ideal for real-time voice assistants and high-volume, everyday applications.
-- `gemini-2.5-pro-tts` offers high control for structured workflows such as podcast generation, audiobooks, and customer support.
-- `gemini-2.5-flash-lite-tts` is a low-latency, cost-efficient Preview model that supports single-speaker synthesis only.
+- `gemini-2.5-flash-tts` 低延迟且经济高效，支持单讲话者和多讲话者合成。适合实时语音助手和大容量日常应用。
+- `gemini-2.5-pro-tts` 为播客生成、有声书和客户支持等结构化工作流提供高度控制。
+- `gemini-2.5-flash-lite-tts` 是仅支持单讲话者合成的低延迟、经济高效的预览模型。
 
-All Gemini-TTS models are controllable: natural-language styling instructions (either embedded in the text or set via `style-prompt`) can guide tone, pace, accent and emotional expression.
+所有 Gemini-TTS 模型都是可控的：自然语言风格指令（嵌入文本或通过 `style-prompt` 设置）可以引导语调、节奏、口音和情感表达。
 
-## Runtime Options {#runtime-options}
+## 运行时选项 {#runtime-options}
 
-The `GoogleGenAiAudioSpeechOptions` class provides the options to use when making a tts.
-On start up, the options specified by the `spring.ai.google.genai.tts` properties are used, but you can override these at runtime.
+`GoogleGenAiAudioSpeechOptions` 类提供发出 tts 时使用的选项。
+在启动时，使用 `spring.ai.google.genai.tts` 属性指定的选项，但您可以在运行时覆盖这些选项。
 
-For example, single-speaker synthesis with a chosen voice and style prompt:
+例如，使用选择的声音和风格提示进行单讲话者合成：
 
 ```java
 GoogleGenAiAudioSpeechOptions ttsOptions = GoogleGenAiAudioSpeechOptions.builder()
@@ -136,7 +136,7 @@ TextToSpeechPrompt ttsRequest = new TextToSpeechPrompt(text, ttsOptions);
 TextToSpeechResponse response = ttsModel.call(ttsRequest);
 ```
 
-Or multi-speaker synthesis, where the text names each speaker and `speakerVoiceConfigs` maps each speaker to a voice:
+或者多讲话者合成，其中文本命名每个讲话者，`speakerVoiceConfigs` 将每个讲话者映射到声音：
 
 ```java
 GoogleGenAiAudioSpeechOptions ttsOptions = GoogleGenAiAudioSpeechOptions.builder()
@@ -155,7 +155,7 @@ TextToSpeechPrompt ttsRequest = new TextToSpeechPrompt(text, ttsOptions);
 TextToSpeechResponse response = ttsModel.call(ttsRequest);
 ```
 
-Multi-speaker input can also be provided directly through `multiSpeakerTurns`, instead of relying on the model to parse speaker labels from plain text:
+多讲话者输入也可以直接通过 `multiSpeakerTurns` 提供，而不是依赖模型从纯文本解析讲话者标签：
 
 ```java
 GoogleGenAiAudioSpeechOptions ttsOptions = GoogleGenAiAudioSpeechOptions.builder()
@@ -172,7 +172,7 @@ TextToSpeechPrompt ttsRequest = new TextToSpeechPrompt("ignored, turns take prec
 TextToSpeechResponse response = ttsModel.call(ttsRequest);
 ```
 
-Voice cloning is supported through a replicated voice (a 24 kHz, 16-bit, mono WAV voice sample together with a recorded consent, or the signature of a previously verified consent):
+通过复制声音（24 kHz、16 位、单声道 WAV 声音样本加上录制的同意书，或先前验证的同意书的签名）支持声音克隆：
 
 ```java
 byte[] voiceSample = Files.readAllBytes(Path.of("voice-sample.wav"));
@@ -188,13 +188,13 @@ TextToSpeechPrompt ttsRequest = new TextToSpeechPrompt(text, ttsOptions);
 TextToSpeechResponse response = ttsModel.call(ttsRequest);
 ```
 
-## Sample Controller {#sample-controller}
+## 示例 Controller {#sample-controller}
 
-Create a new Spring Boot project and add the `spring-ai-starter-model-google-genai-tts` to your dependencies.
+创建一个新的 Spring Boot 项目并将 `spring-ai-starter-model-google-genai-tts` 添加到您的依赖项中。
 
-Add an `application.properties` file under `src/main/resources`:
+在 `src/main/resources` 下添加一个 `application.properties` 文件：
 
-### Using Gemini Developer API (API Key) {#using-gemini-developer-api-api-key}
+### 使用 Gemini Developer API（API 密钥） {#using-gemini-developer-api-api-key}
 
 ```application.properties
 spring.ai.google.genai.api-key=YOUR_API_KEY
@@ -202,7 +202,7 @@ spring.ai.google.genai.tts.model=gemini-2.5-flash-tts
 spring.ai.google.genai.tts.voice-name=Kore
 ```
 
-### Using Vertex AI {#using-vertex-ai}
+### 使用 Vertex AI {#using-vertex-ai}
 
 ```application.properties
 spring.ai.google.genai.project-id=YOUR_PROJECT_ID
@@ -230,9 +230,9 @@ public class TextToSpeechController {
 }
 ```
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-Add the `spring-ai-google-genai-tts` dependency to your project’s Maven `pom.xml` file:
+将 `spring-ai-google-genai-tts` 依赖项添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -241,7 +241,7 @@ Add the `spring-ai-google-genai-tts` dependency to your project’s Maven `pom.x
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file:
+或添加到您的 Gradle `build.gradle` 构建文件中：
 
 ```groovy
 dependencies {
@@ -249,13 +249,13 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分，将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-Next, create a `GoogleGenAiTextToSpeechModel`:
+接下来，创建一个 `GoogleGenAiTextToSpeechModel`：
 
-### Using API Key {#using-api-key}
+### 使用 API 密钥 {#using-api-key}
 
 ```java
 var connectionDetails = GoogleGenAiTextToSpeechConnectionDetails.builder()
@@ -274,7 +274,7 @@ TextToSpeechResponse response = ttsModel
 System.out.println(response.getResults());
 ```
 
-### Using Vertex AI {#using-vertex-ai-2}
+### 使用 Vertex AI {#using-vertex-ai-2}
 
 ```java
 var connectionDetails = GoogleGenAiTextToSpeechConnectionDetails.builder()

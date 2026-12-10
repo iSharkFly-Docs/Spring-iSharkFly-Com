@@ -1,27 +1,27 @@
 # Weaviate
 
-This section walks you through setting up the Weaviate VectorStore to store document embeddings and perform similarity searches.
+本节将引导您设置 Weaviate VectorStore 来存储文档嵌入向量并执行相似性搜索。
 
-[Weaviate](https://weaviate.io/) is an open-source vector database that allows you to store data objects and vector embeddings from your favorite ML-models and scale seamlessly into billions of data objects.
-It provides tools to store document embeddings, content, and metadata and to search through those embeddings, including metadata filtering.
+[Weaviate](https://weaviate.io/) 是一个开源向量数据库，允许您存储数据对象和来自您喜爱的 ML 模型的向量嵌入，并无缝扩展到数十亿个数据对象。
+它提供了存储文档嵌入向量、内容和元数据以及搜索这些嵌入向量（包括元数据过滤）的工具。
 
-## Prerequisites {#prerequisites}
+## 先决条件 {#prerequisites}
 
-- A running Weaviate instance. The following options are available:
+- 一个正在运行的 Weaviate 实例。以下选项可用：
 
-  - [Weaviate Cloud Service](https://console.weaviate.cloud/) (requires account creation and API key)
-  - [Docker container](https://weaviate.io/developers/weaviate/installation/docker)
+  - [Weaviate Cloud Service](https://console.weaviate.cloud/)（需要创建账户和 API 密钥）
+  - [Docker 容器](https://weaviate.io/developers/weaviate/installation/docker)
 
-- If required, an API key for the [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) to generate the embeddings stored by the `WeaviateVectorStore`.
+- 如果需要，获取 [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) 的 API 密钥以生成 `WeaviateVectorStore` 存储的嵌入向量。
 
-## Dependencies {#dependencies}
+## 依赖项 {#dependencies}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的 artifact 名称发生了重大变化。
+请参阅[升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html)了解更多信息。
 :::
 
-Add the Weaviate Vector Store dependency to your project:
+将 Weaviate Vector Store 依赖项添加到您的项目中：
 
 ```xml
 <dependency>
@@ -30,7 +30,7 @@ Add the Weaviate Vector Store dependency to your project:
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到您的 Gradle `build.gradle` 构建文件中。
 
 ```groovy
 dependencies {
@@ -38,14 +38,14 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-## Configuration {#configuration}
+## 配置 {#configuration}
 
-To connect to Weaviate and use the `WeaviateVectorStore`, you need to provide access details for your instance.
-Configuration can be provided via Spring Boot’s *application.properties*:
+要连接到 Weaviate 并使用 `WeaviateVectorStore`，您需要提供实例的访问详情。
+可以通过 Spring Boot 的 *application.properties* 提供配置：
 
 ```properties
 spring.ai.vectorstore.weaviate.host=<host_of_your_weaviate_instance>
@@ -55,11 +55,11 @@ spring.ai.vectorstore.weaviate.api-key=<your_api_key>
 spring.ai.openai.api-key=<api-key>
 ```
 
-If you prefer to use environment variables for sensitive information like API keys, you have multiple options:
+如果您更喜欢使用环境变量存储敏感信息（如 API 密钥），您有多种选择：
 
-### Option 1: Using Spring Expression Language (SpEL) {#option-1-using-spring-expression-language-spel}
+### 选项 1：使用 Spring 表达式语言（SpEL） {#option-1-using-spring-expression-language-spel}
 
-You can use custom environment variable names and reference them in your application configuration:
+您可以使用自定义环境变量名称，并在应用程序配置中引用它们：
 
 ```yaml
 # In application.yml
@@ -82,23 +82,23 @@ export WEAVIATE_API_KEY=<your_api_key>
 export OPENAI_API_KEY=<api-key>
 ```
 
-### Option 2: Accessing Environment Variables Programmatically {#option-2-accessing-environment-variables-programmatically}
+### 选项 2：在代码中访问环境变量 {#option-2-accessing-environment-variables-programmatically}
 
-Alternatively, you can access environment variables in your Java code:
+或者，您可以在 Java 代码中访问环境变量：
 
 ```java
 String weaviateApiKey = System.getenv("WEAVIATE_API_KEY");
 String openAiApiKey = System.getenv("OPENAI_API_KEY");
 ```
 
-::: info NOTE
-If you choose to create a shell script to manage your environment variables, be sure to run it prior to starting your application by "sourcing" the file, i.e. `source <your_script_name>.sh`.
+::: info 注意
+如果您选择创建 shell 脚本来管理环境变量，请确保在启动应用程序之前通过"sourcing"文件运行它，即 `source <your_script_name>.sh`。
 :::
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-Spring AI provides Spring Boot auto-configuration for the Weaviate Vector Store.
-To enable it, add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 Weaviate Vector Store 提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到您项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -107,7 +107,7 @@ To enable it, add the following dependency to your project’s Maven `pom.xml` f
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到您的 Gradle `build.gradle` 构建文件中。
 
 ```groovy
 dependencies {
@@ -115,20 +115,20 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-Please have a look at the list of [configuration parameters](/spring/spring-ai/api/vectordbs/weaviate#_weaviatevectorstore_properties) for the vector store to learn about the default values and configuration options.
+请查看向量存储的[配置参数](/spring/spring-ai/api/vectordbs/weaviate#_weaviatevectorstore_properties)列表，了解默认值和配置选项。
 
-::: tip TIP
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add Maven Central and/or Snapshot Repositories to your build file.
+::: tip 提示
+请参阅[Artifact 仓库](/spring/spring-ai/getting-started#artifact-repositories)部分将 Maven Central 和/或 Snapshot 仓库添加到您的构建文件中。
 :::
 
-Additionally, you will need a configured `EmbeddingModel` bean.
-Refer to the [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) section for more information.
+此外，您还需要一个配置好的 `EmbeddingModel` bean。
+请参阅 [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) 部分了解更多信息。
 
-Here is an example of the required bean:
+这是所需 bean 的示例：
 
 ```java
 @Bean
@@ -141,11 +141,11 @@ public EmbeddingModel embeddingModel() {
 }
 ```
 
-Now you can auto-wire the `WeaviateVectorStore` as a vector store in your application.
+现在您可以在应用程序中自动装配 `WeaviateVectorStore` 作为向量存储。
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-Instead of using Spring Boot auto-configuration, you can manually configure the `WeaviateVectorStore` using the builder pattern:
+您可以使用 builder 模式手动配置 `WeaviateVectorStore`，而不是使用 Spring Boot 自动配置：
 
 ```java
 @Bean
@@ -165,11 +165,11 @@ public VectorStore vectorStore(WeaviateClient weaviateClient, EmbeddingModel emb
 }
 ```
 
-## Metadata filtering {#metadata-filtering}
+## 元数据过滤 {#metadata-filtering}
 
-You can leverage the generic, portable [metadata filters](/spring/spring-ai/api/vectordbs#metadata-filters) with Weaviate store as well.
+您也可以利用通用、可移植的[元数据过滤器](/spring/spring-ai/api/vectordbs#metadata-filters)与 Weaviate 存储一起使用。
 
-For example, you can use either the text expression language:
+例如，您可以使用文本表达式语言：
 
 ```java
 vectorStore.similaritySearch(
@@ -180,7 +180,7 @@ vectorStore.similaritySearch(
         .filterExpression("country in ['UK', 'NL'] && year >= 2020").build());
 ```
 
-or programmatically using the `Filter.Expression` DSL:
+或使用 `Filter.Expression` DSL 以编程方式：
 
 ```java
 FilterExpressionBuilder b = new FilterExpressionBuilder();
@@ -194,17 +194,17 @@ vectorStore.similaritySearch(SearchRequest.builder()
         b.gte("year", 2020)).build()).build());
 ```
 
-::: info NOTE
-Those (portable) filter expressions get automatically converted into the proprietary Weaviate [where filters](https://weaviate.io/developers/weaviate/api/graphql/filters).
+::: info 注意
+这些（可移植的）过滤器表达式会自动转换为专有的 Weaviate [where 过滤器](https://weaviate.io/developers/weaviate/api/graphql/filters)。
 :::
 
-For example, this portable filter expression:
+例如，这个可移植的过滤器表达式：
 
 ```sql
 country in ['UK', 'NL'] && year >= 2020
 ```
 
-is converted into the proprietary Weaviate GraphQL filter format:
+转换为专有的 Weaviate GraphQL 过滤器格式：
 
 ```graphql
 operator: And
@@ -230,9 +230,9 @@ operands:
     }]
 ```
 
-## Run Weaviate in Docker {#run-weaviate-in-docker}
+## 在 Docker 中运行 Weaviate {#run-weaviate-in-docker}
 
-To quickly get started with a local Weaviate instance, you can run it in Docker:
+要快速开始使用本地 Weaviate 实例，您可以在 Docker 中运行它：
 
 ```bash
 docker run -it --rm --name weaviate \
@@ -245,31 +245,31 @@ docker run -it --rm --name weaviate \
     semitechnologies/weaviate:1.31.22
 ```
 
-This starts a Weaviate instance accessible at <http://localhost:8080>.
+这将启动一个可在 <http://localhost:8080> 访问的 Weaviate 实例。
 
-## WeaviateVectorStore properties {#weaviatevectorstore-properties}
+## WeaviateVectorStore 属性 {#weaviatevectorstore-properties}
 
-You can use the following properties in your Spring Boot configuration to customize the Weaviate vector store.
+您可以在 Spring Boot 配置中使用以下属性来自定义 Weaviate Vector Store。
 
-| Property | Description | Default value |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| `spring.ai.vectorstore.weaviate.host` | The host of the Weaviate server | localhost:8080 |
-| `spring.ai.vectorstore.weaviate.scheme` | Connection schema | http |
-| `spring.ai.vectorstore.weaviate.api-key` | The API key for authentication |  |
-| `spring.ai.vectorstore.weaviate.object-class` | The class name for storing documents. | SpringAiWeaviate |
-| `spring.ai.vectorstore.weaviate.content-field-name` | The field name for content | content |
-| `spring.ai.vectorstore.weaviate.meta-field-prefix` | The field prefix for metadata | meta\_ |
-| `spring.ai.vectorstore.weaviate.consistency-level` | Desired tradeoff between consistency and speed | ConsistentLevel.ONE |
-| `spring.ai.vectorstore.weaviate.filter-field` | Configures metadata fields that can be used in filters. Format: spring.ai.vectorstore.weaviate.filter-field.&lt;field-name&gt;=&lt;field-type&gt; |  |
+| `spring.ai.vectorstore.weaviate.host` | Weaviate 服务器的主机 | localhost:8080 |
+| `spring.ai.vectorstore.weaviate.scheme` | 连接模式 | http |
+| `spring.ai.vectorstore.weaviate.api-key` | 用于认证的 API 密钥 |  |
+| `spring.ai.vectorstore.weaviate.object-class` | 存储文档的类名 | SpringAiWeaviate |
+| `spring.ai.vectorstore.weaviate.content-field-name` | 内容字段名称 | content |
+| `spring.ai.vectorstore.weaviate.meta-field-prefix` | 元数据字段前缀 | meta\_ |
+| `spring.ai.vectorstore.weaviate.consistency-level` | 一致性和速度之间的理想权衡 | ConsistentLevel.ONE |
+| `spring.ai.vectorstore.weaviate.filter-field` | 配置可用于过滤器的元数据字段。格式：spring.ai.vectorstore.weaviate.filter-field.&lt;field-name&gt;=&lt;field-type&gt; |  |
 
-::: tip TIP
-Object class names should start with an uppercase letter, and field names should start with a lowercase letter.
-See [data-object-concepts](https://weaviate.io/developers/weaviate/concepts/data#data-object-concepts)
+::: tip 提示
+对象类名应以大写字母开头，字段名应以小写字母开头。
+参见 [data-object-concepts](https://weaviate.io/developers/weaviate/concepts/data#data-object-concepts)
 :::
 
-## Accessing the Native Client {#accessing-the-native-client}
+## 访问原生客户端 {#accessing-the-native-client}
 
-The Weaviate Vector Store implementation provides access to the underlying native Weaviate client (`WeaviateClient`) through the `getNativeClient()` method:
+Weaviate Vector Store 实现通过 `getNativeClient()` 方法提供对底层原生 Weaviate 客户端（`WeaviateClient`）的访问：
 
 ```java
 WeaviateVectorStore vectorStore = context.getBean(WeaviateVectorStore.class);
@@ -281,4 +281,4 @@ if (nativeClient.isPresent()) {
 }
 ```
 
-The native client gives you access to Weaviate-specific features and operations that might not be exposed through the `VectorStore` interface.
+原生客户端使您可以访问可能未通过 `VectorStore` 接口公开的 Weaviate 特定功能和操作。

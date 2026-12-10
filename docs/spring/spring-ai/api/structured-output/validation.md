@@ -1,10 +1,10 @@
-# Schema Validation &amp; Self-Correction {#StructuredOutputValidation}
+# 模式验证与自我纠正 {#StructuredOutputValidation}
 
-The default [`.entity(...)`](/spring/spring-ai/api/structured-output) call *asks* the model to produce JSON matching the schema but cannot *force* it.
-When the model returns an extra field, omits a required one, or wraps the JSON in prose, the parser throws.
+默认的 [`.entity(...)`](/spring/spring-ai/api/structured-output) 调用*请求*模型生成与模式匹配的 JSON，但不能*强制*它。
+当模型返回额外字段、省略必需字段或将 JSON 包装在散文中时，解析器会抛出异常。
 
-The simplest way to handle malformed output is to detect it and retry.
-Spring AI does this automatically with a single switch on the `EntityParamSpec` consumer:
+处理格式错误输出的最简单方法是检测并重试。
+Spring AI 通过 `EntityParamSpec` consumer 上的单个开关自动完成此操作：
 
 ```java
 ActorsFilms films = chatClient.prompt()
@@ -13,32 +13,32 @@ ActorsFilms films = chatClient.prompt()
     .entity(ActorsFilms.class, spec -> spec.validateSchema());
 ```
 
-## How the Self-Correcting Loop Works {#how-the-self-correcting-loop-works}
+## 自我纠正循环的工作原理 {#how-the-self-correcting-loop-works}
 
-The `spec -> spec.validateSchema()` consumer turns on a self-correcting retry loop:
+`spec -> spec.validateSchema()` consumer 开启自我纠正重试循环：
 
-1. The model responds.
-2. Spring AI validates the response against the JSON schema for the target type.
-3. If validation passes, you get your typed record back.
-4. If it fails, the validation error (for example, "missing required field ``actor`", "expected `array``, got \`string\`") is appended to the user prompt, and the call is re-issued — up to 3 attempts by default.
+1. 模型响应。
+2. Spring AI 根据目标类型的 JSON schema 验证响应。
+3. 如果验证通过，您将获得类型化记录。
+4. 如果验证失败，验证错误（例如，"缺少必需字段 `actor`"、"预期 `array`，得到 `string`"）会附加到用户提示词，并重新发出调用——默认最多 3 次尝试。
 
-The model sees the *specific* error on each retry, so the second attempt is not a blind re-try: the model knows what was wrong and can correct it.
+模型在每次重试时都会看到*具体*错误，因此第二次尝试不是盲目重试：模型知道什么地方出了问题并可以纠正它。
 
-![Structured Output Self-Correction Loop](/spring/spring-ai/images/structured-output-self-correction.png)
+![结构化输出自我纠正循环](/spring/spring-ai/images/structured-output-self-correction.png)
 
-This is powered by `StructuredOutputValidationAdvisor`, a [recursive advisor](/spring/spring-ai/api/advisors-recursive) that is auto-registered when you call `validateSchema()`.
-You do not have to wire anything; the switch is the entire configuration.
+这由 `StructuredOutputValidationAdvisor` 提供支持，这是一个[递归 advisor](/spring/spring-ai/api/advisors-recursive)，当您调用 `validateSchema()` 时会自动注册。
+您不必进行任何配置；该开关就是全部配置。
 
-::: info NOTE
-Streaming is not supported when `validateSchema()` is active.
-The advisor needs the complete response to validate it.
+::: info 注意
+当 `validateSchema()` 激活时不支持流式传输。
+Advisor 需要完整的响应来验证它。
 :::
 
-## Customizing the Advisor {#customizing-the-advisor}
+## 自定义 Advisor {#customizing-the-advisor}
 
-`StructuredOutputValidationAdvisor` defaults to **3 retry attempts** and uses Spring AI’s default `JsonMapper`.
-To customize — for example, more attempts, a pre-supplied schema, or a different mapper — build your own instance and register it on the `ChatClient`.
-An explicitly registered advisor replaces the auto-registered one:
+`StructuredOutputValidationAdvisor` 默认为 **3 次重试尝试**，并使用 Spring AI 的默认 `JsonMapper`。
+要自定义——例如，更多尝试、预先提供的模式或不同的 mapper——构建您自己的实例并在 `ChatClient` 上注册它。
+显式注册的 advisor 会替换自动注册的：
 
 ```java
 var validationAdvisor = StructuredOutputValidationAdvisor.builder()
@@ -51,7 +51,7 @@ ChatClient chatClient = ChatClient.builder(chatModel)
     .build();
 ```
 
-The advisor can be configured via `outputType` (schema derived automatically) or `outputJsonSchema` (a pre-supplied schema string); the two options are mutually exclusive.
+Advisor 可以通过 `outputType`（自动派生模式）或 `outputJsonSchema`（预先提供的模式字符串）配置；这两个选项互斥。
 
 ```java
 var validationAdvisor = StructuredOutputValidationAdvisor.builder()
@@ -59,26 +59,26 @@ var validationAdvisor = StructuredOutputValidationAdvisor.builder()
     .build();
 ```
 
-Key behaviors:
+关键行为：
 
-- Derives a JSON schema from the expected output type, or accepts a pre-supplied schema string.
-- Validates the LLM response against the schema using JSON Schema `DRAFT_2020_12`.
-- Retries the call when validation fails (default: up to 3 attempts).
-- Augments the prompt with the validation error message on retry attempts to help the model self-correct.
-- Returns a response that is not the model’s output as it is, without validation or another attempt: a tool call, and the refusal of a guardrail advisor.
-  A guardrail marks its refusal with the `GuardrailRefusal.FINISH_REASON` finish reason.
-  `entity(...)` then throws a `GuardrailRefusalException` that carries the refusal, instead of failing to convert it.
-- Does not retry a response that a safety filter or a refusal of the model stopped, as the validation error is not why it is invalid (see [Finish Reason Categories](/spring/spring-ai/api/chatclient#finish-reason-categories)).
-- Accumulates token usage across every validation attempt, so the returned `ChatResponse` reports the cumulative usage of all retries rather than only the final attempt (see [Cumulative Usage Across Multi-Step Flows](/spring/spring-ai/api/usage-handling#_cumulative_usage_across_multi_step_flows)).
-- Optionally supports a custom `JsonMapper`.
+- 从预期的输出类型派生 JSON schema，或接受预先提供的模式字符串。
+- 使用 JSON Schema `DRAFT_2020_12` 根据模式验证 LLM 响应。
+- 验证失败时重试调用（默认：最多 3 次尝试）。
+- 在重试尝试时使用验证错误消息增强提示词，以帮助模型自我纠正。
+- 返回非模型原样输出的响应，不进行验证或再次尝试：工具调用和 guardrail advisor 的拒绝。
+  Guardrail 使用 `GuardrailRefusal.FINISH_REASON` 完成原因标记其拒绝。
+  然后 `entity(...)` 抛出携带拒绝的 `GuardrailRefusalException`，而不是无法转换它。
+- 不会重试被安全过滤器或模型拒绝停止的响应，因为验证错误不是它无效的原因（请参阅[完成原因类别](/spring/spring-ai/api/chatclient#finish-reason-categories)）。
+- 累积每次验证尝试的 token 使用量，因此返回的 `ChatResponse` 报告所有重试的累积使用量，而不仅仅是最后一次尝试（请参阅[多步骤流程中的累积使用量](/spring/spring-ai/api/usage-handling#_cumulative_usage_across_multi_step_flows)）。
+- 可选支持自定义 `JsonMapper`。
 
-For details on the recursive-advisor mechanics behind this advisor, see [`StructuredOutputValidationAdvisor`](/spring/spring-ai/api/advisors-recursive#structured-output-validation-advisor).
+有关此 advisor 背后的递归 advisor 机制的详细信息，请参阅 [`StructuredOutputValidationAdvisor`](/spring/spring-ai/api/advisors-recursive#structured-output-validation-advisor)。
 
-## Combining with Provider-Native Output {#combining-with-provider-native-output}
+## 与 Provider 原生输出结合 {#combining-with-provider-native-output}
 
-`validateSchema()` is a *response-side* safety net — it catches bad output after the fact and retries.
-[`useProviderStructuredOutput()`](/spring/spring-ai/api/structured-output/native) is a complementary *request-side* constraint.
-The two compose naturally:
+`validateSchema()` 是一个*响应侧*安全网——它在事后捕获错误输出并重试。
+[`useProviderStructuredOutput()`](/spring/spring-ai/api/structured-output/native) 是一个补充的*请求侧*约束。
+两者自然组合：
 
 ```java
 ActorsFilms films = chatClient.prompt()
@@ -89,5 +89,5 @@ ActorsFilms films = chatClient.prompt()
         .validateSchema());
 ```
 
-This is especially useful for provider edge cases where native enforcement is only partial — for example, Ollama reasoning models that may emit a plain-text reasoning trace instead of JSON.
-See [Known Limitations](/spring/spring-ai/api/structured-output/native#_known_limitations).
+这对于原生强制只是部分的提供商边缘情况特别有用——例如，Ollama 推理模型可能发出纯文本推理痕迹而不是 JSON。
+请参阅[已知限制](/spring/spring-ai/api/structured-output/native#_known_limitations)。

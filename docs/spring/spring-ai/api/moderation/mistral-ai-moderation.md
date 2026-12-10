@@ -1,25 +1,25 @@
-# Moderation
+# Moderation 内容审核
 
-## Introduction {#introduction}
+## 简介 {#introduction}
 
-Spring AI supports the new moderation service introduced by Mistral AI and powered by the Mistral Moderation model.
-It enables the detection of harmful text content along several policy dimensions.
-Follow this [link](https://docs.mistral.ai/capabilities/guardrailing/) for more information on the Mistral AI moderation model.
+Spring AI 支持 Mistral AI 推出的新 moderation 服务，由 Mistral Moderation 模型驱动。
+它能够沿多个策略维度检测有害文本内容。
+请点击此[链接](https://docs.mistral.ai/capabilities/guardrailing/)了解有关 Mistral AI moderation 模型的更多信息。
 
-## Prerequisites {#prerequisites}
+## 先决条件 {#prerequisites}
 
-1. Create an Mistral AI account and obtain an API key. You can sign up at [Mistral AI registration page](https://auth.mistral.ai/ui/registration) and generate an API key on the [API Keys page](https://console.mistral.ai/api-keys/).
-2. Add the `spring-ai-mistral-ai` dependency to your project’s build file. For more information, refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section.
+1. 创建 Mistral AI 账户并获取 API 密钥。您可以在 [Mistral AI 注册页面](https://auth.mistral.ai/ui/registration)注册，并在 [API 密钥页面](https://console.mistral.ai/api-keys/)生成 API 密钥。
+2. 将 `spring-ai-mistral-ai` 依赖项添加到项目的构建文件。有关更多信息，请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的构件名称有重大变化。
+请参阅[升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html)了解更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the Mistral AI Moderation Model.
-To enable it add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 Mistral AI Moderation 模型提供 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -28,7 +28,7 @@ To enable it add the following dependency to your project’s Maven `pom.xml` fi
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file:
+或添加到 Gradle `build.gradle` 构建文件：
 
 ```groovy
 dependencies {
@@ -36,60 +36,60 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-## Moderation Properties {#moderation-properties}
+## Moderation 属性 {#moderation-properties}
 
-### Connection Properties {#connection-properties}
+### 连接属性 {#connection-properties}
 
-The prefix spring.ai.mistralai is used as the property prefix that lets you connect to Mistral AI.
+前缀 spring.ai.mistralai 用作让您连接到 Mistral AI 的属性前缀。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.mistralai.base-url | The URL to connect to | <https://api.mistral.ai> |
-| spring.ai.mistralai.api-key | The API Key | \- |
+| 属性 | 描述 | 默认值 |
+| spring.ai.mistralai.base-url | 要连接的 URL | <https://api.mistral.ai> |
+| spring.ai.mistralai.api-key | API 密钥 | \- |
 
-### Configuration Properties {#configuration-properties}
+### 配置属性 {#configuration-properties}
 
-::: info NOTE
-Enabling and disabling of the moderation auto-configurations are now configured via top level properties with the prefix `spring.ai.model.moderation`.
+::: info 注意
+moderation 自动配置的启用和禁用现在通过前缀为 `spring.ai.model.moderation` 的顶级属性配置。
 
-To enable, spring.ai.model.moderation=mistral (It is enabled by default)
+要启用，spring.ai.model.moderation=mistral（默认启用）
 
-To disable, spring.ai.model.moderation=none (or any value which doesn’t match mistral)
+要禁用，spring.ai.model.moderation=none（或任何与 mistral 不匹配的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-The prefix spring.ai.mistralai.moderation is used as the property prefix for configuring the Mistral AI moderation model.
+前缀 spring.ai.mistralai.moderation 用作配置 Mistral AI moderation 模型的属性前缀。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.model.moderation | Enable Moderation model | mistral |
-| spring.ai.mistralai.moderation.base-url | The URL to connect to | <https://api.mistral.ai> |
-| spring.ai.mistralai.moderation.api-key | The API Key | \- |
-| spring.ai.mistralai.moderation.model | ID of the model to use for moderation. | mistral-moderation-latest |
+| 属性 | 描述 | 默认值 |
+| spring.ai.model.moderation | 启用 Moderation 模型 | mistral |
+| spring.ai.mistralai.moderation.base-url | 要连接的 URL | <https://api.mistral.ai> |
+| spring.ai.mistralai.moderation.api-key | API 密钥 | \- |
+| spring.ai.mistralai.moderation.model | 用于 moderation 的模型 ID。 | mistral-moderation-latest |
 
-::: info NOTE
-You can override the common `spring.ai.mistralai.base-url`, `spring.ai.mistralai.api-key`, properties.
-The `spring.ai.mistralai.moderation.base-url`, `spring.ai.mistralai.moderation.api-key`, properties, if set, take precedence over the common properties.
-This is useful if you want to use different Mistral AI accounts for different models and different model endpoints.
+::: info 注意
+您可以覆盖通用的 `spring.ai.mistralai.base-url`、`spring.ai.mistralai.api-key` 属性。
+如果设置了 `spring.ai.mistralai.moderation.base-url`、`spring.ai.mistralai.moderation.api-key` 属性，它们优先于通用属性。
+当您想为不同的模型和不同的模型端点使用不同的 Mistral AI 账户时，这很有用。
 :::
 
-::: tip TIP
-All properties prefixed with `spring.ai.mistralai.moderation` can be overridden at runtime.
+::: tip 提示
+所有以 `spring.ai.mistralai.moderation` 为前缀的属性都可以在运行时覆盖。
 :::
 
-## Runtime Options {#runtime-options}
+## 运行时选项 {#runtime-options}
 
-The MistralAiModerationOptions class provides the options to use when making a moderation request.
-On start-up, the options specified by spring.ai.mistralai.moderation are used, but you can override these at runtime.
+MistralAiModerationOptions 类提供发出 moderation 请求时使用的选项。
+启动时，使用 spring.ai.mistralai.moderation 指定的选项，但您可以在运行时覆盖这些选项。
 
-For example:
+例如：
 
 ```java
 MistralAiModerationOptions moderationOptions = MistralAiModerationOptions.builder()
@@ -99,19 +99,19 @@ MistralAiModerationOptions moderationOptions = MistralAiModerationOptions.builde
 ModerationPrompt moderationPrompt = new ModerationPrompt("Text to be moderated", this.moderationOptions);
 ModerationResponse response = mistralAiModerationModel.call(this.moderationPrompt);
 
-// Access the moderation results
+// 访问 moderation 结果
 Moderation moderation = moderationResponse.getResult().getOutput();
 
-// Print general information
+// 打印一般信息
 System.out.println("Moderation ID: " + moderation.getId());
 System.out.println("Model used: " + moderation.getModel());
 
-// Access the moderation results (there's usually only one, but it's a list)
+// 访问 moderation 结果（通常只有一个，但它是一个列表）
 for (ModerationResult result : moderation.getResults()) {
     System.out.println("\nModeration Result:");
     System.out.println("Flagged: " + result.isFlagged());
 
-    // Access categories
+    // 访问类别
     Categories categories = this.result.getCategories();
     System.out.println("\nCategories:");
     System.out.println("Law: " + categories.isLaw());
@@ -129,7 +129,7 @@ for (ModerationResult result : moderation.getResults()) {
     System.out.println("Harassment/Threatening: " + categories.isHarassmentThreatening());
     System.out.println("Violence: " + categories.isViolence());
 
-    // Access category scores
+    // 访问类别分数
     CategoryScores scores = this.result.getCategoryScores();
     System.out.println("\nCategory Scores:");
     System.out.println("Law: " + scores.getLaw());
@@ -149,9 +149,9 @@ for (ModerationResult result : moderation.getResults()) {
 }
 ```
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-Add the `spring-ai-mistral-ai` dependency to your project’s Maven `pom.xml` file:
+将 `spring-ai-mistral-ai` 依赖项添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -160,7 +160,7 @@ Add the `spring-ai-mistral-ai` dependency to your project’s Maven `pom.xml` fi
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file:
+或添加到 Gradle `build.gradle` 构建文件：
 
 ```groovy
 dependencies {
@@ -168,11 +168,11 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-Next, create an MistralAiModerationModel:
+接下来，创建 MistralAiModerationModel：
 
 ```java
 MistralAiModerationApi mistralAiModerationApi = new MistralAiModerationApi(System.getenv("MISTRAL_AI_API_KEY"));
@@ -187,6 +187,6 @@ ModerationPrompt moderationPrompt = new ModerationPrompt("Text to be moderated",
 ModerationResponse response = this.mistralAiModerationModel.call(this.moderationPrompt);
 ```
 
-## Example Code {#example-code}
+## 示例代码 {#example-code}
 
-The `MistralAiModerationModelIT` test provides some general examples of how to use the library. You can refer to this test for more detailed usage examples.
+`MistralAiModerationModelIT` 测试提供了一些关于如何使用库的一般示例。您可以参考此测试了解更详细的使用示例。

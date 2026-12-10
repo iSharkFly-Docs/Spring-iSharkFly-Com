@@ -1,27 +1,27 @@
 # Mistral AI Chat
 
-Spring AI supports the various AI language models from Mistral AI. You can interact with Mistral AI language models and create a multilingual conversational assistant based on Mistral models.
+Spring AI 支持 Mistral AI 的各种 AI 语言模型。你可以与 Mistral AI 语言模型进行交互，并基于 Mistral 模型创建多语言对话助手。
 
-::: tip TIP
-Mistral AI offers an OpenAI API-compatible endpoint as well.
-Check the [OpenAI API compatibility](/spring/spring-ai/api/chat/mistralai-chat#_openai_api_compatibility) section to learn how to use the [Spring AI OpenAI](/spring/spring-ai/api/chat/openai-chat) integration to talk to a Mistral endpoint.
+::: tip 提示
+Mistral AI 还提供与 OpenAI API 兼容的端点。
+查看 [OpenAI API 兼容性](/spring/spring-ai/api/chat/mistralai-chat#_openai_api_compatibility) 章节，了解如何使用 [Spring AI OpenAI](/spring/spring-ai/api/chat/openai-chat) 集成与 Mistral 端点通信。
 :::
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-You will need to create an API with Mistral AI to access Mistral AI language models.
+你需要在 Mistral AI 创建一个 API 来访问 Mistral AI 语言模型。
 
-Create an account at [Mistral AI registration page](https://auth.mistral.ai/ui/registration) and generate the token on the [API Keys page](https://console.mistral.ai/api-keys/).
+在 [Mistral AI 注册页面](https://auth.mistral.ai/ui/registration) 创建账户，并在 [API Keys 页面](https://console.mistral.ai/api-keys/) 生成令牌。
 
-The Spring AI project defines a configuration property named `spring.ai.mistralai.api-key` that you should set to the value of the `API Key` obtained from console.mistral.ai.
+Spring AI 项目定义了一个名为 `spring.ai.mistralai.api-key` 的配置属性，你应该将其设置为从 console.mistral.ai 获取的 `API Key` 值。
 
-You can set this configuration property in your `application.properties` file:
+你可以在 `application.properties` 文件中设置此配置属性：
 
 ```properties
 spring.ai.mistralai.api-key=<your-mistralai-api-key>
 ```
 
-For enhanced security when handling sensitive information like API keys, you can use Spring Expression Language (SpEL) to reference a custom environment variable:
+为了在处理 API 密钥等敏感信息时增强安全性，你可以使用 Spring 表达式语言（SpEL）来引用自定义环境变量：
 
 ```yaml
 # In application.yml
@@ -36,29 +36,29 @@ spring:
 export MISTRALAI_API_KEY=<your-mistralai-api-key>
 ```
 
-You can also set this configuration programmatically in your application code:
+你也可以在应用程序代码中以编程方式设置此配置：
 
 ```java
 // Retrieve API key from a secure source or environment variable
 String apiKey = System.getenv("MISTRALAI_API_KEY");
 ```
 
-### Add Repositories and BOM {#add-repositories-and-bom}
+### 添加仓库和 BOM {#add-repositories-and-bom}
 
-Spring AI artifacts are published in Maven Central and Spring Snapshot repositories.
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add these repositories to your build system.
+Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参考 [构件仓库](/spring/spring-ai/getting-started#artifact-repositories) 章节将这些仓库添加到你的构建系统中。
 
-To help with dependency management, Spring AI provides a BOM (bill of materials) to ensure that a consistent version of Spring AI is used throughout the entire project. Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build system.
+为了帮助进行依赖管理，Spring AI 提供了 BOM（物料清单）以确保在整个项目中使用一致的 Spring AI 版本。请参考 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 章节将 Spring AI BOM 添加到你的构建系统中。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置和 starter 模块的构件名称已发生重大变化。
+请参考 [升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) 获取更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the Mistral AI Chat Client.
-To enable it add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 Mistral AI Chat Client 提供 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -67,7 +67,7 @@ To enable it add the following dependency to your project’s Maven `pom.xml` fi
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件中。
 
 ```groovy
 dependencies {
@@ -75,86 +75,86 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参考 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 章节将 Spring AI BOM 添加到你的构建文件中。
 :::
 
-### Chat Properties {#chat-properties}
+### Chat 属性 {#chat-properties}
 
-#### Retry Properties {#retry-properties}
+#### 重试属性 {#retry-properties}
 
-The prefix `spring.ai.retry` is used as the property prefix that lets you configure the retry mechanism for the Mistral AI chat model.
+前缀 `spring.ai.retry` 用作属性前缀，让你可以配置 Mistral AI chat 模型的重试机制。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.retry.max-attempts | Maximum number of retry attempts. | 10 |
-| spring.ai.retry.backoff.initial-interval | Initial sleep duration for the exponential backoff policy. | 2 sec. |
-| spring.ai.retry.backoff.multiplier | Backoff interval multiplier. | 5 |
-| spring.ai.retry.backoff.max-interval | Maximum backoff duration. | 3 min. |
-| spring.ai.retry.on-client-errors | If false, throw a NonTransientAiException, and do not attempt retry for `4xx` client error codes | false |
-| spring.ai.retry.exclude-on-http-codes | List of HTTP status codes that should not trigger a retry (e.g. to throw NonTransientAiException). | empty |
-| spring.ai.retry.on-http-codes | List of HTTP status codes that should trigger a retry (e.g. to throw TransientAiException). | empty |
+| spring.ai.retry.max-attempts | 最大重试次数。 | 10 |
+| spring.ai.retry.backoff.initial-interval | 指数退避策略的初始休眠时间。 | 2 秒 |
+| spring.ai.retry.backoff.multiplier | 退避间隔乘数。 | 5 |
+| spring.ai.retry.backoff.max-interval | 最大退避时间。 | 3 分钟 |
+| spring.ai.retry.on-client-errors | 如果为 false，则抛出 NonTransientAiException，并且不会对 `4xx` 客户端错误代码尝试重试 | false |
+| spring.ai.retry.exclude-on-http-codes | 不应触发重试的 HTTP 状态码列表（例如抛出 NonTransientAiException）。 | 空 |
+| spring.ai.retry.on-http-codes | 应触发重试的 HTTP 状态码列表（例如抛出 TransientAiException）。 | 空 |
 
-#### Connection Properties {#connection-properties}
+#### 连接属性 {#connection-properties}
 
-The prefix `spring.ai.mistralai` is used as the property prefix that lets you connect to OpenAI.
+前缀 `spring.ai.mistralai` 用作属性前缀，让你可以连接到 OpenAI。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.mistralai.base-url | The URL to connect to | <https://api.mistral.ai> |
-| spring.ai.mistralai.api-key | The API Key | \- |
+| spring.ai.mistralai.base-url | 要连接的 URL | <https://api.mistral.ai> |
+| spring.ai.mistralai.api-key | API 密钥 | \- |
 
-#### Configuration Properties {#configuration-properties}
+#### 配置属性 {#configuration-properties}
 
-::: info NOTE
-Enabling and disabling of the chat auto-configurations are now configured via top level properties with the prefix `spring.ai.model.chat`.
+::: info 注意
+chat 自动配置的启用和禁用现在通过前缀为 `spring.ai.model.chat` 的顶级属性进行配置。
 
-To enable, spring.ai.model.chat=mistral (It is enabled by default)
+要启用，spring.ai.model.chat=mistral（默认启用）
 
-To disable, spring.ai.model.chat=none (or any value which doesn’t match mistral)
+要禁用，spring.ai.model.chat=none（或任何不匹配 mistral 的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-The prefix `spring.ai.mistralai.chat` is the property prefix that lets you configure the chat model implementation for Mistral AI.
+前缀 `spring.ai.mistralai.chat` 是让你配置 Mistral AI chat 模型实现的属性前缀。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.mistralai.chat.enabled (Removed and no longer valid) | Enable Mistral AI chat model. | true |
-| spring.ai.model.chat | Enable Mistral AI chat model. | mistral |
-| spring.ai.mistralai.chat.base-url | Optional override for the `spring.ai.mistralai.base-url` property to provide chat-specific URL. | \- |
-| spring.ai.mistralai.chat.api-key | Optional override for the `spring.ai.mistralai.api-key` to provide chat-specific API Key. | \- |
-| spring.ai.mistralai.chat.model | This is the Mistral AI Chat model to use | `open-mistral-7b`, `open-mixtral-8x7b`, `open-mixtral-8x22b`, `mistral-small-latest`, `mistral-large-latest` |
-| spring.ai.mistralai.chat.temperature | The sampling temperature to use that controls the apparent creativity of generated completions. Higher values will make output more random while lower values will make results more focused and deterministic. It is not recommended to modify `temperature` and `top_p` for the same completions request as the interaction of these two settings is difficult to predict. | 0.8 |
-| spring.ai.mistralai.chat.max-tokens | The maximum number of tokens to generate in the chat completion. The total length of input tokens and generated tokens is limited by the model’s context length. | \- |
-| spring.ai.mistralai.chat.safe-prompt | Indicates whether to inject a security prompt before all conversations. | false |
-| spring.ai.mistralai.chat.random-seed | This feature is in Beta. If specified, our system will make a best effort to sample deterministically, such that repeated requests with the same seed and parameters should return the same result. | \- |
-| spring.ai.mistralai.chat.stop | Stop generation if this token is detected. Or if one of these tokens is detected when providing an array. | \- |
-| spring.ai.mistralai.chat.top-p | An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered. We generally recommend altering this or `temperature` but not both. | \- |
-| spring.ai.mistralai.chat.response-format | An object specifying the format that the model must output. Setting to `{ "type": "json_object" }` enables JSON mode, which guarantees the message the model generates is valid JSON. Setting to `{ "type": "json_schema" }` with a supplied schema enables native structured outputs, which guarantees the model will match your supplied JSON schema. See the [structured-output](#structured-output) section for more details. | \- |
-| spring.ai.mistralai.chat.reasoning-effort | Controls the reasoning effort level for adjustable reasoning models. Valid values include `high` or `none`. | \- |
-| spring.ai.mistralai.chat.tools | A list of tools the model may call. Currently, only functions are supported as a tool. Use this to provide a list of functions the model may generate JSON inputs for. | \- |
-| spring.ai.mistralai.chat.tool-choice | Controls which (if any) function is called by the model. `none` means the model will not call a function and instead generates a message. `auto` means the model can pick between generating a message or calling a function. Specifying a particular function via `{"type: "function", "function": {"name": "my_function"}}` forces the model to call that function. `none` is the default when no functions are present. `auto` is the default if functions are present. | \- |
-| spring.ai.mistralai.chat.tool-callbacks | Tool Callbacks to register with the ChatModel. | \- |
+| spring.ai.mistralai.chat.enabled（已移除且不再有效） | 启用 Mistral AI chat 模型。 | true |
+| spring.ai.model.chat | 启用 Mistral AI chat 模型。 | mistral |
+| spring.ai.mistralai.chat.base-url | 可选覆盖 `spring.ai.mistralai.base-url` 属性以提供特定于 chat 的 URL。 | \- |
+| spring.ai.mistralai.chat.api-key | 可选覆盖 `spring.ai.mistralai.api-key` 以提供特定于 chat 的 API Key。 | \- |
+| spring.ai.mistralai.chat.model | 要使用的 Mistral AI Chat 模型 | `open-mistral-7b`、`open-mixtral-8x7b`、`open-mixtral-8x22b`、`mistral-small-latest`、`mistral-large-latest` |
+| spring.ai.mistralai.chat.temperature | 采样温度，用于控制生成补全的表观创造性。较高的值会使输出更随机，而较低的值会使结果更集中和确定性。不建议对同一补全请求同时修改 `temperature` 和 `top_p`，因为这两个设置的交互难以预测。 | 0.8 |
+| spring.ai.mistralai.chat.max-tokens | chat 补全中要生成的最大 token 数。输入 token 和生成 token 的总长度受模型上下文长度的限制。 | \- |
+| spring.ai.mistralai.chat.safe-prompt | 指示是否在所有对话之前注入安全提示。 | false |
+| spring.ai.mistralai.chat.random-seed | 此功能处于 Beta 阶段。如果指定，我们的系统将尽最大努力进行确定性采样，使得具有相同种子和参数的重复请求应该返回相同的结果。 | \- |
+| spring.ai.mistralai.chat.stop | 如果检测到此 token 则停止生成。或者在提供数组时，如果检测到其中任何一个 token 则停止。 | \- |
+| spring.ai.mistralai.chat.top-p | 温度采样的替代方法，称为核采样，模型会考虑具有 top_p 概率质量的 token 的结果。因此 0.1 意味着只考虑构成前 10% 概率质量的 token。我们通常建议修改此项或 `temperature`，但不要同时修改两者。 | \- |
+| spring.ai.mistralai.chat.response-format | 指定模型必须输出的格式的对象。设置为 `{ "type": "json_object" }` 启用 JSON 模式，这保证模型生成的消息是有效的 JSON。设置为 `{ "type": "json_schema" }` 并提供模式启用原生结构化输出，这保证模型将匹配你提供的 JSON 模式。有关更多详细信息，请参阅 [结构化输出](#structured-output) 章节。 | \- |
+| spring.ai.mistralai.chat.reasoning-effort | 控制可调推理模型的推理努力级别。有效值包括 `high` 或 `none`。 | \- |
+| spring.ai.mistralai.chat.tools | 模型可能调用的工具列表。目前，仅支持函数作为工具。使用此选项提供模型可能为其生成 JSON 输入的函数列表。 | \- |
+| spring.ai.mistralai.chat.tool-choice | 控制模型调用哪个（如果有的话）函数。`none` 表示模型不会调用函数而是生成消息。`auto` 表示模型可以在生成消息或调用函数之间选择。通过 `{"type: "function", "function": {"name": "my_function"}}` 指定特定函数会强制模型调用该函数。当没有函数存在时，默认为 `none`。如果存在函数，默认为 `auto`。 | \- |
+| spring.ai.mistralai.chat.tool-callbacks | 要向 ChatModel 注册的 Tool Callbacks。 | \- |
 
-::: info NOTE
-You can override the common `spring.ai.mistralai.base-url` and `spring.ai.mistralai.api-key` for the `ChatModel` and `EmbeddingModel` implementations.
-The `spring.ai.mistralai.chat.base-url` and `spring.ai.mistralai.chat.api-key` properties, if set, take precedence over the common properties.
-This is useful if you want to use different Mistral AI accounts for different models and different model endpoints.
+::: info 注意
+你可以为 `ChatModel` 和 `EmbeddingModel` 实现覆盖通用的 `spring.ai.mistralai.base-url` 和 `spring.ai.mistralai.api-key`。
+如果设置了 `spring.ai.mistralai.chat.base-url` 和 `spring.ai.mistralai.chat.api-key` 属性，它们将优先于通用属性。
+如果你想为不同的模型和不同的模型端点使用不同的 Mistral AI 账户，这会很有用。
 :::
 
-::: tip TIP
-All properties prefixed with `spring.ai.mistralai.chat` can be overridden at runtime by adding request-specific [chat-options](#chat-options) to the `Prompt` call.
+::: tip 提示
+所有以 `spring.ai.mistralai.chat` 为前缀的属性都可以在运行时通过向 `Prompt` 调用添加请求特定的 [chat 选项](#chat-options) 来覆盖。
 :::
 
-## Runtime Options {#chat-options}
+## 运行时选项 {#chat-options}
 
-The [MistralAiChatOptions.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/MistralAiChatOptions.java) provides model configurations, such as the model to use, the temperature, the frequency penalty, etc.
+[MistralAiChatOptions.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/MistralAiChatOptions.java) 提供模型配置，例如要使用的模型、温度、频率惩罚等。
 
-On start-up, the default options can be configured with the `MistralAiChatModel(api, options)` constructor or the `spring.ai.mistralai.chat.*` properties.
+在启动时，可以使用 `MistralAiChatModel(api, options)` 构造函数或 `spring.ai.mistralai.chat.*` 属性配置默认选项。
 
-At run-time, you can override the default options by adding new, request-specific options to the `Prompt` call.
-For example, to override the default model and temperature for a specific request:
+在运行时，你可以通过向 `Prompt` 调用添加新的、请求特定的选项来覆盖默认选项。
+例如，要覆盖特定请求的默认模型和温度：
 
 ```java
 ChatResponse response = chatModel.call(
@@ -167,24 +167,24 @@ ChatResponse response = chatModel.call(
     ));
 ```
 
-::: tip TIP
-In addition to the model specific [MistralAiChatOptions](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/MistralAiChatOptions.java) you can use a portable [ChatOptions](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java) instance, created with [ChatOptions#builder()](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java).
+::: tip 提示
+除了模型特定的 [MistralAiChatOptions](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/MistralAiChatOptions.java) 之外，你还可以使用通过 [ChatOptions#builder()](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java) 创建的可移植 [ChatOptions](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java) 实例。
 :::
 
-## Tool Calling {#tool-calling}
+## 工具调用 {#tool-calling}
 
-`MistralAiChatModel` supports tool calling. The model can request tool execution but does not run tools itself — Spring AI handles execution.
+`MistralAiChatModel` 支持工具调用。模型可以请求工具执行，但不会自己运行工具 - Spring AI 处理执行。
 
-For most applications, use `ChatClient` with the auto-registered `ToolCallingAdvisor` — see [Tool Calling](/spring/spring-ai/api/tools). For low-level control where you drive the loop yourself, see [ChatModel Tool Calling](/spring/spring-ai/api/tools/chatmodel-tool-calling).
+对于大多数应用程序，使用带有自动注册的 `ToolCallingAdvisor` 的 `ChatClient` - 请参阅 [工具调用](/spring/spring-ai/api/tools)。对于你自己驱动循环的低级控制，请参阅 [ChatModel 工具调用](/spring/spring-ai/api/tools/chatmodel-tool-calling)。
 
-## Structured Output {#structured-output}
+## 结构化输出 {#structured-output}
 
-Mistral AI supports native structured outputs through JSON Schema, ensuring the model generates responses that strictly conform to your specified structure.
-This feature is available for Mistral Small and later models.
+Mistral AI 通过 JSON Schema 支持原生结构化输出，确保模型生成严格符合你指定结构的响应。
+此功能适用于 Mistral Small 及更高版本的模型。
 
-### Using ChatClient with Native Structured Output {#using-chatclient-with-native-structured-output}
+### 使用 ChatClient 和原生结构化输出 {#using-chatclient-with-native-structured-output}
 
-The simplest way to use structured output is with the `ChatClient` high-level API and the `ENABLE_NATIVE_STRUCTURED_OUTPUT` advisor:
+使用结构化输出最简单的方法是使用 `ChatClient` 高级 API 和 `ENABLE_NATIVE_STRUCTURED_OUTPUT` advisor：
 
 ```java
 record ActorsFilms(String actor, List<String> movies) {}
@@ -196,14 +196,14 @@ ActorsFilms actorsFilms = ChatClient.create(chatModel).prompt()
     .entity(ActorsFilms.class);
 ```
 
-This approach automatically:
-\- Generates a JSON schema from your Java class
-\- Configures the model to use native structured output
-\- Parses the response into your specified type
+此方法自动：
+\- 从你的 Java 类生成 JSON schema
+\- 配置模型使用原生结构化输出
+\- 将响应解析为你指定的类型
 
-### Using ResponseFormat Directly {#using-responseformat-directly}
+### 直接使用 ResponseFormat {#using-responseformat-directly}
 
-For more control, you can use the `ResponseFormat` class with `MistralAiChatOptions`:
+为了获得更多控制，你可以将 `ResponseFormat` 类与 `MistralAiChatOptions` 一起使用：
 
 ```java
 record MovieRecommendation(String title, String director, int year, String plotSummary) {}
@@ -217,20 +217,20 @@ ChatResponse response = chatModel.call(
     new Prompt("Recommend a classic science fiction movie.", options));
 ```
 
-The `ResponseFormat` class provides several factory methods:
+`ResponseFormat` 类提供了几个工厂方法：
 
-- `ResponseFormat.text()` - Returns plain text output (default)
-- `ResponseFormat.jsonObject()` - Returns valid JSON (no schema enforcement)
-- `ResponseFormat.jsonSchema(Class<?>)` - Generates schema from a Java class
-- `ResponseFormat.jsonSchema(String)` - Uses a JSON schema string
-- `ResponseFormat.jsonSchema(Map)` - Uses a JSON schema map
+- `ResponseFormat.text()` - 返回纯文本输出（默认）
+- `ResponseFormat.jsonObject()` - 返回有效的 JSON（无模式强制）
+- `ResponseFormat.jsonSchema(Class<?>)` - 从 Java 类生成模式
+- `ResponseFormat.jsonSchema(String)` - 使用 JSON schema 字符串
+- `ResponseFormat.jsonSchema(Map)` - 使用 JSON schema map
 
-### JSON Mode vs Structured Output {#json-mode-vs-structured-output}
+### JSON 模式 vs 结构化输出 {#json-mode-vs-structured-output}
 
-Mistral AI supports two JSON-related modes:
+Mistral AI 支持两种 JSON 相关模式：
 
-- **JSON Mode** (`json_object`): Guarantees valid JSON output, but doesn’t enforce a specific structure
-- **Structured Output** (`json_schema`): Guarantees output matching your JSON schema
+- **JSON 模式**（`json_object`）：保证有效的 JSON 输出，但不强制特定结构
+- **结构化输出**（`json_schema`）：保证输出匹配你的 JSON schema
 
 ```java
 // JSON Mode - any valid JSON
@@ -244,19 +244,19 @@ var structuredOutput = MistralAiChatOptions.builder()
     .build();
 ```
 
-For more information about structured outputs, see the [Structured Output](/spring/spring-ai/api/structured-output) documentation.
+有关结构化输出的更多信息，请参阅 [结构化输出](/spring/spring-ai/api/structured-output) 文档。
 
-## Reasoning Models {#reasoning-models}
+## 推理模型 {#reasoning-models}
 
-Mistral offers two approaches to reasoning:
+Mistral 提供两种推理方法：
 
-- Adjustable: Available on Mistral Small 4 and Mistral Medium 3.5 via the `reasoning_effort` parameter. Enables the model to think to varying degrees.
-- Native: Available for the Magistral model family. These models always generate reasoning traces and are purpose-built for deep reasoning tasks.
+- 可调：通过 `reasoning_effort` 参数在 Mistral Small 4 和 Mistral Medium 3.5 上可用。使模型能够进行不同程度的思考。
+- 原生：适用于 Magistral 模型系列。这些模型始终生成推理痕迹，专门为深度推理任务构建。
 
-### Reasoning Effort {#reasoning-effort}
+### 推理努力 {#reasoning-effort}
 
-You can configure the reasoning effort using the `reasoningEffort` property in `MistralAiChatOptions`.
-This allows you to adjust the amount of computational effort the model spends on reasoning before generating a response.
+你可以使用 `MistralAiChatOptions` 中的 `reasoningEffort` 属性配置推理努力。
+这允许你调整模型在生成响应之前花费在推理上的计算努力量。
 
 ```java
 var options = MistralAiChatOptions.builder()
@@ -268,19 +268,19 @@ ChatResponse response = chatModel.call(
     new Prompt("Solve this complex math problem...", options));
 ```
 
-### Reasoning Content {#reasoning-content}
+### 推理内容 {#reasoning-content}
 
-Mistral returns the content of an answer as an ordered list of chunks: the thinking of a reasoning model, the text, and the references of citations.
-Spring AI maps each chunk to one `MessagePart` of the `AssistantMessage`, in chunk order:
+Mistral 将答案内容作为有序的块列表返回：推理模型的思考、文本和引用的参考。
+Spring AI 按块顺序将每个块映射到 `AssistantMessage` 的一个 `MessagePart`：
 
-- A thinking chunk becomes a `ReasoningPart`, readable through `getReasoning()`.
-  Its `provider` attribute (`MessagePart.PROVIDER_ATTRIBUTE`) is set to `mistral_ai`, and a signature Mistral attaches to the thinking is kept in its payload.
-- A text chunk becomes a `TextPart`, and `getText()` joins them.
-- A citation reference or an image chunk becomes an `UnknownPart` that holds the chunk as JSON, so it is replayed in place.
-  References within the thinking are not kept in the `ReasoningPart`; read them from the `reference_thinking_content` metadata.
-- The tool calls, which Mistral returns in a separate field, become \`ToolCallPart\`s that follow the content.
+- 思考块变成 `ReasoningPart`，可通过 `getReasoning()` 读取。
+  它的 `provider` 属性（`MessagePart.PROVIDER_ATTRIBUTE`）设置为 `mistral_ai`，Mistral 附加到思考的签名保留在其有效载荷中。
+- 文本块变成 `TextPart`，`getText()` 将它们连接起来。
+- 引用参考或图像块变成 `UnknownPart`，它将块保存为 JSON，因此它可以在原位重放。
+  思考中的引用不保留在 `ReasoningPart` 中；从 `reference_thinking_content` 元数据中读取它们。
+- 工具调用，Mistral 在单独的字段中返回，变成跟随内容的 `ToolCallPart`。
 
-When streaming, the thinking and text deltas are aggregated by the `MessageAggregator` into one part per run of deltas.
+流式传输时，思考和文本增量由 `MessageAggregator` 聚合成每次增量运行的一个部分。
 
 ```java
 ChatResponse response = chatModel.call(new Prompt("Solve this complex math problem..."));
@@ -293,33 +293,33 @@ for (ReasoningPart reasoning : message.getReasoning()) {
 }
 ```
 
-Mistral recommends sending the thinking of a reasoning model back with the rest of the conversation.
-An assistant message is therefore replayed as content chunks in part order, its reasoning as thinking chunks, so the reasoning survives between the rounds of a tool-calling loop.
-Only reasoning that Mistral produced is replayed, as told by its `provider` attribute: it is lost when the conversation history is stored or rebuilt without its message parts, and reasoning produced by another provider is not sent.
-An assistant message without reasoning parts, such as one built by an earlier version, falls back to the thinking under the `thinking_content` metadata key, which is replayed as a thinking chunk before the text.
-An assistant message without reasoning or other Mistral chunks is sent as its text, as before.
+Mistral 建议将推理模型的思考与对话的其余部分一起发送回来。
+因此，助手消息按部分顺序作为内容块重放，其推理作为思考块，这样推理在工具调用循环的回合之间得以保留。
+只有 Mistral 产生的推理会被重放，如其 `provider` 属性所示：当对话历史在没有其消息部分的情况下存储或重建时，它会丢失，并且其他提供商产生的推理不会被发送。
+没有推理部分的助手消息（例如由早期版本构建的消息）回退到 `thinking_content` 元数据键下的思考，它在文本之前作为思考块重放。
+没有推理或其他 Mistral 块的助手消息像以前一样作为其文本发送。
 
-The following metadata keys are also available on the `AssistantMessage`:
+以下元数据键也在 `AssistantMessage` 上可用：
 
-- `reference_content`: The unique keys linking model responses to their source documents for traceability and citations.
-- `reference_thinking_content`: The unique keys linking the model’s reasoning steps to their source documents for traceability and citations (possibly accessible only for reasoning models).
-- `thinking_content`: The thinking text, deprecated in favor of `getReasoning()`.
+- `reference_content`：将模型响应链接到其源文档的唯一键，用于可追溯性和引用。
+- `reference_thinking_content`：将模型的推理步骤链接到其源文档的唯一键，用于可追溯性和引用（可能仅对推理模型可访问）。
+- `thinking_content`：思考文本，已弃用，建议使用 `getReasoning()`。
 
-## Multimodal {#multimodal}
+## 多模态 {#multimodal}
 
-Multimodality refers to a model’s ability to simultaneously understand and process information from various sources, including text, images, audio, and other data formats.
-Mistral AI supports text and vision modalities.
+多模态是指模型同时理解和处理来自各种来源的信息的能力，包括文本、图像、音频和其他数据格式。
+Mistral AI 支持文本和视觉模态。
 
-### Vision {#vision}
+### 视觉 {#vision}
 
-Mistral AI models offer vision multimodal support.
-Refer to the [Vision](https://docs.mistral.ai/capabilities/vision/) guide for more information.
+Mistral AI 模型提供视觉多模态支持。
+请参阅 [Vision](https://docs.mistral.ai/capabilities/vision/) 指南获取更多信息。
 
-The Mistral AI [User Message API](https://docs.mistral.ai/api/#tag/chat/operation/chat_completion_v1_chat_completions_post) can incorporate a list of base64-encoded images or image urls with the message.
-Spring AI’s [Message](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/messages/Message.java) interface facilitates multimodal AI models by introducing the [Media](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-commons/src/main/java/org/springframework/ai/content/Media.java) type.
-This type encompasses data and details regarding media attachments in messages, utilizing Spring’s `org.springframework.util.MimeType` and a `org.springframework.core.io.Resource` for the raw media data.
+Mistral AI [User Message API](https://docs.mistral.ai/api/#tag/chat/operation/chat_completion_v1_chat_completions_post) 可以在消息中包含 base64 编码图像或图像 URL 列表。
+Spring AI 的 [Message](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/messages/Message.java) 接口通过引入 [Media](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-commons/src/main/java/org/springframework/ai/content/Media.java) 类型来促进多模态 AI 模型。
+此类型包含有关消息中媒体附件的数据和详细信息，使用 Spring 的 `org.springframework.util.MimeType` 和 `org.springframework.core.io.Resource` 来处理原始媒体数据。
 
-Below is a code example excerpted from `MistralAiChatModelIT.java`, illustrating the fusion of user text with an image.
+下面是从 `MistralAiChatModelIT.java` 摘录的代码示例，说明了用户文本与图像的融合。
 
 ```java
 var imageResource = new ClassPathResource("/multimodal.test.png");
@@ -331,7 +331,7 @@ ChatResponse response = chatModel.call(new Prompt(this.userMessage,
         ChatOptions.builder().model(MistralAiApi.ChatModel.MISTRAL_LARGE.getValue()).build()));
 ```
 
-or the image URL equivalent:
+或等效的图像 URL：
 
 ```java
 var userMessage = new UserMessage("Explain what do you see on this picture?",
@@ -342,15 +342,15 @@ ChatResponse response = chatModel.call(new Prompt(this.userMessage,
         ChatOptions.builder().model(MistralAiApi.ChatModel.MISTRAL_LARGE.getValue()).build()));
 ```
 
-::: tip TIP
-You can pass multiple images as well.
+::: tip 提示
+你也可以传递多张图像。
 :::
 
-The example shows a model taking as an input the `multimodal.test.png` image:
+该示例展示了一个模型以 `multimodal.test.png` 图像作为输入：
 
 ![Multimodal Test Image](/spring/spring-ai/images/multimodal.test.png)
 
-along with the text message "Explain what do you see on this picture?", and generating a response like this:
+以及文本消息 "Explain what do you see on this picture?"，并生成如下响应：
 
 ```
 This is an image of a fruit bowl with a simple design. The bowl is made of metal with curved wire edges that
@@ -361,18 +361,18 @@ for carrying. The bowl is placed on a flat surface with a neutral-colored backgr
 view of the fruit inside.
 ```
 
-## OpenAI API Compatibility {#openai-api-compatibility}
+## OpenAI API 兼容性 {#openai-api-compatibility}
 
-Mistral is OpenAI API-compatible and you can use the [Spring AI OpenAI](/spring/spring-ai/api/chat/openai-chat) client to talk to Mistrial.
-For this, you need to configure the OpenAI base URL to the Mistral AI platform: `spring.ai.openai.chat.base-url=https://api.mistral.ai/v1`, and select a Mistral model: `spring.ai.openai.chat.model=mistral-small-latest` and set the Mistral AI API key: `spring.ai.openai.chat.api-key=<YOUR MISTRAL API KEY`.
+Mistral 与 OpenAI API 兼容，你可以使用 [Spring AI OpenAI](/spring/spring-ai/api/chat/openai-chat) 客户端与 Mistral 通信。
+为此，你需要将 OpenAI 基础 URL 配置为 Mistral AI 平台：`spring.ai.openai.chat.base-url=https://api.mistral.ai/v1`，并选择一个 Mistral 模型：`spring.ai.openai.chat.model=mistral-small-latest`，以及设置 Mistral AI API 密钥：`spring.ai.openai.chat.api-key=<YOUR MISTRAL API KEY`。
 
-Check the [MistralWithOpenAiChatModelIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/chat/proxy/MistralWithOpenAiChatModelIT.java) tests for examples of using Mistral over Spring AI OpenAI.
+查看 [MistralWithOpenAiChatModelIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/chat/proxy/MistralWithOpenAiChatModelIT.java) 测试以获取通过 Spring AI OpenAI 使用 Mistral 的示例。
 
-## Sample Controller (Auto-configuration) {#sample-controller-auto-configuration}
+## 示例控制器（自动配置） {#sample-controller-auto-configuration}
 
-[Create](https://start.spring.io/) a new Spring Boot project and add the `spring-ai-starter-model-mistral-ai` to your pom (or gradle) dependencies.
+[创建](https://start.spring.io/) 一个新的 Spring Boot 项目，并将 `spring-ai-starter-model-mistral-ai` 添加到你的 pom（或 gradle）依赖中。
 
-Add a `application.properties` file under the `src/main/resources` directory to enable and configure the Mistral AI chat model:
+在 `src/main/resources` 目录下添加 `application.properties` 文件以启用和配置 Mistral AI chat 模型：
 
 ```application.properties
 spring.ai.mistralai.api-key=YOUR_API_KEY
@@ -380,12 +380,12 @@ spring.ai.mistralai.chat.model=mistral-small-latest
 spring.ai.mistralai.chat.temperature=0.7
 ```
 
-::: tip TIP
-Replace the `api-key` with your Mistral AI credentials.
+::: tip 提示
+将 `api-key` 替换为你的 Mistral AI 凭据。
 :::
 
-This will create a `MistralAiChatModel` implementation that you can inject into your classes.
-Here is an example of a simple `@RestController` class that uses the chat model for text generations.
+这将创建一个 `MistralAiChatModel` 实现，你可以将其注入到你的类中。
+这是一个使用 chat 模型进行文本生成的简单 `@RestController` 类示例。
 
 ```java
 @RestController
@@ -411,11 +411,11 @@ public class ChatController {
 }
 ```
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-The [MistralAiChatModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/MistralAiChatModel.java) implements the `ChatModel` and `StreamingChatModel` and uses the [low-level-api](#low-level-api) to connect to the Mistral AI service.
+[MistralAiChatModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/MistralAiChatModel.java) 实现了 `ChatModel` 和 `StreamingChatModel`，并使用 [底层 API](#low-level-api) 连接到 Mistral AI 服务。
 
-Add the `spring-ai-mistral-ai` dependency to your project’s Maven `pom.xml` file:
+将 `spring-ai-mistral-ai` 依赖添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -424,7 +424,7 @@ Add the `spring-ai-mistral-ai` dependency to your project’s Maven `pom.xml` fi
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件中。
 
 ```groovy
 dependencies {
@@ -432,11 +432,11 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参考 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 章节将 Spring AI BOM 添加到你的构建文件中。
 :::
 
-Next, create a `MistralAiChatModel` and use it for text generations:
+接下来，创建一个 `MistralAiChatModel` 并使用它进行文本生成：
 
 ```java
 var mistralAiApi = new MistralAiApi(System.getenv("MISTRAL_AI_API_KEY"));
@@ -455,14 +455,14 @@ Flux<ChatResponse> response = this.chatModel.stream(
     new Prompt("Generate the names of 5 famous pirates."));
 ```
 
-The `MistralAiChatOptions` provides the configuration information for the chat requests.
-The `MistralAiChatOptions.Builder` is a fluent options-builder.
+`MistralAiChatOptions` 提供 chat 请求的配置信息。
+`MistralAiChatOptions.Builder` 是一个流式选项构建器。
 
-### Low-level MistralAiApi Client {#low-level-api}
+### 底层 MistralAiApi 客户端 {#low-level-api}
 
-The [MistralAiApi](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/api/MistralAiApi.java) provides is lightweight Java client for [Mistral AI API](https://docs.mistral.ai/api/).
+[MistralAiApi](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/api/MistralAiApi.java) 提供了用于 [Mistral AI API](https://docs.mistral.ai/api/) 的轻量级 Java 客户端。
 
-Here is a simple snippet showing how to use the API programmatically:
+这是一个展示如何以编程方式使用 API 的简单代码片段：
 
 ```java
 MistralAiApi mistralAiApi = new MistralAiApi(System.getenv("MISTRAL_AI_API_KEY"));
@@ -479,26 +479,26 @@ Flux<ChatCompletionChunk> streamResponse = this.mistralAiApi.chatCompletionStrea
         new ChatCompletionRequest(List.of(this.chatCompletionMessage), MistralAiApi.ChatModel.MISTRAL_LARGE.getValue(), 0.8, true));
 ```
 
-Follow the [MistralAiApi.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/api/MistralAiApi.java)'s JavaDoc for further information.
+有关更多信息，请参阅 [MistralAiApi.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/api/MistralAiApi.java) 的 JavaDoc。
 
-#### MistralAiApi Samples {#mistralaiapi-samples}
+#### MistralAiApi 示例 {#mistralaiapi-samples}
 
-- The [MistralAiApiIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/test/java/org/springframework/ai/mistralai/api/MistralAiApiIT.java) tests provide some general examples of how to use the lightweight library.
-- The [PaymentStatusFunctionCallingIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/test/java/org/springframework/ai/mistralai/api/tool/PaymentStatusFunctionCallingIT.java) tests show how to use the low-level API to call tool functions.
-  Based on the [Mistral AI Function Calling](https://docs.mistral.ai/guides/function-calling/) tutorial.
+- [MistralAiApiIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/test/java/org/springframework/ai/mistralai/api/MistralAiApiIT.java) 测试提供了如何使用轻量级库的一些通用示例。
+- [PaymentStatusFunctionCallingIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/test/java/org/springframework/ai/mistralai/api/tool/PaymentStatusFunctionCallingIT.java) 测试展示了如何使用底层 API 调用工具函数。
+  基于 [Mistral AI Function Calling](https://docs.mistral.ai/guides/function-calling/) 教程。
 
 ## Mistral AI OCR {#mistral-ai-ocr}
 
-Spring AI supports Optical Character Recognition (OCR) with Mistral AI. This allows you to extract text and image data from documents.
+Spring AI 支持使用 Mistral AI 进行光学字符识别（OCR）。这允许你从文档中提取文本和图像数据。
 
-## Prerequisites {#prerequisites-2}
+## 前提条件 {#prerequisites-2}
 
-You will need to create an API with Mistral AI to access Mistral AI language models.
-Create an account at [Mistral AI registration page](https://auth.mistral.ai/ui/registration) and generate the token on the [API Keys page](https://console.mistral.ai/api-keys/).
+你需要在 Mistral AI 创建一个 API 来访问 Mistral AI 语言模型。
+在 [Mistral AI 注册页面](https://auth.mistral.ai/ui/registration) 创建账户，并在 [API Keys 页面](https://console.mistral.ai/api-keys/) 生成令牌。
 
-### Add Dependencies {#add-dependencies}
+### 添加依赖 {#add-dependencies}
 
-To use the Mistral AI OCR API, you will need to add the `spring-ai-mistral-ai` dependency to your project.
+要使用 Mistral AI OCR API，你需要将 `spring-ai-mistral-ai` 依赖添加到项目中。
 
 ```xml
 <dependency>
@@ -507,7 +507,7 @@ To use the Mistral AI OCR API, you will need to add the `spring-ai-mistral-ai` d
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件中。
 
 ```groovy
 dependencies {
@@ -515,11 +515,11 @@ dependencies {
 }
 ```
 
-### Low-level MistralOcrApi Client {#low-level-mistralocrapi-client}
+### 底层 MistralOcrApi 客户端 {#low-level-mistralocrapi-client}
 
-The [MistralOcrApi](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/api/MistralOcrApi.java) provides a lightweight Java client for [Mistral AI OCR API](https://docs.mistral.ai/api/#tag/OCR).
+[MistralOcrApi](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/api/MistralOcrApi.java) 提供了用于 [Mistral AI OCR API](https://docs.mistral.ai/api/#tag/OCR) 的轻量级 Java 客户端。
 
-Here is a simple snippet showing how to use the API programmatically:
+这是一个展示如何以编程方式使用 API 的简单代码片段：
 
 ```java
 MistralOcrApi mistralAiApi = new MistralOcrApi(System.getenv("MISTRAL_AI_API_KEY"));
@@ -532,8 +532,8 @@ MistralOcrApi.OCRRequest request = new MistralOcrApi.OCRRequest(
 ResponseEntity<MistralOcrApi.OCRResponse> response = mistralAiApi.ocr(request);
 ```
 
-Follow the [MistralOcrApi.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/api/MistralOcrApi.java)'s JavaDoc for further information.
+有关更多信息，请参阅 [MistralOcrApi.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/api/MistralOcrApi.java) 的 JavaDoc。
 
-#### MistralOcrApi Sample {#mistralocrapi-sample}
+#### MistralOcrApi 示例 {#mistralocrapi-sample}
 
-- The [MistralOcrApiIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/test/java/org/springframework/ai/mistralai/api/MistralOcrApiIT.java) tests provide some general examples of how to use the lightweight library.
+- [MistralOcrApiIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/test/java/org/springframework/ai/mistralai/api/MistralOcrApiIT.java) 测试提供了如何使用轻量级库的一些通用示例。

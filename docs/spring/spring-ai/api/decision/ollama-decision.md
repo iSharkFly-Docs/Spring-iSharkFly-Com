@@ -1,35 +1,35 @@
-# Ollama Decision Models
+# Ollama Decision 模型
 
-With [Ollama](https://ollama.com/), you can run decision models on your own machine and use them through the [Decision Models](/spring/spring-ai/api/decision) API.
-A decision model picks one result from a known set of possible results, such as yes or no, one of a few categories, or a level on a scale, and tells you how likely each result is.
+使用 [Ollama](https://ollama.com/)，您可以在自己的机器上运行 decision 模型，并通过 [Decision 模型](/spring/spring-ai/api/decision) API 使用它们。
+Decision 模型从一组已知的可能结果中选择一个结果，例如是或否、几个类别之一或量表上的一个级别，并告诉您每个结果的可能性。
 
-`OllamaDecisionModel` uses the Ollama [decision](https://docs.ollama.com/capabilities/decision) endpoint, `/v1/systemone`, through the `SystemOneClient` of the [`spring-ai-systemone`](/spring/spring-ai/api/decision/systemone-decision) module.
-This endpoint is separate from chat, and only models with the `decision` capability can use it.
+`OllamaDecisionModel` 通过 [`spring-ai-systemone`](/spring/spring-ai/api/decision/systemone-decision) 模块的 `SystemOneClient` 使用 Ollama [decision](https://docs.ollama.com/capabilities/decision) 端点 `/v1/systemone`。
+此端点与 chat 分开，只有具有 `decision` 能力的模型才能使用它。
 
-## Prerequisites {#prerequisites}
+## 先决条件 {#prerequisites}
 
-You need access to an Ollama instance, for example:
+您需要访问 Ollama 实例，例如：
 
-- [Download and install Ollama](https://ollama.com/download) on your machine.
-- [Run Ollama with Testcontainers](/spring/spring-ai/api/testcontainers).
+- 在您的机器上[下载并安装 Ollama](https://ollama.com/download)。
+- [使用 Testcontainers 运行 Ollama](/spring/spring-ai/api/testcontainers)。
 
-The decision endpoint needs a recent version of Ollama.
-We recommend Ollama 0.40.4 or later.
+decision 端点需要较新版本的 Ollama。
+我们建议使用 Ollama 0.40.4 或更高版本。
 
-Pull the decision model that you want to use from the Ollama model library:
+从 Ollama 模型库中拉取您想要使用的 decision 模型：
 
 ```shellscript
 ollama pull d1-omni:600m
 ```
 
-To check that a model supports decisions, run `ollama show <model-name>`: its capabilities include `decision`.
+要检查模型是否支持 decision，运行 `ollama show <model-name>`：其能力包括 `decision`。
 
-Spring AI can also pull the model for you at startup, as described in [auto-pulling-models](#auto-pulling-models).
+Spring AI 也可以在启动时为您拉取模型，如[自动拉取模型](#auto-pulling-models)中所述。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-Spring AI provides Spring Boot auto-configuration for the Ollama decision model.
-To enable it, add the following dependency to your Maven `pom.xml` or Gradle `build.gradle` build files:
+Spring AI 为 Ollama decision 模型提供 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到您的 Maven `pom.xml` 或 Gradle `build.gradle` 构建文件中：
 
 ::: code-group
 ```xml [Maven]
@@ -46,63 +46,63 @@ dependencies {
 ```
 :::
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-The starter includes the `spring-ai-systemone` module that the decision model needs.
-If your application doesn’t use the decision model, turn off its auto-configuration with `spring.ai.model.decision=none`, as described in [decision-properties](#decision-properties).
+starter 包含 decision 模型需要的 `spring-ai-systemone` 模块。
+如果您的应用程序不使用 decision 模型，请使用 `spring.ai.model.decision=none` 关闭其自动配置，如 [decision-properties](#decision-properties) 中所述。
 
-### Connection Properties {#connection-properties}
+### 连接属性 {#connection-properties}
 
-The prefix `spring.ai.ollama` is the property prefix to configure the connection to Ollama.
+前缀 `spring.ai.ollama` 是用于配置与 Ollama 连接的属性前缀。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.ollama.base-url | The base URL of the Ollama server. | `http://localhost:11434` |
+| 属性 | 描述 | 默认值 |
+| spring.ai.ollama.base-url | Ollama 服务器的基础 URL。 | `http://localhost:11434` |
 
-The decision model sends its requests to the same Ollama server as the chat and embedding models.
-Ollama needs no API key, so the auto-configuration gives the `SystemOneClient` a placeholder key.
+decision 模型将其请求发送到与 chat 和 embedding 模型相同的 Ollama 服务器。
+Ollama 不需要 API 密钥，因此自动配置为 `SystemOneClient` 提供一个占位符密钥。
 
-The following properties configure the Ollama initialization and the [automatic pulling of models](#auto-pulling-models).
-
-|   |   |   |
-| --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.ollama.init.pull-model-strategy | Whether to pull models at startup, and how. | `never` |
-| spring.ai.ollama.init.timeout | How long to wait for a model to be pulled. | `5m` |
-| spring.ai.ollama.init.max-retries | The maximum number of retries for pulling a model. | `0` |
-| spring.ai.ollama.init.decision.include | Whether to include decision models in the initialization. | `true` |
-| spring.ai.ollama.init.decision.additional-models | More decision models to pull, besides the one set with `spring.ai.ollama.decision.model`. | `[]` |
-
-### Decision Properties {#decision-properties}
-
-::: info NOTE
-The `spring.ai.model.decision` property enables and disables the decision auto-configuration.
-
-To enable it, set `spring.ai.model.decision=ollama` (this is the default).
-
-To disable it, set `spring.ai.model.decision=none`, or any value other than `ollama`.
-:::
-
-The prefix `spring.ai.ollama.decision` is the property prefix to configure the Ollama decision model.
+以下属性配置 Ollama 初始化和[模型自动拉取](#auto-pulling-models)。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.model.decision | Enables the Ollama decision model. | `ollama` |
-| spring.ai.ollama.decision.model | The name of the decision model to use. | `d1-omni:600m` |
+| 属性 | 描述 | 默认值 |
+| spring.ai.ollama.init.pull-model-strategy | 是否在启动时拉取模型，以及如何拉取。 | `never` |
+| spring.ai.ollama.init.timeout | 等待模型拉取的时间。 | `5m` |
+| spring.ai.ollama.init.max-retries | 拉取模型的最大重试次数。 | `0` |
+| spring.ai.ollama.init.decision.include | 是否在初始化中包含 decision 模型。 | `true` |
+| spring.ai.ollama.init.decision.additional-models | 除了使用 `spring.ai.ollama.decision.model` 设置的模型外，还要拉取的更多 decision 模型。 | `[]` |
 
-::: tip TIP
-You can change the `spring.ai.ollama.decision.model` property for one call, with the [decision-options](#decision-options) of the `DecisionPrompt`.
+### Decision 属性 {#decision-properties}
+
+::: info 注意
+`spring.ai.model.decision` 属性启用和禁用 decision 自动配置。
+
+要启用它，请设置 `spring.ai.model.decision=ollama`（这是默认值）。
+
+要禁用它，请设置 `spring.ai.model.decision=none`，或任何与 `ollama` 不匹配的值。
 :::
 
-## Runtime Options {#decision-options}
+前缀 `spring.ai.ollama.decision` 是用于配置 Ollama decision 模型的属性前缀。
 
-`OllamaDecisionOptions` holds the settings of a decision call.
-At startup, the model uses the settings of the `spring.ai.ollama.decision` properties.
-You can change them for one call by setting options on the prompt:
+|   |   |   |
+| --- | --- | --- |
+| 属性 | 描述 | 默认值 |
+| spring.ai.model.decision | 启用 Ollama decision 模型。 | `ollama` |
+| spring.ai.ollama.decision.model | 要使用的 decision 模型名称。 | `d1-omni:600m` |
+
+::: tip 提示
+您可以使用 `DecisionPrompt` 的 [decision-options](#decision-options) 在一次调用中更改 `spring.ai.ollama.decision.model` 属性。
+:::
+
+## 运行时选项 {#decision-options}
+
+`OllamaDecisionOptions` 类保存 decision 调用的设置。
+启动时，模型使用 `spring.ai.ollama.decision` 属性的设置。
+您可以通过在提示上设置选项来为一次调用更改它们：
 
 ```java
 DecisionResponse response = ollamaDecisionModel.call(DecisionPrompt.builder()
@@ -131,19 +131,19 @@ String topic = response.getChoice("topic").getValue();
 int satisfaction = response.getScore("satisfaction").getNearestLevel();
 ```
 
-The model name is the only setting, so the portable `DecisionOptions` work too.
+模型名称是唯一的设置，所以可移植的 `DecisionOptions` 也可以工作。
 
-::: tip TIP
-Small decision models, such as `d1-omni:600m`, depend a lot on the descriptions of the options.
-Describe each option by the situation it covers, as the `topic` options do.
+::: tip 提示
+小型 decision 模型，如 `d1-omni:600m`，很大程度上依赖于选项的描述。
+用选项涵盖的情况来描述每个选项，就像 `topic` 选项那样。
 :::
 
-## Auto-pulling Models {#auto-pulling-models}
+## 自动拉取模型 {#auto-pulling-models}
 
-Spring AI can pull models automatically when they are not available in your Ollama instance.
-The strategies, the timeout and the maximum number of retries are the same as for the [chat models](/spring/spring-ai/api/chat/ollama-chat#auto-pulling-models).
+当模型在您的 Ollama 实例中不可用时，Spring AI 可以自动拉取模型。
+策略、超时和最大重试次数与 [chat 模型](/spring/spring-ai/api/chat/ollama-chat#auto-pulling-models)相同。
 
-You can pull more decision models at startup, for example models that you choose at runtime:
+您可以在启动时拉取更多 decision 模型，例如您在运行时选择的模型：
 
 ```yaml
 spring:
@@ -156,7 +156,7 @@ spring:
             - d1-omni:2b
 ```
 
-To apply the pulling strategy only to other types of models, exclude decision models from the initialization:
+要仅将拉取策略应用于其他类型的模型，请从初始化中排除 decision 模型：
 
 ```yaml
 spring:
@@ -168,38 +168,38 @@ spring:
           include: false
 ```
 
-::: danger CAUTION
-Downloading a model can take a long time, so we don’t recommend automatic pulling in production.
-Instead, download the models that you need in advance.
+::: danger 警告
+下载模型可能需要很长时间，因此我们不建议在生产环境中自动拉取。
+相反，请提前下载您需要的模型。
 :::
 
-## Supported Features {#supported-features}
+## 支持的功能 {#supported-features}
 
-| Feature | Supported | Notes |
+| 功能 | 支持 | 说明 |
 | --- | --- | --- |
-| Text input | Yes |  |
-| Text with images | No | Ollama decides about text only, so an image in the input makes the call fail. |
-| Fields input | Yes | The model can answer differently when the order of the fields changes, so use a `LinkedHashMap`. |
-| Conversation input | Yes | Tool calls and tool results are sent, reasoning is not. |
-| Probabilities | Yes | For all three kinds of questions. |
-| Confidence | Yes | For choice and score answers. A confidence of `0` can mean that the server reported none. |
-| Refusals | No |  |
-| Response id | No | `response.getMetadata().getId()` is `null`. |
+| 文本输入 | 是 |  |
+| 带图像的文本 | 否 | Ollama 仅对文本进行决策，因此输入中的图像会导致调用失败。 |
+| 字段输入 | 是 | 当字段顺序改变时，模型可能会给出不同的答案，因此使用 `LinkedHashMap`。 |
+| 对话输入 | 是 | 工具调用和工具结果被发送，推理不发送。 |
+| 概率 | 是 | 适用于所有三种问题类型。 |
+| 置信度 | 是 | 适用于选择和评分答案。置信度为 `0` 可能意味着服务器没有报告。 |
+| 拒绝 | 否 |  |
+| 响应 ID | 否 | `response.getMetadata().getId()` 为 `null`。 |
 
-## Request and Response Mapping {#request-and-response-mapping}
+## 请求和响应映射 {#request-and-response-mapping}
 
-Ollama serves the System One protocol, and `OllamaDecisionModel` maps requests and responses in the same way as the System One integration.
-See [Request Mapping](/spring/spring-ai/api/decision/systemone-decision#request-mapping) and [Response Mapping](/spring/spring-ai/api/decision/systemone-decision#response-mapping) on the System One page.
+Ollama 服务于 System One 协议，`OllamaDecisionModel` 以与 System One 集成相同的方式映射请求和响应。
+参见 System One 页面上的[请求映射](/spring/spring-ai/api/decision/systemone-decision#request-mapping)和[响应映射](/spring/spring-ai/api/decision/systemone-decision#response-mapping)。
 
-## Observability {#observability}
+## 可观测性 {#observability}
 
-Spring AI observes the calls as `decision` operations, with `ollama` as the `gen_ai.system` key.
-See [Decision Model observability](/spring/spring-ai/observability/#_decision_model).
+Spring AI 将调用观测为 `decision` 操作，`gen_ai.system` 键为 `ollama`。
+参见 [Decision Model 可观测性](/spring/spring-ai/observability/#_decision_model)。
 
-## Sample Controller {#sample-controller}
+## 示例控制器 {#sample-controller}
 
-The starter creates a `DecisionModel` bean that you can inject into your classes.
-Here is a simple `@RestController` that uses it to sort customer messages:
+starter 创建一个 `DecisionModel` bean，您可以将其注入到您的类中。
+这是一个简单的 `@RestController`，使用它来分类客户消息：
 
 ```java
 @RestController
@@ -227,10 +227,10 @@ public class DecisionController {
 }
 ```
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-If you don’t use Spring Boot, you can configure the `OllamaDecisionModel` yourself.
-Add the `spring-ai-ollama` dependency to your Maven `pom.xml` or Gradle `build.gradle` build files:
+如果您不使用 Spring Boot，您可以自己配置 `OllamaDecisionModel`。
+将 `spring-ai-ollama` 依赖项添加到您的 Maven `pom.xml` 或 Gradle `build.gradle` 构建文件中：
 
 ::: code-group
 ```xml [Maven]
@@ -247,16 +247,16 @@ dependencies {
 ```
 :::
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-The model needs two clients for the same Ollama server:
+模型需要两个客户端用于同一个 Ollama 服务器：
 
-- an `OllamaApi`, to pull models;
-- a `SystemOneClient`, to send the decisions.
+- 一个 `OllamaApi`，用于拉取模型；
+- 一个 `SystemOneClient`，用于发送决策。
 
-Ollama needs no API key, but the `SystemOneClient` requires one, so give it any value that is not empty.
+Ollama 不需要 API 密钥，但 `SystemOneClient` 需要一个，所以给它任何不为空的值。
 
 ```java
 OllamaApi ollamaApi = OllamaApi.builder().build();
@@ -279,8 +279,8 @@ DecisionResponse response = decisionModel.call("Where is my order? I ordered it 
                 "delivery", "product", "account", "other")));
 ```
 
-When the options set no model, the model uses `d1-omni:600m`.
+当选项未设置模型时，模型使用 `d1-omni:600m`。
 
-## Example Code {#example-code}
+## 示例代码 {#example-code}
 
-The `OllamaDecisionModelIT` test has more examples of how to use the Ollama decision model.
+`OllamaDecisionModelIT` 测试有更多关于如何使用 Ollama decision 模型的示例。

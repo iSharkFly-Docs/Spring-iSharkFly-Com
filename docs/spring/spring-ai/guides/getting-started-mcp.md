@@ -1,30 +1,30 @@
-# Getting Started with Model Context Protocol (MCP)
+# MCP（Model Context Protocol 模型上下文协议）入门
 
-The Model Context Protocol (MCP) standardizes how AI applications interact with external tools and resources.
+MCP（Model Context Protocol 模型上下文协议）标准化了 AI 应用程序与外部工具和资源的交互方式。
 
-Spring joined the MCP ecosystem early as a key contributor, helping to develop and maintain the [official MCP Java SDK](https://github.com/modelcontextprotocol/java-sdk) that serves as the foundation for Java-based MCP implementations.
-Building on this contribution, Spring AI provides MCP support through Boot Starters and annotations, making it easy to build both MCP servers and clients.
+Spring 作为关键贡献者很早就加入了 MCP 生态系统，帮助开发和维护[官方 MCP Java SDK](https://github.com/modelcontextprotocol/java-sdk)，它是基于 Java 的 MCP 实现的基础。
+基于这一贡献，Spring AI 通过 Boot Starter 和注解提供 MCP 支持，使构建 MCP 服务器和客户端变得简单。
 
-## Introduction Video {#introduction-video}
+## 介绍视频 {#introduction-video}
 
-**[Introduction to Model Context Protocol (MCP) - YouTube](https://www.youtube.com/watch?v=FLpS7OfD5-s)**
+**[MCP（Model Context Protocol 模型上下文协议）介绍 - YouTube](https://www.youtube.com/watch?v=FLpS7OfD5-s)**
 
-Start here for an introductory overview of the Model Context Protocol, explaining core concepts and architecture.
+从这里开始了解模型上下文协议的概述，解释核心概念和架构。
 
-## Complete Tutorial and Source Code {#complete-tutorial-and-source-code}
+## 完整教程和源代码 {#complete-tutorial-and-source-code}
 
-**📖 Blog Tutorial:** [Connect Your AI to Everything](https://spring.io/blog/2025/09/16/spring-ai-mcp-intro-blog)
+**📖 博客教程：** [将您的 AI 连接到一切](https://spring.io/blog/2025/09/16/spring-ai-mcp-intro-blog)
 
-**💻 Complete Source Code:** [MCP Weather Example Repository](https://github.com/tzolov/spring-ai-mcp-blogpost)
+**💻 完整源代码：** [MCP 天气示例仓库](https://github.com/tzolov/spring-ai-mcp-blogpost)
 
-The tutorial covers the essentials of MCP development with Spring AI, including advanced features, and deployment patterns.
-All code examples below are taken from this tutorial.
+该教程涵盖了使用 Spring AI 进行 MCP 开发的要点，包括高级功能和部署模式。
+以下所有代码示例均来自本教程。
 
-## Quick Start {#quick-start}
+## 快速入门 {#quick-start}
 
-The fastest way to get started is with Spring AI’s annotation-based approach. The following examples are from the blog tutorial:
+最快的入门方式是使用 Spring AI 基于注解的方法。以下示例来自博客教程：
 
-### Simple MCP Server {#simple-mcp-server}
+### 简单的 MCP 服务器 {#simple-mcp-server}
 
 ```java
 @Service
@@ -38,7 +38,7 @@ public class WeatherService {
 }
 ```
 
-Add the dependency and configure:
+添加依赖项并配置：
 
 ```xml
 <dependency>
@@ -51,7 +51,7 @@ Add the dependency and configure:
 spring.ai.mcp.server.protocol=STREAMABLE
 ```
 
-### Simple MCP Client {#simple-mcp-client}
+### 简单的 MCP 客户端 {#simple-mcp-client}
 
 ```java
 @Bean
@@ -67,7 +67,7 @@ public CommandLineRunner demo(ChatClient chatClient, ToolCallbackProvider mcpToo
 }
 ```
 
-Add the dependency and configure:
+添加依赖项并配置：
 
 ```xml
 <dependency>
@@ -87,57 +87,57 @@ spring:
               url: http://localhost:8080
 ```
 
-## Learning Resources {#learning-resources}
+## 学习资源 {#learning-resources}
 
-### Implementation Video {#implementation-video}
+### 实现视频 {#implementation-video}
 
-**[Spring AI Model Context Protocol (MCP) Integration - YouTube](https://www.youtube.com/watch?v=hmEVUtulHTI)**
+**[Spring AI MCP（Model Context Protocol 模型上下文协议）集成 - YouTube](https://www.youtube.com/watch?v=hmEVUtulHTI)**
 
-A video walkthrough of Spring AI’s MCP integration, covering both server and client implementations.
+一个关于 Spring AI MCP 集成的视频演练，涵盖服务器和客户端实现。
 
-## Additional Examples Repository {#additional-examples-repository}
+## 其他示例仓库 {#additional-examples-repository}
 
-Beyond the tutorial examples, the [Spring AI Examples](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol) repository contains numerous MCP implementations.
+除了教程示例外，[Spring AI Examples](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol) 仓库包含大量 MCP 实现。
 
-### Recommended Starting Points {#recommended-starting-points}
+### 推荐的起点 {#recommended-starting-points}
 
-**Annotation-based examples**
+**基于注解的示例**
 
-- [Complete Annotations Example](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/mcp-annotations/) - All annotation features (Client &amp; Server)
-- [Sampling with Annotations](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/sampling/annotations/) - Advanced bidirectional AI (Client &amp; Server)
-- [MCP Weather Tutorial](https://github.com/tzolov/spring-ai-mcp-blogpost) - Full tutorial source code (Client &amp; Server)
+- [完整注解示例](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/mcp-annotations/) - 所有注解功能（客户端和服务器）
+- [使用注解进行采样](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/sampling/annotations/) - 高级双向 AI（客户端和服务器）
+- [MCP 天气教程](https://github.com/tzolov/spring-ai-mcp-blogpost) - 完整教程源代码（客户端和服务器）
 
-### By Use Case {#by-use-case}
+### 按用例分类 {#by-use-case}
 
-**Weather Services:**
+**天气服务：**
 
-- [WebFlux Weather Server](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/weather/starter-webflux-server)
-- [OAuth2 Secured Weather Server](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/weather/starter-webmvc-oauth2-server)
+- [WebFlux 天气服务器](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/weather/starter-webflux-server)
+- [OAuth2 安全天气服务器](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/weather/starter-webmvc-oauth2-server)
 
-**Data Integration:**
+**数据集成：**
 
-- [SQLite AI Chatbot](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/sqlite/chatbot)
-- [Filesystem Access Server](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/filesystem)
+- [SQLite AI 聊天机器人](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/sqlite/chatbot)
+- [文件系统访问服务器](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/filesystem)
 
-**Web Integration:**
+**Web 集成：**
 
-- [Brave Search Chatbot](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/web-search/brave-chatbot)
+- [Brave 搜索聊天机器人](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/web-search/brave-chatbot)
 
-**Client Examples:**
+**客户端示例：**
 
-- [Basic MCP Client](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/client-starter/starter-default-client)
-- [Annotations Client](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/mcp-annotations/mcp-annotations-client)
+- [基本 MCP 客户端](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/client-starter/starter-default-client)
+- [注解客户端](https://github.com/spring-projects/spring-ai-examples/tree/main/model-context-protocol/mcp-annotations/mcp-annotations-client)
 
-## Community Resources {#community-resources}
+## 社区资源 {#community-resources}
 
-- [Awesome Spring AI](https://github.com/spring-ai-community/awesome-spring-ai) - Community examples and resources
-- [Official MCP Specification](https://modelcontextprotocol.org/)
-- [Official MCP Java SDK](https://github.com/modelcontextprotocol/java-sdk) - Java SDK developed by the Spring team
-- [MCP Java SDK Documentation](https://modelcontextprotocol.io/sdk/java/mcp-overview)
+- [Awesome Spring AI](https://github.com/spring-ai-community/awesome-spring-ai) - 社区示例和资源
+- [官方 MCP 规范](https://modelcontextprotocol.org/)
+- [官方 MCP Java SDK](https://github.com/modelcontextprotocol/java-sdk) - 由 Spring 团队开发的 Java SDK
+- [MCP Java SDK 文档](https://modelcontextprotocol.io/sdk/java/mcp-overview)
 
-## Reference Documentation {#reference-documentation}
+## 参考文档 {#reference-documentation}
 
-- [MCP Overview and Architecture](/spring/spring-ai/api/mcp/mcp-overview)
-- [MCP Annotations Guide](/spring/spring-ai/api/mcp/mcp-annotations-overview)
-- [Server Boot Starters](/spring/spring-ai/api/mcp/mcp-server-boot-starter-docs)
-- [Client Boot Starters](/spring/spring-ai/api/mcp/mcp-client-boot-starter-docs)
+- [MCP 概述和架构](/spring/spring-ai/api/mcp/mcp-overview)
+- [MCP 注解指南](/spring/spring-ai/api/mcp/mcp-annotations-overview)
+- [Server Boot Starter](/spring/spring-ai/api/mcp/mcp-server-boot-starter-docs)
+- [Client Boot Starter](/spring/spring-ai/api/mcp/mcp-client-boot-starter-docs)

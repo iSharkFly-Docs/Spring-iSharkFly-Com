@@ -1,39 +1,39 @@
 # Pinecone
 
-This section walks you through setting up the Pinecone `VectorStore` to store document embeddings and perform similarity searches.
+本节将引导您设置 Pinecone `VectorStore` 来存储文档嵌入向量并执行相似性搜索。
 
-[Pinecone](https://www.pinecone.io/) is a popular cloud-based vector database, which allows you to store and search vectors efficiently.
+[Pinecone](https://www.pinecone.io/) 是一个流行的云端向量数据库，允许您高效地存储和搜索向量。
 
-## Prerequisites {#prerequisites}
+## 先决条件 {#prerequisites}
 
-1. Pinecone Account: Before you start, sign up for a [Pinecone account](https://app.pinecone.io/).
+1. Pinecone 账户：在开始之前，请注册一个 [Pinecone 账户](https://app.pinecone.io/)。
 
-2. Pinecone Project: Once registered, generate an API key and create and index. You’ll need these details for configuration.
+2. Pinecone 项目：注册后，生成一个 API 密钥并创建一个索引。您需要这些详细信息进行配置。
 
-3. `EmbeddingModel` instance to compute the document embeddings. Several options are available:
+3. 用于计算文档嵌入向量的 `EmbeddingModel` 实例。有多个选项可用：
 
-   - If required, an API key for the [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) to generate the embeddings stored by the `PineconeVectorStore`.
+   - 如果需要，获取 [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) 的 API 密钥以生成 `PineconeVectorStore` 存储的嵌入向量。
 
-To set up `PineconeVectorStore`, gather the following details from your Pinecone account:
+要设置 `PineconeVectorStore`，请从您的 Pinecone 账户收集以下详细信息：
 
-- Pinecone API Key
-- Pinecone Index Name
-- Pinecone Namespace
+- Pinecone API 密钥
+- Pinecone 索引名称
+- Pinecone 命名空间
 
-::: info NOTE
-This information is available to you in the Pinecone UI portal.
-Namespaces are supported on all current Pinecone plans, including the free Starter plan; the maximum number of namespaces per serverless index depends on your plan.
+::: info 注意
+此信息在 Pinecone UI 门户中可用。
+所有当前 Pinecone 计划都支持命名空间，包括免费的 Starter 计划；每个无服务器索引的最大命名空间数取决于您的计划。
 :::
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的 artifact 名称发生了重大变化。
+请参阅[升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html)了解更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the Pinecone Vector Store.
-To enable it, add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 Pinecone Vector Store 提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到您项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -42,7 +42,7 @@ To enable it, add the following dependency to your project’s Maven `pom.xml` f
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到您的 Gradle `build.gradle` 构建文件中。
 
 ```groovy
 dependencies {
@@ -50,17 +50,17 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-::: tip TIP
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add Maven Central and/or Snapshot Repositories to your build file.
+::: tip 提示
+请参阅[Artifact 仓库](/spring/spring-ai/getting-started#artifact-repositories)部分将 Maven Central 和/或 Snapshot 仓库添加到您的构建文件中。
 :::
 
-Additionally, you will need a configured `EmbeddingModel` bean. Refer to the [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) section for more information.
+此外，您还需要一个配置好的 `EmbeddingModel` bean。请参阅 [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) 部分了解更多信息。
 
-Here is an example of the needed bean:
+这是所需 bean 的示例：
 
 ```java
 @Bean
@@ -70,8 +70,8 @@ public EmbeddingModel embeddingModel() {
 }
 ```
 
-To connect to Pinecone you need to provide access details for your instance.
-A simple configuration can either be provided via Spring Boot’s *application.properties*,
+要连接到 Pinecone，您需要提供实例的访问详情。
+可以通过 Spring Boot 的 *application.properties* 提供简单配置，
 
 ```properties
 spring.ai.vectorstore.pinecone.api-key=<your api key>
@@ -81,9 +81,9 @@ spring.ai.vectorstore.pinecone.index-name=<your index name>
 spring.ai.openai.api.key=<api-key>
 ```
 
-Please have a look at the list of [configuration parameters](/spring/spring-ai/api/vectordbs/pinecone#_configuration_properties) for the vector store to learn about the default values and configuration options.
+请查看向量存储的[配置参数](/spring/spring-ai/api/vectordbs/pinecone#_configuration_properties)列表，了解默认值和配置选项。
 
-Now you can Auto-wire the Pinecone Vector Store in your application and use it
+现在您可以在应用程序中自动装配 Pinecone Vector Store 并使用它
 
 ```java
 @Autowired VectorStore vectorStore;
@@ -102,24 +102,24 @@ vectorStore.add(documents);
 List<Document> results = this.vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());
 ```
 
-### Configuration properties {#configuration-properties}
+### 配置属性 {#configuration-properties}
 
-You can use the following properties in your Spring Boot configuration to customize the Pinecone vector store.
+您可以在 Spring Boot 配置中使用以下属性来自定义 Pinecone Vector Store。
 
-| Property | Description | Default value |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| `spring.ai.vectorstore.pinecone.api-key` | Pinecone API Key | \- |
-| `spring.ai.vectorstore.pinecone.index-name` | Pinecone index name | \- |
-| `spring.ai.vectorstore.pinecone.namespace` | Pinecone namespace | \- |
-| `spring.ai.vectorstore.pinecone.content-field-name` | Pinecone metadata field name used to store the original text content. | `document_content` |
-| `spring.ai.vectorstore.pinecone.distance-metadata-field-name` | Pinecone metadata field name used to store the computed distance. | `distance` |
-| `spring.ai.vectorstore.pinecone.server-side-timeout` |  | 20 sec. |
+| `spring.ai.vectorstore.pinecone.api-key` | Pinecone API 密钥 | \- |
+| `spring.ai.vectorstore.pinecone.index-name` | Pinecone 索引名称 | \- |
+| `spring.ai.vectorstore.pinecone.namespace` | Pinecone 命名空间 | \- |
+| `spring.ai.vectorstore.pinecone.content-field-name` | 用于存储原始文本内容的 Pinecone 元数据字段名称 | `document_content` |
+| `spring.ai.vectorstore.pinecone.distance-metadata-field-name` | 用于存储计算距离的 Pinecone 元数据字段名称 | `distance` |
+| `spring.ai.vectorstore.pinecone.server-side-timeout` |  | 20 秒 |
 
-## Metadata filtering {#metadata-filtering}
+## 元数据过滤 {#metadata-filtering}
 
-You can leverage the generic, portable [metadata filters](https://docs.spring.io/spring-ai/reference/api/vectordbs.html#_metadata_filters) with the Pinecone store.
+您可以利用通用、可移植的[元数据过滤器](https://docs.spring.io/spring-ai/reference/api/vectordbs.html#_metadata_filters)与 Pinecone 存储一起使用。
 
-For example, you can use either the text expression language:
+例如，您可以使用文本表达式语言：
 
 ```java
 vectorStore.similaritySearch(
@@ -130,7 +130,7 @@ vectorStore.similaritySearch(
     .filterExpression("author in ['john', 'jill'] && article_type == 'blog'").build());
 ```
 
-or programmatically using the `Filter.Expression` DSL:
+或使用 `Filter.Expression` DSL 以编程方式：
 
 ```java
 FilterExpressionBuilder b = new FilterExpressionBuilder();
@@ -144,17 +144,17 @@ vectorStore.similaritySearch(SearchRequest.builder()
         b.eq("article_type", "blog")).build()).build());
 ```
 
-::: info NOTE
-These filter expressions are converted into the equivalent Pinecone filters.
+::: info 注意
+这些过滤器表达式被转换为等效的 Pinecone 过滤器。
 :::
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-If you prefer to configure `PineconeVectorStore` manually, you can do so by using the `PineconeVectorStore#Builder`.
+如果您更喜欢手动配置 `PineconeVectorStore`，可以使用 `PineconeVectorStore#Builder` 来完成。
 
-Add these dependencies to your project:
+将这些依赖项添加到您的项目中：
 
-- OpenAI: Required for calculating embeddings.
+- OpenAI：用于计算嵌入向量所需。
 
 ```xml
 <dependency>
@@ -172,13 +172,13 @@ Add these dependencies to your project:
 </dependency>
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-### Sample Code {#sample-code}
+### 示例代码 {#sample-code}
 
-To configure Pinecone in your application, you can use the following setup:
+要在应用程序中配置 Pinecone，您可以使用以下设置：
 
 ```java
 @Bean
@@ -192,7 +192,7 @@ public VectorStore pineconeVectorStore(EmbeddingModel embeddingModel) {
 }
 ```
 
-In your main code, create some documents:
+在您的主代码中，创建一些文档：
 
 ```java
 List<Document> documents = List.of(
@@ -201,23 +201,23 @@ List<Document> documents = List.of(
 	new Document("You walk forward facing the past and you turn back toward the future.", Map.of("meta2", "meta2")));
 ```
 
-Add the documents to Pinecone:
+将文档添加到 Pinecone：
 
 ```java
 vectorStore.add(documents);
 ```
 
-And finally, retrieve documents similar to a query:
+最后，检索与查询相似的文档：
 
 ```java
 List<Document> results = vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());
 ```
 
-If all goes well, you should retrieve the document containing the text "Spring AI rocks!!".
+如果一切顺利，您应该检索到包含文本"Spring AI rocks!!"的文档。
 
-## Accessing the Native Client {#accessing-the-native-client}
+## 访问原生客户端 {#accessing-the-native-client}
 
-The Pinecone Vector Store implementation provides access to the underlying native Pinecone client (`Pinecone`) through the `getNativeClient()` method:
+Pinecone Vector Store 实现通过 `getNativeClient()` 方法提供对底层原生 Pinecone 客户端（`Pinecone`）的访问：
 
 ```java
 PineconeVectorStore vectorStore = context.getBean(PineconeVectorStore.class);
@@ -229,4 +229,4 @@ if (nativeClient.isPresent()) {
 }
 ```
 
-The native client gives you access to Pinecone-specific features and operations that might not be exposed through the `VectorStore` interface.
+原生客户端使您可以访问可能未通过 `VectorStore` 接口公开的 Pinecone 特定功能和操作。

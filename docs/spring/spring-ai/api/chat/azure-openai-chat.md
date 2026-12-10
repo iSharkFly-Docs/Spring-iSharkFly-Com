@@ -1,10 +1,10 @@
 # Azure OpenAI Chat
 
-As of Spring AI `2.0.0-M5`, [OpenAI Chat](/spring/spring-ai/api/chat/openai-chat) should be use to access OpenAI models deployed on Azure / Microsoft Foundry.
+从 Spring AI `2.0.0-M5` 版本开始，应使用 [OpenAI Chat](/spring/spring-ai/api/chat/openai-chat) 来访问部署在 Azure / Microsoft Foundry 上的 OpenAI 模型。
 
-## Custom Microsoft Entra credentials {#custom-microsoft-entra-credentials}
+## 自定义 Microsoft Entra 凭据 {#custom-microsoft-entra-credentials}
 
-Use `AzureOpenAiCredentials` to authenticate with a custom Azure `TokenCredential`, such as a user-assigned managed identity:
+使用 `AzureOpenAiCredentials` 通过自定义 Azure `TokenCredential` 进行身份验证，例如用户分配的托管标识：
 
 ```java
 TokenCredential tokenCredential = new DefaultAzureCredentialBuilder()
@@ -16,4 +16,4 @@ OpenAiChatOptions options = OpenAiChatOptions.builder()
     .build();
 ```
 
-Add `com.azure:azure-identity` to the application dependencies when using Microsoft Entra authentication.
+使用 Microsoft Entra 身份验证时，需要将 `com.azure:azure-identity` 添加到应用程序依赖项中。

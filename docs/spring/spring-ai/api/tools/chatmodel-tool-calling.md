@@ -1,32 +1,32 @@
 # ChatModel Tool Calling {#chatmodel-tool-calling}
 
-`ChatModel` is the low-level request/response interface to a chat provider. It accepts tool definitions, sends them to the model, and returns the model’s response. Tool calls in that response are **not** executed automatically — that’s the caller’s responsibility.
+`ChatModel` 是与 chat 提供商的低级请求/响应接口。它接受工具定义，将它们发送到模型，并返回模型的响应。该响应中的工具调用**不会**自动执行——这是调用者的责任。
 
-For most applications, [`ChatClient`](/spring/spring-ai/api/tools) is the recommended entry point: it handles the tool-calling loop via [`ToolCallingAdvisor`](/spring/spring-ai/api/tools/tool-calling-advisor), composes with memory and observability advisors, and supports auto-configuration extension points. This page is for users who deliberately want the lower-level path.
+对于大多数应用程序，[`ChatClient`](/spring/spring-ai/api/tools) 是推荐的入口点：它通过 [`ToolCallingAdvisor`](/spring/spring-ai/api/tools/tool-calling-advisor) 处理工具调用循环，与内存和可观测性 advisor 组合，并支持自动配置扩展点。本页面适用于有意选择低级路径的用户。
 
-## When to Use `ChatModel` Directly {#when-to-use}
+## 何时直接使用 `ChatModel` {#when-to-use}
 
-`ChatModel` is the right choice when:
+在以下情况下，`ChatModel` 是正确的选择：
 
-- You don’t want the advisor chain (no memory advisor, no observability advisor, no `ToolCallingAdvisor`).
-- You’re integrating tool calling into a custom orchestrator (a domain-specific workflow engine, a non-Spring agent framework) that owns its own loop.
-- You’re building infrastructure on top of Spring AI — for example, a custom `ChatClient` implementation, or a library that exposes its own higher-level API.
+- 您不想要 advisor 链（没有内存 advisor、没有可观测性 advisor、没有 `ToolCallingAdvisor`）。
+- 您正在将工具调用集成到自定义编排器（领域特定的工作流引擎、非 Spring 代理框架）中，该编排器拥有自己的循环。
+- 您正在 Spring AI 之上构建基础设施——例如，自定义 `ChatClient` 实现，或公开自己更高级 API 的库。
 
-For everything else — chat applications, RAG, agentic workflows, tool-heavy assistants — use `ChatClient`.
+对于其他所有情况——chat 应用程序、RAG、代理工作流、工具密集型助手——请使用 `ChatClient`。
 
-## No Internal Tool Execution {#no-internal-tool-execution}
+## 无内部工具执行 {#no-internal-tool-execution}
 
-`ChatModel` does not execute tool calls. `ChatModel.call(prompt)` and `ChatModel.stream(prompt)` return the model’s raw response, including any tool call requests, without executing them. Executing the requested tools and re-calling the model is the caller’s responsibility — see [Driving the Loop Manually](/spring/spring-ai/api/tools/chatmodel-tool-calling#driving-the-loop-manually).
+`ChatModel` 不执行工具调用。`ChatModel.call(prompt)` 和 `ChatModel.stream(prompt)` 返回模型的原始响应，包括任何工具调用请求，但不执行它们。执行请求的工具并重新调用模型是调用者的责任——参见[手动驱动循环](/spring/spring-ai/api/tools/chatmodel-tool-calling#driving-the-loop-manually)。
 
-::: info NOTE
-If you are coming from Spring AI 1.x, where each `ChatModel` ran its own internal tool-execution loop, see [Upgrading Tool Calling from 1.x to 2.0](/spring/spring-ai/upgrade-notes#tool-calling-1x-to-2x) for what changed and how to migrate.
+::: info 注意
+如果您来自 Spring AI 1.x，其中每个 `ChatModel` 运行自己的内部工具执行循环，请参阅[从 1.x 升级到 2.0 的工具调用](/spring/spring-ai/upgrade-notes#tool-calling-1x-to-2x)了解更改内容和迁移方法。
 :::
 
-## Passing Tools to `ChatModel` {#passing-tools}
+## 将工具传递给 `ChatModel` {#passing-tools}
 
-Tools are passed via `ToolCallingChatOptions.toolCallbacks(...)`. The options accept a `List<ToolCallback>` or a `ToolCallback[]`. Use `ToolCallbacks.from(...)` to convert `@Tool`-annotated objects into callbacks.
+工具通过 `ToolCallingChatOptions.toolCallbacks(...)` 传递。选项接受 `List<ToolCallback>` 或 `ToolCallback[]`。使用 `ToolCallbacks.from(...)` 将 `@Tool` 注解的对象转换为回调。
 
-### Per-Request Tools {#per-request-tools}
+### 每请求工具 {#per-request-tools}
 
 ```java
 ChatModel chatModel = ...
@@ -40,11 +40,11 @@ Prompt prompt = new Prompt("What day is tomorrow?", chatOptions);
 ChatResponse response = chatModel.call(prompt);
 ```
 
-This sends the tool definitions to the model. If the model decides to call a tool, the response contains the call request; you execute it yourself (see [Driving the Loop Manually](/spring/spring-ai/api/tools/chatmodel-tool-calling#driving-the-loop-manually)).
+这会将工具定义发送到模型。如果模型决定调用工具，响应包含调用请求；您自己执行它（参见[手动驱动循环](/spring/spring-ai/api/tools/chatmodel-tool-calling#driving-the-loop-manually)）。
 
-### Default Tools (Configured on the Model) {#default-tools}
+### 默认工具（在模型上配置） {#default-tools}
 
-Some `ChatModel` builders accept default options. Tools set in the default options apply to every request unless overridden:
+一些 `ChatModel` 构建器接受默认选项。在默认选项中设置的工具适用于每个请求，除非被覆盖：
 
 ```java
 ToolCallback[] dateTimeTools = ToolCallbacks.from(new DateTimeTools());
@@ -57,30 +57,30 @@ ChatModel chatModel = OllamaChatModel.builder()
     .build();
 ```
 
-::: warning WARNING
-Default tools are sent to the model on every request issued through this `ChatModel` instance. This is convenient for tools that should always be available, but it can also be dangerous — risk-tier and destructive tools should typically be added per request, not as defaults.
+::: warning 警告
+默认工具在通过此 `ChatModel` 实例发出的每个请求上发送到模型。这对于应该始终可用的工具很方便，但也可能很危险——风险级别和破坏性工具通常应该按请求添加，而不是作为默认值。
 :::
 
-### Override Semantics {#override-semantics}
+### 覆盖语义 {#override-semantics}
 
-When tools are set both in the \`ChatModel’s default options and in the per-request options, **the per-request tool list replaces the defaults entirely**:
+当工具同时在 `ChatModel` 的默认选项和每请求选项中设置时，**每请求工具列表完全替换默认值**：
 
 ```java
 ChatModel chatModel = OllamaChatModel.builder()
     .options(ToolCallingChatOptions.builder()
-        .toolCallbacks(defaultTools)  // 5 default tools
+        .toolCallbacks(defaultTools)  // 5 个默认工具
         .build())
     .build();
 
 ChatOptions runtimeOptions = ToolCallingChatOptions.builder()
-    .toolCallbacks(otherTool)          // 1 tool
+    .toolCallbacks(otherTool)          // 1 个工具
     .build();
 
 ChatResponse response = chatModel.call(new Prompt("...", runtimeOptions));
-// The model sees ONLY otherTool — defaultTools were replaced, not appended.
+// 模型只看到 otherTool——defaultTools 被替换，而不是追加。
 ```
 
-To use defaults plus an extra tool on a single request, include the defaults explicitly in the runtime options:
+要在单个请求上使用默认值加一个额外工具，请在运行时选项中显式包含默认值：
 
 ```java
 List<ToolCallback> combined = new ArrayList<>(Arrays.asList(defaultTools));
@@ -91,15 +91,15 @@ ChatOptions runtimeOptions = ToolCallingChatOptions.builder()
     .build();
 ```
 
-::: info NOTE
-This override behavior is specific to the `ChatModel` API. When using `ChatClient`, per-call `.tools(...)` **appends** to `.defaultTools(...)` — the two layers compose naturally. See [Passing Tools to ChatClient](/spring/spring-ai/api/tools#passing-tools).
+::: info 注意
+此覆盖行为特定于 `ChatModel` API。使用 `ChatClient` 时，每次调用的 `.tools(...)` **追加**到 `.defaultTools(...)`——两层自然组合。参见[将工具传递给 ChatClient](/spring/spring-ai/api/tools#passing-tools)。
 :::
 
-## Driving the Loop Manually {#driving-the-loop-manually}
+## 手动驱动循环 {#driving-the-loop-manually}
 
-When the model returns a response with tool calls, you execute the tools and call the model again with the results. This is the loop that `ToolCallingAdvisor` runs automatically for `ChatClient`. With `ChatModel`, you write it yourself.
+当模型返回带有工具调用的响应时，您执行工具并使用结果再次调用模型。这是 `ToolCallingAdvisor` 为 `ChatClient` 自动运行的循环。使用 `ChatModel` 时，您自己编写它。
 
-### Blocking {#blocking-loop}
+### 阻塞 {#blocking-loop}
 
 ```java
 ChatModel chatModel = ...
@@ -117,7 +117,7 @@ while (response.hasToolCalls()) {
     ToolExecutionResult result = toolCallingManager.executeToolCalls(prompt, response);
 
     if (result.returnDirect()) {
-        // Tool's returnDirect=true — break out without sending back to the model
+        // 工具的 returnDirect=true——跳出而不发送回模型
         return result.conversationHistory();
     }
 
@@ -128,17 +128,17 @@ while (response.hasToolCalls()) {
 String finalAnswer = response.getResult().getOutput().getText();
 ```
 
-Key components:
+关键组件：
 
-- `ToolCallingManager` — executes tool calls. The default `DefaultToolCallingManager` is auto-configured by Spring Boot. Build one manually with `ToolCallingManager.builder().build()` when you’re not using auto-configuration.
-- `response.hasToolCalls()` — `true` if the model requested at least one tool.
-- `toolCallingManager.executeToolCalls(prompt, response)` — looks up each requested tool, executes it, and returns a `ToolExecutionResult` containing the updated conversation history.
-- `result.returnDirect()` — `true` if **all** the called tools have `returnDirect = true`. See [Return Direct](/spring/spring-ai/api/tools/chatmodel-tool-calling#return-direct).
-- `result.conversationHistory()` — the original messages plus the assistant’s tool-call request and the tool responses. Use this as the next prompt’s messages.
+- `ToolCallingManager`——执行工具调用。默认的 `DefaultToolCallingManager` 由 Spring Boot 自动配置。当您不使用自动配置时，使用 `ToolCallingManager.builder().build()` 手动构建一个。
+- `response.hasToolCalls()`——如果模型请求了至少一个工具则为 `true`。
+- `toolCallingManager.executeToolCalls(prompt, response)`——查找每个请求的工具，执行它，并返回包含更新的对话历史的 `ToolExecutionResult`。
+- `result.returnDirect()`——如果**所有**被调用的工具都有 `returnDirect = true` 则为 `true`。参见 [Return Direct](/spring/spring-ai/api/tools/chatmodel-tool-calling#return-direct)。
+- `result.conversationHistory()`——原始消息加上助手的工具调用请求和工具响应。将此用作下一个提示词的消息。
 
-### Streaming {#streaming-loop}
+### 流式 {#streaming-loop}
 
-The streaming variant aggregates each iteration’s chunks via `ChatClientMessageAggregator` before checking for tool calls. You can forward the raw chunk stream to a downstream subscriber (e.g. an SSE endpoint) while aggregating:
+流式变体通过 `ChatClientMessageAggregator` 聚合每次迭代的块，然后检查工具调用。您可以在聚合时将原始块流转发给下游订阅者（例如 SSE 端点）：
 
 ```java
 ChatModel chatModel = ...
@@ -172,11 +172,11 @@ while (true) {
 }
 ```
 
-For `ChatClient`-driven streaming with full advisor composition, see [ToolCallingAdvisor: User-Controlled Streaming](/spring/spring-ai/api/tools/tool-calling-advisor#user-controlled-streaming).
+对于具有完整 advisor 组合的 `ChatClient` 驱动的流式，请参阅 [ToolCallingAdvisor：用户控制的流式](/spring/spring-ai/api/tools/tool-calling-advisor#user-controlled-streaming)。
 
-## Tool Context {#tool-context}
+## 工具上下文 {#tool-context}
 
-Tool context — non-model data passed to tool methods — works the same way with `ChatModel` as with `ChatClient`. Set it via `ToolCallingChatOptions`:
+工具上下文——传递给工具方法的非模型数据——在 `ChatModel` 中的工作方式与 `ChatClient` 相同。通过 `ToolCallingChatOptions` 设置它：
 
 ```java
 ChatOptions chatOptions = ToolCallingChatOptions.builder()
@@ -188,28 +188,28 @@ Prompt prompt = new Prompt("Tell me about customer 42", chatOptions);
 chatModel.call(prompt);
 ```
 
-When both default and runtime `toolContext` are set, the resulting context is the **merge** of the two (unlike `toolCallbacks`, which is replaced) — runtime entries take precedence over defaults for matching keys.
+当同时设置默认和运行时 `toolContext` 时，结果上下文是两者的**合并**（与 `toolCallbacks` 不同，它是被替换的）——对于匹配的键，运行时条目优先于默认值。
 
-See [Tool Context](/spring/spring-ai/api/tools#tool-context) for the tool-side API.
+参见[工具上下文](/spring/spring-ai/api/tools#tool-context)了解工具端 API。
 
 ## Return Direct {#return-direct}
 
-`returnDirect` flags are honored by `ToolCallingManager.executeToolCalls(...)`. After execution, check `ToolExecutionResult.returnDirect()`:
+`returnDirect` 标志由 `ToolCallingManager.executeToolCalls(...)` 执行。执行后，检查 `ToolExecutionResult.returnDirect()`：
 
 ```java
 ToolExecutionResult result = toolCallingManager.executeToolCalls(prompt, response);
 
 if (result.returnDirect()) {
-    // Skip the next model call — return the tool result to the caller
+    // 跳过下一次模型调用——将工具结果返回给调用者
     return result.conversationHistory();
 }
 ```
 
-If the model requested multiple tool calls in a single iteration, `returnDirect()` is `true` only if **all** the called tools have `returnDirect = true`. See [Return Direct](/spring/spring-ai/api/tools#return-direct) for declaring the flag on a tool.
+如果模型在单次迭代中请求了多个工具调用，则只有当**所有**被调用的工具都有 `returnDirect = true` 时，`returnDirect()` 才为 `true`。参见 [Return Direct](/spring/spring-ai/api/tools#return-direct) 了解如何在工具上声明该标志。
 
-## See Also {#see-also}
+## 另请参阅 {#see-also}
 
-- [Tool Calling](/spring/spring-ai/api/tools) — the recommended `ChatClient`-based path
-- [`ToolCallingAdvisor`](/spring/spring-ai/api/tools/tool-calling-advisor) — the advisor that runs the loop for `ChatClient`
-- [User-Controlled Streaming with ChatClient](/spring/spring-ai/api/tools/tool-calling-advisor#user-controlled-streaming) — analogous pattern with the advisor chain still in place
-- [Upgrading Tool Calling from 1.x to 2.0](/spring/spring-ai/upgrade-notes#tool-calling-1x-to-2x)
+- [Tool Calling 工具调用](/spring/spring-ai/api/tools)——推荐的基于 `ChatClient` 的路径
+- [`ToolCallingAdvisor`](/spring/spring-ai/api/tools/tool-calling-advisor)——为 `ChatClient` 运行循环的 advisor
+- [使用 ChatClient 的用户控制流式](/spring/spring-ai/api/tools/tool-calling-advisor#user-controlled-streaming)——advisor 链仍然存在的类似模式
+- [从 1.x 升级到 2.0 的工具调用](/spring/spring-ai/upgrade-notes#tool-calling-1x-to-2x)

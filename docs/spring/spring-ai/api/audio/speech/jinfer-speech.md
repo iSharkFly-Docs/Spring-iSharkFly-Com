@@ -1,32 +1,32 @@
 # Qxotic jinfer Text-to-Speech (TTS)
 
-## Introduction {#introduction}
+## 介绍 {#introduction}
 
-[jinfer](https://qxotic.ai/jinfer) is a pure-JVM inference engine from the [Qxotic AI](https://qxotic.ai) project.
-`JinferSpeechModel` implements Spring AI’s `TextToSpeechModel` and `StreamingTextToSpeechModel` interfaces.
-It synthesizes speech locally from a GGUF model inside your application’s JVM, without an API key or external service.
+[jinfer](https://qxotic.ai/jinfer) 是 [Qxotic AI](https://qxotic.ai) 项目的纯 JVM 推理引擎。
+`JinferSpeechModel` 实现了 Spring AI 的 `TextToSpeechModel` 和 `StreamingTextToSpeechModel` 接口。
+它在应用程序的 JVM 内部从 GGUF 模型本地合成语音，无需 API 密钥或外部服务。
 
-::: info NOTE
-The jinfer Spring AI integration is an external module maintained by the Qxotic AI project, not part of the Spring AI repository.
-Its artifacts are published to Maven Central under the `com.qxotic` group.
+::: info 注意
+jinfer Spring AI 集成是由 Qxotic AI 项目维护的外部模块，不是 Spring AI 仓库的一部分。
+其构件发布到 `com.qxotic` 组下的 Maven Central。
 :::
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-- The same Java 25, JVM flag and Spring Boot requirements as the [jinfer chat model](/spring/spring-ai/api/chat/jinfer-chat#_prerequisites).
+- 与 [jinfer chat model](/spring/spring-ai/api/chat/jinfer-chat#_prerequisites) 相同的 Java 25、JVM 标志和 Spring Boot 要求。
 
-- A speech model family on the classpath:
+- 类路径上的语音模型系列：
 
   |   |   |   |
   | --- | --- | --- |
-  | Model | Artifact | Companions |
-  | [Inflect](https://huggingface.co/remixerdec/Inflect-Nano-v2-GGUF) (Nano, Micro) | `jinfer-inflect2` | `lexicon`, the pronunciation lexicon |
-  | [Kokoro](https://huggingface.co/simonfxr/kokoro.cpp-GGUF) | `jinfer-kokoro` | `voice`, a voice file. Also requires `espeak-ng` on the `PATH`. |
+  | 模型 | 构件 | 伴随文件 |
+  | [Inflect](https://huggingface.co/remixerdec/Inflect-Nano-v2-GGUF) (Nano, Micro) | `jinfer-inflect2` | `lexicon`，发音词典 |
+  | [Kokoro](https://huggingface.co/simonfxr/kokoro.cpp-GGUF) | `jinfer-kokoro` | `voice`，声音文件。还需要 `PATH` 上有 `espeak-ng`。 |
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-Add the jinfer Spring Boot starter and a speech model family.
-Import both BOMs as shown in the [jinfer chat model](/spring/spring-ai/api/chat/jinfer-chat#_auto_configuration) documentation.
+添加 jinfer Spring Boot starter 和语音模型系列。
+按照 [jinfer chat model](/spring/spring-ai/api/chat/jinfer-chat#_auto_configuration) 文档中所示导入两个 BOM。
 
 ```xml
 <dependency>
@@ -39,7 +39,7 @@ Import both BOMs as shown in the [jinfer chat model](/spring/spring-ai/api/chat/
 </dependency>
 ```
 
-or, for Gradle:
+或者，对于 Gradle：
 
 ```groovy
 dependencies {
@@ -48,18 +48,18 @@ dependencies {
 }
 ```
 
-## Speech Properties {#speech-properties}
+## Speech 属性 {#speech-properties}
 
-The `JinferSpeechModel` bean is created when `spring.ai.jinfer.speech.model` is set.
-It does not use the `spring.ai.model.audio.speech` selection property.
+当设置 `spring.ai.jinfer.speech.model` 时，将创建 `JinferSpeechModel` bean。
+它不使用 `spring.ai.model.audio.speech` 选择属性。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.jinfer.speech.model | A local GGUF path or a [model reference](/spring/spring-ai/api/chat/jinfer-chat#_model_references) for a speech model. Setting it creates the bean. | \- |
-| spring.ai.jinfer.speech.companions.&lt;capability&gt; | An auxiliary file for the model, given as a path or a model reference: `lexicon` for Inflect, `voice` for Kokoro. | \- |
-| spring.ai.jinfer.speech.speed | A playback speed multiplier. When unset, the model’s own pace is used. | \- |
-| spring.ai.jinfer.speech.max-input-chars | Rejects input text longer than this many characters before synthesis starts. Synthesis cost grows with the input length, so an unbounded limit would let one request tie up the CPU. `0` applies OpenAI’s 4096-character limit. | `0` |
+| 属性 | 描述 | 默认值 |
+| spring.ai.jinfer.speech.model | 语音模型的本地 GGUF 路径或[模型引用](/spring/spring-ai/api/chat/jinfer-chat#_model_references)。设置它会创建 bean。 | \- |
+| spring.ai.jinfer.speech.companions.&lt;capability&gt; | 模型的辅助文件，以路径或模型引用形式给出：Inflect 用 `lexicon`，Kokoro 用 `voice`。 | \- |
+| spring.ai.jinfer.speech.speed | 播放速度乘数。未设置时，使用模型自己的节奏。 | \- |
+| spring.ai.jinfer.speech.max-input-chars | 在合成开始前拒绝超过此字符数的输入文本。合成成本随输入长度增长，因此无界限制会让一个请求占用 CPU。`0` 应用 OpenAI 的 4096 字符限制。 | `0` |
 
 ```yaml
 spring:
@@ -71,16 +71,16 @@ spring:
           lexicon: remixerdec/Inflect-Nano-v2-GGUF/lexicon.bin
 ```
 
-## Runtime Options {#speech-options}
+## 运行时选项 {#speech-options}
 
-Requests use the portable `TextToSpeechOptions`.
-Of those options, `JinferSpeechModel` supports only `speed`.
+请求使用可移植的 `TextToSpeechOptions`。
+在这些选项中，`JinferSpeechModel` 仅支持 `speed`。
 
-The `voice`, `model` and `format` options are rejected with an `UnsupportedOperationException`, rather than being silently ignored:
+`voice`、`model` 和 `format` 选项会被 `UnsupportedOperationException` 拒绝，而不是被静默忽略：
 
-- The voice is fixed by the loaded model. To use another voice, load a different model or voice companion.
-- Each instance is bound to the GGUF file it loaded.
-- The output format is fixed: `call` returns WAV, and `stream` returns raw PCM16.
+- 声音由加载的模型固定。要使用另一个声音，请加载不同的模型或声音伴随文件。
+- 每个实例绑定到它加载的 GGUF 文件。
+- 输出格式是固定的：`call` 返回 WAV，`stream` 返回原始 PCM16。
 
 ```java
 TextToSpeechResponse response = textToSpeechModel.call(new TextToSpeechPrompt(
@@ -88,12 +88,12 @@ TextToSpeechResponse response = textToSpeechModel.call(new TextToSpeechPrompt(
     TextToSpeechOptions.builder().speed(1.1).build()));
 ```
 
-## Output Format {#output-format}
+## 输出格式 {#output-format}
 
-- `call` returns a complete WAV file.
-- `stream` emits successive chunks of headerless, little-endian PCM16 audio. Chunks are emitted in order, can contain silence, and do not necessarily line up with sentences. Cancelling the subscription stops the synthesis.
+- `call` 返回完整的 WAV 文件。
+- `stream` 发出连续的无头、小端 PCM16 音频块。块按顺序发出，可能包含静音，不一定与句子对齐。取消订阅会停止合成。
 
-Every response carries the playback parameters as integer metadata under the `JinferSpeechModel.SAMPLE_RATE` (Hz) and `JinferSpeechModel.CHANNELS` keys.
+每个响应都将播放参数作为整数元数据携带在 `JinferSpeechModel.SAMPLE_RATE`（Hz）和 `JinferSpeechModel.CHANNELS` 键下。
 
 ```java
 byte[] wav = textToSpeechModel.call("Hello from local Java inference.");
@@ -106,14 +106,14 @@ textToSpeechModel.stream(new TextToSpeechPrompt("Hello again."))
     .blockLast();
 ```
 
-In a WebFlux application, return the `Flux` from the handler.
-Only block at an imperative boundary, such as the standalone example above, and never on an event-loop thread.
+在 WebFlux 应用程序中，从处理程序返回 `Flux`。
+只在命令式边界（如上面的独立示例）阻塞，永远不要在事件循环线程上阻塞。
 
-`JinferSpeechModel` is thread-safe. Concurrent requests use independent synthesis states and can run in parallel.
+`JinferSpeechModel` 是线程安全的。并发请求使用独立的合成状态，可以并行运行。
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-Depend on `com.qxotic:jinfer-spring-ai` and a speech model family, then build the model:
+依赖 `com.qxotic:jinfer-spring-ai` 和语音模型系列，然后构建模型：
 
 ```java
 try (var speech = JinferSpeechModel.builder()
@@ -125,7 +125,7 @@ try (var speech = JinferSpeechModel.builder()
 }
 ```
 
-Kokoro takes its voice as a companion in the same way:
+Kokoro 以相同方式将其声音作为伴随文件：
 
 ```java
 try (var speech = JinferSpeechModel.builder()
@@ -137,4 +137,4 @@ try (var speech = JinferSpeechModel.builder()
 }
 ```
 
-`close()` blocks until in-flight syntheses have finished, then frees the model weights.
+`close()` 阻塞直到进行中的合成完成，然后释放模型权重。

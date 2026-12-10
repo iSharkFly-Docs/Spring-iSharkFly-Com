@@ -1,53 +1,53 @@
-# Google VertexAI Multimodal Embeddings
+# Google VertexAI 多模态 Embeddings
 
-::: info NOTE
-EXPERIMENTAL. Used for experimental purposes only. Not compatible yet with the `VectorStores`.
+::: info 注意
+实验性功能。仅用于实验目的。尚未与 `VectorStores` 兼容。
 :::
 
-Vertex AI supports two types of embeddings models, text and multimodal.
-This document describes how to create a multimodal embedding using the Vertex AI [Multimodal embeddings API](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-multimodal-embeddings).
+Vertex AI 支持两种类型的 embeddings 模型：文本和多模态。
+本文档描述了如何使用 Vertex AI [多模态 embeddings API](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-multimodal-embeddings) 创建多模态嵌入。
 
-The multimodal embeddings model generates 1408-dimension vectors based on the input you provide, which can include a combination of image, text, and video data.
-The embedding vectors can then be used for subsequent tasks like image classification or video content moderation.
+多模态 embeddings 模型根据您提供的输入生成 1408 维向量，输入可以包括图像、文本和视频数据的组合。
+然后，嵌入向量可用于后续任务，如图像分类或视频内容审核。
 
-The image embedding vector and text embedding vector are in the same semantic space with the same dimensionality.
-Consequently, these vectors can be used interchangeably for use cases like searching image by text, or searching video by image.
+图像嵌入向量和文本嵌入向量位于相同的语义空间中，具有相同的维度。
+因此，这些向量可以互换使用，用于诸如通过文本搜索图像或通过图像搜索视频等用例。
 
-::: info NOTE
-The VertexAI Multimodal API imposes the [following limits](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-multimodal-embeddings#api-limits).
+::: info 注意
+VertexAI 多模态 API 施加了 [以下限制](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-multimodal-embeddings#api-limits)。
 :::
 
-::: tip TIP
-For text-only embedding use cases, we recommend using the [Vertex AI text-embeddings model](/spring/spring-ai/api/embeddings/vertexai-embeddings-text) instead.
+::: tip 提示
+对于纯文本嵌入用例，我们建议改用 [Vertex AI text-embeddings 模型](/spring/spring-ai/api/embeddings/vertexai-embeddings-text)。
 :::
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-- Install the [gcloud](https://cloud.google.com/sdk/docs/install) CLI, appropriate for you OS.
-- Authenticate by running the following command.
-  Replace `PROJECT_ID` with your Google Cloud project ID and `ACCOUNT` with your Google Cloud username.
+- 安装适用于您操作系统的 [gcloud](https://cloud.google.com/sdk/docs/install) CLI。
+- 通过运行以下命令进行认证。
+  将 `PROJECT_ID` 替换为您的 Google Cloud 项目 ID，将 `ACCOUNT` 替换为您的 Google Cloud 用户名。
 
 ```
 gcloud config set project <PROJECT_ID> &&
 gcloud auth application-default login <ACCOUNT>
 ```
 
-### Add Repositories and BOM {#add-repositories-and-bom}
+### 添加仓库和 BOM {#add-repositories-and-bom}
 
-Spring AI artifacts are published in Maven Central and Spring Snapshot repositories.
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add these repositories to your build system.
+Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参阅 [构件仓库](/spring/spring-ai/getting-started#artifact-repositories) 部分将这些仓库添加到您的构建系统。
 
-To help with dependency management, Spring AI provides a BOM (bill of materials) to ensure that a consistent version of Spring AI is used throughout the entire project. Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build system.
+为了帮助进行依赖管理，Spring AI 提供了 BOM（物料清单）以确保在整个项目中使用一致的 Spring AI 版本。请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建系统。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的构件名称有重大变更。
+请参阅 [升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) 获取更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the VertexAI Embedding Model.
-To enable it add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 VertexAI Embedding 模型提供 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -56,7 +56,7 @@ To enable it add the following dependency to your project’s Maven `pom.xml` fi
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件。
 
 ```groovy
 dependencies {
@@ -64,47 +64,47 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-### Embedding Properties {#embedding-properties}
+### Embedding 属性 {#embedding-properties}
 
-The prefix `spring.ai.vertex.ai.embedding` is used as the property prefix that lets you connect to VertexAI Embedding API.
+前缀 `spring.ai.vertex.ai.embedding` 用作属性前缀，让您连接到 VertexAI Embedding API。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.vertex.ai.embedding.project-id | Google Cloud Platform project ID | \- |
-| spring.ai.vertex.ai.embedding.location | Region | \- |
-| spring.ai.vertex.ai.embedding.api-endpoint | Vertex AI Embedding API endpoint. | \- |
+| spring.ai.vertex.ai.embedding.project-id | Google Cloud Platform 项目 ID | \- |
+| spring.ai.vertex.ai.embedding.location | 区域 | \- |
+| spring.ai.vertex.ai.embedding.api-endpoint | Vertex AI Embedding API 端点。 | \- |
 
-::: info NOTE
-Enabling and disabling of the embedding auto-configurations are now configured via top level properties with the prefix `spring.ai.model.embedding`.
+::: info 注意
+embedding 自动配置的启用和禁用现在通过前缀为 `spring.ai.model.embedding` 的顶级属性进行配置。
 
-To enable, spring.ai.model.embedding.multimodal=vertexai (It is enabled by default)
+要启用，spring.ai.model.embedding.multimodal=vertexai（默认启用）
 
-To disable, spring.ai.model.embedding.multimodal=none (or any value which doesn’t match vertexai)
+要禁用，spring.ai.model.embedding.multimodal=none（或任何与 vertexai 不匹配的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-The prefix `spring.ai.vertex.ai.embedding.multimodal` is the property prefix that lets you configure the embedding model implementation for VertexAI Multimodal Embedding.
+前缀 `spring.ai.vertex.ai.embedding.multimodal` 是用于配置 VertexAI 多模态 Embedding 的 embedding 模型实现的属性前缀。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.vertex.ai.embedding.multimodal.enabled (Removed and no longer valid) | Enable Vertex AI Embedding API model. | true |
-| spring.ai.model.embedding.multimodal=vertexai | Enable Vertex AI Embedding API model. | vertexai |
-| spring.ai.vertex.ai.embedding.multimodal.model | You can get multimodal embeddings by using the following model: | multimodalembedding@001 |
-| spring.ai.vertex.ai.embedding.multimodal.dimensions | Specify lower-dimension embeddings. By default, an embedding request returns a 1408 float vector for a data type. You can also specify lower-dimension embeddings (128, 256, or 512 float vectors) for text and image data. | 1408 |
-| spring.ai.vertex.ai.embedding.multimodal.video-start-offset-sec | The start offset of the video segment in seconds. If not specified, it’s calculated with max(0, endOffsetSec - 120). | \- |
-| spring.ai.vertex.ai.embedding.multimodal.video-end-offset-sec | The end offset of the video segment in seconds. If not specified, it’s calculated with min(video length, startOffSec + 120). If both startOffSec and endOffSec are specified, endOffsetSec is adjusted to min(startOffsetSec+120, endOffsetSec). | \- |
-| spring.ai.vertex.ai.embedding.multimodal.video-interval-sec | The interval of the video the embedding will be generated. The minimum value for interval_sec is 4. If the interval is less than 4, an InvalidArgumentError is returned. There are no limitations on the maximum value of the interval. However, if the interval is larger than min(video length, 120s), it impacts the quality of the generated embeddings. Default value: 16. | \- |
+| spring.ai.vertex.ai.embedding.multimodal.enabled（已移除且不再有效） | 启用 Vertex AI Embedding API 模型。 | true |
+| spring.ai.model.embedding.multimodal=vertexai | 启用 Vertex AI Embedding API 模型。 | vertexai |
+| spring.ai.vertex.ai.embedding.multimodal.model | 您可以使用以下模型获取多模态嵌入： | multimodalembedding@001 |
+| spring.ai.vertex.ai.embedding.multimodal.dimensions | 指定较低维度的嵌入。默认情况下，embedding 请求为数据类型返回 1408 浮点向量。您还可以为文本和图像数据指定较低维度的嵌入（128、256 或 512 浮点向量）。 | 1408 |
+| spring.ai.vertex.ai.embedding.multimodal.video-start-offset-sec | 视频片段的开始偏移量（秒）。如果未指定，则按 max(0, endOffsetSec - 120) 计算。 | \- |
+| spring.ai.vertex.ai.embedding.multimodal.video-end-offset-sec | 视频片段的结束偏移量（秒）。如果未指定，则按 min(video length, startOffSec + 120) 计算。如果同时指定了 startOffSec 和 endOffSec，则 endOffsetSec 调整为 min(startOffsetSec+120, endOffsetSec)。 | \- |
+| spring.ai.vertex.ai.embedding.multimodal.video-interval-sec | 生成嵌入的视频间隔。interval_sec 的最小值为 4。如果间隔小于 4，将返回 InvalidArgumentError。间隔的最大值没有限制。但是，如果间隔大于 min(video length, 120s)，则会影响生成嵌入的质量。默认值：16。 | \- |
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-The [VertexAiMultimodalEmbeddingModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-vertex-ai-embedding/src/main/java/org/springframework/ai/vertexai/embedding/VertexAiMultimodalEmbeddingModel.java) implements the `DocumentEmbeddingModel`.
+[VertexAiMultimodalEmbeddingModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-vertex-ai-embedding/src/main/java/org/springframework/ai/vertexai/embedding/VertexAiMultimodalEmbeddingModel.java) 实现了 `DocumentEmbeddingModel`。
 
-Add the `spring-ai-vertex-ai-embedding` dependency to your project’s Maven `pom.xml` file:
+将 `spring-ai-vertex-ai-embedding` 依赖添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -113,7 +113,7 @@ Add the `spring-ai-vertex-ai-embedding` dependency to your project’s Maven `po
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件。
 
 ```groovy
 dependencies {
@@ -121,11 +121,11 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-Next, create a `VertexAiMultimodalEmbeddingModel` and use it for embeddings generations:
+接下来，创建一个 `VertexAiMultimodalEmbeddingModel` 并使用它进行嵌入生成：
 
 ```java
 VertexAiEmbeddingConnectionDetails connectionDetails =

@@ -1,30 +1,30 @@
 # PostgresML Embeddings
 
-Spring AI supports the PostgresML text embeddings models.
+Spring AI 支持 PostgresML 文本 embeddings 模型。
 
-Embeddings are a numeric representation of text.
-They are used to represent words and sentences as vectors, an array of numbers.
-Embeddings can be used to find similar pieces of text, by comparing the similarity of the numeric vectors using a distance measure, or they can be used as input features for other machine learning models, since most algorithms can’t use text directly.
+嵌入是文本的数字表示。
+它们用于将单词和句子表示为向量，即数字数组。
+嵌入可以通过使用距离度量比较数字向量的相似性来查找相似的文本片段，或者可以用作其他机器学习模型的输入特征，因为大多数算法不能直接使用文本。
 
-Many pre-trained LLMs can be used to generate embeddings from text within PostgresML.
-You can browse all the [models](https://huggingface.co/models?library=sentence-transformers) available to find the best solution on Hugging Face.
+许多预训练的 LLM 可以用于在 PostgresML 中从文本生成嵌入。
+您可以在 Hugging Face 上浏览所有 [可用模型](https://huggingface.co/models?library=sentence-transformers) 以找到最佳解决方案。
 
-## Add Repositories and BOM {#add-repositories-and-bom}
+## 添加仓库和 BOM {#add-repositories-and-bom}
 
-Spring AI artifacts are published in Maven Central and Spring Snapshot repositories.
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add these repositories to your build system.
+Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参阅 [构件仓库](/spring/spring-ai/getting-started#artifact-repositories) 部分将这些仓库添加到您的构建系统。
 
-To help with dependency management, Spring AI provides a BOM (bill of materials) to ensure that a consistent version of Spring AI is used throughout the entire project. Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build system.
+为了帮助进行依赖管理，Spring AI 提供了 BOM（物料清单）以确保在整个项目中使用一致的 Spring AI 版本。请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建系统。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的构件名称有重大变更。
+请参阅 [升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) 获取更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the PostgresML Embedding Model.
-To enable it add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 PostgresML Embedding 模型提供 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -33,7 +33,7 @@ To enable it add the following dependency to your project’s Maven `pom.xml` fi
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件。
 
 ```groovy
 dependencies {
@@ -41,50 +41,50 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-Use the `spring.ai.postgresml.embedding.*` properties to configure your `PostgresMlEmbeddingModel`. links
+使用 `spring.ai.postgresml.embedding.*` 属性配置您的 `PostgresMlEmbeddingModel`。
 
-### Embedding Properties {#embedding-properties}
+### Embedding 属性 {#embedding-properties}
 
-::: info NOTE
-Enabling and disabling of the embedding auto-configurations are now configured via top level properties with the prefix `spring.ai.model.embedding`.
+::: info 注意
+embedding 自动配置的启用和禁用现在通过前缀为 `spring.ai.model.embedding` 的顶级属性进行配置。
 
-To enable, spring.ai.model.embedding=postgresml (It is enabled by default)
+要启用，spring.ai.model.embedding=postgresml（默认启用）
 
-To disable, spring.ai.model.embedding=none (or any value which doesn’t match postgresml)
+要禁用，spring.ai.model.embedding=none（或任何与 postgresml 不匹配的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-The prefix `spring.ai.postgresml.embedding` is property prefix that configures the `EmbeddingModel` implementation for PostgresML embeddings.
+前缀 `spring.ai.postgresml.embedding` 是配置 PostgresML embeddings `EmbeddingModel` 实现的属性前缀。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.postgresml.embedding.enabled (Removed and no longer valid) | Enable PostgresML embedding model. | true |
-| spring.ai.model.embedding | Enable PostgresML embedding model. | postgresml |
-| spring.ai.postgresml.embedding.create-extension | Execute the SQL 'CREATE EXTENSION IF NOT EXISTS pgml' to enable the extension | false |
-| spring.ai.postgresml.embedding.transformer | The Hugging Face transformer model to use for the embedding. | distilbert-base-uncased |
-| spring.ai.postgresml.embedding.kwargs | Additional transformer specific options. | empty map |
-| spring.ai.postgresml.embedding.vector-type | PostgresML vector type to use for the embedding. Two options are supported: `PG_ARRAY` and `PG_VECTOR`. | PG_ARRAY |
-| spring.ai.postgresml.embedding.metadata-mode | Document metadata aggregation mode | EMBED |
+| 属性 | 描述 | 默认值 |
+| spring.ai.postgresml.embedding.enabled（已移除且不再有效） | 启用 PostgresML embedding 模型。 | true |
+| spring.ai.model.embedding | 启用 PostgresML embedding 模型。 | postgresml |
+| spring.ai.postgresml.embedding.create-extension | 执行 SQL 'CREATE EXTENSION IF NOT EXISTS pgml' 以启用扩展 | false |
+| spring.ai.postgresml.embedding.transformer | 用于 embedding 的 Hugging Face transformer 模型。 | distilbert-base-uncased |
+| spring.ai.postgresml.embedding.kwargs | 附加的 transformer 特定选项。 | 空 map |
+| spring.ai.postgresml.embedding.vector-type | 用于 embedding 的 PostgresML 向量类型。支持两个选项：`PG_ARRAY` 和 `PG_VECTOR`。 | PG_ARRAY |
+| spring.ai.postgresml.embedding.metadata-mode | 文档元数据聚合模式 | EMBED |
 
-::: tip TIP
-All properties prefixed with `spring.ai.postgresml.embedding` can be overridden at runtime by adding a request specific [embedding-options](#embedding-options) to the `EmbeddingRequest` call.
+::: tip 提示
+所有以 `spring.ai.postgresml.embedding` 为前缀的属性都可以在运行时通过向 `EmbeddingRequest` 调用添加请求特定的 [embedding-options](#embedding-options) 来覆盖。
 :::
 
-## Runtime Options {#embedding-options}
+## 运行时选项 {#embedding-options}
 
-Use the [PostgresMlEmbeddingOptions.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/postgresml/PostgresMlEmbeddingOptions.java) to configure the `PostgresMlEmbeddingModel` with options, such as the model to use and etc.
+使用 [PostgresMlEmbeddingOptions.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/postgresml/PostgresMlEmbeddingOptions.java) 配置 `PostgresMlEmbeddingModel` 的选项，如要使用的模型等。
 
-On start you can pass a `PostgresMlEmbeddingOptions` to the `PostgresMlEmbeddingModel` constructor to configure the default options used for all embedding requests.
+在启动时，您可以将 `PostgresMlEmbeddingOptions` 传递给 `PostgresMlEmbeddingModel` 构造函数以配置用于所有 embedding 请求的默认选项。
 
-At run-time you can override the default options, using a `PostgresMlEmbeddingOptions` in your `EmbeddingRequest`.
+在运行时，您可以在 `EmbeddingRequest` 中使用 `PostgresMlEmbeddingOptions` 覆盖默认选项。
 
-For example to override the default model name for a specific request:
+例如，为特定请求覆盖默认模型名称：
 
 ```java
 EmbeddingResponse embeddingResponse = embeddingModel.call(
@@ -96,10 +96,10 @@ EmbeddingResponse embeddingResponse = embeddingModel.call(
                 .build()));
 ```
 
-## Sample Controller {#sample-controller}
+## 示例控制器 {#sample-controller}
 
-This will create a `EmbeddingModel` implementation that you can inject into your class.
-Here is an example of a simple `@Controller` class that uses the `EmbeddingModel` implementation.
+这将创建一个 `EmbeddingModel` 实现，您可以将其注入到您的类中。
+这是一个使用 `EmbeddingModel` 实现的简单 `@Controller` 类示例。
 
 ```application.properties
 spring.ai.postgresml.embedding.transformer=distilbert-base-uncased
@@ -127,10 +127,10 @@ public class EmbeddingController {
 }
 ```
 
-## Manual configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-Instead of using the Spring Boot auto-configuration, you can create the `PostgresMlEmbeddingModel` manually.
-For this add the `spring-ai-postgresml` dependency to your project’s Maven `pom.xml` file:
+您可以手动创建 `PostgresMlEmbeddingModel`，而不是使用 Spring Boot 自动配置。
+为此，将 `spring-ai-postgresml` 依赖添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -139,7 +139,7 @@ For this add the `spring-ai-postgresml` dependency to your project’s Maven `po
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件。
 
 ```groovy
 dependencies {
@@ -147,33 +147,33 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-Next, create an `PostgresMlEmbeddingModel` instance and use it to compute the similarity between two input texts:
+接下来，创建一个 `PostgresMlEmbeddingModel` 实例并使用它计算两个输入文本之间的相似性：
 
 ```java
-var jdbcTemplate = new JdbcTemplate(dataSource); // your posgresml data source
+var jdbcTemplate = new JdbcTemplate(dataSource); // 您的 posgresml 数据源
 
 PostgresMlEmbeddingModel embeddingModel = new PostgresMlEmbeddingModel(this.jdbcTemplate,
         PostgresMlEmbeddingOptions.builder()
-            .transformer("distilbert-base-uncased") // huggingface transformer model name.
-            .vectorType(VectorType.PG_VECTOR) //vector type in PostgreSQL.
-            .kwargs(Map.of("device", "cpu")) // optional arguments.
-            .metadataMode(MetadataMode.EMBED) // Document metadata mode.
+            .transformer("distilbert-base-uncased") // huggingface transformer 模型名称。
+            .vectorType(VectorType.PG_VECTOR) // PostgreSQL 中的向量类型。
+            .kwargs(Map.of("device", "cpu")) // 可选参数。
+            .metadataMode(MetadataMode.EMBED) // 文档元数据模式。
             .build());
 
-embeddingModel.afterPropertiesSet(); // initialize the jdbc template and database.
+embeddingModel.afterPropertiesSet(); // 初始化 jdbc template 和数据库。
 
 EmbeddingResponse embeddingResponse = this.embeddingModel
 	.embedForResponse(List.of("Hello World", "World is big and salvation is near"));
 ```
 
-::: info NOTE
-When created manually, you must call the `afterPropertiesSet()` after setting the properties and before using the client.
-It is more convenient (and preferred) to create the PostgresMlEmbeddingModel as a `@Bean`.
-Then you don’t have to call the `afterPropertiesSet()` manually:
+::: info 注意
+手动创建时，必须在设置属性后、使用客户端之前调用 `afterPropertiesSet()`。
+将 PostgresMlEmbeddingModel 创建为 `@Bean` 更方便（也更推荐）。
+这样您就不必手动调用 `afterPropertiesSet()`：
 :::
 
 ```java

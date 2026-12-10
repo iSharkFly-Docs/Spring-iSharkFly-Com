@@ -1,3 +1,3 @@
 # Azure Cosmos DB
 
-The Azure Cosmos DB Vector Store integration is now maintained by the community, please see the [related documentation](https://azurecosmosdb.github.io/spring-ai/docs/index.html) for more details.
+Azure Cosmos DB Vector Store 集成现由社区维护，请参阅[相关文档](https://azurecosmosdb.github.io/spring-ai/docs/index.html)了解更多详情。

@@ -1,22 +1,22 @@
 # DeepSeek Chat
 
-Spring AI supports the various AI language models from DeepSeek. You can interact with DeepSeek language models and create a multilingual conversational assistant based on DeepSeek models.
+Spring AI 支持来自 DeepSeek 的各种 AI 语言模型。您可以与 DeepSeek 语言模型进行交互，并基于 DeepSeek 模型创建多语言对话助手。
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-You will need to create an API key with DeepSeek to access DeepSeek language models.
+您需要在 DeepSeek 创建一个 API 密钥才能访问 DeepSeek 语言模型。
 
-Create an account at [DeepSeek registration page](https://platform.deepseek.com/sign_up) and generate a token on the [API Keys page](https://platform.deepseek.com/api_keys).
+在 [DeepSeek 注册页面](https://platform.deepseek.com/sign_up) 创建账户，并在 [API Keys 页面](https://platform.deepseek.com/api_keys) 生成 Token。
 
-The Spring AI project defines a configuration property named `spring.ai.deepseek.api-key` that you should set to the value of the `API Key` obtained from the API Keys page.
+Spring AI 项目定义了一个名为 `spring.ai.deepseek.api-key` 的配置属性，您应该将其设置为从 API Keys 页面获取的 `API Key` 值。
 
-You can set this configuration property in your `application.properties` file:
+您可以在 `application.properties` 文件中设置此配置属性：
 
 ```properties
 spring.ai.deepseek.api-key=<your-deepseek-api-key>
 ```
 
-For enhanced security when handling sensitive information like API keys, you can use Spring Expression Language (SpEL) to reference a custom environment variable:
+为了在处理 API 密钥等敏感信息时增强安全性，您可以使用 Spring 表达式语言（SpEL）来引用自定义环境变量：
 
 ```yaml
 # In application.yml
@@ -31,24 +31,24 @@ spring:
 export DEEPSEEK_API_KEY=<your-deepseek-api-key>
 ```
 
-You can also set this configuration programmatically in your application code:
+您也可以在应用程序代码中以编程方式设置此配置：
 
 ```java
 // Retrieve API key from a secure source or environment variable
 String apiKey = System.getenv("DEEPSEEK_API_KEY");
 ```
 
-### Add Repositories and BOM {#add-repositories-and-bom}
+### 添加仓库和 BOM {#add-repositories-and-bom}
 
-Spring AI artifacts are published in the Spring Milestone and Snapshot repositories.
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add these repositories to your build system.
+Spring AI 构件发布在 Spring Milestone 和 Snapshot 仓库中。
+请参阅 [构件仓库](/spring/spring-ai/getting-started#artifact-repositories) 部分将这些仓库添加到您的构建系统中。
 
-To help with dependency management, Spring AI provides a BOM (bill of materials) to ensure that a consistent version of Spring AI is used throughout your entire project. Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build system.
+为了帮助进行依赖管理，Spring AI 提供了 BOM（物料清单）以确保在整个项目中使用一致的 Spring AI 版本。请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建系统中。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-Spring AI provides Spring Boot auto-configuration for the DeepSeek Chat Model.
-To enable it, add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 DeepSeek Chat 模型提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -57,7 +57,7 @@ To enable it, add the following dependency to your project’s Maven `pom.xml` f
 </dependency>
 ```
 
-or to your Gradle `build.gradle` file.
+或添加到 Gradle `build.gradle` 文件中。
 
 ```groovy
 dependencies {
@@ -65,88 +65,88 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-### Chat Properties {#chat-properties}
+### Chat 属性 {#chat-properties}
 
-#### Retry Properties {#retry-properties}
+#### 重试属性 {#retry-properties}
 
-The prefix `spring.ai.retry` is used as the property prefix that lets you configure the retry mechanism for the DeepSeek Chat model.
+前缀 `spring.ai.retry` 用作属性前缀，让您可以配置 DeepSeek Chat 模型的重试机制。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.retry.max-attempts | Maximum number of retry attempts. | 10 |
-| spring.ai.retry.backoff.initial-interval | Initial sleep duration for the exponential backoff policy. | 2 sec. |
-| spring.ai.retry.backoff.multiplier | Backoff interval multiplier. | 5 |
-| spring.ai.retry.backoff.max-interval | Maximum backoff duration. | 3 min. |
-| spring.ai.retry.on-client-errors | If false, throws a NonTransientAiException, and does not attempt a retry for `4xx` client error codes | false |
-| spring.ai.retry.exclude-on-http-codes | List of HTTP status codes that should not trigger a retry (e.g. to throw NonTransientAiException). | empty |
-| spring.ai.retry.on-http-codes | List of HTTP status codes that should trigger a retry (e.g. to throw TransientAiException). | empty |
+| spring.ai.retry.max-attempts | 最大重试次数。 | 10 |
+| spring.ai.retry.backoff.initial-interval | 指数退避策略的初始休眠时间。 | 2 秒 |
+| spring.ai.retry.backoff.multiplier | 退避间隔乘数。 | 5 |
+| spring.ai.retry.backoff.max-interval | 最大退避时间。 | 3 分钟 |
+| spring.ai.retry.on-client-errors | 如果为 false，则抛出 NonTransientAiException，并且不会对 `4xx` 客户端错误代码尝试重试 | false |
+| spring.ai.retry.exclude-on-http-codes | 不应触发重试的 HTTP 状态码列表（例如抛出 NonTransientAiException）。 | 空 |
+| spring.ai.retry.on-http-codes | 应触发重试的 HTTP 状态码列表（例如抛出 TransientAiException）。 | 空 |
 
-#### Connection Properties {#connection-properties}
+#### 连接属性 {#connection-properties}
 
-The prefix `spring.ai.deepseek` is used as the property prefix that lets you connect to DeepSeek.
+前缀 `spring.ai.deepseek` 用作属性前缀，让您可以连接到 DeepSeek。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.deepseek.base-url | The URL to connect to | `https://api.deepseek.com` |
-| spring.ai.deepseek.api-key | The API Key | \- |
+| spring.ai.deepseek.base-url | 要连接的 URL | `https://api.deepseek.com` |
+| spring.ai.deepseek.api-key | API 密钥 | \- |
 
-#### Configuration Properties {#configuration-properties}
+#### 配置属性 {#configuration-properties}
 
-::: info NOTE
-Enabling and disabling of the chat auto-configurations are now configured via top level properties with the prefix `spring.ai.model.chat`.
+::: info 注意
+Chat 自动配置的启用和禁用现在通过前缀为 `spring.ai.model.chat` 的顶级属性进行配置。
 
-To enable, spring.ai.model.chat=deepseek (It is enabled by default)
+要启用，设置 spring.ai.model.chat=deepseek（默认已启用）
 
-To disable, spring.ai.model.chat=none (or any value which doesn’t match deepseek)
+要禁用，设置 spring.ai.model.chat=none（或任何不匹配 deepseek 的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-The prefix `spring.ai.deepseek.chat` is the property prefix that lets you configure the chat model implementation for DeepSeek.
+前缀 `spring.ai.deepseek.chat` 是让您配置 DeepSeek Chat 模型实现的属性前缀。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.deepseek.chat.enabled (Removed and no longer valid) | Enables the DeepSeek chat model. | true |
-| spring.ai.model.chat | Enable DeepSeek chat model. | deepseek |
-| spring.ai.deepseek.chat.base-url | Optionally overrides the spring.ai.deepseek.base-url to provide a chat-specific URL | `https://api.deepseek.com/` |
-| spring.ai.deepseek.chat.api-key | Optionally overrides the spring.ai.deepseek.api-key to provide a chat-specific API key | \- |
-| spring.ai.deepseek.chat.completions-path | The path to the chat completions endpoint | `/chat/completions` |
-| spring.ai.deepseek.chat.beta-prefix-path | The prefix path to the beta feature endpoint | `/beta` |
-| spring.ai.deepseek.chat.model | ID of the model to use. You can use deepseek-v4-flash, deepseek-v4-pro, deepseek-chat or deepseek-reasoner. | deepseek-v4-flash |
-| spring.ai.deepseek.chat.frequency-penalty | Number between -2.0 and 2.0. Positive values penalize new tokens based on their existing frequency in the text so far, decreasing the model’s likelihood to repeat the same line verbatim. | 0.0f |
-| spring.ai.deepseek.chat.max-tokens | The maximum number of tokens to generate in the chat completion. The total length of input tokens and generated tokens is limited by the model’s context length. | \- |
-| spring.ai.deepseek.chat.presence-penalty | Number between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the model’s likelihood to talk about new topics. | 0.0f |
-| spring.ai.deepseek.chat.stop | Up to 4 sequences where the API will stop generating further tokens. | \- |
-| spring.ai.deepseek.chat.temperature | Which sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. We generally recommend altering this or top_p, but not both. | 1.0F |
-| spring.ai.deepseek.chat.top-p | An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered. We generally recommend altering this or temperature, but not both. | 1.0F |
-| spring.ai.deepseek.chat.logprobs | Whether to return log probabilities of the output tokens or not. If true, returns the log probabilities of each output token returned in the content of the message. | \- |
-| spring.ai.deepseek.chat.top-logprobs | An integer between 0 and 20 specifying the number of most likely tokens to return at each token position, each with an associated log probability. logprobs must be set to true if this parameter is used. | \- |
-| spring.ai.deepseek.chat.thinking.type | Controls the switch between thinking mode and non-thinking mode. When set to `enabled`, the thinking mode is used; when set to `disabled`, the non-thinking mode is used. | \- |
-| spring.ai.deepseek.chat.reasoning-effort | Controls the reasoning effort level for the DeepSeek model. For normal requests, `high` is the default; for complex Agent-style requests (such as Claude Code, OpenCode), `max` is used automatically. | \- |
-| spring.ai.deepseek.chat.tool-callbacks | Tool Callbacks to register with the ChatModel. | \- |
+| spring.ai.deepseek.chat.enabled（已移除且不再有效） | 启用 DeepSeek chat 模型。 | true |
+| spring.ai.model.chat | 启用 DeepSeek chat 模型。 | deepseek |
+| spring.ai.deepseek.chat.base-url | 可选地覆盖 spring.ai.deepseek.base-url 以提供特定于 chat 的 URL | `https://api.deepseek.com/` |
+| spring.ai.deepseek.chat.api-key | 可选地覆盖 spring.ai.deepseek.api-key 以提供特定于 chat 的 API 密钥 | \- |
+| spring.ai.deepseek.chat.completions-path | Chat completions 端点的路径 | `/chat/completions` |
+| spring.ai.deepseek.chat.beta-prefix-path | Beta 功能端点的前缀路径 | `/beta` |
+| spring.ai.deepseek.chat.model | 要使用的模型 ID。您可以使用 deepseek-v4-flash、deepseek-v4-pro、deepseek-chat 或 deepseek-reasoner。 | deepseek-v4-flash |
+| spring.ai.deepseek.chat.frequency-penalty | -2.0 到 2.0 之间的数字。正值会根据新 Token 在当前文本中的现有频率对其进行惩罚，从而降低模型逐字重复同一行的可能性。 | 0.0f |
+| spring.ai.deepseek.chat.max-tokens | Chat 完成中生成的最大 Token 数。输入 Token 和生成 Token 的总长度受模型上下文长度的限制。 | \- |
+| spring.ai.deepseek.chat.presence-penalty | -2.0 到 2.0 之间的数字。正值会根据新 Token 是否出现在当前文本中对其进行惩罚，从而增加模型讨论新话题的可能性。 | 0.0f |
+| spring.ai.deepseek.chat.stop | 最多 4 个序列，API 将在这些序列处停止生成更多 Token。 | \- |
+| spring.ai.deepseek.chat.temperature | 使用的采样温度，介于 0 和 2 之间。较高的值（如 0.8）会使输出更加随机，而较低的值（如 0.2）会使输出更加集中和确定性。我们通常建议修改此参数或 top_p，但不要同时修改两者。 | 1.0F |
+| spring.ai.deepseek.chat.top-p | 一种替代温度采样的方法，称为核采样，模型会考虑具有 top_p 概率质量的 Token 结果。因此 0.1 意味着只考虑构成前 10% 概率质量的 Token。我们通常建议修改此参数或 temperature，但不要同时修改两者。 | 1.0F |
+| spring.ai.deepseek.chat.logprobs | 是否返回输出 Token 的对数概率。如果为 true，则返回消息内容中返回的每个输出 Token 的对数概率。 | \- |
+| spring.ai.deepseek.chat.top-logprobs | 一个介于 0 到 20 之间的整数，指定在每个 Token 位置返回的最可能 Token 数量，每个都有关联的对数概率。如果使用此参数，必须将 logprobs 设置为 true。 | \- |
+| spring.ai.deepseek.chat.thinking.type | 控制思考模式和非思考模式之间的切换。设置为 `enabled` 时，使用思考模式；设置为 `disabled` 时，使用非思考模式。 | \- |
+| spring.ai.deepseek.chat.reasoning-effort | 控制 DeepSeek 模型的推理努力级别。对于普通请求，默认为 `high`；对于复杂的 Agent 风格请求（如 Claude Code、OpenCode），会自动使用 `max`。 | \- |
+| spring.ai.deepseek.chat.tool-callbacks | 要向 ChatModel 注册的工具回调。 | \- |
 
-::: info NOTE
-You can override the common `spring.ai.deepseek.base-url` and `spring.ai.deepseek.api-key` for the `ChatModel` implementations.
-The `spring.ai.deepseek.chat.base-url` and `spring.ai.deepseek.chat.api-key` properties, if set, take precedence over the common properties.
-This is useful if you want to use different DeepSeek accounts for different models and different model endpoints.
+::: info 注意
+您可以为 `ChatModel` 实现覆盖通用的 `spring.ai.deepseek.base-url` 和 `spring.ai.deepseek.api-key`。
+如果设置了 `spring.ai.deepseek.chat.base-url` 和 `spring.ai.deepseek.chat.api-key` 属性，它们将优先于通用属性。
+如果您想为不同的模型和不同的模型端点使用不同的 DeepSeek 账户，这将非常有用。
 :::
 
-::: tip TIP
-All properties prefixed with `spring.ai.deepseek.chat` can be overridden at runtime by adding a request-specific [chat-options](#chat-options) to the `Prompt` call.
+::: tip 提示
+所有以 `spring.ai.deepseek.chat` 为前缀的属性都可以在运行时通过向 `Prompt` 调用添加请求特定的 [chat-options](#chat-options) 来覆盖。
 :::
 
-## Runtime Options {#chat-options}
+## 运行时选项 {#chat-options}
 
-The [DeepSeekChatOptions.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/main/java/org/springframework/ai/deepseek/DeepSeekChatOptions.java) provides model configurations, such as the model to use, the temperature, the frequency penalty, etc.
+[DeepSeekChatOptions.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/main/java/org/springframework/ai/deepseek/DeepSeekChatOptions.java) 提供模型配置，例如要使用的模型、温度、频率惩罚等。
 
-On startup, the default options can be configured with the `DeepSeekChatModel(api, options)` constructor or the `spring.ai.deepseek.chat.*` properties.
+在启动时，可以通过 `DeepSeekChatModel(api, options)` 构造函数或 `spring.ai.deepseek.chat.*` 属性配置默认选项。
 
-At runtime, you can override the default options by adding new, request-specific options to the `Prompt` call.
-For example, to override the default model and temperature for a specific request:
+在运行时，您可以通过向 `Prompt` 调用添加新的请求特定选项来覆盖默认选项。
+例如，要为特定请求覆盖默认模型和温度：
 
 ```java
 ChatResponse response = chatModel.call(
@@ -159,15 +159,15 @@ ChatResponse response = chatModel.call(
     ));
 ```
 
-::: tip TIP
-In addition to the model-specific [DeepSeekChatOptions](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/main/java/org/springframework/ai/deepseek/DeepSeekChatOptions.java), you can use a portable [ChatOptions](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java) instance, created with the [ChatOptions#builder()](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java).
+::: tip 提示
+除了模型特定的 [DeepSeekChatOptions](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/main/java/org/springframework/ai/deepseek/DeepSeekChatOptions.java)，您还可以使用通过 [ChatOptions#builder()](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java) 创建的可移植 [ChatOptions](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java) 实例。
 :::
 
-## Sample Controller (Auto-configuration) {#sample-controller-auto-configuration}
+## 示例控制器（自动配置） {#sample-controller-auto-configuration}
 
-[Create](https://start.spring.io/) a new Spring Boot project and add the `spring-ai-starter-model-deepseek` to your pom (or gradle) dependencies.
+[创建](https://start.spring.io/) 一个新的 Spring Boot 项目，并将 `spring-ai-starter-model-deepseek` 添加到您的 pom（或 gradle）依赖中。
 
-Add an `application.properties` file under the `src/main/resources` directory to enable and configure the DeepSeek Chat model:
+在 `src/main/resources` 目录下添加 `application.properties` 文件以启用和配置 DeepSeek Chat 模型：
 
 ```application.properties
 spring.ai.deepseek.api-key=YOUR_API_KEY
@@ -175,12 +175,12 @@ spring.ai.deepseek.chat.model=deepseek-v4-pro
 spring.ai.deepseek.chat.temperature=0.8
 ```
 
-::: tip TIP
-Replace the `api-key` with your DeepSeek credentials.
+::: tip 提示
+将 `api-key` 替换为您的 DeepSeek 凭据。
 :::
 
-This will create a `DeepSeekChatModel` implementation that you can inject into your class.
-Here is an example of a simple `@Controller` class that uses the chat model for text generation.
+这将创建一个 `DeepSeekChatModel` 实现，您可以将其注入到您的类中。
+以下是一个使用 chat 模型进行文本生成的简单 `@Controller` 类示例。
 
 ```java
 @RestController
@@ -206,19 +206,19 @@ public class ChatController {
 }
 ```
 
-## Tool Calling {#tool-calling}
+## 工具调用 {#tool-calling}
 
-`DeepSeekChatModel` supports tool calling. The model can request tool execution but does not run tools itself — Spring AI handles execution.
+`DeepSeekChatModel` 支持工具调用。模型可以请求执行工具，但不会自己运行工具 — Spring AI 处理执行。
 
-For most applications, use `ChatClient` with the auto-registered `ToolCallingAdvisor` — see [Tool Calling](/spring/spring-ai/api/tools). For low-level control where you drive the loop yourself, see [ChatModel Tool Calling](/spring/spring-ai/api/tools/chatmodel-tool-calling).
+对于大多数应用程序，请使用带有自动注册的 `ToolCallingAdvisor` 的 `ChatClient` — 参见 [工具调用](/spring/spring-ai/api/tools)。对于需要自己驱动循环的低级控制，请参见 [ChatModel 工具调用](/spring/spring-ai/api/tools/chatmodel-tool-calling)。
 
-## Chat Prefix Completion {#chat-prefix-completion}
+## Chat 前缀补全 {#chat-prefix-completion}
 
-The chat prefix completion follows the Chat Completion API, where users provide an assistant’s prefix message for the model to complete the rest of the message.
+Chat 前缀补全遵循 Chat Completion API，用户提供助手的前缀消息，让模型补全消息的其余部分。
 
-When using prefix completion, the user must ensure that the last message in the messages list is an `AssistantMessage` flagged as a prefix, by setting the `DeepSeekChatModel.PREFIX_METADATA_KEY` (`deepseek.prefix`) metadata entry to `true`.
+使用前缀补全时，用户必须确保消息列表中的最后一条消息是标记为前缀的 `AssistantMessage`，通过将 `DeepSeekChatModel.PREFIX_METADATA_KEY`（`deepseek.prefix`）元数据条目设置为 `true`。
 
-Below is a complete Java code example for chat prefix completion. In this example, we set the prefix message of the assistant to "\`\`\`python\\n" to force the model to output Python code, and set the stop parameter to [‘\`’] to prevent additional explanations from the model.
+以下是 chat 前缀补全的完整 Java 代码示例。在此示例中，我们将助手的前缀消息设置为 "\`\`\`python\\n" 以强制模型输出 Python 代码，并将 stop 参数设置为 ['\`'] 以防止模型提供额外的解释。
 
 ```java
 @RestController
@@ -245,9 +245,9 @@ public class CodeGenerateController {
 }
 ```
 
-## Reasoning support {#reasoning-support}
+## 推理支持 {#reasoning-support}
 
-Models supporting that feature return their CoT content as a `ReasoningPart` of the `AssistantMessage`, available through `getReasoning()` (see [message-parts](#message-parts)).
+支持此功能的模型将其思维链内容作为 `AssistantMessage` 的 `ReasoningPart` 返回，可通过 `getReasoning()` 获取（参见 [消息部分](#message-parts)）。
 
 ```java
 public void deepSeekReasoningExample() {
@@ -263,11 +263,11 @@ public void deepSeekReasoningExample() {
 }
 ```
 
-### Thinking Mode {#thinking-mode}
+### 思考模式 {#thinking-mode}
 
-DeepSeek models support a switch between thinking mode and non-thinking mode.
-The thinking mode can be controlled through the `Thinking` option, which accepts `Thinking.ENABLED` (thinking mode) or `Thinking.DISABLED` (non-thinking mode).
-When thinking is disabled, the model does not produce any reasoning content.
+DeepSeek 模型支持思考模式和非思考模式之间的切换。
+思考模式可以通过 `Thinking` 选项控制，该选项接受 `Thinking.ENABLED`（思考模式）或 `Thinking.DISABLED`（非思考模式）。
+当禁用思考时，模型不会产生任何推理内容。
 
 ```java
 public void deepSeekThinkingExample() {
@@ -284,12 +284,12 @@ public void deepSeekThinkingExample() {
 }
 ```
 
-The thinking mode can also be toggled with the `enableThinking()` and `disableThinking()` builder convenience methods, or configured globally through the `spring.ai.deepseek.chat.thinking.type` property.
+思考模式也可以通过 `enableThinking()` 和 `disableThinking()` 构建器便捷方法切换，或通过 `spring.ai.deepseek.chat.thinking.type` 属性全局配置。
 
-### Reasoning Effort {#reasoning-effort}
+### 推理努力 {#reasoning-effort}
 
-DeepSeek models let you control the reasoning effort level through the `ReasoningEffort` option.
-`ReasoningEffort.HIGH` is the default for normal requests, while `ReasoningEffort.MAX` is used automatically for complex Agent-style requests (such as Claude Code, OpenCode).
+DeepSeek 模型允许您通过 `ReasoningEffort` 选项控制推理努力级别。
+对于普通请求，`ReasoningEffort.HIGH` 是默认值，而对于复杂的 Agent 风格请求（如 Claude Code、OpenCode），会自动使用 `ReasoningEffort.MAX`。
 
 ```java
 public void deepSeekReasoningEffortExample() {
@@ -305,57 +305,57 @@ public void deepSeekReasoningEffortExample() {
 }
 ```
 
-The reasoning effort can also be set with the `reasoningEffortHigh()` and `reasoningEffortMax()` builder convenience methods, or configured globally through the `spring.ai.deepseek.chat.reasoning-effort` property.
+推理努力也可以通过 `reasoningEffortHigh()` 和 `reasoningEffortMax()` 构建器便捷方法设置，或通过 `spring.ai.deepseek.chat.reasoning-effort` 属性全局配置。
 
-## Reasoning Model Multi-round Conversation {#reasoning-model-multi-round-conversation}
+## 推理模型多轮对话 {#reasoning-model-multi-round-conversation}
 
-In each round of the conversation, the model outputs the CoT (`reasoning_content`) and the final answer (`content`). In the next round of the conversation, the CoT from previous rounds is not concatenated into the context, as illustrated in the following diagram:
+在每轮对话中，模型输出思维链（`reasoning_content`）和最终答案（`content`）。在下一轮对话中，前几轮的思维链不会被连接到上下文中，如下图所示：
 
 ![Multimodal Test Image](/spring/spring-ai/images/deepseek_r1_multiround_example.png)
 
-Spring AI sends the reasoning of earlier assistant messages back as `reasoning_content`, which the API ignores when the request carries no tools.
+Spring AI 将早期助手消息的推理作为 `reasoning_content` 发送回去，当请求不携带工具时 API 会忽略它。
 
-A request that carries tools is different in thinking mode: according to the DeepSeek documentation, every assistant message of the conversation must carry its `reasoning_content`, and the API may reject the request otherwise.
-Spring AI replays the reasoning parts of each assistant message as its `reasoning_content` (see [message-parts](#message-parts)), so a tool calling loop driven by `ChatClient` or by the `ToolCallingManager` keeps working, streamed or not.
-A conversation that holds reasoning signed by another provider, for example Anthropic thinking, cannot be continued that way, because such reasoning is not replayed.
-NOTE: Only the in-memory [chat memory](/spring/spring-ai/api/chat-memory) repository keeps the message parts.
-A conversation restored from any other repository has lost its reasoning, so a follow-up request that carries tools in thinking mode does not meet that requirement.
+携带工具的请求在思考模式下有所不同：根据 DeepSeek 文档，对话中的每条助手消息都必须携带其 `reasoning_content`，否则 API 可能会拒绝请求。
+Spring AI 将每条助手消息的推理部分作为其 `reasoning_content` 重放（参见 [消息部分](#message-parts)），因此由 `ChatClient` 或 `ToolCallingManager` 驱动的工具调用循环可以正常工作，无论是否流式传输。
+持有由其他提供商签名的推理（例如 Anthropic thinking）的对话无法以这种方式继续，因为此类推理不会被重放。
+注意：只有内存中的 [chat memory](/spring/spring-ai/api/chat-memory) 仓库保留消息部分。
+从任何其他仓库恢复的对话已丢失其推理，因此在思考模式下携带工具的后续请求不满足该要求。
 
-## Message Parts {#message-parts}
+## 消息部分 {#message-parts}
 
-Each choice of a response is a `Generation` whose `AssistantMessage` holds the choice as ordered [message parts](/spring/spring-ai/api/chatmodel#message-parts):
+响应的每个选择是一个 `Generation`，其 `AssistantMessage` 将选择保存为有序的 [消息部分](/spring/spring-ai/api/chatmodel#message-parts)：
 
-| DeepSeek field | Message part |
+| DeepSeek 字段 | 消息部分 |
 | --- | --- |
-| `reasoning_content` | `ReasoningPart` with the reasoning text and no payload |
+| `reasoning_content` | 带有推理文本但无负载的 `ReasoningPart` |
 | `content` | `TextPart` |
-| a tool call | `ToolCallPart` |
+| 工具调用 | `ToolCallPart` |
 
-The parts follow that order: reasoning, text, tool calls, which is the only order DeepSeek produces them in.
-A DeepSeek message has one field per kind of content rather than a list of content blocks, and the reasoning that is interleaved with tool calls in thinking mode spans several assistant messages, one per tool call round.
-A choice whose content is empty has no `TextPart`, unless it has no other part either, and `getText()` returns an empty string in both cases.
+这些部分遵循该顺序：推理、文本、工具调用，这是 DeepSeek 生成它们的唯一顺序。
+DeepSeek 消息的每种内容类型只有一个字段，而不是内容块列表，并且在思考模式下与工具调用交错的推理跨越多条助手消息，每个工具调用轮次一条。
+内容为空的选择没有 `TextPart`，除非它没有其他部分，在这两种情况下 `getText()` 都返回空字符串。
 
-::: info NOTE
-The returned message is a `DeepSeekAssistantMessage`, which is deprecated for removal.
-Its `getReasoningContent()` and `getPrefix()` accessors are views over the reasoning parts and the `DeepSeekChatModel.PREFIX_METADATA_KEY` metadata entry; read those instead.
+::: info 注意
+返回的消息是 `DeepSeekAssistantMessage`，它已被弃用并将被移除。
+其 `getReasoningContent()` 和 `getPrefix()` 访问器是推理部分和 `DeepSeekChatModel.PREFIX_METADATA_KEY` 元数据条目的视图；请改为读取这些内容。
 :::
 
-When an assistant message is sent back, its parts are folded into a single DeepSeek message:
+当助手消息被发送回去时，其部分会折叠成单个 DeepSeek 消息：
 
-- the text parts are joined into `content`;
-- the reasoning parts are joined into `reasoning_content`, unless another provider signed some of them (for example Anthropic thinking), in which case no reasoning is sent;
-- the ``ToolCallPart`s become `tool_calls``;
-- any other part is not sent.
+- 文本部分连接成 `content`；
+- 推理部分连接成 `reasoning_content`，除非其他提供商签名了其中一些（例如 Anthropic thinking），在这种情况下不会发送推理；
+- `ToolCallPart` 变成 `tool_calls`；
+- 任何其他部分不会被发送。
 
-When streaming, the reasoning and text deltas of each chunk are partial parts stamped with a synthesized index, so that `MessageAggregator` rebuilds one `ReasoningPart` and one `TextPart`.
-While a tool call streams, each of its argument deltas arrives right away as a partial `ToolCallPart`, which is only fit for display purposes and is not a tool call (see [Streaming Tool Call Arguments](/spring/spring-ai/api/tools#streaming-tool-call-arguments)).
-Once the model has finished its tool calls, one more chunk carries them as complete ``ToolCallPart`s, at the same index as their deltas, and only those are returned by `getToolCalls()``.
+在流式传输时，每个块的推理和文本增量是带有合成索引的部分部分，以便 `MessageAggregator` 重建一个 `ReasoningPart` 和一个 `TextPart`。
+当工具调用流式传输时，它的每个参数增量都会立即作为部分 `ToolCallPart` 到达，这仅适用于显示目的，不是工具调用（参见 [流式工具调用参数](/spring/spring-ai/api/tools#streaming-tool-call-arguments)）。
+一旦模型完成其工具调用，还会有一个块携带它们作为完整的 `ToolCallPart`，索引与其增量相同，只有这些才会被 `getToolCalls()` 返回。
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-The [DeepSeekChatModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/main/java/org/springframework/ai/deepseek/DeepSeekChatModel.java) implements the `ChatModel` and `StreamingChatModel` and uses the [low-level-api](#low-level-api) to connect to the DeepSeek service.
+[DeepSeekChatModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/main/java/org/springframework/ai/deepseek/DeepSeekChatModel.java) 实现了 `ChatModel` 和 `StreamingChatModel`，并使用 [低级 API](#low-level-api) 连接到 DeepSeek 服务。
 
-Add the `spring-ai-deepseek` dependency to your project’s Maven `pom.xml` file:
+将 `spring-ai-deepseek` 依赖添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -364,7 +364,7 @@ Add the `spring-ai-deepseek` dependency to your project’s Maven `pom.xml` file
 </dependency>
 ```
 
-or to your Gradle `build.gradle` file.
+或添加到 Gradle `build.gradle` 文件中。
 
 ```groovy
 dependencies {
@@ -372,11 +372,11 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-Next, create a `DeepSeekChatModel` and use it for text generation:
+接下来，创建一个 `DeepSeekChatModel` 并使用它进行文本生成：
 
 ```java
 DeepSeekApi deepSeekApi = DeepSeekApi.builder()
@@ -399,14 +399,14 @@ Flux<ChatResponse> streamResponse = chatModel.stream(
     new Prompt("Generate the names of 5 famous pirates."));
 ```
 
-The `DeepSeekChatOptions` provides the configuration information for the chat requests.
-The `DeepSeekChatOptions.Builder` is a fluent options builder.
+`DeepSeekChatOptions` 提供 chat 请求的配置信息。
+`DeepSeekChatOptions.Builder` 是一个流式选项构建器。
 
-### Low-level DeepSeekApi Client {#low-level-api}
+### 低级 DeepSeekApi 客户端 {#low-level-api}
 
-The [DeepSeekApi](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/main/java/org/springframework/ai/deepseek/api/DeepSeekApi.java) is a lightweight Java client for [DeepSeek API](https://platform.deepseek.com/api-docs/).
+[DeepSeekApi](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/main/java/org/springframework/ai/deepseek/api/DeepSeekApi.java) 是用于 [DeepSeek API](https://platform.deepseek.com/api-docs/) 的轻量级 Java 客户端。
 
-Here is a simple snippet showing how to use the API programmatically:
+以下是一个展示如何以编程方式使用 API 的简单代码片段：
 
 ```java
 DeepSeekApi deepSeekApi =
@@ -424,11 +424,11 @@ Flux<ChatCompletionChunk> streamResponse = deepSeekApi.chatCompletionStream(
     new ChatCompletionRequest(List.of(chatCompletionMessage), DeepSeekApi.ChatModel.DEEPSEEK_V4_FLASH.getValue(), 0.7, true));
 ```
 
-`chatCompletionStream` merges the chunks of a streamed tool call into one chunk.
-`chatCompletionStreamRaw` returns the chunks as the server sends them, including every tool call argument delta.
+`chatCompletionStream` 将流式工具调用的块合并为一个块。
+`chatCompletionStreamRaw` 返回服务器发送的块，包括每个工具调用参数增量。
 
-Follow the [DeepSeekApi.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/main/java/org/springframework/ai/deepseek/api/DeepSeekApi.java)'s JavaDoc for further information.
+有关更多信息，请参阅 [DeepSeekApi.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/main/java/org/springframework/ai/deepseek/api/DeepSeekApi.java) 的 JavaDoc。
 
-#### DeepSeekApi Samples {#deepseekapi-samples}
+#### DeepSeekApi 示例 {#deepseekapi-samples}
 
-- The [DeepSeekApiIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/test/java/org/springframework/ai/deepseek/api/DeepSeekApiIT.java) test provides some general examples of how to use the lightweight library.
+- [DeepSeekApiIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-deepseek/src/test/java/org/springframework/ai/deepseek/api/DeepSeekApiIT.java) 测试提供了一些关于如何使用该轻量级库的通用示例。
