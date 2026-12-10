@@ -381,7 +381,7 @@ class MyMockMvcTests {
 				.expectBody(String.class).isEqualTo("Hello World");
 	}
 
-	@Test // If you prefer AssertJ, dedicated assertions are available
+	@Test // 如果你更喜欢 AssertJ，可以使用专用的断言
 	void testWithRestTestClientAssertJ(@Autowired RestTestClient restClient) {
 		ResponseSpec spec = restClient.get().uri("/").exchange();
 		RestTestClientResponse response = RestTestClientResponse.from(spec);
@@ -448,7 +448,7 @@ class MyMockMvcTests {
 			.expectBody<String>().isEqualTo("Hello World")
 	}
 
-	@Test // If you prefer AssertJ, dedicated assertions are available
+	@Test // 如果你更喜欢 AssertJ，可以使用专用的断言
 	fun testWithRestTestClientAssertJ(@Autowired webClient: RestTestClient) {
 		val spec = webClient.get().uri("/").exchange()
 		val response = RestTestClientResponse.from(spec)
@@ -1018,30 +1018,30 @@ fun someTest() {
 
 ## 自动配置的Spring MVC测试 {#testing.spring-boot-applications.spring-mvc-tests}
 
-To test whether Spring MVC controllers are working as expected, use the [`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) annotation from the `spring-boot-webmvc-test` module.
-[`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) auto-configures the Spring MVC infrastructure and limits scanned beans to [`@Controller`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Controller.html),  [`@ControllerAdvice`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/ControllerAdvice.html), [`@JacksonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonComponent.html), [`@JsonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson2/JsonComponent.html) (deprecated), [`Converter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/convert/converter/Converter.html), [`GenericConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/convert/converter/GenericConverter.html), [`Filter`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Filter.html), [`HandlerInterceptor`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/HandlerInterceptor.html), [`WebMvcConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/config/annotation/WebMvcConfigurer.html), [`WebMvcRegistrations`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/autoconfigure/WebMvcRegistrations.html), and [`HandlerMethodArgumentResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/method/support/HandlerMethodArgumentResolver.html).
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
+要测试 Spring MVC 控制器是否按预期工作，可以使用 `spring-boot-webmvc-test` 模块中的 [`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) 注解。
+[`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) 自动配置 Spring MVC 基础设施，并将扫描的 bean 限制为 [`@Controller`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Controller.html)、[`@ControllerAdvice`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/ControllerAdvice.html)、[`@JacksonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonComponent.html)、[`@JsonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson2/JsonComponent.html)（已弃用）、[`Converter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/convert/converter/Converter.html)、[`GenericConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/convert/converter/GenericConverter.html)、[`Filter`](https://jakarta.ee/specifications/servlet/6.1/apidocs/jakarta.servlet/jakarta/servlet/Filter.html)、[`HandlerInterceptor`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/HandlerInterceptor.html)、[`WebMvcConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/config/annotation/WebMvcConfigurer.html)、[`WebMvcRegistrations`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/autoconfigure/WebMvcRegistrations.html) 和 [`HandlerMethodArgumentResolver`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/method/support/HandlerMethodArgumentResolver.html)。
+使用 [`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
 
 ::: tip TIP
 在[附录](/spring/spring-boot/appendix/test-auto-configuration/#appendix.test-auto-configuration)中可以查看[`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html)开启的自动配置列表。
 :::
 
-::: tip TIP
-If you need to register extra components, such as a [`JacksonModule`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/JacksonModule.html), you can import additional configuration classes by using [`@Import`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Import.html) on your test.
+::: tip 提示
+如果你需要注册额外的组件，例如 [`JacksonModule`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/JacksonModule.html)，可以在测试中使用 [`@Import`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Import.html) 导入额外的配置类。
 :::
 
-Often, [`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) is limited to a single controller and is used in combination with [`@MockitoBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/bean/override/mockito/MockitoBean.html) to provide mock implementations for required collaborators.
+通常，[`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) 被限制为单个控制器，并与 [`@MockitoBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/bean/override/mockito/MockitoBean.html) 注解结合使用，为所需的协作者提供模拟实现。
 
-[`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) also auto-configures [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html).
-Mock MVC offers a powerful way to quickly test MVC controllers without needing to start a full HTTP server.
-If AssertJ is available, the AssertJ support provided by [`MockMvcTester`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/assertj/MockMvcTester.html) is auto-configured as well.
-If you’d like to use [`RestTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/client/RestTestClient.html) in your tests, annotate your test class with [`@AutoConfigureRestTestClient`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/autoconfigure/AutoConfigureRestTestClient.html).
-A `RestTestClient` that uses the Mock MVC infrastructure will then be auto-configured.
+[`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) 还自动配置 [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html)。
+Mock MVC 提供了一种快速测试 MVC 控制器的强大方法，无需启动完整的 HTTP 服务器。
+如果 AssertJ 可用，[`MockMvcTester`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/assertj/MockMvcTester.html) 提供的 AssertJ 支持也会被自动配置。
+如果你想在测试中使用 [`RestTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/client/RestTestClient.html)，请在测试类上添加 [`@AutoConfigureRestTestClient`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/resttestclient/autoconfigure/AutoConfigureRestTestClient.html) 注解。
+然后会自动配置一个使用 Mock MVC 基础设施的 `RestTestClient`。
 
-::: tip TIP
-You can also auto-configure [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html) and [`MockMvcTester`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/assertj/MockMvcTester.html) in a non-`@WebMvcTest` (such as [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html)) by annotating it with [`@AutoConfigureMockMvc`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/AutoConfigureMockMvc.html).
-The following example uses [`MockMvcTester`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/assertj/MockMvcTester.html):
+::: tip 提示
+你也可以在非 `@WebMvcTest`（例如 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html)）中通过添加 [`@AutoConfigureMockMvc`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/AutoConfigureMockMvc.html) 注解来自动配置 [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html) 和 [`MockMvcTester`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/assertj/MockMvcTester.html)。
+以下示例使用 [`MockMvcTester`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/assertj/MockMvcTester.html)：
 :::
 
 ::: code-group
@@ -1110,8 +1110,8 @@ class MyControllerTests(@Autowired val mvc: MockMvcTester) {
 如果需要定义自定配置（auto-configuration）的元素（比如什么时候使用servlet filters），你可以使用[`@AutoConfigureMockMvc`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/AutoConfigureMockMvc.html)的属性。
 :::
 
-If you use HtmlUnit and Selenium, auto-configuration also provides an HtmlUnit [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) bean and/or a Selenium [`WebDriver`](https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/WebDriver.html) bean.
-The following example uses HtmlUnit:
+如果你使用 HtmlUnit 和 Selenium，自动配置还会提供一个 HtmlUnit [`WebClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient.html) bean 和/或一个 Selenium [`WebDriver`](https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/WebDriver.html) bean。
+以下示例使用 HtmlUnit：
 
 ::: code-group
 ```java [Java]
@@ -1172,48 +1172,48 @@ class MyHtmlUnitTests(@Autowired val webClient: WebClient) {
 ```
 :::
 
-::: info NOTE
-By default, Spring Boot puts [`WebDriver`](https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/WebDriver.html) beans in a special “scope” to ensure that the driver exits after each test and that a new instance is injected.
-If you do not want this behavior, you can add `@Scope(ConfigurableBeanFactory.SCOPE_SINGLETON)` to your [`WebDriver`](https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/WebDriver.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) definition.
+::: info 注意
+默认情况下，Spring Boot 将 [`WebDriver`](https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/WebDriver.html) bean 放在特殊的”作用域”中，以确保驱动程序在每个测试后退出，并注入新实例。
+如果你不想要这种行为，可以在 [`WebDriver`](https://www.selenium.dev/selenium/docs/api/java/org/openqa/selenium/WebDriver.html) 的 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 定义上添加 `@Scope(ConfigurableBeanFactory.SCOPE_SINGLETON)`。
 :::
 
-::: warning WARNING
-The `webDriver` scope created by Spring Boot will replace any user defined scope of the same name.
-If you define your own `webDriver` scope you may find it stops working when you use [`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html).
+::: warning 警告
+Spring Boot 创建的 `webDriver` 作用域将替换任何同名的用户定义作用域。
+如果你定义了自己的 `webDriver` 作用域，可能会发现在使用 [`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) 时它停止工作。
 :::
 
-If you have Spring Security on the classpath, [`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) will also scan [`WebSecurityConfigurer`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/config/annotation/web/WebSecurityConfigurer.html) beans.
-Instead of disabling security completely for such tests, you can use Spring Security’s test support.
-More details on how to use Spring Security’s [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html) support can be found in this [Testing With Spring Security](/spring/spring-boot/how-to/testing#howto.testing.with-spring-security) “How-to Guides” section.
+如果类路径上有 Spring Security，[`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html) 还会扫描 [`WebSecurityConfigurer`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/config/annotation/web/WebSecurityConfigurer.html) bean。
+对于此类测试，你可以使用 Spring Security 的测试支持，而不是完全禁用安全性。
+有关如何使用 Spring Security 的 [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html) 支持的更多详情，请参阅[使用 Spring Security 进行测试](/spring/spring-boot/how-to/testing#howto.testing.with-spring-security)”操作指南”章节。
 
-::: tip TIP
-Sometimes writing Spring MVC tests is not enough; Spring Boot can help you run [full end-to-end tests with an actual server](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-running-server).
+::: tip 提示
+有时编写 Spring MVC 测试是不够的；Spring Boot 可以帮助你[使用实际服务器运行完整的端到端测试](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-running-server)。
 :::
 
-## 自动配置的Spring MVC测试 {#testing.spring-boot-applications.spring-webflux-tests}
+## 自动配置的 Spring WebFlux 测试 {#testing.spring-boot-applications.spring-webflux-tests}
 
-To test that [Spring WebFlux](https://docs.spring.io/spring-framework/reference/7.0/web-reactive.html) controllers are working as expected, you can use the [`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) annotation from the `spring-boot-webflux-test` module.
-[`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) auto-configures the Spring WebFlux infrastructure and limits scanned beans to [`@Controller`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Controller.html), [`@ControllerAdvice`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/ControllerAdvice.html), [`@JacksonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonComponent.html), [`@JsonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson2/JsonComponent.html) (deprecated), [`Converter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/convert/converter/Converter.html), [`GenericConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/convert/converter/GenericConverter.html) and [`WebFluxConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/config/WebFluxConfigurer.html).
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
+要测试 [Spring WebFlux](https://docs.spring.io/spring-framework/reference/7.0/web-reactive.html) 控制器是否按预期工作，可以使用 `spring-boot-webflux-test` 模块中的 [`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) 注解。
+[`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) 自动配置 Spring WebFlux 基础设施，并将扫描的 bean 限制为 [`@Controller`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Controller.html)、[`@ControllerAdvice`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/ControllerAdvice.html)、[`@JacksonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonComponent.html)、[`@JsonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson2/JsonComponent.html)（已弃用）、[`Converter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/convert/converter/Converter.html)、[`GenericConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/convert/converter/GenericConverter.html) 和 [`WebFluxConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/config/WebFluxConfigurer.html)。
+使用 [`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
 
-::: tip TIP
-A list of the auto-configurations that are enabled by [`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) 启用的自动配置列表。
 :::
 
-::: tip TIP
-If you need to register extra components, such as a [`JacksonModule`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/JacksonModule.html), you can import additional configuration classes using [`@Import`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Import.html) on your test.
+::: tip 提示
+如果你需要注册额外的组件，例如 [`JacksonModule`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/JacksonModule.html)，可以在测试中使用 [`@Import`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Import.html) 导入额外的配置类。
 :::
 
-Often, [`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) is limited to a single controller and used in combination with the [`@MockitoBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/bean/override/mockito/MockitoBean.html) annotation to provide mock implementations for required collaborators.
+通常，[`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) 被限制为单个控制器，并与 [`@MockitoBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/bean/override/mockito/MockitoBean.html) 注解结合使用，为所需的协作者提供模拟实现。
 
-[`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) also auto-configures [`WebTestClient`](https://docs.spring.io/spring-framework/reference/7.0/testing/webtestclient.html), which offers a powerful way to quickly test WebFlux controllers without needing to start a full HTTP server.
+[`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) 还自动配置 [`WebTestClient`](https://docs.spring.io/spring-framework/reference/7.0/testing/webtestclient.html)，它提供了一种快速测试 WebFlux 控制器的强大方法，无需启动完整的 HTTP 服务器。
 
-::: tip TIP
-You can also auto-configure [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html) in a non-`@WebFluxTest` (such as [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html)) by annotating it with [`@AutoConfigureWebTestClient`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webtestclient/autoconfigure/AutoConfigureWebTestClient.html).
+::: tip 提示
+你也可以在非 `@WebFluxTest`（例如 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html)）中通过添加 [`@AutoConfigureWebTestClient`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webtestclient/autoconfigure/AutoConfigureWebTestClient.html) 注解来自动配置 [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html)。
 :::
 
-The following example shows a class that uses both [`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) and a [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html):
+以下示例展示了同时使用 [`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) 和 [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html) 的类：
 
 ::: code-group
 ```java [Java]
@@ -1277,27 +1277,27 @@ class MyControllerTests(@Autowired val webClient: WebTestClient) {
 ```
 :::
 
-::: tip TIP
-This setup is only supported by WebFlux applications as using [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html) in a mocked web application only works with WebFlux at the moment.
+::: tip 提示
+此设置仅支持 WebFlux 应用程序，因为目前在模拟的 web 应用程序中使用 [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html) 只能与 WebFlux 一起工作。
 :::
 
-::: info NOTE
-[`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) cannot detect routes registered through the functional web framework.
-For testing [`RouterFunction`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/server/RouterFunction.html) beans in the context, consider importing your [`RouterFunction`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/server/RouterFunction.html) yourself by using [`@Import`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Import.html) or by using [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html).
+::: info 注意
+[`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) 无法检测通过函数式 web 框架注册的路由。
+要在上下文中测试 [`RouterFunction`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/server/RouterFunction.html) bean，请考虑使用 [`@Import`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Import.html) 自己导入 [`RouterFunction`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/server/RouterFunction.html)，或使用 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html)。
 :::
 
-::: info NOTE
-[`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) cannot detect custom security configuration registered as a [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) of type [`SecurityWebFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/server/SecurityWebFilterChain.html).
-To include that in your test, you will need to import the configuration that registers the bean by using [`@Import`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Import.html) or by using [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html).
+::: info 注意
+[`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) 无法检测注册为 [`SecurityWebFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/server/SecurityWebFilterChain.html) 类型 [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 的自定义安全配置。
+要在测试中包含它，你需要使用 [`@Import`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Import.html) 导入注册该 bean 的配置，或使用 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html)。
 :::
 
-::: tip TIP
-Sometimes writing Spring WebFlux tests is not enough; Spring Boot can help you run [full end-to-end tests with an actual server](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-running-server).
+::: tip 提示
+有时编写 Spring WebFlux 测试是不够的；Spring Boot 可以帮助你[使用实际服务器运行完整的端到端测试](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.with-running-server)。
 :::
 
-## 自动配置的Spring MVC测试 {#testing.spring-boot-applications.spring-graphql-tests}
+## 自动配置的 Spring GraphQL 测试 {#testing.spring-boot-applications.spring-graphql-tests}
 
-Spring GraphQL offers a dedicated testing support module; you’ll need to add it to your project:
+Spring GraphQL 提供了专门的测试支持模块；你需要将它添加到你的项目中：
 
 **Maven**
 
@@ -1308,7 +1308,7 @@ Spring GraphQL offers a dedicated testing support module; you’ll need to add i
 		<artifactId>spring-graphql-test</artifactId>
 		<scope>test</scope>
 	</dependency>
-	<!-- Unless already present in the compile scope -->
+	<!-- 除非已存在于 compile 作用域中 -->
 	<dependency>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-webflux</artifactId>
@@ -1322,29 +1322,29 @@ Spring GraphQL offers a dedicated testing support module; you’ll need to add i
 ```gradle
 dependencies {
 	testImplementation("org.springframework.graphql:spring-graphql-test")
-	// Unless already present in the implementation configuration
+	// 除非已存在于 implementation 配置中
 	testImplementation("org.springframework.boot:spring-boot-starter-webflux")
 }
 ```
 
-This testing module ships the [GraphQlTester](https://docs.spring.io/spring-graphql/reference/2.0/testing.html#testing.graphqltester).
-The tester is heavily used in test, so be sure to become familiar with using it.
-There are [`GraphQlTester`](https://docs.spring.io/spring-graphql/docs/2.0.x/api/org/springframework/graphql/test/tester/GraphQlTester.html) variants and Spring Boot will auto-configure them depending on the type of tests:
+此测试模块附带 [GraphQlTester](https://docs.spring.io/spring-graphql/reference/2.0/testing.html#testing.graphqltester)。
+该测试器在测试中被大量使用，因此请确保熟悉它的使用方法。
+有多种 [`GraphQlTester`](https://docs.spring.io/spring-graphql/docs/2.0.x/api/org/springframework/graphql/test/tester/GraphQlTester.html) 变体，Spring Boot 会根据测试类型自动配置它们：
 
-- the [`ExecutionGraphQlServiceTester`](https://docs.spring.io/spring-graphql/docs/2.0.x/api/org/springframework/graphql/test/tester/ExecutionGraphQlServiceTester.html) performs tests on the server side, without a client nor a transport
-- the [`HttpGraphQlTester`](https://docs.spring.io/spring-graphql/docs/2.0.x/api/org/springframework/graphql/test/tester/HttpGraphQlTester.html) performs tests with a client that connects to a server, with or without a live server
+- [`ExecutionGraphQlServiceTester`](https://docs.spring.io/spring-graphql/docs/2.0.x/api/org/springframework/graphql/test/tester/ExecutionGraphQlServiceTester.html) 在服务器端执行测试，不涉及客户端或传输
+- [`HttpGraphQlTester`](https://docs.spring.io/spring-graphql/docs/2.0.x/api/org/springframework/graphql/test/tester/HttpGraphQlTester.html) 使用连接到服务器的客户端执行测试，可以有或没有实时服务器
 
-Spring Boot helps you to test your [Spring GraphQL Controllers](https://docs.spring.io/spring-graphql/reference/2.0/controllers.html) with the [`@GraphQlTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/graphql/test/autoconfigure/GraphQlTest.html) annotation from the `spring-boot-graphql-test` module.
-[`@GraphQlTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/graphql/test/autoconfigure/GraphQlTest.html) auto-configures the Spring GraphQL infrastructure, without any transport nor server being involved.
-This limits scanned beans to [`@Controller`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Controller.html), [`@ControllerAdvice`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/ControllerAdvice.html), [`RuntimeWiringConfigurer`](https://docs.spring.io/spring-graphql/docs/2.0.x/api/org/springframework/graphql/execution/RuntimeWiringConfigurer.html), [`JacksonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonComponent.html), [`@JsonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson2/JsonComponent.html) (deprecated), [`Converter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/convert/converter/Converter.html), [`GenericConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/convert/converter/GenericConverter.html), [`DataFetcherExceptionResolver`](https://docs.spring.io/spring-graphql/docs/2.0.x/api/org/springframework/graphql/execution/DataFetcherExceptionResolver.html), [`Instrumentation`](https://javadoc.io/doc/com.graphql-java/graphql-java/25.1/graphql/execution/instrumentation/Instrumentation.html) and [`GraphQlSourceBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/graphql/autoconfigure/GraphQlSourceBuilderCustomizer.html).
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@GraphQlTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/graphql/test/autoconfigure/GraphQlTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
+Spring Boot 通过 `spring-boot-graphql-test` 模块中的 [`@GraphQlTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/graphql/test/autoconfigure/GraphQlTest.html) 注解帮助你测试 [Spring GraphQL 控制器](https://docs.spring.io/spring-graphql/reference/2.0/controllers.html)。
+[`@GraphQlTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/graphql/test/autoconfigure/GraphQlTest.html) 自动配置 Spring GraphQL 基础设施，不涉及任何传输或服务器。
+这将扫描的 bean 限制为 [`@Controller`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Controller.html)、[`@ControllerAdvice`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/bind/annotation/ControllerAdvice.html)、[`RuntimeWiringConfigurer`](https://docs.spring.io/spring-graphql/docs/2.0.x/api/org/springframework/graphql/execution/RuntimeWiringConfigurer.html)、[`JacksonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonComponent.html)、[`@JsonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson2/JsonComponent.html)（已弃用）、[`Converter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/convert/converter/Converter.html)、[`GenericConverter`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/convert/converter/GenericConverter.html)、[`DataFetcherExceptionResolver`](https://docs.spring.io/spring-graphql/docs/2.0.x/api/org/springframework/graphql/execution/DataFetcherExceptionResolver.html)、[`Instrumentation`](https://javadoc.io/doc/com.graphql-java/graphql-java/25.1/graphql/execution/instrumentation/Instrumentation.html) 和 [`GraphQlSourceBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/graphql/autoconfigure/GraphQlSourceBuilderCustomizer.html)。
+使用 [`@GraphQlTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/graphql/test/autoconfigure/GraphQlTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
 
-::: tip TIP
-A list of the auto-configurations that are enabled by [`@GraphQlTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/graphql/test/autoconfigure/GraphQlTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@GraphQlTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/graphql/test/autoconfigure/GraphQlTest.html) 启用的自动配置列表。
 :::
 
-Often, [`@GraphQlTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/graphql/test/autoconfigure/GraphQlTest.html) is limited to a set of controllers and used in combination with the [`@MockitoBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/bean/override/mockito/MockitoBean.html) annotation to provide mock implementations for required collaborators.
+通常，[`@GraphQlTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/graphql/test/autoconfigure/GraphQlTest.html) 仅限于一组控制器，并与 [`@MockitoBean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/context/bean/override/mockito/MockitoBean.html) 注解结合使用，为所需的协作者提供模拟实现。
 
 ::: code-group
 ```java [Java]
@@ -1411,8 +1411,8 @@ internal class GreetingControllerTests {
 ```
 :::
 
-[`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) tests are full integration tests and involve the entire application.
-A [`HttpGraphQlTester`](https://docs.spring.io/spring-graphql/docs/2.0.x/api/org/springframework/graphql/test/tester/HttpGraphQlTester.html) bean can be added by annotating your test class with [`@AutoConfigureHttpGraphQlTester`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/graphql/test/autoconfigure/tester/AutoConfigureHttpGraphQlTester.html) from the `spring-boot-graphql-test` module:
+[`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html) 测试是完整的集成测试，涉及整个应用程序。
+可以通过用 `spring-boot-graphql-test` 模块中的 [`@AutoConfigureHttpGraphQlTester`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/graphql/test/autoconfigure/tester/AutoConfigureHttpGraphQlTester.html) 注解你的测试类来添加 [`HttpGraphQlTester`](https://docs.spring.io/spring-graphql/docs/2.0.x/api/org/springframework/graphql/test/tester/HttpGraphQlTester.html) bean：
 
 ::: code-group
 ```java [Java]
@@ -1472,23 +1472,23 @@ class GraphQlIntegrationTests {
 ```
 :::
 
-The [`HttpGraphQlTester`](https://docs.spring.io/spring-graphql/docs/2.0.x/api/org/springframework/graphql/test/tester/HttpGraphQlTester.html) bean uses the relevant transport of the integration test.
-When using a random or defined port, the tester is configured against the live server.
-To bind the tester to `MockMvc`, make sure to annotate your test class with [`@AutoConfigureMockMvc`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/AutoConfigureMockMvc.html).
+[`HttpGraphQlTester`](https://docs.spring.io/spring-graphql/docs/2.0.x/api/org/springframework/graphql/test/tester/HttpGraphQlTester.html) bean 使用集成测试的相关传输。
+当使用随机或定义的端口时，测试器针对实时服务器进行配置。
+要将测试器绑定到 `MockMvc`，请确保用 [`@AutoConfigureMockMvc`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/AutoConfigureMockMvc.html) 注解你的测试类。
 
-## 自动配置的Data JPA测试 {#testing.spring-boot-applications.autoconfigured-spring-data-cassandra}
+## 自动配置的 Data Cassandra 测试 {#testing.spring-boot-applications.autoconfigured-spring-data-cassandra}
 
-You can use [`@DataCassandraTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/cassandra/test/autoconfigure/DataCassandraTest.html) from the `spring-boot-data-cassandra-test` module to test Data Cassandra applications.
-By default, it configures a [`CassandraTemplate`](https://docs.spring.io/spring-data/cassandra/reference/2026.0.3/api/java/org/springframework/data/cassandra/core/CassandraTemplate.html), scans for [`@Table`](https://docs.spring.io/spring-data/cassandra/reference/2026.0.3/api/java/org/springframework/data/cassandra/core/mapping/Table.html) classes, and configures Spring Data Cassandra repositories.
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@DataCassandraTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/cassandra/test/autoconfigure/DataCassandraTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
-(For more about using Cassandra with Spring Boot, see [Cassandra](/spring/spring-boot/reference/data/nosql#data.nosql.cassandra).)
+你可以使用 `spring-boot-data-cassandra-test` 模块中的 [`@DataCassandraTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/cassandra/test/autoconfigure/DataCassandraTest.html) 来测试 Data Cassandra 应用程序。
+默认情况下，它配置一个 [`CassandraTemplate`](https://docs.spring.io/spring-data/cassandra/reference/2026.0.3/api/java/org/springframework/data/cassandra/core/CassandraTemplate.html)，扫描 [`@Table`](https://docs.spring.io/spring-data/cassandra/reference/2026.0.3/api/java/org/springframework/data/cassandra/core/mapping/Table.html) 类，并配置 Spring Data Cassandra 存储库。
+使用 [`@DataCassandraTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/cassandra/test/autoconfigure/DataCassandraTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+（有关在 Spring Boot 中使用 Cassandra 的更多信息，请参阅 [Cassandra](/spring/spring-boot/reference/data/nosql#data.nosql.cassandra)。）
 
-::: tip TIP
-A list of the auto-configuration settings that are enabled by [`@DataCassandraTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/cassandra/test/autoconfigure/DataCassandraTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@DataCassandraTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/cassandra/test/autoconfigure/DataCassandraTest.html) 启用的自动配置设置列表。
 :::
 
-The following example shows a typical setup for using Cassandra tests in Spring Boot:
+以下示例展示了在 Spring Boot 中使用 Cassandra 测试的典型设置：
 
 ::: code-group
 ```java [Java]
@@ -1514,19 +1514,19 @@ class MyDataCassandraTests(@Autowired val repository: SomeRepository)
 ```
 :::
 
-## 自动配置的Data JPA测试 {#testing.spring-boot-applications.autoconfigured-spring-data-couchbase}
+## 自动配置的 Data Couchbase 测试 {#testing.spring-boot-applications.autoconfigured-spring-data-couchbase}
 
-You can use [`@DataCouchbaseTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/couchbase/test/autoconfigure/DataCouchbaseTest.html) from the `spring-boot-data-couchbase-test` module to test Data Couchbase applications.
-By default, it configures a [`CouchbaseTemplate`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/core/CouchbaseTemplate.html) or [`ReactiveCouchbaseTemplate`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/core/ReactiveCouchbaseTemplate.html), scans for [`@Document`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/core/mapping/Document.html) classes, and configures Spring Data Couchbase repositories.
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@DataCouchbaseTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/couchbase/test/autoconfigure/DataCouchbaseTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
-(For more about using Couchbase with Spring Boot, see [Couchbase](/spring/spring-boot/reference/data/nosql#data.nosql.couchbase), earlier in this chapter.)
+你可以使用 `spring-boot-data-couchbase-test` 模块中的 [`@DataCouchbaseTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/couchbase/test/autoconfigure/DataCouchbaseTest.html) 来测试 Data Couchbase 应用程序。
+默认情况下，它配置一个 [`CouchbaseTemplate`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/core/CouchbaseTemplate.html) 或 [`ReactiveCouchbaseTemplate`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/core/ReactiveCouchbaseTemplate.html)，扫描 [`@Document`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/core/mapping/Document.html) 类，并配置 Spring Data Couchbase 存储库。
+使用 [`@DataCouchbaseTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/couchbase/test/autoconfigure/DataCouchbaseTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+（有关在 Spring Boot 中使用 Couchbase 的更多信息，请参阅本章前面的 [Couchbase](/spring/spring-boot/reference/data/nosql#data.nosql.couchbase)。）
 
-::: tip TIP
-A list of the auto-configuration settings that are enabled by [`@DataCouchbaseTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/couchbase/test/autoconfigure/DataCouchbaseTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@DataCouchbaseTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/couchbase/test/autoconfigure/DataCouchbaseTest.html) 启用的自动配置设置列表。
 :::
 
-The following example shows a typical setup for using Couchbase tests in Spring Boot:
+以下示例展示了在 Spring Boot 中使用 Couchbase 测试的典型设置：
 
 ::: code-group
 ```java [Java]
@@ -1558,19 +1558,19 @@ class MyDataCouchbaseTests(@Autowired val repository: SomeRepository) {
 ```
 :::
 
-## 自动配置的Data JPA测试 {#testing.spring-boot-applications.autoconfigured-spring-data-elasticsearch}
+## 自动配置的 Data Elasticsearch 测试 {#testing.spring-boot-applications.autoconfigured-spring-data-elasticsearch}
 
-You can use [`@DataElasticsearchTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/elasticsearch/test/autoconfigure/DataElasticsearchTest.html) from the `spring-boot-data-elasticsearch-test` module to test Data Elasticsearch applications.
-By default, it configures an [`ElasticsearchTemplate`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchTemplate.html), scans for [`@Document`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/annotations/Document.html) classes, and configures Spring Data Elasticsearch repositories.
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@DataElasticsearchTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/elasticsearch/test/autoconfigure/DataElasticsearchTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
-(For more about using Elasticsearch with Spring Boot, see [Elasticsearch](/spring/spring-boot/reference/data/nosql#data.nosql.elasticsearch), earlier in this chapter.)
+你可以使用 `spring-boot-data-elasticsearch-test` 模块中的 [`@DataElasticsearchTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/elasticsearch/test/autoconfigure/DataElasticsearchTest.html) 来测试 Data Elasticsearch 应用程序。
+默认情况下，它配置一个 [`ElasticsearchTemplate`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchTemplate.html)，扫描 [`@Document`](https://docs.spring.io/spring-data/elasticsearch/reference/2026.0.3/api/java/org/springframework/data/elasticsearch/annotations/Document.html) 类，并配置 Spring Data Elasticsearch 存储库。
+使用 [`@DataElasticsearchTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/elasticsearch/test/autoconfigure/DataElasticsearchTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+（有关在 Spring Boot 中使用 Elasticsearch 的更多信息，请参阅本章前面的 [Elasticsearch](/spring/spring-boot/reference/data/nosql#data.nosql.elasticsearch)。）
 
-::: tip TIP
-A list of the auto-configuration settings that are enabled by [`@DataElasticsearchTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/elasticsearch/test/autoconfigure/DataElasticsearchTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@DataElasticsearchTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/elasticsearch/test/autoconfigure/DataElasticsearchTest.html) 启用的自动配置设置列表。
 :::
 
-The following example shows a typical setup for using Elasticsearch tests in Spring Boot:
+以下示例展示了在 Spring Boot 中使用 Elasticsearch 测试的典型设置：
 
 ::: code-group
 ```java [Java]
@@ -1602,24 +1602,24 @@ class MyDataElasticsearchTests(@Autowired val repository: SomeRepository) {
 ```
 :::
 
-## 自动配置的Data JPA测试 {#testing.spring-boot-applications.autoconfigured-spring-data-jpa}
+## 自动配置的 Data JPA 测试 {#testing.spring-boot-applications.autoconfigured-spring-data-jpa}
 
-You can use the [`@DataJpaTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jpa/test/autoconfigure/DataJpaTest.html) annotation from the `spring-boot-data-jpa-test` module to test Data JPA applications.
-By default, it scans for [`@Entity`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Entity.html) classes and configures Spring Data JPA repositories.
-If an embedded database is available on the classpath, it configures one as well.
-SQL queries are logged by default by setting the `spring.jpa.show-sql` property to `true`.
-This can be disabled using the `showSql` attribute of the annotation.
+你可以使用 `spring-boot-data-jpa-test` 模块中的 [`@DataJpaTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jpa/test/autoconfigure/DataJpaTest.html) 注解来测试 Data JPA 应用程序。
+默认情况下，它扫描 [`@Entity`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/Entity.html) 类并配置 Spring Data JPA 存储库。
+如果类路径上有嵌入式数据库可用，它也会配置一个。
+默认情况下，通过将 `spring.jpa.show-sql` 属性设置为 `true` 来记录 SQL 查询。
+可以使用注解的 `showSql` 属性来禁用它。
 
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@DataJpaTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jpa/test/autoconfigure/DataJpaTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
+使用 [`@DataJpaTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jpa/test/autoconfigure/DataJpaTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
 
 ::: tip TIP
 在[附录](/spring/spring-boot/appendix/test-auto-configuration/#appendix.test-auto-configuration)中可以查看[`@DataJpaTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jpa/test/autoconfigure/DataJpaTest.html)开启的自动配置列表。
 :::
 
-By default, data JPA tests are transactional and roll back at the end of each test.
-See the [relevant section](https://docs.spring.io/spring-framework/reference/7.0/testing/testcontext-framework/tx.html#testcontext-tx-enabling-transactions) in the Spring Framework Reference Documentation for more details.
-If that is not what you want, you can disable transaction management for a test or for the whole class as follows:
+默认情况下，Data JPA 测试是事务性的，在每个测试结束时回滚。
+有关更多详情，请参阅 Spring Framework 参考文档中的[相关章节](https://docs.spring.io/spring-framework/reference/7.0/testing/testcontext-framework/tx.html#testcontext-tx-enabling-transactions)。
+如果这不是你想要的，可以按如下方式禁用测试或整个类的事务管理：
 
 ::: code-group
 ```java [Java]
@@ -1651,15 +1651,15 @@ class MyNonTransactionalTests {
 ```
 :::
 
-Data JPA tests may also inject a [`TestEntityManager`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jpa/test/autoconfigure/TestEntityManager.html) bean, which provides an alternative to the standard JPA [`EntityManager`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/EntityManager.html) that is specifically designed for tests.
+Data JPA 测试还可以注入 [`TestEntityManager`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jpa/test/autoconfigure/TestEntityManager.html) bean，它提供了标准 JPA [`EntityManager`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/EntityManager.html) 的替代方案，专为测试设计。
 
-::: tip TIP
-[`TestEntityManager`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jpa/test/autoconfigure/TestEntityManager.html) can also be auto-configured to any of your Spring-based test class by adding [`@AutoConfigureTestEntityManager`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jpa/test/autoconfigure/AutoConfigureTestEntityManager.html).
-When doing so, make sure that your test is running in a transaction, for instance by adding  [`@Transactional`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/annotation/Transactional.html) on your test class or method.
+::: tip 提示
+也可以通过添加 [`@AutoConfigureTestEntityManager`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jpa/test/autoconfigure/AutoConfigureTestEntityManager.html) 将 [`TestEntityManager`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jpa/test/autoconfigure/TestEntityManager.html) 自动配置到任何基于 Spring 的测试类。
+这样做时，请确保测试在事务中运行，例如在测试类或方法上添加 [`@Transactional`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/transaction/annotation/Transactional.html)。
 :::
 
-A [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html) is also available if you need that.
-The following example shows the [`@DataJpaTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jpa/test/autoconfigure/DataJpaTest.html) annotation in use:
+如果需要，也可以使用 [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html)。
+以下示例展示了 [`@DataJpaTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jpa/test/autoconfigure/DataJpaTest.html) 注解的使用：
 
 ::: code-group
 ```java [Java]
@@ -1744,20 +1744,20 @@ class MyRepositoryTests {
 ```
 :::
 
-## 自动配置测试 {#testing.spring-boot-applications.autoconfigured-jdbc}
+## 自动配置的 JDBC 测试 {#testing.spring-boot-applications.autoconfigured-jdbc}
 
-[`@JdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/JdbcTest.html) from the `spring-boot-jdbc-test` module is similar to [`@DataJdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jdbc/test/autoconfigure/DataJdbcTest.html) but is for tests that only require a [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) and do not use Spring Data JDBC.
-By default, it configures an in-memory embedded database and a [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html).
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@JdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/JdbcTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
+`spring-boot-jdbc-test` 模块中的 [`@JdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/JdbcTest.html) 类似于 [`@DataJdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jdbc/test/autoconfigure/DataJdbcTest.html)，但用于只需要 [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) 且不使用 Spring Data JDBC 的测试。
+默认情况下，它配置一个内存嵌入式数据库和一个 [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html)。
+使用 [`@JdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/JdbcTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
 
-::: tip TIP
-A list of the auto-configurations that are enabled by [`@JdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/JdbcTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@JdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/JdbcTest.html) 启用的自动配置列表。
 :::
 
-By default, JDBC tests are transactional and roll back at the end of each test.
-See the [relevant section](https://docs.spring.io/spring-framework/reference/7.0/testing/testcontext-framework/tx.html#testcontext-tx-enabling-transactions) in the Spring Framework Reference Documentation for more details.
-If that is not what you want, you can disable transaction management for a test or for the whole class, as follows:
+默认情况下，JDBC 测试是事务性的，在每个测试结束时回滚。
+有关更多详情，请参阅 Spring Framework 参考文档中的[相关章节](https://docs.spring.io/spring-framework/reference/7.0/testing/testcontext-framework/tx.html#testcontext-tx-enabling-transactions)。
+如果这不是你想要的，可以按如下方式禁用测试或整个类的事务管理：
 
 ::: code-group
 ```java [Java]
@@ -1783,58 +1783,58 @@ class MyTransactionalTests
 ```
 :::
 
-If you prefer your test to run against a real database, you can use the [`@AutoConfigureTestDatabase`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/AutoConfigureTestDatabase.html) annotation in the same way as for [`@DataJpaTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jpa/test/autoconfigure/DataJpaTest.html).
-(See [Auto-configured Data JPA Tests](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-spring-data-jpa).)
+如果你更喜欢在真实数据库上运行测试，可以像 [`@DataJpaTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jpa/test/autoconfigure/DataJpaTest.html) 一样使用 [`@AutoConfigureTestDatabase`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/AutoConfigureTestDatabase.html) 注解。
+（请参阅[自动配置的 Data JPA 测试](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-spring-data-jpa)。）
 
-## 自动配置的Data JPA测试 {#testing.spring-boot-applications.autoconfigured-spring-data-jdbc}
+## 自动配置的 Data JDBC 测试 {#testing.spring-boot-applications.autoconfigured-spring-data-jdbc}
 
-[`@DataJdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jdbc/test/autoconfigure/DataJdbcTest.html) from the `spring-boot-data-jdbc-test` module is similar to [`@JdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/JdbcTest.html) but is for tests that use Spring Data JDBC repositories.
-By default, it configures an in-memory embedded database, a [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html), and Spring Data JDBC repositories.
-Only [`AbstractJdbcConfiguration`](https://docs.spring.io/spring-data/relational/reference/2026.0.3/api/java/org/springframework/data/jdbc/repository/config/AbstractJdbcConfiguration.html) subclasses are scanned when the [`@DataJdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jdbc/test/autoconfigure/DataJdbcTest.html) annotation is used, regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
+`spring-boot-data-jdbc-test` 模块中的 [`@DataJdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jdbc/test/autoconfigure/DataJdbcTest.html) 类似于 [`@JdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/JdbcTest.html)，但用于使用 Spring Data JDBC 存储库的测试。
+默认情况下，它配置一个内存嵌入式数据库、一个 [`JdbcTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html) 和 Spring Data JDBC 存储库。
+使用 [`@DataJdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jdbc/test/autoconfigure/DataJdbcTest.html) 注解时，只扫描 [`AbstractJdbcConfiguration`](https://docs.spring.io/spring-data/relational/reference/2026.0.3/api/java/org/springframework/data/jdbc/repository/config/AbstractJdbcConfiguration.html) 子类，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
 
-::: tip TIP
-A list of the auto-configurations that are enabled by [`@DataJdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jdbc/test/autoconfigure/DataJdbcTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@DataJdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jdbc/test/autoconfigure/DataJdbcTest.html) 启用的自动配置列表。
 :::
 
-By default, Data JDBC tests are transactional and roll back at the end of each test.
-See the [relevant section](https://docs.spring.io/spring-framework/reference/7.0/testing/testcontext-framework/tx.html#testcontext-tx-enabling-transactions) in the Spring Framework Reference Documentation for more details.
-If that is not what you want, you can disable transaction management for a test or for the whole test class as [shown in the JDBC example](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-jdbc).
+默认情况下，Data JDBC 测试是事务性的，在每个测试结束时回滚。
+有关更多详情，请参阅 Spring Framework 参考文档中的[相关章节](https://docs.spring.io/spring-framework/reference/7.0/testing/testcontext-framework/tx.html#testcontext-tx-enabling-transactions)。
+如果这不是你想要的，可以按[JDBC 示例中所示](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-jdbc)禁用测试或整个测试类的事务管理。
 
-If you prefer your test to run against a real database, you can use the [`@AutoConfigureTestDatabase`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/AutoConfigureTestDatabase.html) annotation in the same way as for [`@DataJpaTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jpa/test/autoconfigure/DataJpaTest.html).
-(See [Auto-configured Data JPA Tests](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-spring-data-jpa).)
+如果你更喜欢在真实数据库上运行测试，可以像 [`@DataJpaTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jpa/test/autoconfigure/DataJpaTest.html) 一样使用 [`@AutoConfigureTestDatabase`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/AutoConfigureTestDatabase.html) 注解。
+（请参阅[自动配置的 Data JPA 测试](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-spring-data-jpa)。）
 
-## 自动配置的Data JPA测试 {#testing.spring-boot-applications.autoconfigured-spring-data-r2dbc}
+## 自动配置的 Data R2DBC 测试 {#testing.spring-boot-applications.autoconfigured-spring-data-r2dbc}
 
-[`@DataR2dbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/r2dbc/test/autoconfigure/DataR2dbcTest.html) from the `spring-boot-data-r2dbc-test` module is similar to [`@DataJdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jdbc/test/autoconfigure/DataJdbcTest.html) but is for tests that use Spring Data R2DBC repositories.
-By default, it configures an in-memory embedded database, an [`R2dbcEntityTemplate`](https://docs.spring.io/spring-data/relational/reference/2026.0.3/api/java/org/springframework/data/r2dbc/core/R2dbcEntityTemplate.html), and Spring Data R2DBC repositories.
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@DataR2dbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/r2dbc/test/autoconfigure/DataR2dbcTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
+`spring-boot-data-r2dbc-test` 模块中的 [`@DataR2dbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/r2dbc/test/autoconfigure/DataR2dbcTest.html) 类似于 [`@DataJdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jdbc/test/autoconfigure/DataJdbcTest.html)，但用于使用 Spring Data R2DBC 存储库的测试。
+默认情况下，它配置一个内存嵌入式数据库、一个 [`R2dbcEntityTemplate`](https://docs.spring.io/spring-data/relational/reference/2026.0.3/api/java/org/springframework/data/r2dbc/core/R2dbcEntityTemplate.html) 和 Spring Data R2DBC 存储库。
+使用 [`@DataR2dbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/r2dbc/test/autoconfigure/DataR2dbcTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
 
-::: tip TIP
-A list of the auto-configurations that are enabled by [`@DataR2dbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/r2dbc/test/autoconfigure/DataR2dbcTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@DataR2dbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/r2dbc/test/autoconfigure/DataR2dbcTest.html) 启用的自动配置列表。
 :::
 
-By default, Data R2DBC tests are not transactional.
+默认情况下，Data R2DBC 测试不是事务性的。
 
-If you prefer your test to run against a real database, you can use the [`@AutoConfigureTestDatabase`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/AutoConfigureTestDatabase.html) annotation in the same way as for [`@DataJpaTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jpa/test/autoconfigure/DataJpaTest.html).
-(See [Auto-configured Data JPA Tests](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-spring-data-jpa).)
+如果你更喜欢在真实数据库上运行测试，可以像 [`@DataJpaTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jpa/test/autoconfigure/DataJpaTest.html) 一样使用 [`@AutoConfigureTestDatabase`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/AutoConfigureTestDatabase.html) 注解。
+（请参阅[自动配置的 Data JPA 测试](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-spring-data-jpa)。）
 
-## 自动配置测试 {#testing.spring-boot-applications.autoconfigured-jooq}
+## 自动配置的 jOOQ 测试 {#testing.spring-boot-applications.autoconfigured-jooq}
 
-You can use [`@JooqTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jooq/test/autoconfigure/JooqTest.html) from `spring-boot-jooq-test` in a similar fashion as [`@JdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/JdbcTest.html) but for jOOQ-related tests.
-As jOOQ relies heavily on a Java-based schema that corresponds with the database schema, the existing [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) is used.
-If you want to replace it with an in-memory database, you can use [`@AutoConfigureTestDatabase`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/AutoConfigureTestDatabase.html) to override those settings.
-(For more about using jOOQ with Spring Boot, see [Using jOOQ](/spring/spring-boot/reference/data/sql#data.sql.jooq).)
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@JooqTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jooq/test/autoconfigure/JooqTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
+你可以使用 `spring-boot-jooq-test` 中的 [`@JooqTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jooq/test/autoconfigure/JooqTest.html)，方式与 [`@JdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/JdbcTest.html) 类似，但用于 jOOQ 相关的测试。
+由于 jOOQ 严重依赖于与数据库模式对应的基于 Java 的模式，因此会使用现有的 [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html)。
+如果你想用内存数据库替换它，可以使用 [`@AutoConfigureTestDatabase`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/AutoConfigureTestDatabase.html) 来覆盖这些设置。
+（有关在 Spring Boot 中使用 jOOQ 的更多信息，请参阅[使用 jOOQ](/spring/spring-boot/reference/data/sql#data.sql.jooq)。）
+使用 [`@JooqTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jooq/test/autoconfigure/JooqTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
 
-::: tip TIP
-A list of the auto-configurations that are enabled by [`@JooqTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jooq/test/autoconfigure/JooqTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@JooqTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jooq/test/autoconfigure/JooqTest.html) 启用的自动配置列表。
 :::
 
-[`@JooqTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jooq/test/autoconfigure/JooqTest.html) configures a [`DSLContext`](https://www.jooq.org/javadoc/3.21.9/org/jooq/DSLContext.html).
-The following example shows the [`@JooqTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jooq/test/autoconfigure/JooqTest.html) annotation in use:
+[`@JooqTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jooq/test/autoconfigure/JooqTest.html) 配置一个 [`DSLContext`](https://www.jooq.org/javadoc/3.21.9/org/jooq/DSLContext.html)。
+以下示例展示了 [`@JooqTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jooq/test/autoconfigure/JooqTest.html) 注解的使用：
 
 ::: code-group
 ```java [Java]
@@ -1869,22 +1869,22 @@ class MyJooqTests(@Autowired val dslContext: DSLContext) {
 ```
 :::
 
-JOOQ tests are transactional and roll back at the end of each test by default.
-If that is not what you want, you can disable transaction management for a test or for the whole test class as [shown in the JDBC example](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-jdbc).
+默认情况下，jOOQ 测试是事务性的，在每个测试结束时回滚。
+如果这不是你想要的，可以按[JDBC 示例中所示](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.autoconfigured-jdbc)禁用测试或整个测试类的事务管理。
 
-## 自动配置的Data JPA测试 {#testing.spring-boot-applications.autoconfigured-spring-data-mongodb}
+## 自动配置的 Data MongoDB 测试 {#testing.spring-boot-applications.autoconfigured-spring-data-mongodb}
 
-You can use [`@DataMongoTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/mongodb/test/autoconfigure/DataMongoTest.html) from the `spring-boot-data-mongodb-test` module to test MongoDB applications.
-By default, it configures a [`MongoTemplate`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/core/MongoTemplate.html), scans for [`@Document`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/core/mapping/Document.html) classes, and configures Spring Data MongoDB repositories.
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@DataMongoTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/mongodb/test/autoconfigure/DataMongoTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
-(For more about using MongoDB with Spring Boot, see [MongoDB](/spring/spring-boot/reference/data/nosql#data.nosql.mongodb).)
+你可以使用 `spring-boot-data-mongodb-test` 模块中的 [`@DataMongoTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/mongodb/test/autoconfigure/DataMongoTest.html) 来测试 MongoDB 应用程序。
+默认情况下，它配置一个 [`MongoTemplate`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/core/MongoTemplate.html)，扫描 [`@Document`](https://docs.spring.io/spring-data/mongodb/reference/2026.0.3/api/java/org/springframework/data/mongodb/core/mapping/Document.html) 类，并配置 Spring Data MongoDB 存储库。
+使用 [`@DataMongoTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/mongodb/test/autoconfigure/DataMongoTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+（有关在 Spring Boot 中使用 MongoDB 的更多信息，请参阅 [MongoDB](/spring/spring-boot/reference/data/nosql#data.nosql.mongodb)。）
 
-::: tip TIP
-A list of the auto-configuration settings that are enabled by [`@DataMongoTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/mongodb/test/autoconfigure/DataMongoTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@DataMongoTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/mongodb/test/autoconfigure/DataMongoTest.html) 启用的自动配置设置列表。
 :::
 
-The following class shows the [`@DataMongoTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/mongodb/test/autoconfigure/DataMongoTest.html) annotation in use:
+以下类展示了 [`@DataMongoTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/mongodb/test/autoconfigure/DataMongoTest.html) 注解的使用：
 
 ::: code-group
 ```java [Java]
@@ -1918,19 +1918,19 @@ class MyDataMongoDbTests(@Autowired val mongoTemplate: MongoTemplate) {
 ```
 :::
 
-## 自动配置的Data JPA测试 {#testing.spring-boot-applications.autoconfigured-spring-data-neo4j}
+## 自动配置的 Data Neo4j 测试 {#testing.spring-boot-applications.autoconfigured-spring-data-neo4j}
 
-You can use [`@DataNeo4jTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/neo4j/test/autoconfigure/DataNeo4jTest.html) from the `spring-boot-data-neo4j-test` module to test Neo4j applications.
-By default, it scans for [`@Node`](https://docs.spring.io/spring-data/neo4j/reference/2026.0.3/api/java/org/springframework/data/neo4j/core/schema/Node.html) classes, and configures Spring Data Neo4j repositories.
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@DataNeo4jTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/neo4j/test/autoconfigure/DataNeo4jTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
-(For more about using Neo4J with Spring Boot, see [Neo4j](/spring/spring-boot/reference/data/nosql#data.nosql.neo4j).)
+你可以使用 `spring-boot-data-neo4j-test` 模块中的 [`@DataNeo4jTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/neo4j/test/autoconfigure/DataNeo4jTest.html) 来测试 Neo4j 应用程序。
+默认情况下，它扫描 [`@Node`](https://docs.spring.io/spring-data/neo4j/reference/2026.0.3/api/java/org/springframework/data/neo4j/core/schema/Node.html) 类，并配置 Spring Data Neo4j 存储库。
+使用 [`@DataNeo4jTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/neo4j/test/autoconfigure/DataNeo4jTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+（有关在 Spring Boot 中使用 Neo4J 的更多信息，请参阅 [Neo4j](/spring/spring-boot/reference/data/nosql#data.nosql.neo4j)。）
 
-::: tip TIP
-A list of the auto-configuration settings that are enabled by [`@DataNeo4jTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/neo4j/test/autoconfigure/DataNeo4jTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@DataNeo4jTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/neo4j/test/autoconfigure/DataNeo4jTest.html) 启用的自动配置设置列表。
 :::
 
-The following example shows a typical setup for using Neo4J tests in Spring Boot:
+以下示例展示了在 Spring Boot 中使用 Neo4J 测试的典型设置：
 
 ::: code-group
 ```java [Java]
@@ -1962,9 +1962,9 @@ class MyDataNeo4jTests(@Autowired val repository: SomeRepository) {
 ```
 :::
 
-By default, Data Neo4j tests are transactional and roll back at the end of each test.
-See the [relevant section](https://docs.spring.io/spring-framework/reference/7.0/testing/testcontext-framework/tx.html#testcontext-tx-enabling-transactions) in the Spring Framework Reference Documentation for more details.
-If that is not what you want, you can disable transaction management for a test or for the whole class, as follows:
+默认情况下，Data Neo4j 测试是事务性的，在每个测试结束时回滚。
+有关更多详情，请参阅 Spring Framework 参考文档中的[相关章节](https://docs.spring.io/spring-framework/reference/7.0/testing/testcontext-framework/tx.html#testcontext-tx-enabling-transactions)。
+如果这不是你想要的，可以按如下方式禁用测试或整个类的事务管理：
 
 ::: code-group
 ```java [Java]
@@ -1990,24 +1990,24 @@ class MyDataNeo4jTests
 ```
 :::
 
-::: info NOTE
-Transactional tests are not supported with reactive access.
-If you are using this style, you must configure [`@DataNeo4jTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/neo4j/test/autoconfigure/DataNeo4jTest.html) tests as described above.
+::: info 注意
+响应式访问不支持事务性测试。
+如果你使用这种方式，必须按上述方式配置 [`@DataNeo4jTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/neo4j/test/autoconfigure/DataNeo4jTest.html) 测试。
 :::
 
-## 自动配置的Data JPA测试 {#testing.spring-boot-applications.autoconfigured-spring-data-redis}
+## 自动配置的 Data Redis 测试 {#testing.spring-boot-applications.autoconfigured-spring-data-redis}
 
-You can use [`@DataRedisTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/test/autoconfigure/DataRedisTest.html) from the `spring-boot-data-redis-test` module to test Data Redis applications.
-By default, it scans for [`@RedisHash`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/core/RedisHash.html) classes and configures Spring Data Redis repositories.
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@DataRedisTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/test/autoconfigure/DataRedisTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
-(For more about using Redis with Spring Boot, see [Redis](/spring/spring-boot/reference/data/nosql#data.nosql.redis).)
+你可以使用 `spring-boot-data-redis-test` 模块中的 [`@DataRedisTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/test/autoconfigure/DataRedisTest.html) 来测试 Data Redis 应用程序。
+默认情况下，它扫描 [`@RedisHash`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/core/RedisHash.html) 类并配置 Spring Data Redis 存储库。
+使用 [`@DataRedisTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/test/autoconfigure/DataRedisTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+（有关在 Spring Boot 中使用 Redis 的更多信息，请参阅 [Redis](/spring/spring-boot/reference/data/nosql#data.nosql.redis)。）
 
-::: tip TIP
-A list of the auto-configuration settings that are enabled by [`@DataRedisTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/test/autoconfigure/DataRedisTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@DataRedisTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/test/autoconfigure/DataRedisTest.html) 启用的自动配置设置列表。
 :::
 
-The following example shows the [`@DataRedisTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/test/autoconfigure/DataRedisTest.html) annotation in use:
+以下示例展示了 [`@DataRedisTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/redis/test/autoconfigure/DataRedisTest.html) 注解的使用：
 
 ::: code-group
 ```java [Java]
@@ -2039,19 +2039,19 @@ class MyDataRedisTests(@Autowired val repository: SomeRepository) {
 ```
 :::
 
-## 自动配置的Data JPA测试 {#testing.spring-boot-applications.autoconfigured-spring-data-ldap}
+## 自动配置的 Data LDAP 测试 {#testing.spring-boot-applications.autoconfigured-spring-data-ldap}
 
-You can use [`@DataLdapTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/ldap/test/autoconfigure/DataLdapTest.html) to test Data LDAP applications.
-By default, it configures an in-memory embedded LDAP (if available), configures an [`LdapTemplate`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/LdapTemplate.html), scans for [`@Entry`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/odm/annotations/Entry.html) classes, and configures Spring Data LDAP repositories.
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@DataLdapTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/ldap/test/autoconfigure/DataLdapTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
-(For more about using LDAP with Spring Boot, see [LDAP](/spring/spring-boot/reference/data/nosql#data.nosql.ldap).)
+你可以使用 [`@DataLdapTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/ldap/test/autoconfigure/DataLdapTest.html) 来测试 Data LDAP 应用程序。
+默认情况下，它配置一个内存嵌入式 LDAP（如果可用）、配置一个 [`LdapTemplate`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/core/LdapTemplate.html)、扫描 [`@Entry`](https://docs.spring.io/spring-ldap/docs/4.1.x/api/org/springframework/ldap/odm/annotations/Entry.html) 类，并配置 Spring Data LDAP 存储库。
+使用 [`@DataLdapTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/ldap/test/autoconfigure/DataLdapTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+（有关在 Spring Boot 中使用 LDAP 的更多信息，请参阅 [LDAP](/spring/spring-boot/reference/data/nosql#data.nosql.ldap)。）
 
-::: tip TIP
-A list of the auto-configuration settings that are enabled by [`@DataLdapTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/ldap/test/autoconfigure/DataLdapTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@DataLdapTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/ldap/test/autoconfigure/DataLdapTest.html) 启用的自动配置设置列表。
 :::
 
-The following example shows the [`@DataLdapTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/ldap/test/autoconfigure/DataLdapTest.html) annotation in use:
+以下示例展示了 [`@DataLdapTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/ldap/test/autoconfigure/DataLdapTest.html) 注解的使用：
 
 ::: code-group
 ```java [Java]
@@ -2085,8 +2085,8 @@ class MyDataLdapTests(@Autowired val ldapTemplate: LdapTemplate) {
 ```
 :::
 
-In-memory embedded LDAP generally works well for tests, since it is fast and does not require any developer installation.
-If, however, you prefer to run tests against a real LDAP server, you should exclude the embedded LDAP auto-configuration, as shown in the following example:
+内存嵌入式 LDAP 通常非常适合测试，因为它速度快且不需要任何开发者安装。
+但是，如果你更喜欢在真实的 LDAP 服务器上运行测试，应该排除嵌入式 LDAP 自动配置，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -2114,20 +2114,20 @@ class MyDataLdapTests {
 ```
 :::
 
-## 自动配置的REST客户端 {#testing.spring-boot-applications.autoconfigured-rest-client}
+## 自动配置的 REST 客户端测试 {#testing.spring-boot-applications.autoconfigured-rest-client}
 
-You can use the [`@RestClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/test/autoconfigure/RestClientTest.html) annotation from the `spring-boot-restclient-test` module to test REST clients.
-By default, it auto-configures Jackson, GSON, and Jsonb support, configures a [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) and a [`RestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient$Builder.html), and adds support for [`MockRestServiceServer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/client/MockRestServiceServer.html).
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@RestClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/test/autoconfigure/RestClientTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
+你可以使用 `spring-boot-restclient-test` 模块中的 [`@RestClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/test/autoconfigure/RestClientTest.html) 注解来测试 REST 客户端。
+默认情况下，它自动配置 Jackson、GSON 和 Jsonb 支持，配置一个 [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) 和一个 [`RestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient$Builder.html)，并添加对 [`MockRestServiceServer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/client/MockRestServiceServer.html) 的支持。
+使用 [`@RestClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/test/autoconfigure/RestClientTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
 
 ::: tip TIP
 在[附录](/spring/spring-boot/appendix/test-auto-configuration/#appendix.test-auto-configuration)中可以查看[`@RestClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/test/autoconfigure/RestClientTest.html)启用的自动配置列表。
 :::
 
-The specific beans that you want to test should be specified by using the `value` or `components` attribute of [`@RestClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/test/autoconfigure/RestClientTest.html).
+要测试的特定 bean 应该使用 [`@RestClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/test/autoconfigure/RestClientTest.html) 的 `value` 或 `components` 属性来指定。
 
-When using a [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) in the beans under test and `RestTemplateBuilder.baseUri(String baseUri)` has been called when building the [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html), then the base URI should be omitted from the [`MockRestServiceServer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/client/MockRestServiceServer.html) expectations as shown in the following example:
+在被测试的 bean 中使用 [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) 并且在构建 [`RestTemplate`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestTemplate.html) 时调用了 `RestTemplateBuilder.baseUri(String baseUri)` 时，应该从 [`MockRestServiceServer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/client/MockRestServiceServer.html) 期望中省略基础 URI，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -2188,7 +2188,7 @@ class MyRestTemplateServiceTests(
 ```
 :::
 
-When using a [`RestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient$Builder.html) in the beans under test, or when using a [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) without calling `baseUri(String baseUri)`, the full URI must be used in the [`MockRestServiceServer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/client/MockRestServiceServer.html) expectations as shown in the following example:
+在被测试的 bean 中使用 [`RestClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/client/RestClient$Builder.html)，或者使用 [`RestTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restclient/RestTemplateBuilder.html) 而未调用 `baseUri(String baseUri)` 时，必须在 [`MockRestServiceServer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/client/MockRestServiceServer.html) 期望中使用完整的 URI，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -2250,31 +2250,31 @@ class MyRestClientServiceTests(
 ```
 :::
 
-## 自动配置的REST客户端 {#testing.spring-boot-applications.autoconfigured-web-client}
+## 自动配置的 WebClient 测试 {#testing.spring-boot-applications.autoconfigured-web-client}
 
-You can use the [`@WebClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/test/autoconfigure/WebClientTest.html) annotation from the `spring-boot-webclient-test` module to test code that uses `WebClient`.
-By default, it auto-configures Jackson, GSON, and Jsonb support, and configures a [`WebClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient$Builder.html).
-Regular [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) and [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans are not scanned when the [`@WebClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/test/autoconfigure/WebClientTest.html) annotation is used.
-[`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) can be used to include [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) beans.
+你可以使用 `spring-boot-webclient-test` 模块中的 [`@WebClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/test/autoconfigure/WebClientTest.html) 注解来测试使用 `WebClient` 的代码。
+默认情况下，它自动配置 Jackson、GSON 和 Jsonb 支持，并配置一个 [`WebClient$Builder`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/reactive/function/client/WebClient$Builder.html)。
+使用 [`@WebClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/test/autoconfigure/WebClientTest.html) 注解时，不会扫描常规的 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 和 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
+可以使用 [`@EnableConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/EnableConfigurationProperties.html) 来包含 [`@ConfigurationProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/context/properties/ConfigurationProperties.html) bean。
 
-::: tip TIP
-A list of the auto-configuration settings that are enabled by [`@WebClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/test/autoconfigure/WebClientTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@WebClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/test/autoconfigure/WebClientTest.html) 启用的自动配置设置列表。
 :::
 
-The specific beans that you want to test should be specified by using the `value` or `components` attribute of [`@WebClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/test/autoconfigure/WebClientTest.html).
+要测试的特定 bean 应该使用 [`@WebClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webclient/test/autoconfigure/WebClientTest.html) 的 `value` 或 `components` 属性来指定。
 
-## 自动配置的Spring REST Docs测试 {#testing.spring-boot-applications.autoconfigured-spring-restdocs}
+## 自动配置的 Spring REST Docs 测试 {#testing.spring-boot-applications.autoconfigured-spring-restdocs}
 
-You can use the [`@AutoConfigureRestDocs`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/AutoConfigureRestDocs.html) annotation from the \`spring-boot-restdocs- module to use [Spring REST Docs](https://spring.io/projects/spring-restdocs) in your tests with Mock MVC or WebTestClient.
-It removes the need for the JUnit extension in Spring REST Docs.
+你可以使用 `spring-boot-restdocs-test` 模块中的 [`@AutoConfigureRestDocs`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/AutoConfigureRestDocs.html) 注解在测试中与 Mock MVC 或 WebTestClient 一起使用 [Spring REST Docs](https://spring.io/projects/spring-restdocs)。
+它消除了在 Spring REST Docs 中使用 JUnit 扩展的需要。
 
-[`@AutoConfigureRestDocs`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/AutoConfigureRestDocs.html) can be used to override the default output directory (`target/generated-snippets` if you are using Maven or `build/generated-snippets` if you are using Gradle).
-It can also be used to configure the host, scheme, and port that appears in any documented URIs.
+[`@AutoConfigureRestDocs`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/AutoConfigureRestDocs.html) 可用于覆盖默认输出目录（如果使用 Maven 则为 `target/generated-snippets`，如果使用 Gradle 则为 `build/generated-snippets`）。
+它还可用于配置在任何文档化 URI 中出现的主机、方案和端口。
 
-### 自动配置的Spring REST Docs测试 {#testing.spring-boot-applications.autoconfigured-spring-restdocs.with-mock-mvc}
+### 与 Mock MVC 配合使用的自动配置 Spring REST Docs 测试 {#testing.spring-boot-applications.autoconfigured-spring-restdocs.with-mock-mvc}
 
-[`@AutoConfigureRestDocs`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/AutoConfigureRestDocs.html) customizes the [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html) bean to use Spring REST Docs when testing servlet-based web applications.
-You can inject it by using [`@Autowired`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/annotation/Autowired.html) and use it in your tests as you normally would when using Mock MVC and Spring REST Docs, as shown in the following example:
+[`@AutoConfigureRestDocs`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/AutoConfigureRestDocs.html) 在测试基于 servlet 的 Web 应用程序时自定义 [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html) bean 以使用 Spring REST Docs。
+你可以使用 [`@Autowired`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/annotation/Autowired.html) 注入它，并像通常使用 Mock MVC 和 Spring REST Docs 时那样在测试中使用它，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -2334,7 +2334,7 @@ class MyUserDocumentationTests(@Autowired val mvc: MockMvc) {
 ```
 :::
 
-If you prefer to use the AssertJ integration, [`MockMvcTester`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/assertj/MockMvcTester.html) is available as well, as shown in the following example:
+如果你更喜欢使用 AssertJ 集成，[`MockMvcTester`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/assertj/MockMvcTester.html) 也可用，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -2390,9 +2390,9 @@ class MyUserDocumentationTests(@Autowired val mvc: MockMvcTester) {
 ```
 :::
 
-Both reuses the same [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html) instance behind the scenes so any configuration to it applies to both.
+两者在幕后复用相同的 [`MockMvc`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/servlet/MockMvc.html) 实例，因此对它的任何配置都适用于两者。
 
-If you require more control over Spring REST Docs configuration than offered by the attributes of [`@AutoConfigureRestDocs`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/AutoConfigureRestDocs.html), you can use a [`RestDocsMockMvcConfigurationCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/RestDocsMockMvcConfigurationCustomizer.html) bean, as shown in the following example:
+如果你需要比 [`@AutoConfigureRestDocs`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/AutoConfigureRestDocs.html) 属性提供的更多控制 Spring REST Docs 配置，可以使用 [`RestDocsMockMvcConfigurationCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/RestDocsMockMvcConfigurationCustomizer.html) bean，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -2467,10 +2467,10 @@ class MyResultHandlerConfiguration {
 ```
 :::
 
-### 自动配置的Spring REST Docs测试 {#testing.spring-boot-applications.autoconfigured-spring-restdocs.with-web-test-client}
+### 与 WebTestClient 配合使用的自动配置 Spring REST Docs 测试 {#testing.spring-boot-applications.autoconfigured-spring-restdocs.with-web-test-client}
 
-[`@AutoConfigureRestDocs`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/AutoConfigureRestDocs.html) can also be used with [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html) when testing reactive web applications.
-You can inject it by using [`@Autowired`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/annotation/Autowired.html) and use it in your tests as you normally would when using [`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) and Spring REST Docs, as shown in the following example:
+[`@AutoConfigureRestDocs`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/AutoConfigureRestDocs.html) 也可在测试响应式 Web 应用程序时与 [`WebTestClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html) 一起使用。
+你可以使用 [`@Autowired`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/beans/factory/annotation/Autowired.html) 注入它，并像通常使用 [`@WebFluxTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webflux/test/autoconfigure/WebFluxTest.html) 和 Spring REST Docs 时那样在测试中使用它，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -2531,7 +2531,7 @@ class MyUsersDocumentationTests(@Autowired val webTestClient: WebTestClient) {
 ```
 :::
 
-If you require more control over Spring REST Docs configuration than offered by the attributes of [`@AutoConfigureRestDocs`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/AutoConfigureRestDocs.html), you can use a [`RestDocsWebTestClientConfigurationCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/RestDocsWebTestClientConfigurationCustomizer.html) bean, as shown in the following example:
+如果你需要比 [`@AutoConfigureRestDocs`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/AutoConfigureRestDocs.html) 属性提供的更多控制 Spring REST Docs 配置，可以使用 [`RestDocsWebTestClientConfigurationCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/restdocs/test/autoconfigure/RestDocsWebTestClientConfigurationCustomizer.html) bean，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -2566,8 +2566,8 @@ class MyRestDocsConfiguration : RestDocsWebTestClientConfigurationCustomizer {
 ```
 :::
 
-If you want to make use of Spring REST Docs support for a parameterized output directory, you can use a [`WebTestClientBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webtestclient/autoconfigure/WebTestClientBuilderCustomizer.html) to configure a consumer for every entity exchange result.
-The following example shows such a [`WebTestClientBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webtestclient/autoconfigure/WebTestClientBuilderCustomizer.html) being defined:
+如果你想利用 Spring REST Docs 对参数化输出目录的支持，可以使用 [`WebTestClientBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webtestclient/autoconfigure/WebTestClientBuilderCustomizer.html) 为每个实体交换结果配置消费者。
+以下示例展示了这样一个 [`WebTestClientBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webtestclient/autoconfigure/WebTestClientBuilderCustomizer.html) 的定义：
 
 ::: code-group
 ```java [Java]
@@ -2611,19 +2611,19 @@ class MyWebTestClientBuilderCustomizerConfiguration {
 ```
 :::
 
-## Auto-configured Spring Web Services Tests {#testing.spring-boot-applications.autoconfigured-webservices}
+## 自动配置的 Spring Web Services 测试 {#testing.spring-boot-applications.autoconfigured-webservices}
 
-### Auto-configured Spring Web Services Client Tests {#testing.spring-boot-applications.autoconfigured-webservices.client}
+### 自动配置的 Spring Web Services 客户端测试 {#testing.spring-boot-applications.autoconfigured-webservices.client}
 
-You can use [`@WebServiceClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/test/autoconfigure/client/WebServiceClientTest.html) from the `spring-boot-webservices-test` module to test applications that call web services using the Spring Web Services project.
-By default, it configures a [`MockWebServiceServer`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/test/client/MockWebServiceServer.html) bean and automatically customizes your [`WebServiceTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/client/WebServiceTemplateBuilder.html).
-(For more about using Web Services with Spring Boot, see [Web Services](/spring/spring-boot/reference/io/webservices).)
+你可以使用 `spring-boot-webservices-test` 模块中的 [`@WebServiceClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/test/autoconfigure/client/WebServiceClientTest.html) 来测试使用 Spring Web Services 项目调用 Web 服务的应用程序。
+默认情况下，它配置一个 [`MockWebServiceServer`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/test/client/MockWebServiceServer.html) bean 并自动自定义你的 [`WebServiceTemplateBuilder`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/client/WebServiceTemplateBuilder.html)。
+（有关在 Spring Boot 中使用 Web Services 的更多信息，请参阅 [Web Services](/spring/spring-boot/reference/io/webservices)。）
 
-::: tip TIP
-A list of the auto-configuration settings that are enabled by [`@WebServiceClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/test/autoconfigure/client/WebServiceClientTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@WebServiceClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/test/autoconfigure/client/WebServiceClientTest.html) 启用的自动配置设置列表。
 :::
 
-The following example shows the [`@WebServiceClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/test/autoconfigure/client/WebServiceClientTest.html) annotation in use:
+以下示例展示了 [`@WebServiceClientTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/test/autoconfigure/client/WebServiceClientTest.html) 注解的使用：
 
 ::: code-group
 ```java [Java]
@@ -2686,17 +2686,17 @@ class MyWebServiceClientTests(
 ```
 :::
 
-### Auto-configured Spring Web Services Server Tests {#testing.spring-boot-applications.autoconfigured-webservices.server}
+### 自动配置的 Spring Web Services 服务器测试 {#testing.spring-boot-applications.autoconfigured-webservices.server}
 
-You can use [`@WebServiceServerTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/test/autoconfigure/server/WebServiceServerTest.html) from the `spring-boot-webservices-test` module to test applications that implement web services using the Spring Web Services project.
-By default, it configures a [`MockWebServiceClient`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/test/server/MockWebServiceClient.html) bean that can be used to call your web service endpoints.
-(For more about using Web Services with Spring Boot, see [Web Services](/spring/spring-boot/reference/io/webservices).)
+你可以使用 `spring-boot-webservices-test` 模块中的 [`@WebServiceServerTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/test/autoconfigure/server/WebServiceServerTest.html) 来测试使用 Spring Web Services 项目实现 Web 服务的应用程序。
+默认情况下，它配置一个 [`MockWebServiceClient`](https://docs.spring.io/spring-ws/docs/5.0.4/api/org/springframework/ws/test/server/MockWebServiceClient.html) bean，可用于调用你的 Web 服务端点。
+（有关在 Spring Boot 中使用 Web Services 的更多信息，请参阅 [Web Services](/spring/spring-boot/reference/io/webservices)。）
 
-::: tip TIP
-A list of the auto-configuration settings that are enabled by [`@WebServiceServerTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/test/autoconfigure/server/WebServiceServerTest.html) can be [found in the appendix](/spring/spring-boot/appendix/test-auto-configuration/).
+::: tip 提示
+在[附录](/spring/spring-boot/appendix/test-auto-configuration/)中可以查看 [`@WebServiceServerTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/test/autoconfigure/server/WebServiceServerTest.html) 启用的自动配置设置列表。
 :::
 
-The following example shows the [`@WebServiceServerTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/test/autoconfigure/server/WebServiceServerTest.html) annotation in use:
+以下示例展示了 [`@WebServiceServerTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webservices/test/autoconfigure/server/WebServiceServerTest.html) 注解的使用：
 
 ::: code-group
 ```java [Java]
@@ -2748,10 +2748,10 @@ class MyWebServiceServerTests(@Autowired val client: MockWebServiceClient) {
 ```
 :::
 
-## Additional Auto-configuration and Slicing {#testing.spring-boot-applications.additional-autoconfiguration-and-slicing}
+## 附加自动配置和切片 {#testing.spring-boot-applications.additional-autoconfiguration-and-slicing}
 
-Each slice provides one or more `@AutoConfigure...` annotations that namely defines the auto-configurations that should be included as part of a slice.
-Additional auto-configurations can be added on a test-by-test basis by creating a custom `@AutoConfigure...` annotation or by adding [`@ImportAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/ImportAutoConfiguration.html) to the test as shown in the following example:
+每个切片提供一个或多个 `@AutoConfigure...` 注解，定义应作为切片一部分包含的自动配置。
+可以通过创建自定义 `@AutoConfigure...` 注解或通过将 [`@ImportAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/ImportAutoConfiguration.html) 添加到测试来逐个测试添加附加自动配置，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -2777,11 +2777,11 @@ class MyJdbcTests
 ```
 :::
 
-::: info NOTE
-Make sure to not use the regular [`@Import`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Import.html) annotation to import auto-configurations as they are handled in a specific way by Spring Boot.
+::: info 注意
+确保不要使用常规的 [`@Import`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Import.html) 注解来导入自动配置，因为它们由 Spring Boot 以特定方式处理。
 :::
 
-Alternatively, additional auto-configurations can be added for any use of a slice annotation by registering them in a file stored in `META-INF/spring` as shown in the following example:
+或者，可以通过在存储在 `META-INF/spring` 中的文件中注册它们来为任何切片注解的使用添加附加自动配置，如下例所示：
 
 **META-INF/spring/org.springframework.boot.jdbc.test.autoconfigure.JdbcTest.imports**
 
@@ -2789,24 +2789,24 @@ Alternatively, additional auto-configurations can be added for any use of a slic
 com.example.IntegrationAutoConfiguration
 ```
 
-In this example, the `com.example.IntegrationAutoConfiguration` is enabled on every test annotated with [`@JdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/JdbcTest.html).
+在此示例中，`com.example.IntegrationAutoConfiguration` 在每个用 [`@JdbcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/test/autoconfigure/JdbcTest.html) 注解的测试上启用。
 
-::: tip TIP
-You can use comments with `#` in this file.
+::: tip 提示
+你可以在此文件中使用 `#` 进行注释。
 :::
 
-::: tip TIP
-A slice or `@AutoConfigure...` annotation can be customized this way as long as it is meta-annotated with [`@ImportAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/ImportAutoConfiguration.html).
+::: tip 提示
+只要切片或 `@AutoConfigure...` 注解被 [`@ImportAutoConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/ImportAutoConfiguration.html) 元注解，就可以这样自定义它。
 :::
 
-## User Configuration and Slicing {#testing.spring-boot-applications.user-configuration-and-slicing}
+## 用户配置和切片 {#testing.spring-boot-applications.user-configuration-and-slicing}
 
-If you [structure your code](/spring/spring-boot/reference/using/structuring-your-code) in a sensible way, your [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) class is [used by default](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.detecting-configuration) as the configuration of your tests.
+如果你以合理的方式[组织代码](/spring/spring-boot/reference/using/structuring-your-code)，你的 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) 类将[默认用作](/spring/spring-boot/reference/testing/spring-boot-applications#testing.spring-boot-applications.detecting-configuration)测试的配置。
 
-It then becomes important not to litter the application’s main class with configuration settings that are specific to a particular area of its functionality.
+因此，重要的是不要在应用程序的主类中堆砌特定于其功能某一领域的配置设置。
 
-Assume that you are using Spring Data MongoDB, you rely on the auto-configuration for it, and you have enabled auditing.
-You could define your [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html) as follows:
+假设你正在使用 Spring Data MongoDB，依赖于它的自动配置，并且已启用审计。
+你可以如下定义你的 [`@SpringBootApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/autoconfigure/SpringBootApplication.html)：
 
 ::: code-group
 ```java [Java]
@@ -2836,8 +2836,8 @@ class MyApplication {
 ```
 :::
 
-Because this class is the source configuration for the test, any slice test actually tries to enable Mongo auditing, which is definitely not what you want to do.
-A recommended approach is to move that area-specific configuration to a separate [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) class at the same level as your application, as shown in the following example:
+因为这个类是测试的源配置，任何切片测试实际上都会尝试启用 Mongo 审计，这绝对不是你想要做的。
+推荐的方法是将该领域特定的配置移动到与应用程序同级的单独 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类中，如下例所示：
 
 ::: code-group
 ```java [Java]
@@ -2867,14 +2867,14 @@ class MyMongoConfiguration {
 ```
 :::
 
-::: info NOTE
-Depending on the complexity of your application, you may either have a single [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) class for your customizations or one class per domain area.
-The latter approach lets you enable it in one of your tests, if necessary, with the [`@Import`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Import.html) annotation.
-See [this how-to section](/spring/spring-boot/how-to/testing#howto.testing.slice-tests) for more details on when you might want to enable specific [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) classes for slice tests.
+::: info 注意
+根据应用程序的复杂性，你可能只有一个用于自定义的 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类，或者每个领域区域一个类。
+后一种方法允许你在必要时使用 [`@Import`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Import.html) 注解在某个测试中启用它。
+有关何时可能需要为切片测试启用特定 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类的更多详细信息，请参阅[此操作指南章节](/spring/spring-boot/how-to/testing#howto.testing.slice-tests)。
 :::
 
-Test slices exclude [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) classes from scanning.
-For example, for a [`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html), the following configuration will not include the given [`WebMvcConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/config/annotation/WebMvcConfigurer.html) bean in the application context loaded by the test slice:
+测试切片从扫描中排除 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类。
+例如，对于 [`@WebMvcTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/webmvc/test/autoconfigure/WebMvcTest.html)，以下配置将不会在测试切片加载的应用程序上下文中包含给定的 [`WebMvcConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/config/annotation/WebMvcConfigurer.html) bean：
 
 ::: code-group
 ```java [Java]
@@ -2914,7 +2914,7 @@ class MyWebConfiguration {
 ```
 :::
 
-The configuration below will, however, cause the custom [`WebMvcConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/config/annotation/WebMvcConfigurer.html) to be loaded by the test slice.
+然而，以下配置将导致自定义 [`WebMvcConfigurer`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/web/servlet/config/annotation/WebMvcConfigurer.html) 被测试切片加载。
 
 ::: code-group
 ```java [Java]
@@ -2942,9 +2942,9 @@ class MyWebMvcConfigurer : WebMvcConfigurer {
 ```
 :::
 
-Another source of confusion is classpath scanning.
-Assume that, while you structured your code in a sensible way, you need to scan an additional package.
-Your application may resemble the following code:
+另一个混乱的来源是类路径扫描。
+假设当你以合理的方式组织代码时，你需要扫描额外的包。
+你的应用程序可能类似于以下代码：
 
 ::: code-group
 ```java [Java]
@@ -2974,18 +2974,18 @@ class MyApplication {
 ```
 :::
 
-Doing so effectively overrides the default component scan directive with the side effect of scanning those two packages regardless of the slice that you chose.
-For instance, a [`@DataJpaTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jpa/test/autoconfigure/DataJpaTest.html) seems to suddenly scan components and user configurations of your application.
-Again, moving the custom directive to a separate class is a good way to fix this issue.
+这样做实际上覆盖了默认的组件扫描指令，其副作用是无论你选择哪个切片都会扫描这两个包。
+例如，[`@DataJpaTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/data/jpa/test/autoconfigure/DataJpaTest.html) 似乎会突然扫描你应用程序的组件和用户配置。
+同样，将自定义指令移动到单独的类是修复此问题的好方法。
 
-::: tip TIP
-If this is not an option for you, you can create a [`@SpringBootConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringBootConfiguration.html) somewhere in the hierarchy of your test so that it is used instead.
-Alternatively, you can specify a source for your test, which disables the behavior of finding a default one.
+::: tip 提示
+如果这对你来说不是一个选择，你可以在测试的层次结构中某处创建一个 [`@SpringBootConfiguration`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/SpringBootConfiguration.html)，以便使用它来代替。
+或者，你可以为测试指定一个源，这会禁用查找默认源的行为。
 :::
 
-## 使用Spock测试Spring Boot应用 {#testing.spring-boot-applications.spock}
+## 使用 Spock 测试 Spring Boot 应用程序 {#testing.spring-boot-applications.spock}
 
-Spock 2.4 or later can be used to test a Spring Boot application.
-To do so, add a dependency on a `-groovy-5.0` version of Spock’s `spock-spring` module to your application’s build.
-`spock-spring` integrates Spring’s test framework into Spock.
-See [the documentation for Spock’s Spring module](https://spockframework.org/spock/docs/2.4/modules.html#spring-module) for further details.
+Spock 2.4 或更高版本可用于测试 Spring Boot 应用程序。
+为此，将 Spock 的 `spock-spring` 模块的 `-groovy-5.0` 版本依赖项添加到应用程序的构建中。
+`spock-spring` 将 Spring 的测试框架集成到 Spock 中。
+有关更多详细信息，请参阅 [Spock 的 Spring 模块文档](https://spockframework.org/spock/docs/2.4/modules.html#spring-module)。

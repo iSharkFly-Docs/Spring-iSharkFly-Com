@@ -84,14 +84,14 @@ class MyMathService {
 8. [Cache2k](/spring/spring-boot/reference/io/caching#io.caching.provider.cache2k)
 9. [Simple](/spring/spring-boot/reference/io/caching#io.caching.provider.simple)
 
-::: tip TIP
-If the [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) is auto-configured by Spring Boot, it is possible to *force* a particular cache provider by setting the `spring.cache.type` property.
+::: tip 提示
+如果 [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) 是由 Spring Boot 自动配置的，可以通过设置 `spring.cache.type` 属性来*强制*使用特定的缓存提供者。
 :::
 
-::: tip TIP
-Use the `spring-boot-starter-cache` starter to quickly add basic caching dependencies.
-The starter brings in `spring-context-support`.
-If you add dependencies manually, you must include `spring-context-support` in order to use the JCache or Caffeine support.
+::: tip 提示
+使用 `spring-boot-starter-cache` starter 可以快速添加基本的缓存依赖。
+该 starter 引入了 `spring-context-support`。
+如果你手动添加依赖，必须包含 `spring-context-support` 才能使用 JCache 或 Caffeine 支持。
 :::
 
 如果[`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html)是Spring Boot自动配置的，你可以在它完全初始化前，通过实现[`CacheManagerCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cache/autoconfigure/CacheManagerCustomizer.html)接口进一步配置，以下设置使用的缓存name：
@@ -140,17 +140,17 @@ class MyCacheManagerConfiguration {
 
 ### Generic {#io.caching.provider.generic}
 
-Generic caching is used if the context defines *at least* one [`Cache`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/Cache.html) bean.
-A [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) wrapping all beans of that type is created.
+如果上下文定义了*至少*一个 [`Cache`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/Cache.html) bean，则使用 Generic 缓存。
+会创建一个包装该类型所有 bean 的 [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html)。
 
 ### JCache (JSR-107) {#io.caching.provider.jcache}
 
-[JCache](https://jcp.org/en/jsr/detail?id=107) is bootstrapped through the presence of a [`CachingProvider`](https://javadoc.io/doc/javax.cache/cache-api/1.1.1/javax/cache/spi/CachingProvider.html) on the classpath (that is, a JSR-107 compliant caching library exists on the classpath), and the [`JCacheCacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/jcache/JCacheCacheManager.html) is provided by the `spring-boot-starter-cache` starter.
-Various compliant libraries are available, and Spring Boot provides dependency management for Ehcache 3, Hazelcast, and Infinispan.
-Any other compliant library can be added as well.
+[JCache](https://jcp.org/en/jsr/detail?id=107) 通过类路径上存在 [`CachingProvider`](https://javadoc.io/doc/javax.cache/cache-api/1.1.1/javax/cache/spi/CachingProvider.html)（即类路径上存在符合 JSR-107 的缓存库）来引导，[`JCacheCacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/jcache/JCacheCacheManager.html) 由 `spring-boot-starter-cache` starter 提供。
+有多种符合标准的库可用，Spring Boot 为 Ehcache 3、Hazelcast 和 Infinispan 提供依赖管理。
+也可以添加任何其他符合标准的库。
 
-It might happen that more than one provider is present, in which case the provider must be explicitly specified.
-Even if the JSR-107 standard does not enforce a standardized way to define the location of the configuration file, Spring Boot does its best to accommodate setting a cache with implementation details, as shown in the following example:
+可能会出现存在多个提供者的情况，在这种情况下必须显式指定提供者。
+即使 JSR-107 标准没有强制规定定义配置文件位置的标准化方式，Spring Boot 也会尽力适应使用实现细节设置缓存，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -168,36 +168,36 @@ spring.cache.jcache.config=classpath:example.xml
 ```
 :::
 
-::: info NOTE
-When a cache library offers both a native implementation and JSR-107 support, Spring Boot prefers the JSR-107 support, so that the same features are available if you switch to a different JSR-107 implementation.
+::: info 注意
+当缓存库同时提供原生实现和 JSR-107 支持时，Spring Boot 更喜欢 JSR-107 支持，这样如果你切换到不同的 JSR-107 实现，同样的功能仍然可用。
 :::
 
-::: tip TIP
-Spring Boot has [general support for Hazelcast](/spring/spring-boot/reference/io/hazelcast).
-If a single [`HazelcastInstance`](https://docs.hazelcast.org/docs/5.5.0/javadoc/com/hazelcast/core/HazelcastInstance.html) is available, it is automatically reused for the [`CacheManager`](https://javadoc.io/doc/javax.cache/cache-api/1.1.1/javax/cache/CacheManager.html) as well, unless the `spring.cache.jcache.config` property is specified.
+::: tip 提示
+Spring Boot 对 [Hazelcast 有通用支持](/spring/spring-boot/reference/io/hazelcast)。
+如果有单个 [`HazelcastInstance`](https://docs.hazelcast.org/docs/5.5.0/javadoc/com/hazelcast/core/HazelcastInstance.html) 可用，它也会自动重用于 [`CacheManager`](https://javadoc.io/doc/javax.cache/cache-api/1.1.1/javax/cache/CacheManager.html)，除非指定了 `spring.cache.jcache.config` 属性。
 :::
 
-There are two ways to customize the underlying [`CacheManager`](https://javadoc.io/doc/javax.cache/cache-api/1.1.1/javax/cache/CacheManager.html):
+有两种方式自定义底层 [`CacheManager`](https://javadoc.io/doc/javax.cache/cache-api/1.1.1/javax/cache/CacheManager.html)：
 
-- Caches can be created on startup by setting the `spring.cache.cache-names` property.
-  If a custom [`Configuration`](https://javadoc.io/doc/javax.cache/cache-api/1.1.1/javax/cache/configuration/Configuration.html) bean is defined, it is used to customize them.
-- [`CacheManagerCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cache/autoconfigure/CacheManagerCustomizer.html) beans are invoked with the reference of the [`CacheManager`](https://javadoc.io/doc/javax.cache/cache-api/1.1.1/javax/cache/CacheManager.html) for full customization.
+- 可以通过设置 `spring.cache.cache-names` 属性在启动时创建缓存。
+  如果定义了自定义 [`Configuration`](https://javadoc.io/doc/javax.cache/cache-api/1.1.1/javax/cache/configuration/Configuration.html) bean，它将用于自定义这些缓存。
+- [`CacheManagerCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cache/autoconfigure/CacheManagerCustomizer.html) bean 会使用 [`CacheManager`](https://javadoc.io/doc/javax.cache/cache-api/1.1.1/javax/cache/CacheManager.html) 的引用被调用以进行完全自定义。
 
-::: tip TIP
-If a standard [`CacheManager`](https://javadoc.io/doc/javax.cache/cache-api/1.1.1/javax/cache/CacheManager.html) bean is defined, it is wrapped automatically in an [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) implementation that the abstraction expects.
-No further customization is applied to it.
+::: tip 提示
+如果定义了标准 [`CacheManager`](https://javadoc.io/doc/javax.cache/cache-api/1.1.1/javax/cache/CacheManager.html) bean，它会自动包装在抽象期望的 [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) 实现中。
+不会对其应用进一步的自定义。
 :::
 
 ### Hazelcast {#io.caching.provider.hazelcast}
 
-Spring Boot has [general support for Hazelcast](/spring/spring-boot/reference/io/hazelcast).
-If a [`HazelcastInstance`](https://docs.hazelcast.org/docs/5.5.0/javadoc/com/hazelcast/core/HazelcastInstance.html) has been auto-configured and `com.hazelcast:hazelcast-spring` is on the classpath, it is automatically wrapped in a [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html).
+Spring Boot 对 [Hazelcast 有通用支持](/spring/spring-boot/reference/io/hazelcast)。
+如果 [`HazelcastInstance`](https://docs.hazelcast.org/docs/5.5.0/javadoc/com/hazelcast/core/HazelcastInstance.html) 已被自动配置且 `com.hazelcast:hazelcast-spring` 在类路径上，它会自动包装在 [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) 中。
 
-::: info NOTE
-Hazelcast can be used as a JCache compliant cache or as a Spring [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) compliant cache.
-When setting `spring.cache.type` to `hazelcast`, Spring Boot will use the [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) based implementation.
-If you want to use Hazelcast as a JCache compliant cache, set `spring.cache.type` to `jcache`.
-If you have multiple JCache compliant cache providers and want to force the use of Hazelcast, you have to [explicitly set the JCache provider](/spring/spring-boot/reference/io/caching#io.caching.provider.jcache).
+::: info 注意
+Hazelcast 可以用作符合 JCache 的缓存或符合 Spring [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) 的缓存。
+当将 `spring.cache.type` 设置为 `hazelcast` 时，Spring Boot 将使用基于 [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) 的实现。
+如果你想使用 Hazelcast 作为符合 JCache 的缓存，请将 `spring.cache.type` 设置为 `jcache`。
+如果你有多个符合 JCache 的缓存提供者并想强制使用 Hazelcast，你必须[显式设置 JCache 提供者](/spring/spring-boot/reference/io/caching#io.caching.provider.jcache)。
 :::
 
 ### Infinispan {#io.caching.provider.infinispan}
@@ -219,13 +219,13 @@ spring:
 
 通过设置`spring.cache.cache-names`属性可以让缓存在启动时就被创建，如果定义了[`ConfigurationBuilder`](https://javadoc.io/doc/org.infinispan/infinispan-core/16.1.4/org/infinispan/configuration/cache/ConfigurationBuilder.html) bean，它将用来定义该实例。
 
-For more details, see [the documentation](https://infinispan.org/docs/stable/titles/spring/spring.html).
+有关更多详情，请参阅[文档](https://infinispan.org/docs/stable/titles/spring/spring.html)。
 
 ### Couchbase {#io.caching.provider.couchbase}
 
-If Spring Data Couchbase is available and Couchbase is [configured](/spring/spring-boot/reference/data/nosql#data.nosql.couchbase), a [`CouchbaseCacheManager`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/cache/CouchbaseCacheManager.html) is auto-configured.
-It is possible to create additional caches on startup by setting the `spring.cache.cache-names` property and cache defaults can be configured by using `spring.cache.couchbase.*` properties.
-For instance, the following configuration creates `cache1` and `cache2` caches with an entry *expiration* of 10 minutes:
+如果 Spring Data Couchbase 可用且 Couchbase 已[配置](/spring/spring-boot/reference/data/nosql#data.nosql.couchbase)，则会自动配置 [`CouchbaseCacheManager`](https://docs.spring.io/spring-data/couchbase/reference/2026.0.3/api/java/org/springframework/data/couchbase/cache/CouchbaseCacheManager.html)。
+可以通过设置 `spring.cache.cache-names` 属性在启动时创建额外的缓存，并可以使用 `spring.cache.couchbase.*` 属性配置缓存默认值。
+例如，以下配置创建 `cache1` 和 `cache2` 缓存，条目*过期时间*为 10 分钟：
 
 ::: code-group
 ```properties [Properties]
@@ -242,8 +242,8 @@ spring:
 ```
 :::
 
-If you need more control over the configuration, consider registering a [`CouchbaseCacheManagerBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cache/autoconfigure/CouchbaseCacheManagerBuilderCustomizer.html) bean.
-The following example shows a customizer that configures a specific entry expiration for `cache1` and `cache2`:
+如果需要更多控制配置，请考虑注册一个 [`CouchbaseCacheManagerBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cache/autoconfigure/CouchbaseCacheManagerBuilderCustomizer.html) bean。
+以下示例展示了一个为 `cache1` 和 `cache2` 配置特定条目过期时间的自定义器：
 
 ::: code-group
 ```java [Java]
@@ -301,9 +301,9 @@ class MyCouchbaseCacheManagerConfiguration {
 
 ### Redis {#io.caching.provider.redis}
 
-If [Redis](https://redis.io/) is available and configured, a [`RedisCacheManager`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/cache/RedisCacheManager.html) is auto-configured.
-It is possible to create additional caches on startup by setting the `spring.cache.cache-names` property and cache defaults can be configured by using `spring.cache.redis.*` properties.
-For instance, the following configuration creates `cache1` and `cache2` caches with a *time to live* of 10 minutes:
+如果 [Redis](https://redis.io/) 可用且已配置，则会自动配置 [`RedisCacheManager`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/cache/RedisCacheManager.html)。
+可以通过设置 `spring.cache.cache-names` 属性在启动时创建额外的缓存，并可以使用 `spring.cache.redis.*` 属性配置缓存默认值。
+例如，以下配置创建 `cache1` 和 `cache2` 缓存，*存活时间*为 10 分钟：
 
 ::: code-group
 ```properties [Properties]
@@ -324,13 +324,13 @@ spring:
 默认会添加key前缀以防止两个单独的缓存使用相同的key，否则Redis将存在重复的key，有可能返回不可用的值。如果创建自己的[`RedisCacheManager`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/cache/RedisCacheManager.html)，强烈建议你保留该配置处于启用状态。
 :::
 
-::: tip TIP
-You can take full control of the default configuration by adding a [`RedisCacheConfiguration`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/cache/RedisCacheConfiguration.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) of your own.
-This can be useful if you need to customize the default serialization strategy.
+::: tip 提示
+你可以通过添加自己的 [`RedisCacheConfiguration`](https://docs.spring.io/spring-data/redis/reference/2026.0.3/api/java/org/springframework/data/redis/cache/RedisCacheConfiguration.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 来完全控制默认配置。
+如果需要自定义默认序列化策略，这会很有用。
 :::
 
-If you need more control over the configuration, consider registering a [`RedisCacheManagerBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cache/autoconfigure/RedisCacheManagerBuilderCustomizer.html) bean.
-The following example shows a customizer that configures a specific time to live for `cache1` and `cache2`:
+如果需要更多控制配置，请考虑注册一个 [`RedisCacheManagerBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cache/autoconfigure/RedisCacheManagerBuilderCustomizer.html) bean。
+以下示例展示了一个为 `cache1` 和 `cache2` 配置特定存活时间的自定义器：
 
 ::: code-group
 ```java [Java]
@@ -388,15 +388,15 @@ class MyRedisCacheManagerConfiguration {
 
 ### Caffeine {#io.caching.provider.caffeine}
 
-[Caffeine](https://github.com/ben-manes/caffeine) is a Java 8 rewrite of Guava’s cache that supersedes support for Guava.
-If Caffeine is present, a [`CaffeineCacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/caffeine/CaffeineCacheManager.html) (provided by the `spring-boot-starter-cache` starter) is auto-configured.
-Caches can be created on startup by setting the `spring.cache.cache-names` property and can be customized by one of the following (in the indicated order):
+[Caffeine](https://github.com/ben-manes/caffeine) 是 Guava 缓存的 Java 8 重写版本，取代了对 Guava 的支持。
+如果存在 Caffeine，会自动配置 [`CaffeineCacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/caffeine/CaffeineCacheManager.html)（由 `spring-boot-starter-cache` starter 提供）。
+可以通过设置 `spring.cache.cache-names` 属性在启动时创建缓存，并可以通过以下方式之一（按指示的顺序）进行自定义：
 
-1. A cache spec defined by `spring.cache.caffeine.spec`
-2. A [`CaffeineSpec`](https://javadoc.io/doc/com.github.ben-manes.caffeine/caffeine/3.2.4/com/github/benmanes/caffeine/cache/CaffeineSpec.html) bean is defined
-3. A [`Caffeine`](https://javadoc.io/doc/com.github.ben-manes.caffeine/caffeine/3.2.4/com/github/benmanes/caffeine/cache/Caffeine.html) bean is defined
+1. 由 `spring.cache.caffeine.spec` 定义的缓存规范
+2. 定义了 [`CaffeineSpec`](https://javadoc.io/doc/com.github.ben-manes.caffeine/caffeine/3.2.4/com/github/benmanes/caffeine/cache/CaffeineSpec.html) bean
+3. 定义了 [`Caffeine`](https://javadoc.io/doc/com.github.ben-manes.caffeine/caffeine/3.2.4/com/github/benmanes/caffeine/cache/Caffeine.html) bean
 
-For instance, the following configuration creates `cache1` and `cache2` caches with a maximum size of 500 and a *time to live* of 10 minutes
+例如，以下配置创建 `cache1` 和 `cache2` 缓存，最大大小为 500，*存活时间*为 10 分钟
 
 ::: code-group
 ```properties [Properties]
@@ -413,18 +413,18 @@ spring:
 ```
 :::
 
-If a [`CacheLoader`](https://javadoc.io/doc/com.github.ben-manes.caffeine/caffeine/3.2.4/com/github/benmanes/caffeine/cache/CacheLoader.html) bean is defined, it is automatically associated to the [`CaffeineCacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/caffeine/CaffeineCacheManager.html).
-Since the [`CacheLoader`](https://javadoc.io/doc/com.github.ben-manes.caffeine/caffeine/3.2.4/com/github/benmanes/caffeine/cache/CacheLoader.html) is going to be associated with *all* caches managed by the cache manager, it must be defined as `CacheLoader<Object, Object>`.
-The auto-configuration ignores any other generic type.
+如果定义了 [`CacheLoader`](https://javadoc.io/doc/com.github.ben-manes.caffeine/caffeine/3.2.4/com/github/benmanes/caffeine/cache/CacheLoader.html) bean，它会自动关联到 [`CaffeineCacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/caffeine/CaffeineCacheManager.html)。
+由于 [`CacheLoader`](https://javadoc.io/doc/com.github.ben-manes.caffeine/caffeine/3.2.4/com/github/benmanes/caffeine/cache/CacheLoader.html) 将关联到缓存管理器管理的*所有*缓存，它必须定义为 `CacheLoader<Object, Object>`。
+自动配置会忽略任何其他泛型类型。
 
 ### Cache2k {#io.caching.provider.cache2k}
 
-[Cache2k](https://cache2k.org/) is an in-memory cache.
-If the Cache2k spring integration is present, a `SpringCache2kCacheManager` is auto-configured.
+[Cache2k](https://cache2k.org/) 是一个内存缓存。
+如果存在 Cache2k spring 集成，会自动配置 `SpringCache2kCacheManager`。
 
-Caches can be created on startup by setting the `spring.cache.cache-names` property.
-Cache defaults can be customized using a [`Cache2kBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cache/autoconfigure/Cache2kBuilderCustomizer.html) bean.
-The following example shows a customizer that configures the capacity of the cache to 200 entries, with an expiration of 5 minutes:
+可以通过设置 `spring.cache.cache-names` 属性在启动时创建缓存。
+可以使用 [`Cache2kBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cache/autoconfigure/Cache2kBuilderCustomizer.html) bean 自定义缓存默认值。
+以下示例展示了一个将缓存容量配置为 200 条目、过期时间为 5 分钟的自定义器：
 
 ::: code-group
 ```java [Java]
@@ -468,10 +468,10 @@ class MyCache2kDefaultsConfiguration {
 
 ### Simple {#io.caching.provider.simple}
 
-If none of the other providers can be found, a simple implementation using a [`ConcurrentHashMap`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html) as the cache store is configured.
-This is the default if no caching library is present in your application.
-By default, caches are created as needed, but you can restrict the list of available caches by setting the `cache-names` property.
-For instance, if you want only `cache1` and `cache2` caches, set the `cache-names` property as follows:
+如果找不到其他提供者，则配置一个使用 [`ConcurrentHashMap`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html) 作为缓存存储的简单实现。
+如果应用程序中没有缓存库，这是默认值。
+默认情况下，缓存按需创建，但你可以通过设置 `cache-names` 属性限制可用缓存列表。
+例如，如果你只想要 `cache1` 和 `cache2` 缓存，请按如下方式设置 `cache-names` 属性：
 
 ::: code-group
 ```properties [Properties]
@@ -485,12 +485,12 @@ spring:
 ```
 :::
 
-If you do so and your application uses a cache not listed, then it fails at runtime when the cache is needed, but not on startup.
-This is similar to the way the "real" cache providers behave if you use an undeclared cache.
+如果你这样做且应用程序使用了未列出的缓存，那么它会在需要缓存时在运行时失败，而不是在启动时失败。
+这类似于"真实"缓存提供者在你使用未声明缓存时的行为。
 
 ### None {#io.caching.provider.none}
 
-If you need to use a no-op cache rather than the auto-configured cache manager in a certain environment, set the cache type to `none`, as shown in the following example:
+如果你需要在某些环境中使用无操作缓存而不是自动配置的缓存管理器，请将缓存类型设置为 `none`，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -506,15 +506,15 @@ spring:
 
 ## 测试 {#io.caching.testing}
 
-It is generally useful to use a no-op implementation when running a test suite.
-This section lists a number of strategies that are useful for tests.
+在运行测试套件时使用无操作实现通常很有用。
+本节列出了一些对测试有用的策略。
 
-When a custom [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) is defined, the best option is to make sure that caching configuration is defined in an isolated [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) class.
-Doing so makes sure that caching is not required by slice tests.
-For tests that enable a full context, such as [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html), an explicit configuration overriding the regular configuration is required.
+当定义了自定义 [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) 时，最佳选择是确保缓存配置定义在隔离的 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类中。
+这样做可以确保切片测试不需要缓存。
+对于启用完整上下文的测试，如 [`@SpringBootTest`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/test/context/SpringBootTest.html)，需要显式配置来覆盖常规配置。
 
-If caching is auto-configured, more options are available.
-Tests can be annotated with [`@AutoConfigureCache`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cache/test/autoconfigure/AutoConfigureCache.html) to replace the auto-configured [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) by a no-op implementation.
+如果缓存是自动配置的，则有更多选项可用。
+测试可以使用 [`@AutoConfigureCache`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cache/test/autoconfigure/AutoConfigureCache.html) 注解来用无操作实现替换自动配置的 [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html)。
 
 ::: code-group
 ```java [Java]
@@ -544,7 +544,7 @@ class MyIntegrationTests {
 ```
 :::
 
-Another option is to force a no-op implementation for the auto-configured [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html):
+另一个选项是为自动配置的 [`CacheManager`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/cache/CacheManager.html) 强制使用无操作实现：
 
 ::: code-group
 ```properties [Properties]

@@ -6,7 +6,8 @@
       "Bash(xxd)",
       "Bash(python3)",
       "Bash(git -C /Users/yuchenghu/Documents/WorkDir/iSharkFly/iSharkFly-Docs/Spring status --short)",
-      "Bash(xxd \"/Users/yuchenghu/Documents/WorkDir/iSharkFly/iSharkFly-Docs/Spring/docs/spring/spring-boot/reference/messaging/jms.md\")"
+      "Bash(xxd \"/Users/yuchenghu/Documents/WorkDir/iSharkFly/iSharkFly-Docs/Spring/docs/spring/spring-boot/reference/messaging/jms.md\")",
+      "Bash(grep -v \":0$\")"
     ]
   }
 }

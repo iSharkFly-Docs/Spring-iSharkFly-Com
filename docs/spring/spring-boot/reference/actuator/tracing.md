@@ -1,6 +1,6 @@
 # 追踪 {#actuator.micrometer-tracing}
 
-Spring Boot Actuator provides dependency management and auto-configuration for [Micrometer Tracing](https://docs.micrometer.io/tracing/reference/1.7), a facade for popular tracer libraries.
+Spring Boot Actuator 为 [Micrometer Tracing](https://docs.micrometer.io/tracing/reference/1.7) 提供依赖管理和自动配置，这是一个支持流行追踪库的门面。
 
 ::: tip 提示
 要了解更多关于 Micrometer Tracing 功能的信息，请参阅其[参考文档](https://docs.micrometer.io/tracing/reference/1.7)。

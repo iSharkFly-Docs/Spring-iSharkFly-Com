@@ -55,12 +55,12 @@ Spring Boot 可以自动配置嵌入式 [H2](https://www.h2database.com)、[HSQL
 
 ### 连接生产环境数据库 {#data.sql.datasource.production}
 
-Production database connections can also be auto-configured by using a pooling [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html).
+生产环境数据库连接也可以通过使用池化 [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) 进行自动配置。
 
-### DataSource Configuration {#data.sql.datasource.configuration}
+### DataSource 配置 {#data.sql.datasource.configuration}
 
-DataSource configuration is controlled by external configuration properties in `spring.datasource.*`.
-For example, you might declare the following section in `application.properties`:
+DataSource 配置由 `spring.datasource.*` 中的外部配置属性控制。
+例如，你可以在 `application.properties` 中声明以下部分：
 
 ::: code-group
 ```properties [Properties]
@@ -91,12 +91,12 @@ Spring Boot 可以从 URL 推断大多数数据库的 JDBC 驱动程序类。
 对于将要创建的池化[`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html)，我们需要验证是否有一个可用的[`Driver`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/java/sql/Driver.html)，所以在做其他事前会校验它。比如，如果你设置`spring.datasource.driver-class-name=com.mysql.jdbc.Driver`，然后该class加载出来，否则就会出错。
 :::
 
-See [`DataSourceProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/autoconfigure/DataSourceProperties.html) API documentation for more of the supported options.
-These are the standard options that work regardless of [the actual implementation](/spring/spring-boot/reference/data/sql#data.sql.datasource.connection-pool).
-It is also possible to fine-tune implementation-specific settings by using their respective prefix (`spring.datasource.hikari.*`, `spring.datasource.tomcat.*`, `spring.datasource.dbcp2.*`, and `spring.datasource.oracleucp.*`).
-See the documentation of the connection pool implementation you are using for more details.
+有关更多支持的选项，请参阅 [`DataSourceProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jdbc/autoconfigure/DataSourceProperties.html) API 文档。
+这些是无论[实际实现](/spring/spring-boot/reference/data/sql#data.sql.datasource.connection-pool)如何都有效的标准选项。
+还可以使用各自的前缀（`spring.datasource.hikari.*`、`spring.datasource.tomcat.*`、`spring.datasource.dbcp2.*` 和 `spring.datasource.oracleucp.*`）微调特定于实现的设置。
+有关更多详情，请参阅你正在使用的连接池实现的文档。
 
-For instance, if you use the [Tomcat connection pool](https://tomcat.apache.org/tomcat-11.0-doc/jdbc-pool.html#Common_Attributes), you could customize many additional settings, as shown in the following example:
+例如，如果你使用 [Tomcat 连接池](https://tomcat.apache.org/tomcat-11.0-doc/jdbc-pool.html#Common_Attributes)，你可以自定义许多其他设置，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -508,15 +508,15 @@ interface CountryRepository :
 ```
 :::
 
-::: info NOTE
-For more details, check the [Spring Data Envers reference documentation](https://docs.spring.io/spring-data/jpa/reference/2026.0/envers.html).
+::: info 注意
+有关更多详细信息，请查看 [Spring Data Envers 参考文档](https://docs.spring.io/spring-data/jpa/reference/2026.0/envers.html)。
 :::
 
 ### 创建和删除JPA数据库 {#data.sql.jpa-and-spring-data.creating-and-dropping}
 
-By default, JPA databases are automatically created **only** if you use an embedded database, that is H2, HSQL, or Derby (deprecated).
-You can explicitly configure JPA settings by using `spring.jpa.*` properties.
-For example, to create and drop tables you can add the following line to your `application.properties`:
+默认情况下，JPA 数据库 **仅** 在你使用嵌入式数据库（即 H2、HSQL 或 Derby（已弃用））时自动创建。
+你可以使用 `spring.jpa.*` 属性显式配置 JPA 设置。
+例如，要创建和删除表，你可以在 `application.properties` 中添加以下行：
 
 ::: code-group
 ```properties [Properties]
@@ -530,10 +530,10 @@ spring:
 ```
 :::
 
-::: info NOTE
-Hibernate’s own internal property name for this (if you happen to remember it better) is `hibernate.hbm2ddl.auto`.
-You can set it, along with other Hibernate native properties, by using `spring.jpa.properties.*` (the prefix is stripped before adding them to the entity manager).
-The following line shows an example of setting JPA properties for Hibernate:
+::: info 注意
+Hibernate 自己的内部属性名称（如果你恰好更容易记住它）是 `hibernate.hbm2ddl.auto`。
+你可以使用 `spring.jpa.properties.*` 设置它以及其他 Hibernate 原生属性（前缀在添加到实体管理器之前会被去掉）。
+以下行显示了为 Hibernate 设置 JPA 属性的示例：
 :::
 
 ::: code-group
@@ -665,9 +665,9 @@ jOOQ 需要 Java 21 或更高版本。
 
 ### 使用DSLContext {#data.sql.jooq.dslcontext}
 
-The fluent API offered by jOOQ is initiated through the [`DSLContext`](https://www.jooq.org/javadoc/3.21.9/org/jooq/DSLContext.html) interface.
-Spring Boot auto-configures a [`DSLContext`](https://www.jooq.org/javadoc/3.21.9/org/jooq/DSLContext.html) as a Spring Bean and connects it to your application [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html).
-To use the [`DSLContext`](https://www.jooq.org/javadoc/3.21.9/org/jooq/DSLContext.html), you can inject it, as shown in the following example:
+jOOQ 提供的流畅 API 是通过 [`DSLContext`](https://www.jooq.org/javadoc/3.21.9/org/jooq/DSLContext.html) 接口启动的。
+Spring Boot 自动配置一个 [`DSLContext`](https://www.jooq.org/javadoc/3.21.9/org/jooq/DSLContext.html) 作为 Spring Bean 并将其连接到你的应用程序 [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html)。
+要使用 [`DSLContext`](https://www.jooq.org/javadoc/3.21.9/org/jooq/DSLContext.html)，你可以注入它，如以下示例所示：
 
 ::: code-group
 ```java [Java]
@@ -679,11 +679,11 @@ To use the [`DSLContext`](https://www.jooq.org/javadoc/3.21.9/org/jooq/DSLContex
 ```
 :::
 
-::: tip TIP
-The jOOQ manual tends to use a variable named `create` to hold the [`DSLContext`](https://www.jooq.org/javadoc/3.21.9/org/jooq/DSLContext.html).
+::: tip 提示
+jOOQ 手册倾向于使用名为 `create` 的变量来保存 [`DSLContext`](https://www.jooq.org/javadoc/3.21.9/org/jooq/DSLContext.html)。
 :::
 
-You can then use the [`DSLContext`](https://www.jooq.org/javadoc/3.21.9/org/jooq/DSLContext.html) to construct your queries, as shown in the following example:
+然后你可以使用 [`DSLContext`](https://www.jooq.org/javadoc/3.21.9/org/jooq/DSLContext.html) 来构建你的查询，如以下示例所示：
 
 ::: code-group
 ```java [Java]
@@ -702,30 +702,30 @@ fun authorsBornAfter1980(): List<GregorianCalendar> {
 ```
 :::
 
-### jOOQ SQL Dialect {#data.sql.jooq.sqldialect}
+### jOOQ SQL 方言 {#data.sql.jooq.sqldialect}
 
-Unless the `spring.jooq.sql-dialect` property has been configured, Spring Boot determines the SQL dialect to use for your datasource.
-If Spring Boot could not detect the dialect, it uses `DEFAULT`.
+除非配置了 `spring.jooq.sql-dialect` 属性，否则 Spring Boot 会确定要用于你的数据源的 SQL 方言。
+如果 Spring Boot 无法检测到方言，它会使用 `DEFAULT`。
 
-::: info NOTE
-Spring Boot can only auto-configure dialects supported by the open source version of jOOQ.
+::: info 注意
+Spring Boot 只能自动配置 jOOQ 开源版本支持的方言。
 :::
 
 ### 自定义jOOQ {#data.sql.jooq.customizing}
 
-More advanced customizations can be achieved by defining your own [`DefaultConfigurationCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jooq/autoconfigure/DefaultConfigurationCustomizer.html) bean that will be invoked prior to creating the [`Configuration`](https://www.jooq.org/javadoc/3.21.9/org/jooq/Configuration.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html).
-This takes precedence to anything that is applied by the auto-configuration.
+通过定义你自己的 [`DefaultConfigurationCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jooq/autoconfigure/DefaultConfigurationCustomizer.html) bean 可以实现更高级的自定义，该 bean 将在创建 [`Configuration`](https://www.jooq.org/javadoc/3.21.9/org/jooq/Configuration.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) 之前被调用。
+这优先于自动配置应用的任何内容。
 
-You can also create your own [`Configuration`](https://www.jooq.org/javadoc/3.21.9/org/jooq/Configuration.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html) if you want to take complete control of the jOOQ configuration.
+如果你想完全控制 jOOQ 配置，也可以创建自己的 [`Configuration`](https://www.jooq.org/javadoc/3.21.9/org/jooq/Configuration.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)。
 
-## Using R2DBC {#data.sql.r2dbc}
+## 使用 R2DBC {#data.sql.r2dbc}
 
-The Reactive Relational Database Connectivity ([R2DBC](https://r2dbc.io)) project brings reactive programming APIs to relational databases.
-R2DBC’s [`Connection`](https://r2dbc.io/spec/1.0.0.RELEASE/api/io/r2dbc/spi/Connection.html) provides a standard method of working with non-blocking database connections.
-Connections are provided by using a [`ConnectionFactory`](https://r2dbc.io/spec/1.0.0.RELEASE/api/io/r2dbc/spi/ConnectionFactory.html), similar to a [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) with jdbc.
+响应式关系数据库连接（[R2DBC](https://r2dbc.io)）项目为关系数据库带来了响应式编程 API。
+R2DBC 的 [`Connection`](https://r2dbc.io/spec/1.0.0.RELEASE/api/io/r2dbc/spi/Connection.html) 提供了处理非阻塞数据库连接的标准方法。
+连接通过使用 [`ConnectionFactory`](https://r2dbc.io/spec/1.0.0.RELEASE/api/io/r2dbc/spi/ConnectionFactory.html) 提供，类似于 jdbc 中的 [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html)。
 
-[`ConnectionFactory`](https://r2dbc.io/spec/1.0.0.RELEASE/api/io/r2dbc/spi/ConnectionFactory.html) configuration is controlled by external configuration properties in `spring.r2dbc.*`.
-For example, you might declare the following section in `application.properties`:
+[`ConnectionFactory`](https://r2dbc.io/spec/1.0.0.RELEASE/api/io/r2dbc/spi/ConnectionFactory.html) 配置由 `spring.r2dbc.*` 中的外部配置属性控制。
+例如，你可以在 `application.properties` 中声明以下部分：
 
 ::: code-group
 ```properties [Properties]
@@ -743,21 +743,21 @@ spring:
 ```
 :::
 
-::: tip TIP
-You do not need to specify a driver class name, since Spring Boot obtains the driver from R2DBC’s Connection Factory discovery.
+::: tip 提示
+你不需要指定驱动程序类名，因为 Spring Boot 从 R2DBC 的 Connection Factory 发现中获取驱动程序。
 :::
 
-::: info NOTE
-At least the url should be provided.
-Information specified in the URL takes precedence over individual properties, that is `name`, `username`, `password` and pooling options.
+::: info 注意
+至少应该提供 url。
+URL 中指定的信息优先于各个属性，即 `name`、`username`、`password` 和池化选项。
 :::
 
-::: tip TIP
-The “How-to Guides” section includes a [section on how to initialize a database](/spring/spring-boot/how-to/data-initialization#howto.data-initialization.using-basic-sql-scripts).
+::: tip 提示
+“操作指南”部分包含一个[关于如何初始化数据库的部分](/spring/spring-boot/how-to/data-initialization#howto.data-initialization.using-basic-sql-scripts)。
 :::
 
-To customize the connections created by a [`ConnectionFactory`](https://r2dbc.io/spec/1.0.0.RELEASE/api/io/r2dbc/spi/ConnectionFactory.html), that is, set specific parameters that you do not want (or cannot) configure in your central database configuration, you can use a [`ConnectionFactoryOptionsBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/r2dbc/autoconfigure/ConnectionFactoryOptionsBuilderCustomizer.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html).
-The following example shows how to manually override the database port while the rest of the options are taken from the application configuration:
+要自定义由 [`ConnectionFactory`](https://r2dbc.io/spec/1.0.0.RELEASE/api/io/r2dbc/spi/ConnectionFactory.html) 创建的连接，即设置你不想（或不能）在中央数据库配置中配置的特定参数，你可以使用 [`ConnectionFactoryOptionsBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/r2dbc/autoconfigure/ConnectionFactoryOptionsBuilderCustomizer.html) [`@Bean`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Bean.html)。
+以下示例展示了如何手动覆盖数据库端口，而其他选项则从应用程序配置中获取：
 
 ::: code-group
 ```java [Java]
@@ -798,7 +798,7 @@ class MyR2dbcConfiguration {
 ```
 :::
 
-The following examples show how to set some PostgreSQL connection options:
+以下示例展示了如何设置一些 PostgreSQL 连接选项：
 
 ::: code-group
 ```java [Java]
@@ -848,14 +848,14 @@ class MyPostgresR2dbcConfiguration {
 ```
 :::
 
-When a [`ConnectionFactory`](https://r2dbc.io/spec/1.0.0.RELEASE/api/io/r2dbc/spi/ConnectionFactory.html) bean is available, the regular JDBC [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) auto-configuration backs off.
-If you want to retain the JDBC [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) auto-configuration, and are comfortable with the risk of using the blocking JDBC API in a reactive application, add `@Import(DataSourceAutoConfiguration.class)` on a [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) class in your application to re-enable it.
+当 [`ConnectionFactory`](https://r2dbc.io/spec/1.0.0.RELEASE/api/io/r2dbc/spi/ConnectionFactory.html) bean 可用时，常规 JDBC [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) 自动配置会退出。
+如果你想保留 JDBC [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) 自动配置，并且能够接受在响应式应用程序中使用阻塞 JDBC API 的风险，请在应用程序中的 [`@Configuration`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/annotation/Configuration.html) 类上添加 `@Import(DataSourceAutoConfiguration.class)` 以重新启用它。
 
 ### 对内嵌数据库的支持 {#data.sql.r2dbc.embedded}
 
-Similarly to [the JDBC support](/spring/spring-boot/reference/data/sql#data.sql.datasource.embedded), Spring Boot can automatically configure an embedded database for reactive usage.
-You need not provide any connection URLs.
-You need only include a build dependency to the embedded database that you want to use, as shown in the following example:
+与 [JDBC 支持](/spring/spring-boot/reference/data/sql#data.sql.datasource.embedded)类似，Spring Boot 可以自动配置嵌入式数据库以供响应式使用。
+你不需要提供任何连接 URL。
+你只需要包含你想使用的嵌入式数据库的构建依赖，如以下示例所示：
 
 ```xml
 <dependency>
@@ -865,14 +865,14 @@ You need only include a build dependency to the embedded database that you want 
 </dependency>
 ```
 
-::: info NOTE
-If you are using this feature in your tests, you may notice that the same database is reused by your whole test suite regardless of the number of application contexts that you use.
-If you want to make sure that each context has a separate embedded database, you should set `spring.r2dbc.generate-unique-name` to `true`.
+::: info 注意
+如果你在测试中使用此功能，你可能会注意到，无论你使用多少个应用程序上下文，整个测试套件都会重用同一个数据库。
+如果你想确保每个上下文都有一个单独的嵌入式数据库，你应该将 `spring.r2dbc.generate-unique-name` 设置为 `true`。
 :::
 
-### Using DatabaseClient {#data.sql.r2dbc.using-database-client}
+### 使用 DatabaseClient {#data.sql.r2dbc.using-database-client}
 
-A [`DatabaseClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/r2dbc/core/DatabaseClient.html) bean is auto-configured, and you can autowire it directly into your own beans, as shown in the following example:
+[`DatabaseClient`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/r2dbc/core/DatabaseClient.html) bean 是自动配置的，你可以直接将其自动装配到自己的 bean 中，如以下示例所示：
 
 ::: code-group
 ```java [Java]
@@ -915,18 +915,18 @@ class MyBean(private val databaseClient: DatabaseClient) {
 ```
 :::
 
-### Spring Data JPA仓库 {#data.sql.r2dbc.repositories}
+### Spring Data R2DBC 仓库 {#data.sql.r2dbc.repositories}
 
-[Spring Data R2DBC](https://spring.io/projects/spring-data-relational) repositories are interfaces that you can define to access data.
-Queries are created automatically from your method names.
-For example, a `CityRepository` interface might declare a `findAllByState(String state)` method to find all the cities in a given state.
+[Spring Data R2DBC](https://spring.io/projects/spring-data-relational) 仓库是你可以定义用来访问数据的接口。
+查询会根据你的方法名自动创建。
+例如，`CityRepository` 接口可能声明一个 `findAllByState(String state)` 方法来查找给定状态的所有城市。
 
 对于比较复杂的查询，你可以使用Spring Data的[`Query`](http://docs.spring.io/spring-data/jpa/docs/current/api/org/springframework/data/jpa/repository/Query.html)注解你的方法。
 
-Spring Data repositories usually extend from the [`Repository`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/repository/Repository.html) or [`CrudRepository`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/repository/CrudRepository.html) interfaces.
-If you use auto-configuration, the [auto-configuration packages](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages) are searched for repositories.
+Spring Data 仓库通常从 [`Repository`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/repository/Repository.html) 或 [`CrudRepository`](https://docs.spring.io/spring-data/commons/reference/2026.0.3/api/java/org/springframework/data/repository/CrudRepository.html) 接口扩展。
+如果你使用自动配置，会在[自动配置包](/spring/spring-boot/reference/using/auto-configuration#using.auto-configuration.packages)中搜索仓库。
 
-The following example shows a typical Spring Data repository interface definition:
+以下示例展示了典型的 Spring Data 仓库接口定义：
 
 ::: code-group
 ```java [Java]
@@ -953,6 +953,6 @@ interface CityRepository : Repository<City, Long> {
 ```
 :::
 
-::: tip TIP
-We have barely scratched the surface of Spring Data R2DBC. For complete details, see the [Spring Data R2DBC reference documentation](https://docs.spring.io/spring-data/relational/reference/2026.0).
+::: tip 提示
+我们仅仅触及了 Spring Data R2DBC 的表面。有关完整详细信息，请参阅 [Spring Data R2DBC 参考文档](https://docs.spring.io/spring-data/relational/reference/2026.0)。
 :::

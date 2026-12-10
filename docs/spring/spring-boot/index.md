@@ -2,7 +2,7 @@
 
 Spring Boot 能够让你更加容易创建一个独立启动，产品化的，并且是基于 Spring 的应用程序。我们为 Spring 平台及第三方库提供开箱即用的设置，这样你就可以有条不紊的开始开发，减少在开发配置中的困难。
 
-You can use Spring Boot to create Java applications that can be started by using `java -jar` or more traditional war deployments.
+你可以使用 Spring Boot 来创建可以通过 `java -jar` 启动的 Java 应用程序，或者进行更传统的 war 部署。
 
 我们主要的目标是：
 

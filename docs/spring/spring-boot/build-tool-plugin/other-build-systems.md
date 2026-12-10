@@ -6,15 +6,15 @@ Spring Boot Maven和Gradle插件在实际生成jars的过程中会使用`spring-
 
 ## 重新打包存档 {#build-tool-plugins.other-build-systems.repackaging-archives}
 
-To repackage an existing archive so that it becomes a self-contained executable archive, use [`Repackager`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/loader/tools/Repackager.html).
-The [`Repackager`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/loader/tools/Repackager.html) class takes a single constructor argument that refers to an existing jar or war archive.
-Use one of the two available `repackage()` methods to either replace the original file or write to a new destination.
-Various settings can also be configured on the repackager before it is run.
+要重新打包现有的归档文件使其成为自包含的可执行归档，请使用 [`Repackager`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/loader/tools/Repackager.html)。
+[`Repackager`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/loader/tools/Repackager.html) 类接受一个引用现有 jar 或 war 归档的构造函数参数。
+使用两个可用的 `repackage()` 方法之一来替换原始文件或写入新目标。
+在运行之前还可以在 repackager 上配置各种设置。
 
 ## 内嵌库 {#build-tool-plugins.other-build-systems.nested-libraries}
 
-When repackaging an archive, you can include references to dependency files by using the [`Libraries`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/loader/tools/Libraries.html) interface.
-We do not provide any concrete implementations of [`Libraries`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/loader/tools/Libraries.html) here as they are usually build-system-specific.
+在重新打包归档时，你可以使用 [`Libraries`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/loader/tools/Libraries.html) 接口包含对依赖文件的引用。
+我们这里不提供 [`Libraries`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/loader/tools/Libraries.html) 的任何具体实现，因为它们通常是特定于构建系统的。
 
 如果存档已经包含libraries，你可以使用[`Libraries.NONE`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/loader/tools/Libraries.html#NONE)。
 
@@ -22,9 +22,9 @@ We do not provide any concrete implementations of [`Libraries`](https://docs.spr
 
 如果你没有使用`Repackager.setMainClass()`指定一个main类，该repackager将使用[ASM](https://asm.ow2.io/)去读取class文件，然后尝试查找一个合适的，具有`public static void main(String[] args)`方法的类。如果发现多个候选者，将会抛出异常。
 
-## repackage实现示例 {#build-tool-plugins.other-build-systems.example-repackage-implementation}
+## repackage 实现示例 {#build-tool-plugins.other-build-systems.example-repackage-implementation}
 
-The following example shows a typical repackage implementation:
+以下示例展示了一个典型的 repackage 实现：
 
 ::: code-group
 ```java [Java]

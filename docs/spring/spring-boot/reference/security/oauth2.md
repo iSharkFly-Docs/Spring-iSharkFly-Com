@@ -127,15 +127,15 @@ spring:
 ```
 :::
 
-In this example, there are three registrations.
-In order of declaration, their IDs are `my-login-client`, `my-client-1`, and `my-client-2`.
-There is also a single provider with ID `my-oauth-provider`.
+在此示例中，有三个注册。
+按声明顺序，它们的 ID 分别是 `my-login-client`、`my-client-1` 和 `my-client-2`。
+还有一个 ID 为 `my-oauth-provider` 的提供者。
 
-For OpenID Connect providers that support [OpenID Connect discovery](https://openid.net/specs/openid-connect-discovery-1_0.html), the configuration can be further simplified.
-The provider needs to be configured with an `issuer-uri` which is the URI that it asserts as its Issuer Identifier.
-For example, if the `issuer-uri` provided is `https://example.com`, then an “OpenID Provider Configuration Request” will be made to `https://example.com/.well-known/openid-configuration`.
-The result is expected to be an “OpenID Provider Configuration Response”.
-The following example shows how an OpenID Connect Provider can be configured with the `issuer-uri`:
+对于支持 [OpenID Connect 发现](https://openid.net/specs/openid-connect-discovery-1_0.html)的 OpenID Connect 提供者，配置可以进一步简化。
+提供者需要配置一个 `issuer-uri`，它是提供者声称作为其颁发者标识符的 URI。
+例如，如果提供的 `issuer-uri` 是 `https://example.com`，那么将向 `https://example.com/.well-known/openid-configuration` 发出”OpenID 提供者配置请求”。
+预期结果是”OpenID 提供者配置响应”。
+以下示例展示了如何使用 `issuer-uri` 配置 OpenID Connect 提供者：
 
 ::: code-group
 ```properties [Properties]
@@ -153,9 +153,9 @@ spring:
 ```
 :::
 
-By default, Spring Security’s [`OAuth2LoginAuthenticationFilter`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/client/web/OAuth2LoginAuthenticationFilter.html) only processes URLs matching `/login/oauth2/code/*`.
-If you want to customize the `redirect-uri` to use a different pattern, you need to provide configuration to process that custom pattern.
-For example, for servlet applications, you can add your own [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html) that resembles the following:
+默认情况下，Spring Security 的 [`OAuth2LoginAuthenticationFilter`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/client/web/OAuth2LoginAuthenticationFilter.html) 仅处理匹配 `/login/oauth2/code/*` 的 URL。
+如果你想自定义 `redirect-uri` 以使用不同的模式，你需要提供配置来处理该自定义模式。
+例如，对于 servlet 应用程序，你可以添加自己的 [`SecurityFilterChain`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/web/SecurityFilterChain.html)，如下所示：
 
 ::: code-group
 ```java [Java]
@@ -216,20 +216,20 @@ open class MyOAuthClientConfiguration {
 ```
 :::
 
-::: tip TIP
-Spring Boot auto-configures an [`InMemoryOAuth2AuthorizedClientService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/client/InMemoryOAuth2AuthorizedClientService.html) which is used by Spring Security for the management of client registrations.
-The [`InMemoryOAuth2AuthorizedClientService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/client/InMemoryOAuth2AuthorizedClientService.html) has limited capabilities and we recommend using it only for development environments.
-For production environments, consider using a [`JdbcOAuth2AuthorizedClientService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/client/JdbcOAuth2AuthorizedClientService.html) or creating your own implementation of [`OAuth2AuthorizedClientService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/client/OAuth2AuthorizedClientService.html).
+::: tip 提示
+Spring Boot 自动配置一个 [`InMemoryOAuth2AuthorizedClientService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/client/InMemoryOAuth2AuthorizedClientService.html)，Spring Security 使用它来管理客户端注册。
+[`InMemoryOAuth2AuthorizedClientService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/client/InMemoryOAuth2AuthorizedClientService.html) 功能有限，我们建议仅在开发环境中使用它。
+对于生产环境，请考虑使用 [`JdbcOAuth2AuthorizedClientService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/client/JdbcOAuth2AuthorizedClientService.html) 或创建你自己的 [`OAuth2AuthorizedClientService`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/client/OAuth2AuthorizedClientService.html) 实现。
 :::
 
-### OAuth2 Client Registration for Common Providers {#security.oauth2.client.common-providers}
+### 常见提供者的 OAuth2 客户端注册 {#security.oauth2.client.common-providers}
 
-For common OAuth2 and OpenID providers (Google, Github, Facebook, X, and Okta), we provide a set of provider defaults.
-The IDs of these common providers are `google`, `github`, `facebook`, `x`, and `okta`, respectively.
+对于常见的 OAuth2 和 OpenID 提供者（Google、Github、Facebook、X 和 Okta），我们提供了一组提供者默认值。
+这些常见提供者的 ID 分别是 `google`、`github`、`facebook`、`x` 和 `okta`。
 
-If you do not need to customize these providers, set the registration’s `provider` property to the ID of one of the common providers.
-Alternatively, you can [use a registration ID that matches the ID of the provider](/spring/spring-boot/reference/security/oauth2#security.oauth2.client).
-The two configurations in the following example use the common `google` provider:
+如果你不需要自定义这些提供者，请将注册的 `provider` 属性设置为常见提供者之一的 ID。
+或者，你可以[使用与提供者 ID 匹配的注册 ID](/spring/spring-boot/reference/security/oauth2#security.oauth2.client)。
+以下示例中的两个配置都使用常见的 `google` 提供者：
 
 ::: code-group
 ```properties [Properties]
@@ -258,8 +258,8 @@ spring:
 
 ## 资源服务器 {#security.oauth2.server}
 
-If you have `spring-security-oauth2-resource-server` on your classpath, Spring Boot can set up an OAuth2 Resource Server.
-For JWT configuration, a JWK Set URI or OIDC Issuer URI needs to be specified, as shown in the following examples:
+如果你的类路径上有 `spring-security-oauth2-resource-server`，Spring Boot 可以设置 OAuth2 资源服务器。
+对于 JWT 配置，需要指定 JWK Set URI 或 OIDC Issuer URI，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -291,13 +291,13 @@ spring:
 ```
 :::
 
-::: info NOTE
-If the authorization server does not support a JWK Set URI, you can configure the resource server with the Public Key used for verifying the signature of the JWT.
-This can be done using the `spring.security.oauth2.resourceserver.jwt.public-key-location` property, where the value needs to point to a file containing the public key in the PEM-encoded x509 format.
+::: info 注意
+如果授权服务器不支持 JWK Set URI，你可以使用用于验证 JWT 签名的公钥配置资源服务器。
+这可以使用 `spring.security.oauth2.resourceserver.jwt.public-key-location` 属性完成，该值需要指向包含 PEM 编码 x509 格式公钥的文件。
 :::
 
-The `spring.security.oauth2.resourceserver.jwt.audiences` property can be used to specify the expected values of the aud claim in JWTs.
-For example, to require JWTs to contain an aud claim with the value `my-audience`:
+`spring.security.oauth2.resourceserver.jwt.audiences` 属性可用于指定 JWT 中 aud 声明的预期值。
+例如，要求 JWT 包含值为 `my-audience` 的 aud 声明：
 
 ::: code-group
 ```properties [Properties]
@@ -315,10 +315,10 @@ spring:
 ```
 :::
 
-The same properties are applicable for both servlet and reactive applications.
-Alternatively, you can define your own [`JwtDecoder`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/jwt/JwtDecoder.html) bean for servlet applications or a [`ReactiveJwtDecoder`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/jwt/ReactiveJwtDecoder.html) for reactive applications.
+相同的属性适用于 servlet 和响应式应用程序。
+或者，你可以为 servlet 应用程序定义自己的 [`JwtDecoder`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/jwt/JwtDecoder.html) bean，或为响应式应用程序定义 [`ReactiveJwtDecoder`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/jwt/ReactiveJwtDecoder.html)。
 
-In cases where opaque tokens are used instead of JWTs, you can configure the following properties to validate tokens through introspection:
+在使用不透明令牌而不是 JWT 的情况下，你可以配置以下属性通过内省验证令牌：
 
 ::: code-group
 ```properties [Properties]
@@ -339,18 +339,18 @@ spring:
 ```
 :::
 
-Again, the same properties are applicable for both servlet and reactive applications.
+同样，相同的属性适用于 servlet 和响应式应用程序。
 
-The result is an auto-configured introspector. Either a [`SpringOpaqueTokenIntrospector`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/resource/introspection/SpringOpaqueTokenIntrospector.html) or, in a reactive application, a [`SpringReactiveOpaqueTokenIntrospector`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/resource/introspection/SpringReactiveOpaqueTokenIntrospector.html).
-These auto-configured introspectors can be customized using [`SpringOpaqueTokenIntrospectorBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/oauth2/server/resource/autoconfigure/SpringOpaqueTokenIntrospectorBuilderCustomizer.html) and [`SpringReactiveOpaqueTokenIntrospectorBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/oauth2/server/resource/autoconfigure/reactive/SpringReactiveOpaqueTokenIntrospectorBuilderCustomizer.html) beans respectively.
+结果是一个自动配置的内省器。要么是 [`SpringOpaqueTokenIntrospector`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/resource/introspection/SpringOpaqueTokenIntrospector.html)，要么在响应式应用程序中是 [`SpringReactiveOpaqueTokenIntrospector`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/resource/introspection/SpringReactiveOpaqueTokenIntrospector.html)。
+这些自动配置的内省器可以分别使用 [`SpringOpaqueTokenIntrospectorBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/oauth2/server/resource/autoconfigure/SpringOpaqueTokenIntrospectorBuilderCustomizer.html) 和 [`SpringReactiveOpaqueTokenIntrospectorBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/security/oauth2/server/resource/autoconfigure/reactive/SpringReactiveOpaqueTokenIntrospectorBuilderCustomizer.html) bean 进行自定义。
 
-To take complete control of the introspection, define your own [`OpaqueTokenIntrospector`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/resource/introspection/OpaqueTokenIntrospector.html) or [`ReactiveOpaqueTokenIntrospector`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/resource/introspection/ReactiveOpaqueTokenIntrospector.html) bean.
+要完全控制内省，请定义你自己的 [`OpaqueTokenIntrospector`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/resource/introspection/OpaqueTokenIntrospector.html) 或 [`ReactiveOpaqueTokenIntrospector`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/resource/introspection/ReactiveOpaqueTokenIntrospector.html) bean。
 
 ## 授权服务器 {#security.oauth2.authorization-server}
 
-If you have `spring-security-oauth2-authorization-server` on your classpath, you can take advantage of some auto-configuration to set up a Servlet-based OAuth2 Authorization Server.
+如果你的类路径上有 `spring-security-oauth2-authorization-server`，你可以利用一些自动配置来设置基于 Servlet 的 OAuth2 授权服务器。
 
-You can register multiple OAuth2 clients under the `spring.security.oauth2.authorizationserver.client` prefix, as shown in the following example:
+你可以在 `spring.security.oauth2.authorizationserver.client` 前缀下注册多个 OAuth2 客户端，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -429,15 +429,15 @@ spring:
 ```
 :::
 
-::: info NOTE
-The `client-secret` property must be in a format that can be matched by the configured [`PasswordEncoder`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/crypto/password/PasswordEncoder.html).
-The default instance of [`PasswordEncoder`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/crypto/password/PasswordEncoder.html) is created via `PasswordEncoderFactories.createDelegatingPasswordEncoder()`.
+::: info 注意
+`client-secret` 属性必须是配置的 [`PasswordEncoder`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/crypto/password/PasswordEncoder.html) 可以匹配的格式。
+[`PasswordEncoder`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/crypto/password/PasswordEncoder.html) 的默认实例是通过 `PasswordEncoderFactories.createDelegatingPasswordEncoder()` 创建的。
 :::
 
-The auto-configuration Spring Boot provides for Spring Authorization Server is designed for getting started quickly.
-Most applications will require customization and will want to define several beans to override auto-configuration.
+Spring Boot 为 Spring Authorization Server 提供的自动配置旨在快速入门。
+大多数应用程序需要自定义，并希望定义多个 bean 来覆盖自动配置。
 
-The following components can be defined as beans to override auto-configuration specific to Spring Authorization Server:
+以下组件可以定义为 bean 来覆盖特定于 Spring Authorization Server 的自动配置：
 
 - [`RegisteredClientRepository`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/authorization/client/RegisteredClientRepository.html)
 - [`AuthorizationServerSettings`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/authorization/settings/AuthorizationServerSettings.html)
@@ -445,10 +445,10 @@ The following components can be defined as beans to override auto-configuration 
 - `com.nimbusds.jose.jwk.source.JWKSource<com.nimbusds.jose.proc.SecurityContext>`
 - [`JwtDecoder`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/jwt/JwtDecoder.html)
 
-::: tip TIP
-Spring Boot auto-configures an [`InMemoryRegisteredClientRepository`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/authorization/client/InMemoryRegisteredClientRepository.html) which is used by Spring Authorization Server for the management of registered clients.
-The [`InMemoryRegisteredClientRepository`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/authorization/client/InMemoryRegisteredClientRepository.html) has limited capabilities and we recommend using it only for development environments.
-For production environments, consider using a [`JdbcRegisteredClientRepository`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/authorization/client/JdbcRegisteredClientRepository.html) or creating your own implementation of [`RegisteredClientRepository`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/authorization/client/RegisteredClientRepository.html).
+::: tip 提示
+Spring Boot 自动配置一个 [`InMemoryRegisteredClientRepository`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/authorization/client/InMemoryRegisteredClientRepository.html)，Spring Authorization Server 使用它来管理已注册的客户端。
+[`InMemoryRegisteredClientRepository`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/authorization/client/InMemoryRegisteredClientRepository.html) 功能有限，我们建议仅在开发环境中使用它。
+对于生产环境，请考虑使用 [`JdbcRegisteredClientRepository`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/authorization/client/JdbcRegisteredClientRepository.html) 或创建你自己的 [`RegisteredClientRepository`](https://docs.spring.io/spring-security/reference/7.1/api/java/org/springframework/security/oauth2/server/authorization/client/RegisteredClientRepository.html) 实现。
 :::
 
-Additional information can be found in the [Getting Started](https://docs.spring.io/spring-security/reference/7.1/servlet/oauth2/authorization-server/getting-started.html) chapter of Spring Security Reference Documentation.
+更多信息可以在 Spring Security 参考文档的[入门](https://docs.spring.io/spring-security/reference/7.1/servlet/oauth2/authorization-server/getting-started.html)章节中找到。
