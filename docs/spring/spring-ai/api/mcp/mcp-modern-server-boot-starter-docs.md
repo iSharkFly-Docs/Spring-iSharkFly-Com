@@ -1,28 +1,28 @@
-# MCP 2026-07-28 ("Modern") Servers {#mcp-modern-server-boot-starter}
+# MCP 2026-07-28（"Modern"）服务器 {#mcp-modern-server-boot-starter}
 
-The MCP server Boot starters can expose your tools, resources, prompts and completions through a server that implements the [2026-07-28 MCP specification revision](https://modelcontextprotocol.io/specification/2026-07-28).
-This revision is a redesign of the protocol:
+MCP 服务器 Boot starter 可以通过实现 [2026-07-28 MCP 规范修订版](https://modelcontextprotocol.io/specification/2026-07-28)的服务器来公开您的工具、资源、提示和完成功能。
+此修订版是对协议的重新设计：
 
-- It is **stateless**.
-  There is no initialize handshake and no session.
-  Every request carries the protocol version and the client capabilities in its `_meta` block, and the client learns what the server offers through `server/discover`.
-- It is **POST only**.
-  A request is answered with a JSON document, or with a short-lived `text/event-stream` when the handler pushes progress notifications before its result.
-- Server-initiated input (elicitation, sampling, roots) is a **multi round-trip request** (MRTR).
-  A handler answers with an `InputRequiredResult`, and the client retries the same call with the collected `inputResponses` and the server’s sealed `requestState`.
-- List-changed and resource-updated notifications are delivered over a dedicated `subscriptions/listen` stream.
-- Ping and in-call elicitation or sampling no longer exist.
-- Logging is deprecated and per request: a server may send log messages only on the stream of a request whose client asked for them, see [migration-notes](#migration-notes).
+- 它是**无状态的**。
+  没有初始化握手，也没有会话。
+  每个请求在其 `_meta` 块中携带协议版本和客户端功能，客户端通过 `server/discover` 了解服务器提供的内容。
+- 它**仅使用 POST**。
+  请求用 JSON 文档响应，或者当处理程序在其结果之前推送进度通知时，使用短暂的 `text/event-stream`。
+- 服务器发起的输入（引出、采样、根）是**多轮请求**（MRTR）。
+  处理程序用 `InputRequiredResult` 应答，客户端用收集的 `inputResponses` 和服务器密封的 `requestState` 重试相同的调用。
+- 列表变更和资源更新通知通过专用的 `subscriptions/listen` 流传递。
+- Ping 和调用内引出或采样不再存在。
+- 日志已弃用，改为按请求处理：服务器只能在客户端请求了日志的请求流上发送日志消息，请参阅[迁移说明](#migration-notes)。
 
-The modern server is selected with `spring.ai.mcp.server.protocol=MODERN` and is available for WebMVC, WebFlux and STDIO.
-The same annotated beans and \`ToolCallback\`s you use with the other protocols are served unchanged.
+现代服务器通过 `spring.ai.mcp.server.protocol=MODERN` 选择，可用于 WebMVC、WebFlux 和 STDIO。
+您与其他协议一起使用的相同注解 bean 和 `ToolCallback` 保持不变地提供服务。
 
-::: info NOTE
-The modern server requires the MCP Java SDK `2.2.0` line or later.
-Both API types are supported: `spring.ai.mcp.server.type=SYNC` (the default) serves blocking handler methods, `type=ASYNC` serves reactive ones, see [the-asynchronous-api-type](#the-asynchronous-api-type).
+::: info 注意
+现代服务器需要 MCP Java SDK `2.2.0` 系列或更高版本。
+支持两种 API 类型：`spring.ai.mcp.server.type=SYNC`（默认）服务阻塞处理程序方法，`type=ASYNC` 服务响应式方法，请参阅[异步 API 类型](#the-asynchronous-api-type)。
 :::
 
-### WebMVC Server {#webmvc-server}
+### WebMVC 服务器 {#webmvc-server}
 
 ```xml
 <dependency>
@@ -41,7 +41,7 @@ spring:
           mcp-endpoint: /mcp
 ```
 
-### WebFlux Server {#webflux-server}
+### WebFlux 服务器 {#webflux-server}
 
 ```xml
 <dependency>
@@ -58,7 +58,7 @@ spring:
         protocol: MODERN
 ```
 
-### STDIO Server {#stdio-server}
+### STDIO 服务器 {#stdio-server}
 
 ```yaml
 spring:
@@ -69,59 +69,59 @@ spring:
         stdio: true
 ```
 
-## Configuration Properties {#configuration-properties}
+## 配置属性 {#configuration-properties}
 
-The common properties (`spring.ai.mcp.server.name`, `version`, `instructions`, `type`, `capabilities.**`, `tool-callback-converter`, `tool-response-mime-type`) and the MCP annotation scanner properties apply as they do for the other protocols.
-`spring.ai.mcp.server.type` picks the programming model: `SYNC` (the default) registers the `McpSync**` primitives and in-memory repositories, `ASYNC` their `McpAsync*` twins.
+通用属性（`spring.ai.mcp.server.name`、`version`、`instructions`、`type`、`capabilities.**`、`tool-callback-converter`、`tool-response-mime-type`）和 MCP 注解扫描器属性的适用方式与其他协议相同。
+`spring.ai.mcp.server.type` 选择编程模型：`SYNC`（默认）注册 `McpSync**` 原语和内存存储库，`ASYNC` 注册它们的 `McpAsync*` 孪生体。
 
-`spring.ai.mcp.server.tool-callback-converter=false` stops `ToolCallback` beans from being exposed as MCP tools.
-It does not affect `@McpTool`, `@McpResource`, `@McpPrompt` or `@McpComplete` methods, which are controlled by the annotation scanner property `spring.ai.mcp.server.annotation-scanner.enabled`.
-`spring.ai.mcp.server.expose-mcp-client-tools=true` re-exposes the tools of the application’s MCP clients; for modern client connections, see the [warning about re-exposed tools](/spring/spring-ai/api/mcp/mcp-client-boot-starter-docs#mcp-modern-re-exposed-tools) first.
-The following properties are specific to the modern server.
-`mcp-endpoint`, `keep-alive-interval` and `max-request-size` apply to the WebMVC and WebFlux transports only, not to STDIO.
+`spring.ai.mcp.server.tool-callback-converter=false` 阻止 `ToolCallback` bean 作为 MCP 工具公开。
+它不影响 `@McpTool`、`@McpResource`、`@McpPrompt` 或 `@McpComplete` 方法，这些由注解扫描器属性 `spring.ai.mcp.server.annotation-scanner.enabled` 控制。
+`spring.ai.mcp.server.expose-mcp-client-tools=true` 重新公开应用程序 MCP 客户端的工具；对于现代客户端连接，请先查看[关于重新公开工具的警告](/spring/spring-ai/api/mcp/mcp-client-boot-starter-docs#mcp-modern-re-exposed-tools)。
+以下属性特定于现代服务器。
+`mcp-endpoint`、`keep-alive-interval` 和 `max-request-size` 仅适用于 WebMVC 和 WebFlux 传输，不适用于 STDIO。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| `spring.ai.mcp.server.modern.mcp-endpoint` | The HTTP endpoint the server listens on (POST only). | `/mcp` |
-| `spring.ai.mcp.server.modern.supported-versions` | The protocol versions accepted in `_meta` and advertised by `server/discover`. | `2026-07-28` |
-| `spring.ai.mcp.server.modern.discover-ttl` | How long clients may cache the `server/discover` result. Zero disables caching. | `0` |
-| `spring.ai.mcp.server.modern.discover-cache-scope` | Who may reuse a cached `server/discover` result: `PRIVATE` or `PUBLIC`. | `PRIVATE` |
-| `spring.ai.mcp.server.modern.list-ttl` | How long clients may cache `tools/list`, `prompts/list`, `resources/list` and `resources/templates/list` results. | `0` |
-| `spring.ai.mcp.server.modern.list-cache-scope` | Who may reuse cached list results. | `PRIVATE` |
-| `spring.ai.mcp.server.modern.page-size` | Maximum number of entries per list page served by the in-memory repositories. Unset returns everything on one page. | unset |
-| `spring.ai.mcp.server.modern.keep-alive-interval` | Interval between keep-alive comments on streaming responses. Zero disables keep-alives. | `30s` |
-| `spring.ai.mcp.server.modern.max-request-size` | Maximum accepted request body size. | `16MB` |
-| `spring.ai.mcp.server.modern.request-state-secret` | The secret used to seal the multi round-trip `requestState`, at least 32 bytes. Set the same value on every instance behind a load balancer. When unset, a random per-instance key is used and retries must reach the same instance. | \- |
-| `spring.ai.mcp.server.modern.request-state-ttl` | How long a sealed `requestState` stays valid. | `10m` (the SDK default) |
-| `spring.ai.mcp.server.modern.subscriptions` | Whether `subscriptions/listen` is served. | `true` |
-| `spring.ai.mcp.server.modern.resource-subscribe` | Whether the server advertises per-resource subscriptions (`resources.subscribe`). | `false` |
+| `spring.ai.mcp.server.modern.mcp-endpoint` | 服务器监听的 HTTP 端点（仅 POST）。 | `/mcp` |
+| `spring.ai.mcp.server.modern.supported-versions` | `_meta` 中接受的协议版本和 `server/discover` 公布的协议版本。 | `2026-07-28` |
+| `spring.ai.mcp.server.modern.discover-ttl` | 客户端可以缓存 `server/discover` 结果的时长。零禁用缓存。 | `0` |
+| `spring.ai.mcp.server.modern.discover-cache-scope` | 谁可以重用缓存的 `server/discover` 结果：`PRIVATE` 或 `PUBLIC`。 | `PRIVATE` |
+| `spring.ai.mcp.server.modern.list-ttl` | 客户端可以缓存 `tools/list`、`prompts/list`、`resources/list` 和 `resources/templates/list` 结果的时长。 | `0` |
+| `spring.ai.mcp.server.modern.list-cache-scope` | 谁可以重用缓存的列表结果。 | `PRIVATE` |
+| `spring.ai.mcp.server.modern.page-size` | 内存存储库服务的每页最大条目数。未设置时在一页上返回所有内容。 | 未设置 |
+| `spring.ai.mcp.server.modern.keep-alive-interval` | 流式响应上保活注释之间的间隔。零禁用保活。 | `30s` |
+| `spring.ai.mcp.server.modern.max-request-size` | 接受的最大请求体大小。 | `16MB` |
+| `spring.ai.mcp.server.modern.request-state-secret` | 用于密封多轮 `requestState` 的密钥，至少 32 字节。在负载均衡器后面的每个实例上设置相同的值。未设置时，使用随机的每实例密钥，重试必须到达同一实例。 | \- |
+| `spring.ai.mcp.server.modern.request-state-ttl` | 密封的 `requestState` 保持有效的时长。 | `10m`（SDK 默认值） |
+| `spring.ai.mcp.server.modern.subscriptions` | 是否提供 `subscriptions/listen` 服务。 | `true` |
+| `spring.ai.mcp.server.modern.resource-subscribe` | 服务器是否公布每资源订阅（`resources.subscribe`）。 | `false` |
 
-## Programming Model {#programming-model}
+## 编程模型 {#programming-model}
 
-### Tools, Resources, Prompts and Completions {#tools-resources-prompts-and-completions}
+### 工具、资源、提示和完成 {#tools-resources-prompts-and-completions}
 
-Beans with `@McpTool`, `@McpResource`, `@McpPrompt` and `@McpComplete` methods, as well as `ToolCallback` and `ToolCallbackProvider` beans, are exposed exactly as on the stateless server.
-Methods keep their return types.
-Results typed with the legacy `McpSchema` classes are converted to the modern schema on the way out, so one set of beans can serve both server generations.
+具有 `@McpTool`、`@McpResource`、`@McpPrompt` 和 `@McpComplete` 方法的 bean，以及 `ToolCallback` 和 `ToolCallbackProvider` bean，与无状态服务器上完全一样地公开。
+方法保持其返回类型。
+使用旧版 `McpSchema` 类型化的结果在输出时转换为现代 schema，因此一组 bean 可以服务于两代服务器。
 
-The conversion is a compatibility floor, not a ceiling.
-Every primitive also accepts the modern types directly, and those pass through untouched:
+转换是兼容性下限，而非上限。
+每个原语也直接接受现代类型，这些类型原样传递：
 
-| Primitive | Modern parameters | Modern return types |
+| 原语 | 现代参数 | 现代返回类型 |
 | --- | --- | --- |
-| `@McpTool` | `McpModernRequestContext`, `McpRequestContext`, `McpSyncNotifier`, `CallToolRequest` | `CallToolOutcome` (`CallToolResult` or `InputRequiredResult`) |
-| `@McpResource` | `McpModernRequestContext`, `McpRequestContext`, `McpSyncNotifier`, `ReadResourceRequest` | `ReadResourceOutcome` (`ReadResourceResult` with `ttlMs` and `cacheScope`, or `InputRequiredResult`) |
-| `@McpPrompt` | `McpModernRequestContext`, `McpRequestContext`, `McpSyncNotifier`, `GetPromptRequest` | `GetPromptOutcome` (`GetPromptResult` or `InputRequiredResult`) |
-| `@McpComplete` | `McpModernRequestContext`, `McpRequestContext`, `CompleteRequest` | `CompleteResult` |
+| `@McpTool` | `McpModernRequestContext`、`McpRequestContext`、`McpSyncNotifier`、`CallToolRequest` | `CallToolOutcome`（`CallToolResult` 或 `InputRequiredResult`） |
+| `@McpResource` | `McpModernRequestContext`、`McpRequestContext`、`McpSyncNotifier`、`ReadResourceRequest` | `ReadResourceOutcome`（带有 `ttlMs` 和 `cacheScope` 的 `ReadResourceResult`，或 `InputRequiredResult`） |
+| `@McpPrompt` | `McpModernRequestContext`、`McpRequestContext`、`McpSyncNotifier`、`GetPromptRequest` | `GetPromptOutcome`（`GetPromptResult` 或 `InputRequiredResult`） |
+| `@McpComplete` | `McpModernRequestContext`、`McpRequestContext`、`CompleteRequest` | `CompleteResult` |
 
-On `type=ASYNC` the notifier is `McpAsyncNotifier` and every return type may be wrapped in a `Mono`; see [the-asynchronous-api-type](#the-asynchronous-api-type).
+在 `type=ASYNC` 时，通知器是 `McpAsyncNotifier`，每个返回类型都可以包装在 `Mono` 中；请参阅[异步 API 类型](#the-asynchronous-api-type)。
 
-Use the modern types whenever a feature has no legacy equivalent: multi round-trip requests on any primitive, and per-response cache hints on resource reads.
+当功能没有旧版等效项时使用现代类型：任何原语上的多轮请求，以及资源读取的每响应缓存提示。
 
-For resources whose cache hints are static, set them on the annotation instead.
-`ttlMs` (default `0`, not cacheable) and `cacheScope` (default `PRIVATE`) are applied to every legacy return value the callback converts.
-A method that returns a modern `ReadResourceResult` keeps the hints it built itself.
-On a legacy server these attributes are ignored with a warning at startup.
+对于缓存提示是静态的资源，请改为在注解上设置它们。
+`ttlMs`（默认 `0`，不可缓存）和 `cacheScope`（默认 `PRIVATE`）应用于回调转换的每个旧版返回值。
+返回现代 `ReadResourceResult` 的方法保留其自己构建的提示。
+在旧版服务器上，这些属性在启动时被忽略并显示警告。
 
 ```java
 @McpResource(uri = "catalog://products", ttlMs = 60_000, cacheScope = CacheScope.PUBLIC)
@@ -140,22 +140,22 @@ public ReadResourceResult products(String uri) {
 }
 ```
 
-Bidirectional parameters of the session-based servers (`McpSyncServerExchange`, `McpSyncRequestContext`) are not available, as there is no session to call back on.
-Methods that declare them are skipped with a warning.
+基于会话的服务器的双向参数（`McpSyncServerExchange`、`McpSyncRequestContext`）不可用，因为没有会话可以回调。
+声明它们的方法会被跳过并显示警告。
 
-### Request Context {#request-context}
+### 请求上下文 {#request-context}
 
-A tool, resource, prompt or completion method can declare a `McpModernRequestContext` parameter.
-It gives access to the protocol version, the client capabilities and info, the request `_meta`, the progress token, the transport context and the multi round-trip fields.
-Nothing in it blocks, so the same type serves sync and async methods; `McpModernSyncRequestContext` is an alias of it that sync methods may declare instead.
-Declaring the context does not change the shape of the response: the method still answers with a plain JSON result.
+工具、资源、提示或完成方法可以声明一个 `McpModernRequestContext` 参数。
+它提供对协议版本、客户端功能和信息、请求 `_meta`、进度令牌、传输上下文和多轮字段的访问。
+其中没有任何阻塞，因此同一类型服务于同步和异步方法；`McpModernSyncRequestContext` 是同步方法可以声明的别名。
+声明上下文不会改变响应的形状：方法仍然用普通 JSON 结果应答。
 
-### Progress and Streaming Responses {#progress-and-streaming-responses}
+### 进度和流式响应 {#progress-and-streaming-responses}
 
-On the modern protocol a handler chooses the shape of its response, a single result or a stream of notifications that ends with the result, and the server never turns one into the other.
-Annotated methods make the same choice through their signature: a tool, resource or prompt method that declares the SDK `McpSyncNotifier` parameter is served as a streaming response (`text/event-stream`), and the notifications it pushes reach the client before the result.
-A method without that parameter is a plain result, whatever else it declares.
-Completion methods are always plain results and cannot declare the notifier.
+在现代协议上，处理程序选择其响应的形状，单个结果或以结果结束的通知流，服务器从不将一种转换为另一种。
+注解方法通过其签名做出相同的选择：声明 SDK `McpSyncNotifier` 参数的工具、资源或提示方法作为流式响应（`text/event-stream`）提供服务，它推送的通知在结果之前到达客户端。
+没有该参数的方法是普通结果，无论它声明了什么其他内容。
+完成方法始终是普通结果，不能声明通知器。
 
 ```java
 @McpTool(name = "index", description = "Indexes the given paths")
@@ -168,17 +168,17 @@ public String index(McpSyncNotifier notifier, @McpToolParam(description = "paths
 }
 ```
 
-::: info NOTE
-The shape is fixed by the signature, not by the request: a method that declares the notifier answers over `text/event-stream` on every call, as an SDK handler that returns `McpSyncResponse.streaming` does.
-A progress notification is delivered only when the request carried a `progressToken` in `_meta`; `McpModernRequestContext.progressToken()` tells whether it did, and without one the stream carries the result alone.
-Declare the notifier only where the method reports progress.
+::: info 注意
+形状由签名固定，而不是由请求固定：声明通知器的方法在每次调用时都通过 `text/event-stream` 应答，就像返回 `McpSyncResponse.streaming` 的 SDK 处理程序一样。
+只有当请求在 `_meta` 中携带 `progressToken` 时才传递进度通知；`McpModernRequestContext.progressToken()` 告诉它是否有，没有时流仅携带结果。
+仅在方法报告进度时声明通知器。
 :::
 
-### Multi Round-Trip Requests {#multi-round-trip-requests}
+### 多轮请求 {#multi-round-trip-requests}
 
-To ask the client for input, return an `InputRequiredResult` from a tool, resource or prompt method.
-The client retries the call with the answers, which the context exposes through `inputResponses()` and `inputResponse(key, type)`; the latter returns `null` on the first call, before the client has answered.
-The `requestState` you attach is sealed by the server and verified on retry, so it cannot be tampered with.
+要向客户端请求输入，从工具、资源或提示方法返回 `InputRequiredResult`。
+客户端用答案重试调用，上下文通过 `inputResponses()` 和 `inputResponse(key, type)` 公开；后者在第一次调用时返回 `null`，即客户端回答之前。
+您附加的 `requestState` 由服务器密封并在重试时验证，因此不能被篡改。
 
 ```java
 @McpTool(name = "book", description = "Books a table")
@@ -197,14 +197,14 @@ public CallToolOutcome book(McpModernRequestContext ctx, @McpToolParam(descripti
 }
 ```
 
-The answer to an elicitation is an `ElicitResult`, so a method checks its action before it acts: the user may also decline or cancel.
+引出的答案是一个 `ElicitResult`，因此方法在操作之前检查其动作：用户也可能拒绝或取消。
 
-Methods that only need the raw fields can declare the modern request type (`CallToolRequest`, `ReadResourceRequest` or `GetPromptRequest`) instead of the context.
+只需要原始字段的方法可以声明现代请求类型（`CallToolRequest`、`ReadResourceRequest` 或 `GetPromptRequest`）而不是上下文。
 
-### Required Client Capabilities {#required-client-capabilities}
+### 必需的客户端功能 {#required-client-capabilities}
 
-A modern client declares its capabilities in every request, and a server may only ask for input whose capability the request declares.
-Declare the capabilities a method cannot work without in `requiredCapabilities` on `@McpTool`, `@McpResource` or `@McpPrompt`:
+现代客户端在每个请求中声明其功能，服务器只能请求请求声明的功能的输入。
+在 `@McpTool`、`@McpResource` 或 `@McpPrompt` 的 `requiredCapabilities` 中声明方法无法工作的功能：
 
 ```java
 @McpTool(name = "summarize", description = "Asks the client's model for a summary",
@@ -214,29 +214,29 @@ public CallToolOutcome summarize(McpModernRequestContext ctx) {
 }
 ```
 
-The server checks the attribute before the method runs and answers a request that lacks any of the capabilities with JSON-RPC error `-32021 Missing required client capability`, listing the missing ones.
-The method does not run, and a method that declares `McpSyncNotifier` does not open a stream.
+服务器在方法运行之前检查属性，并以 JSON-RPC 错误 `-32021 Missing required client capability` 应答缺少任何功能的请求，列出缺少的功能。
+方法不运行，声明 `McpSyncNotifier` 的方法不打开流。
 
-Input the method can do without needs no entry; ask for it only when `ctx.clientCapabilities()` declares it, for example `supportsSampling()`, and fall back otherwise.
+方法可以不需要的输入不需要条目；仅当 `ctx.clientCapabilities()` 声明它时才请求它，例如 `supportsSampling()`，否则回退。
 
-A method that returns an `InputRequiredResult` asking for an undeclared capability is still answered with `-32021`, but only after it has run.
-The first time this happens for a method, a warning recommends the attribute.
-A method that declares `requiredCapabilities` but returns a type that cannot carry an `InputRequiredResult` is reported with a warning at startup.
-The attribute covers roots, sampling and form and URL elicitation; a method that depends on an `experimental` or extension capability is registered programmatically with the SDK `ClientCapabilities`.
-The legacy servers ignore the attribute with a warning, as they do for the resource cache hints.
+返回请求未声明功能的 `InputRequiredResult` 的方法仍然用 `-32021` 应答，但仅在它运行之后。
+这种情况首次发生时，警告建议使用属性。
+声明 `requiredCapabilities` 但返回无法携带 `InputRequiredResult` 的类型的方法在启动时报告警告。
+该属性涵盖根、采样和表单及 URL 引出；依赖于 `experimental` 或扩展功能的方法使用 SDK `ClientCapabilities` 以编程方式注册。
+旧版服务器忽略该属性并显示警告，就像对资源缓存提示一样。
 
-### The Asynchronous API Type {#the-asynchronous-api-type}
+### 异步 API 类型 {#the-asynchronous-api-type}
 
-`spring.ai.mcp.server.type=ASYNC` switches the annotated methods, the repositories and the `ToolCallback` adapter to their reactive twins.
-A method may return a `Mono`, a `CompletableFuture` or `CompletionStage`, or a `Publisher` of any return type the sync model accepts, modern or legacy.
+`spring.ai.mcp.server.type=ASYNC` 将注解方法、存储库和 `ToolCallback` 适配器切换到它们的响应式孪生体。
+方法可以返回 `Mono`、`CompletableFuture` 或 `CompletionStage`，或同步模型接受的任何返回类型的 `Publisher`，现代或旧版。
 
-An MCP request has one result, and that sets the rule for streams.
-A method declared to return a `Flux` is rejected at startup; return a `Mono` of the result instead, for example a `Mono<List<String>>` or a `Mono<CompleteResult>`.
-A method declared to return a `Publisher` or `Object` is resolved from the value it returns, so a `Mono` behind either of them is a single value, and a publisher that emits more than one element fails the call rather than losing elements.
-A tool reports the failure as an error result, and a resource, prompt or completion answers `-32603`.
+MCP 请求有一个结果，这为流设置了规则。
+声明返回 `Flux` 的方法在启动时被拒绝；改为返回结果的 `Mono`，例如 `Mono<List<String>>` 或 `Mono<CompleteResult>`。
+声明返回 `Publisher` 或 `Object` 的方法从它返回的值解析，因此它们后面的 `Mono` 是单个值，发出多个元素的发布者会使调用失败而不是丢失元素。
+工具将失败报告为错误结果，资源、提示和完成用 `-32603` 应答。
 
-A method pushes progress by declaring the SDK `McpAsyncNotifier`, whose methods return `Mono<Void>`; as with `McpSyncNotifier`, that parameter alone makes the response a stream.
-The request context is the same `McpModernRequestContext`.
+方法通过声明 SDK `McpAsyncNotifier` 推送进度，其方法返回 `Mono<Void>`；与 `McpSyncNotifier` 一样，仅该参数就使响应成为流。
+请求上下文是相同的 `McpModernRequestContext`。
 
 ```java
 @McpTool(name = "index", description = "Indexes the given paths")
@@ -247,49 +247,49 @@ public Mono<String> index(McpAsyncNotifier notifier, @McpToolParam(description =
 }
 ```
 
-A plain, blocking return type is accepted on the async server too.
-The method then runs through `McpModernAsyncUtils.fromBlocking`: on the calling thread when the request is served blocking (the WebMVC transport), and on Reactor’s `boundedElastic` scheduler otherwise, so a WebFlux event loop is never blocked.
-`ToolCallback` beans are wrapped the same way.
-The sync server, on the other hand, skips methods with an asynchronous return type (a `Mono`, `Flux` or other `Publisher`, or a `CompletionStage`) with a warning.
-A method that declares the notifier of the other programming model is skipped with a warning as well, and rejected when its callback is built directly.
+异步服务器也接受普通的阻塞返回类型。
+然后方法通过 `McpModernAsyncUtils.fromBlocking` 运行：当请求阻塞服务时（WebMVC 传输）在调用线程上，否则在 Reactor 的 `boundedElastic` 调度器上，因此 WebFlux 事件循环永远不会被阻塞。
+`ToolCallback` bean 以相同方式包装。
+另一方面，同步服务器跳过具有异步返回类型（`Mono`、`Flux` 或其他 `Publisher`，或 `CompletionStage`）的方法并显示警告。
+声明另一个编程模型的通知器的方法也会被跳过并显示警告，当直接构建其回调时被拒绝。
 
-The async server serves the same primitives from the asynchronous repositories: `McpAsyncToolRepository`, `McpAsyncResourceRepository` and `McpAsyncPromptRepository`, backed by default by `InMemoryAsyncToolRepository`, `InMemoryAsyncResourceRepository` and `InMemoryAsyncPromptRepository`, and fed by the `McpAsyncTool`, `AsyncResourceRegistration`, `AsyncResourceTemplateRegistration` and `McpAsyncPrompt` list beans described below.
-The type property only picks these defaults: a repository bean of either flavour is served on either type, which lets a `type=SYNC` application serve one primitive from a non-blocking repository.
-A sync and an async repository bean for the same primitive fail the application at startup.
-A repository reads only the list beans of its own flavour.
-List beans of the other type, for example a `List<McpSyncTool>` on `type=ASYNC`, fail the application at startup when the in-memory repository serves the primitive.
-Next to an application-defined repository of the other flavour, for example the annotated methods on `type=ASYNC` next to a `McpSyncToolRepository` bean, the server starts and logs a warning, because such a repository may serve a catalogue of its own on purpose.
+异步服务器从异步存储库服务相同的原语：`McpAsyncToolRepository`、`McpAsyncResourceRepository` 和 `McpAsyncPromptRepository`，默认由 `InMemoryAsyncToolRepository`、`InMemoryAsyncResourceRepository` 和 `InMemoryAsyncPromptRepository` 支持，并由下面描述的 `McpAsyncTool`、`AsyncResourceRegistration`、`AsyncResourceTemplateRegistration` 和 `McpAsyncPrompt` 列表 bean 提供。
+类型属性仅选择这些默认值：任一风格的存储库 bean 都可以在任一类型上服务，这让 `type=SYNC` 应用程序从非阻塞存储库服务一个原语。
+同一原语的同步和异步存储库 bean 会在启动时使应用程序失败。
+存储库仅读取其自己风格的列表 bean。
+另一类型的列表 bean，例如 `type=ASYNC` 上的 `List<McpSyncTool>`，当内存存储库服务该原语时会在启动时使应用程序失败。
+在另一风格的应用程序定义的存储库旁边，例如 `type=ASYNC` 上 `McpSyncToolRepository` bean 旁边的注解方法，服务器启动并记录警告，因为这样的存储库可能有意服务自己的目录。
 
-::: info NOTE
-The transports are the same for both types.
-The WebFlux transport is non-blocking end to end on `type=ASYNC`; the WebMVC transport subscribes on the container thread and waits for the result, as it does for sync handlers, so `McpRequestContext.isBlocking()` is `true` there.
+::: info 注意
+两种类型的传输相同。
+WebFlux 传输在 `type=ASYNC` 上端到端非阻塞；WebMVC 传输在容器线程上订阅并等待结果，就像对同步处理程序一样，因此 `McpRequestContext.isBlocking()` 在那里为 `true`。
 :::
 
-### Runtime Changes and Subscriptions {#runtime-changes-and-subscriptions}
+### 运行时变更和订阅 {#runtime-changes-and-subscriptions}
 
-Each primitive is served by an SDK repository bean: `McpSyncToolRepository`, `McpSyncResourceRepository` and `McpSyncPromptRepository`.
-A repository lists definitions and finds a definition together with its handler: `McpSyncTool`, `McpSyncPrompt` and `McpSyncResource` are the SDK’s pairs of definition and handler, and the server validates the request and dispatches to the handler itself.
-Unless you define a bean of that type yourself, the auto-configuration registers an in-memory repository per primitive (`InMemorySyncToolRepository`, `InMemorySyncResourceRepository`, `InMemorySyncPromptRepository`) and the `McpChangeFeed` that backs `subscriptions/listen`.
-Inject an in-memory repository to add or remove primitives at runtime; the matching list-changed notification is broadcast to listening clients.
-Call `InMemorySyncResourceRepository.resourceUpdated(uri)` to notify subscribers of a resource change.
-On `type=ASYNC` the in-memory repositories are `InMemoryAsyncToolRepository`, `InMemoryAsyncResourceRepository` and `InMemoryAsyncPromptRepository`, with the same `add`, `remove` and `resourceUpdated(uri)` methods.
+每个原语由 SDK 存储库 bean 服务：`McpSyncToolRepository`、`McpSyncResourceRepository` 和 `McpSyncPromptRepository`。
+存储库列出定义并找到定义及其处理程序：`McpSyncTool`、`McpSyncPrompt` 和 `McpSyncResource` 是 SDK 的定义和处理程序对，服务器验证请求并自己调度到处理程序。
+除非您自己定义该类型的 bean，否则自动配置会为每个原语注册内存存储库（`InMemorySyncToolRepository`、`InMemorySyncResourceRepository`、`InMemorySyncPromptRepository`）和支持 `subscriptions/listen` 的 `McpChangeFeed`。
+注入内存存储库以在运行时添加或删除原语；匹配的列表变更通知会广播到监听的客户端。
+调用 `InMemorySyncResourceRepository.resourceUpdated(uri)` 通知订阅者资源变更。
+在 `type=ASYNC` 上，内存存储库是 `InMemoryAsyncToolRepository`、`InMemoryAsyncResourceRepository` 和 `InMemoryAsyncPromptRepository`，具有相同的 `add`、`remove` 和 `resourceUpdated(uri)` 方法。
 
-#### The Primitive List Beans {#the-primitive-list-beans}
+#### 原语列表 Bean {#the-primitive-list-beans}
 
-The annotated methods and the `ToolCallback` beans do not reach the server directly.
-The auto-configuration publishes them as list beans of the SDK primitive types, and the in-memory repositories are built from those lists.
-The lists are the contract between the scanning side and the repository side: a repository you define yourself can build on the same lists, as the wrapper in [filtering-per-caller](#filtering-per-caller) does, and a list bean you define yourself is merged into the in-memory repository.
+注解方法和 `ToolCallback` bean 不直接到达服务器。
+自动配置将它们作为 SDK 原语类型的列表 bean 发布，内存存储库从这些列表构建。
+列表是扫描侧和存储库侧之间的契约：您自己定义的存储库可以建立在相同的列表上，就像[按调用者过滤](#filtering-per-caller)中的包装器一样，您自己定义的列表 bean 会合并到内存存储库中。
 
-| Bean type | Produced from | Consumed by |
+| Bean 类型 | 生产自 | 消费于 |
 | --- | --- | --- |
-| `List<McpSyncTool>` | `@McpTool` methods (bean `modernTools`), `ToolCallback` and `ToolCallbackProvider` beans (bean `modernSyncTools`) | `InMemorySyncToolRepository` |
-| `List<SyncResourceRegistration>` | `@McpResource` methods with a plain URI (bean `modernResources`) | `InMemorySyncResourceRepository` |
-| `List<SyncResourceTemplateRegistration>` | `@McpResource` methods with a URI template (bean `modernResourceTemplates`) | `InMemorySyncResourceRepository` |
-| `List<McpSyncPrompt>` | `@McpPrompt` methods (bean `modernPrompts`) | `InMemorySyncPromptRepository` |
+| `List<McpSyncTool>` | `@McpTool` 方法（bean `modernTools`），`ToolCallback` 和 `ToolCallbackProvider` bean（bean `modernSyncTools`） | `InMemorySyncToolRepository` |
+| `List<SyncResourceRegistration>` | 具有普通 URI 的 `@McpResource` 方法（bean `modernResources`） | `InMemorySyncResourceRepository` |
+| `List<SyncResourceTemplateRegistration>` | 具有 URI 模板的 `@McpResource` 方法（bean `modernResourceTemplates`） | `InMemorySyncResourceRepository` |
+| `List<McpSyncPrompt>` | `@McpPrompt` 方法（bean `modernPrompts`） | `InMemorySyncPromptRepository` |
 
-`SyncResourceRegistration` and `SyncResourceTemplateRegistration` pair a resource or template definition with its `McpSyncResource`, which carries no definition of its own.
-On `type=ASYNC` the contract is the same with the asynchronous twins: `List<McpAsyncTool>` (beans `modernAsyncTools` and `modernAsyncToolCallbacks`), `List<AsyncResourceRegistration>` (`modernAsyncResources`), `List<AsyncResourceTemplateRegistration>` (`modernAsyncResourceTemplates`) and `List<McpAsyncPrompt>` (`modernAsyncPrompts`), consumed by the `InMemoryAsync*Repository` beans.
-There can be several beans of each list type, so inject them as `ObjectProvider<List<McpSyncTool>>` and flatten, as the examples below do.
+`SyncResourceRegistration` 和 `SyncResourceTemplateRegistration` 将资源或模板定义与其 `McpSyncResource` 配对，后者没有自己的定义。
+在 `type=ASYNC` 上，契约与异步孪生体相同：`List<McpAsyncTool>`（bean `modernAsyncTools` 和 `modernAsyncToolCallbacks`）、`List<AsyncResourceRegistration>`（`modernAsyncResources`）、`List<AsyncResourceTemplateRegistration>`（`modernAsyncResourceTemplates`）和 `List<McpAsyncPrompt>`（`modernAsyncPrompts`），由 `InMemoryAsync*Repository` bean 消费。
+每种列表类型可以有多个 bean，因此将它们注入为 `ObjectProvider<List<McpSyncTool>>` 并扁平化，如下面的示例所示。
 
 ```java
 @Autowired InMemorySyncToolRepository tools;
@@ -302,15 +302,15 @@ void addLater() {
 }
 ```
 
-#### Completions {#completions}
+#### 完成 {#completions}
 
-Completions have no list bean and no repository of their own.
-A completion handler travels with the prompt or resource template it completes, and the prompt and resource repositories serve `completion/complete` from it.
-Each `@McpComplete` method is attached to the `@McpPrompt` method or `@McpResource` template that it names, and the application fails to start when there is none; a static resource has no variables, so naming its URI fails as well.
-A completion whose prompt or template method is skipped, for example a method with an asynchronous return type on `type=SYNC`, is skipped too, with a warning.
-One method completes every argument of its prompt or template and reads the argument from `CompleteRequest.argument().name()`.
+完成没有自己的列表 bean 和存储库。
+完成处理程序与它完成的提示或资源模板一起传递，提示和资源存储库从中服务 `completion/complete`。
+每个 `@McpComplete` 方法都附加到它命名的 `@McpPrompt` 方法或 `@McpResource` 模板，当没有时应用程序无法启动；静态资源没有变量，因此命名其 URI 也会失败。
+提示或模板方法被跳过的完成，例如 `type=SYNC` 上具有异步返回类型的方法，也会被跳过并显示警告。
+一个方法完成其提示或模板的每个参数，并从 `CompleteRequest.argument().name()` 读取参数。
 
-A prompt or template defined in code takes its handler through `withCompletionHandler`, on `McpSyncPrompt` or `SyncResourceTemplateRegistration` (and their asynchronous twins):
+在代码中定义的提示或模板通过 `withCompletionHandler` 获取其处理程序，在 `McpSyncPrompt` 或 `SyncResourceTemplateRegistration`（及其异步孪生体）上：
 
 ```java
 @Bean
@@ -322,20 +322,20 @@ List<SyncResourceTemplateRegistration> cityResources() {
 }
 ```
 
-The server answers `-32602` for a prompt or template it does not know and for an argument the prompt or template does not declare, and no values for a prompt or template without a handler.
-`spring.ai.mcp.server.capabilities.completion=false` builds the in-memory prompt and resource repositories with `completionSupported(false)`, and the server then neither advertises `completions` nor answers `completion/complete`.
+服务器对不知道的提示或模板以及提示或模板未声明的参数用 `-32602` 应答，对没有处理程序的提示或模板不返回值。
+`spring.ai.mcp.server.capabilities.completion=false` 用 `completionSupported(false)` 构建内存提示和资源存储库，然后服务器既不公布 `completions` 也不应答 `completion/complete`。
 
-::: info NOTE
-For an application that registers completions as in Spring AI 2.1.0-RC2, see [Upgrade Notes](/spring/spring-ai/upgrade-notes#upgrading-modern-mcp-completions).
+::: info 注意
+对于像 Spring AI 2.1.0-RC2 中那样注册完成的应用程序，请参阅[升级说明](/spring/spring-ai/upgrade-notes#upgrading-modern-mcp-completions)。
 :::
 
-#### Filtering per Caller {#filtering-per-caller}
+#### 按调用者过滤 {#filtering-per-caller}
 
-To show each caller a different subset without giving up the annotated catalogue, define a repository bean of your own that builds the in-memory repository from the same list beans the auto-configuration would use, and wraps it.
-The auto-configured in-memory repository backs off because a `McpSyncToolRepository` bean exists.
-A wrapper that filters `list` and returns `null` from `find` hides a primitive completely: it is not listed, and a call, read or get for it answers `Unknown tool`, `Unknown resource` or `Unknown prompt` (`-32602`), as for a primitive that does not exist.
-The transport context the wrapper receives through `McpRequestContext` is empty unless a `McpTransportContextExtractor<ServerRequest>` bean fills it (see [customizing-the-server-and-the-transport](#customizing-the-server-and-the-transport)).
-The example below reads `X-Role` through `McpTransportContexts.header(ctx, name)`, so it needs an extractor that copies that header:
+要向每个调用者显示不同的子集而不放弃注解目录，请定义您自己的存储库 bean，该 bean 从自动配置将使用的相同列表 bean 构建内存存储库，并包装它。
+自动配置的内存存储库因为存在 `McpSyncToolRepository` bean 而退出。
+过滤 `list` 并从 `find` 返回 `null` 的包装器完全隐藏原语：它不被列出，对它的调用、读取或获取用 `Unknown tool`、`Unknown resource` 或 `Unknown prompt`（`-32602`）应答，就像不存在的原语一样。
+包装器通过 `McpRequestContext` 接收的传输上下文为空，除非 `McpTransportContextExtractor<ServerRequest>` bean 填充它（请参阅[自定义服务器和传输](#customizing-the-server-and-the-transport)）。
+下面的示例通过 `McpTransportContexts.header(ctx, name)` 读取 `X-Role`，因此它需要复制该头的提取器：
 
 ```java
 @Bean
@@ -344,7 +344,7 @@ McpTransportContextExtractor<ServerRequest> roleHeaderExtractor() {
 }
 ```
 
-A header is only as trustworthy as whatever sets it: a client can send any `X-Role` it likes, so a filter like this one belongs behind a gateway or a security filter that overwrites the header after authenticating the caller.
+头仅与设置它的东西一样值得信任：客户端可以发送任何它喜欢的 `X-Role`，因此这样的过滤器属于验证调用者后覆盖头的网关或安全过滤器后面。
 
 ```java
 @Bean
@@ -375,27 +375,27 @@ McpSyncToolRepository toolRepository(ObjectProvider<List<McpSyncTool>> tools, Mc
 }
 ```
 
-The `ObjectProvider` collects every `List<McpSyncTool>` bean, so the wrapper serves the annotated tools and the ``ToolCallback`s alike.
-A listing that depends on the caller must be returned with `cacheScope: private``, as above, so that a shared cache never serves one caller’s view to another.
-A wrapper that filters a page after the repository has paged it can return a short page; filter before paging, or leave `spring.ai.mcp.server.modern.page-size` unset so that everything is served on one page.
-Resource subscriptions on `subscriptions/listen` are matched by the SDK without consulting the repository, so a hidden resource’s update notifications still reach a client that subscribed to its URI.
-To narrow them per caller as well, set a `SubscriptionRestriction` with `restrictSubscriptions(...)` in a `McpServerCustomizer<McpServer.Builder>`.
+`ObjectProvider` 收集每个 `List<McpSyncTool>` bean，因此包装器同时服务注解工具和 `ToolCallback`。
+依赖于调用者的列表必须用 `cacheScope: private` 返回，如上所示，以便共享缓存永远不会将一个调用者的视图提供给另一个调用者。
+存储库分页后过滤页面的包装器可能返回短页面；在分页之前过滤，或保持 `spring.ai.mcp.server.modern.page-size` 未设置，以便在一页上服务所有内容。
+`subscriptions/listen` 上的资源订阅由 SDK 匹配而不咨询存储库，因此隐藏资源的更新通知仍然到达订阅其 URI 的客户端。
+要按调用者缩小它们，请在 `McpServerCustomizer<McpServer.Builder>` 中使用 `restrictSubscriptions(...)` 设置 `SubscriptionRestriction`。
 
-::: warning IMPORTANT
-`supportsCompletion()`, and on a resource repository `findTemplate`, are default methods of the SDK interfaces, so a prompt or resource wrapper must delegate them or it silently turns completion off.
-In return, a prompt that the wrapper hides from `find`, or a template it hides from `findTemplate`, is hidden from completion too.
+::: warning 警告
+`supportsCompletion()`，以及资源存储库上的 `findTemplate`，是 SDK 接口的默认方法，因此提示或资源包装器必须委托它们，否则它会静默关闭完成。
+作为回报，包装器从 `find` 隐藏的提示，或从 `findTemplate` 隐藏的模板，也从完成中隐藏。
 :::
 
-#### Custom Repositories {#custom-repositories}
+#### 自定义存储库 {#custom-repositories}
 
-To back a primitive with your own store (a database, a remote catalog, a tool gateway), implement the SDK repository interface and define it as a bean.
-The interfaces have two methods, `list` and `find`; the resource repository adds `listTemplates` and `supportsSubscribe`, and `find(ctx, uri)` serves listed resources and template matches alike.
-The prompt and resource repositories serve `completion/complete` only when `supportsCompletion()` returns `true`.
-The completion handler of a prompt comes from the `McpSyncPrompt` that `find` returns, and that of a resource template from the `McpSyncResourceTemplate` that `findTemplate(ctx, uriTemplate)` returns.
-`supportsCompletion()` and `findTemplate` are default methods that leave completion off, so a prompt repository that completes its prompts overrides `supportsCompletion()`, and a resource repository that completes its templates overrides both.
-The in-memory repository for that primitive backs off and the primitive lists are no longer collected for it, so your repository is the single source of truth.
-Repositories for the other primitives are unaffected.
-The list `ttlMs` and `cacheScope` of a page left `null` come from `spring.ai.mcp.server.modern.list-ttl` and `list-cache-scope`.
+要用您自己的存储（数据库、远程目录、工具网关）支持原语，请实现 SDK 存储库接口并将其定义为 bean。
+接口有两个方法，`list` 和 `find`；资源存储库添加 `listTemplates` 和 `supportsSubscribe`，`find(ctx, uri)` 服务列出的资源和模板匹配。
+提示和资源存储库仅当 `supportsCompletion()` 返回 `true` 时才服务 `completion/complete`。
+提示的完成处理程序来自 `find` 返回的 `McpSyncPrompt`，资源模板的来自 `findTemplate(ctx, uriTemplate)` 返回的 `McpSyncResourceTemplate`。
+`supportsCompletion()` 和 `findTemplate` 是保持完成关闭的默认方法，因此完成其提示的提示存储库覆盖 `supportsCompletion()`，完成其模板的资源存储库同时覆盖两者。
+该原语的内存存储库退出，不再为其收集原语列表，因此您的存储库是唯一的真实来源。
+其他原语的存储库不受影响。
+留空的页面的列表 `ttlMs` 和 `cacheScope` 来自 `spring.ai.mcp.server.modern.list-ttl` 和 `list-cache-scope`。
 
 ```java
 @Component
@@ -415,7 +415,7 @@ public class CatalogToolRepository implements McpSyncToolRepository {
 
     @Override
     public McpSyncTool find(McpRequestContext ctx, String name) {
-        ToolCatalog.Entry entry = catalog.find(tenant(ctx), name);   // definition + handler, on call
+        ToolCatalog.Entry entry = catalog.find(tenant(ctx), name);   // 调用时的定义 + 处理程序
         return entry != null ? McpSyncTool.of(entry.tool(), entry::call) : null;
     }
 
@@ -425,36 +425,36 @@ public class CatalogToolRepository implements McpSyncToolRepository {
 }
 ```
 
-A `McpSyncTool` or `McpSyncPrompt` can also declare the client capabilities it cannot work without, with `of(definition, requiredCapabilities, handler)`, the programmatic counterpart of the `requiredCapabilities` attribute; the server answers a client that did not declare them with `-32021` before the handler runs.
-A `McpSyncResource` takes them with `of(requiredCapabilities, handler)`, and `SyncResourceRegistration.of(resource, requiredCapabilities, handler)` and `SyncResourceTemplateRegistration.of(...)` do the same for registered resources.
-A repository that implements one of the asynchronous SDK interfaces (`McpAsyncToolRepository`, `McpAsyncResourceRepository`, `McpAsyncPromptRepository`) is served the same way, on either `type`; its `list` and `find` return ``Mono`s, and an empty `find`` means "not found".
+`McpSyncTool` 或 `McpSyncPrompt` 还可以声明它无法工作的客户端功能，使用 `of(definition, requiredCapabilities, handler)`，这是 `requiredCapabilities` 属性的编程对应物；服务器在处理程序运行之前用 `-32021` 应答未声明它们的客户端。
+`McpSyncResource` 使用 `of(requiredCapabilities, handler)` 获取它们，`SyncResourceRegistration.of(resource, requiredCapabilities, handler)` 和 `SyncResourceTemplateRegistration.of(...)` 对注册的资源做同样的事情。
+实现异步 SDK 接口（`McpAsyncToolRepository`、`McpAsyncResourceRepository`、`McpAsyncPromptRepository`）之一的存储库以相同方式服务，在任一 `type` 上；其 `list` 和 `find` 返回 `Mono`，空的 `find` 表示"未找到"。
 
-### Customizing the Server and the Transport {#customizing-the-server-and-the-transport}
+### 自定义服务器和传输 {#customizing-the-server-and-the-transport}
 
-- A `McpServer.Builder` can be customized before the server is built with a `McpServerCustomizer<McpServer.Builder>`.
-  Use it to add extension features or to replace the request state codec.
-- Transport builders can be customized using `McpServerCustomizer<WebMvcModernServerTransport.Builder>` and `McpServerCustomizer<WebFluxMcpTransport.Builder>`.
-- All matching customizer beans are applied, ordered by `@Order` or `Ordered`.
-- A `RequestStateCodec` bean replaces the HMAC codec configured from the properties.
-- The HTTP transports validate the headers of every request with the SDK’s `DefaultServerTransportSecurityValidator` by default, which allows no origin, so it answers `403` to every request that carries an `Origin` header, for example a request from a browser page.
-  A `ServerHttpHeaderValidator` bean replaces it, for example a `DefaultServerTransportSecurityValidator` built with the allowed origins and hosts, or `ServerHttpHeaderValidator.NOOP` to turn the check off.
-- The `McpTransportContext` that handlers, repositories and ``ToolCallback`s see is empty by default: no request header, cookie or credential reaches them unless the application puts it there.
-  A `McpTransportContextExtractor<ServerRequest>`` bean derives the context from the incoming request; `McpTransportContexts.fromHeaders(names, request.headers().asHttpHeaders()::get)` copies named headers under `McpTransportContexts.HEADERS`, where `McpTransportContexts.header(ctx, name)` reads them.
-  On WebMVC the extractor is also the place to resolve the caller once, for example from `ServerRequest.principal()`, and store a principal instead of raw headers.
-  On WebFlux the extractor runs on the event loop and `ServerRequest.principal()` returns a `Mono`, so the principal cannot be resolved there without blocking.
-  To bind the sealed `requestState` to that principal too, define a `RequestStateCodec` bean built with `HmacRequestStateCodec.builder().principalExtractor(...)`; the auto-configured codec binds the state to the method and primitive only.
-- The transports are plain `WebMvcModernServerTransport` and `WebFluxMcpTransport` beans and can be built manually from a `McpRequestManager` when more control is needed.
+- `McpServer.Builder` 可以在构建服务器之前使用 `McpServerCustomizer<McpServer.Builder>` 自定义。
+  使用它添加扩展功能或替换请求状态编解码器。
+- 传输构建器可以使用 `McpServerCustomizer<WebMvcModernServerTransport.Builder>` 和 `McpServerCustomizer<WebFluxMcpTransport.Builder>` 自定义。
+- 所有匹配的自定义器 bean 按 `@Order` 或 `Ordered` 顺序应用。
+- `RequestStateCodec` bean 替换从属性配置的 HMAC 编解码器。
+- HTTP 传输默认使用 SDK 的 `DefaultServerTransportSecurityValidator` 验证每个请求的头，该验证器不允许任何来源，因此它对每个携带 `Origin` 头的请求（例如来自浏览器页面的请求）用 `403` 应答。
+  `ServerHttpHeaderValidator` bean 替换它，例如用允许的来源和主机构建的 `DefaultServerTransportSecurityValidator`，或 `ServerHttpHeaderValidator.NOOP` 关闭检查。
+- 处理程序、存储库和 `ToolCallback` 看到的 `McpTransportContext` 默认为空：没有请求头、cookie 或凭证到达它们，除非应用程序放置它。
+  `McpTransportContextExtractor<ServerRequest>` bean 从传入请求派生上下文；`McpTransportContexts.fromHeaders(names, request.headers().asHttpHeaders()::get)` 在 `McpTransportContexts.HEADERS` 下复制命名的头，`McpTransportContexts.header(ctx, name)` 在那里读取它们。
+  在 WebMVC 上，提取器也是解析调用者一次的地方，例如从 `ServerRequest.principal()`，并存储主体而不是原始头。
+  在 WebFlux 上，提取器在事件循环上运行，`ServerRequest.principal()` 返回 `Mono`，因此主体无法在那里不阻塞地解析。
+  要将密封的 `requestState` 也绑定到该主体，请定义用 `HmacRequestStateCodec.builder().principalExtractor(...)` 构建的 `RequestStateCodec` bean；自动配置的编解码器仅将状态绑定到方法和原语。
+- 传输是普通的 `WebMvcModernServerTransport` 和 `WebFluxMcpTransport` bean，当需要更多控制时可以从 `McpRequestManager` 手动构建。
 
-## Migration Notes {#migration-notes}
+## 迁移说明 {#migration-notes}
 
-Compared to the session-based servers:
+与基于会话的服务器相比：
 
-- `ctx.elicit(...)`, `ctx.sample(...)`, `ctx.roots()` and `ctx.ping()` have no direct equivalent.
-  Elicitation, sampling and roots are multi round-trip requests; `ping` is gone.
-- Logging is deprecated and per request: the client opts in with the `io.modelcontextprotocol/logLevel` key of the request `_meta`, which `McpModernRequestContext.requestMeta()` exposes.
-  A method that declares the notifier may then send log messages on that request’s stream with `notifier.notify(McpSchema.METHOD_NOTIFICATION_MESSAGE, new McpSchema.LoggingMessageParams(...))`.
-- Progress requires a streaming response, which a method opts into by declaring `McpSyncNotifier` (`McpAsyncNotifier` on `type=ASYNC`); `McpModernRequestContext` carries the request data only.
-- `type=ASYNC` is supported: reactive methods return \`Mono\`s, and blocking ones are moved off the event loop; see [the-asynchronous-api-type](#the-asynchronous-api-type).
-- Clients must send the `Mcp-Method`, `MCP-Protocol-Version` and, for `tools/call`, `prompts/get` and `resources/read`, the `Mcp-Name` header consistent with the body.
-  Requests that disagree are rejected with JSON-RPC error `-32020`.
-- `server/discover` replaces `initialize`; its caching hints and the list caching hints are controlled by the properties above.
+- `ctx.elicit(...)`、`ctx.sample(...)`、`ctx.roots()` 和 `ctx.ping()` 没有直接等效项。
+  引出、采样和根是多轮请求；`ping` 已消失。
+- 日志已弃用，改为按请求处理：客户端使用请求 `_meta` 的 `io.modelcontextprotocol/logLevel` 键选择加入，`McpModernRequestContext.requestMeta()` 公开它。
+  声明通知器的方法然后可以使用 `notifier.notify(McpSchema.METHOD_NOTIFICATION_MESSAGE, new McpSchema.LoggingMessageParams(...))` 在该请求的流上发送日志消息。
+- 进度需要流式响应，方法通过声明 `McpSyncNotifier`（`type=ASYNC` 上为 `McpAsyncNotifier`）选择加入；`McpModernRequestContext` 仅携带请求数据。
+- 支持 `type=ASYNC`：响应式方法返回 `Mono`，阻塞方法移出事件循环；请参阅[异步 API 类型](#the-asynchronous-api-type)。
+- 客户端必须发送与请求体一致的 `Mcp-Method`、`MCP-Protocol-Version` 以及（对于 `tools/call`、`prompts/get` 和 `resources/read`）`Mcp-Name` 头。
+  不一致的请求用 JSON-RPC 错误 `-32020` 拒绝。
+- `server/discover` 替换 `initialize`；其缓存提示和列表缓存提示由上述属性控制。

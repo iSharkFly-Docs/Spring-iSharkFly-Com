@@ -1,20 +1,20 @@
-# Streamable-HTTP MCP Servers {#streamable-http-mcp-servers}
+# Streamable-HTTP MCP 服务器 {#streamable-http-mcp-servers}
 
-The [Streamable HTTP transport](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#streamable-http) allows MCP servers to operate as independent processes that can handle multiple client connections using HTTP POST and GET requests, with optional Server-Sent Events (SSE) streaming for multiple server messages. It replaces the SSE transport.
+[Streamable HTTP 传输](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#streamable-http)允许 MCP 服务器作为独立进程运行，可以使用 HTTP POST 和 GET 请求处理多个客户端连接，并可选择使用服务器发送事件（SSE）流式传输多个服务器消息。它取代了 SSE 传输。
 
-These servers, introduced with spec version [2025-03-26](https://modelcontextprotocol.io/specification/2025-03-26), are ideal for applications that need to notify clients about dynamic changes to tools, resources, or prompts.
+这些服务器在规范版本 [2025-03-26](https://modelcontextprotocol.io/specification/2025-03-26) 中引入，非常适合需要向客户端通知工具、资源或提示动态变化的应用程序。
 
-::: tip TIP
-Set the `spring.ai.mcp.server.protocol=STREAMABLE` property
+::: tip 提示
+设置 `spring.ai.mcp.server.protocol=STREAMABLE` 属性
 :::
 
-::: tip TIP
-Use the [Streamable-HTTP clients](/spring/spring-ai/api/mcp/mcp-client-boot-starter-docs#_streamable_http_transport_properties) to connect to the Streamable-HTTP servers.
+::: tip 提示
+使用 [Streamable-HTTP 客户端](/spring/spring-ai/api/mcp/mcp-client-boot-starter-docs#_streamable_http_transport_properties)连接到 Streamable-HTTP 服务器。
 :::
 
-### Streamable-HTTP WebMVC Server {#streamable-http-webmvc-server}
+### Streamable-HTTP WebMVC 服务器 {#streamable-http-webmvc-server}
 
-Use the `spring-ai-starter-mcp-server-webmvc` dependency:
+使用 `spring-ai-starter-mcp-server-webmvc` 依赖：
 
 ```xml
 <dependency>
@@ -23,15 +23,15 @@ Use the `spring-ai-starter-mcp-server-webmvc` dependency:
 </dependency>
 ```
 
-and set the `spring.ai.mcp.server.protocol` property to `STREAMABLE`.
+并将 `spring.ai.mcp.server.protocol` 属性设置为 `STREAMABLE`。
 
-- Full MCP server capabilities with Spring MVC Streamable transport
-- Support for tools, resources, prompts, completion, logging, progression, ping, root-changes capabilities
-- Persistent connection management
+- 使用 Spring MVC Streamable 传输的完整 MCP 服务器功能
+- 支持工具、资源、提示、完成、日志、进度、ping、根变更功能
+- 持久连接管理
 
-### Streamable-HTTP WebFlux Server {#streamable-http-webflux-server}
+### Streamable-HTTP WebFlux 服务器 {#streamable-http-webflux-server}
 
-Use the `spring-ai-starter-mcp-server-webflux` dependency:
+使用 `spring-ai-starter-mcp-server-webflux` 依赖：
 
 ```xml
 <dependency>
@@ -40,79 +40,79 @@ Use the `spring-ai-starter-mcp-server-webflux` dependency:
 </dependency>
 ```
 
-and set the `spring.ai.mcp.server.protocol` property to `STREAMABLE`.
+并将 `spring.ai.mcp.server.protocol` 属性设置为 `STREAMABLE`。
 
-- Reactive MCP server with WebFlux Streamable transport
-- Support for tools, resources, prompts, completion, logging, progression, ping, root-changes capabilities
-- Non-blocking, persistent connection management
+- 使用 WebFlux Streamable 传输的响应式 MCP 服务器
+- 支持工具、资源、提示、完成、日志、进度、ping、根变更功能
+- 非阻塞、持久连接管理
 
-## Configuration Properties {#configuration-properties}
+## 配置属性 {#configuration-properties}
 
-### Common Properties {#common-properties}
+### 通用属性 {#common-properties}
 
-All common properties are prefixed with `spring.ai.mcp.server`:
+所有通用属性都以 `spring.ai.mcp.server` 为前缀：
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| `enabled` | Enable/disable the streamable MCP server | `true` |
-| `protocol` | MCP server protocol | Must be set to `STREAMABLE` to enable the streamable server |
-| `tool-callback-converter` | Enable/disable the conversion of Spring AI ToolCallbacks into MCP Tool specs | `true` |
-| `name` | Server name for identification | `mcp-server` |
-| `version` | Server version | `1.0.0` |
-| `instructions` | Optional instructions for client interaction | `null` |
-| `type` | Server type (SYNC/ASYNC) | `SYNC` |
-| `capabilities.resource` | Enable/disable resource capabilities | `true` |
-| `capabilities.tool` | Enable/disable tool capabilities | `true` |
-| `capabilities.prompt` | Enable/disable prompt capabilities | `true` |
-| `capabilities.completion` | Enable/disable completion capabilities | `true` |
-| `resource-change-notification` | Enable resource change notifications | `true` |
-| `prompt-change-notification` | Enable prompt change notifications | `true` |
-| `tool-change-notification` | Enable tool change notifications | `true` |
-| `expose-mcp-client-tools` | Whether to re-expose downstream MCP tools (provided by MCP clients) as tools in this MCP server | `false` |
-| `tool-response-mime-type` | Response MIME type per tool name | `-` |
-| `request-timeout` | Request timeout duration | `20 seconds` |
+| `enabled` | 启用/禁用 streamable MCP 服务器 | `true` |
+| `protocol` | MCP 服务器协议 | 必须设置为 `STREAMABLE` 以启用 streamable 服务器 |
+| `tool-callback-converter` | 启用/禁用将 Spring AI ToolCallbacks 转换为 MCP Tool 规范 | `true` |
+| `name` | 用于标识的服务器名称 | `mcp-server` |
+| `version` | 服务器版本 | `1.0.0` |
+| `instructions` | 客户端交互的可选说明 | `null` |
+| `type` | 服务器类型（SYNC/ASYNC） | `SYNC` |
+| `capabilities.resource` | 启用/禁用资源功能 | `true` |
+| `capabilities.tool` | 启用/禁用工具功能 | `true` |
+| `capabilities.prompt` | 启用/禁用提示功能 | `true` |
+| `capabilities.completion` | 启用/禁用完成功能 | `true` |
+| `resource-change-notification` | 启用资源变更通知 | `true` |
+| `prompt-change-notification` | 启用提示变更通知 | `true` |
+| `tool-change-notification` | 启用工具变更通知 | `true` |
+| `expose-mcp-client-tools` | 是否将下游 MCP 工具（由 MCP 客户端提供）重新暴露为此 MCP 服务器中的工具 | `false` |
+| `tool-response-mime-type` | 每个工具名称的响应 MIME 类型 | `-` |
+| `request-timeout` | 请求超时时长 | `20 seconds` |
 
-### MCP Annotations Properties {#mcp-annotations-properties}
+### MCP 注解属性 {#mcp-annotations-properties}
 
-MCP Server Annotations provide a declarative way to implement MCP server handlers using Java annotations.
+MCP Server 注解提供了一种声明式的方式来使用 Java 注解实现 MCP 服务器处理程序。
 
-The server mcp-annotations properties are prefixed with `spring.ai.mcp.server.annotation-scanner`:
+服务器 mcp-annotations 属性以 `spring.ai.mcp.server.annotation-scanner` 为前缀：
 
-| Property | Description | Default Value |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| `enabled` | Enable/disable the MCP server annotations auto-scanning | `true` |
+| `enabled` | 启用/禁用 MCP 服务器注解自动扫描 | `true` |
 
-### Streamable-HTTP Properties {#streamable-http-properties}
+### Streamable-HTTP 属性 {#streamable-http-properties}
 
-All streamable-HTTP properties are prefixed with `spring.ai.mcp.server.streamable-http`:
+所有 streamable-HTTP 属性都以 `spring.ai.mcp.server.streamable-http` 为前缀：
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| `mcp-endpoint` | Custom MCP endpoint path | `/mcp` |
-| `keep-alive-interval` | Connection keep-alive interval | `null` (disabled) |
-| `disallow-delete` | Disallow delete operations | `false` |
+| `mcp-endpoint` | 自定义 MCP 端点路径 | `/mcp` |
+| `keep-alive-interval` | 连接保活间隔 | `null`（禁用） |
+| `disallow-delete` | 禁止删除操作 | `false` |
 
-## Features and Capabilities {#features-and-capabilities}
+## 功能和能力 {#features-and-capabilities}
 
-The MCP Server supports four main capability types that can be individually enabled or disabled:
+MCP 服务器支持四种主要功能类型，可以单独启用或禁用：
 
-- **Tools** - Enable/disable tool capabilities with `spring.ai.mcp.server.capabilities.tool=true|false`
-- **Resources** - Enable/disable resource capabilities with `spring.ai.mcp.server.capabilities.resource=true|false`
-- **Prompts** - Enable/disable prompt capabilities with `spring.ai.mcp.server.capabilities.prompt=true|false`
-- **Completions** - Enable/disable completion capabilities with `spring.ai.mcp.server.capabilities.completion=true|false`
+- **Tools** - 使用 `spring.ai.mcp.server.capabilities.tool=true|false` 启用/禁用工具功能
+- **Resources** - 使用 `spring.ai.mcp.server.capabilities.resource=true|false` 启用/禁用资源功能
+- **Prompts** - 使用 `spring.ai.mcp.server.capabilities.prompt=true|false` 启用/禁用提示功能
+- **Completions** - 使用 `spring.ai.mcp.server.capabilities.completion=true|false` 启用/禁用完成功能
 
-All capabilities are enabled by default. Disabling a capability will prevent the server from registering and exposing the corresponding features to clients.
+默认情况下所有功能都已启用。禁用某个功能将阻止服务器注册和向客户端公开相应的特性。
 
-The MCP Server Boot Starter allows servers to expose tools, resources, and prompts to clients.
-It automatically converts custom capability handlers registered as Spring beans to sync/async specifications based on the server type:
+MCP Server Boot Starter 允许服务器向客户端公开工具、资源和提示。
+它自动将注册为 Spring bean 的自定义功能处理程序根据服务器类型转换为同步/异步规范：
 
-### undefinedToolsundefined {#118tools119}
+### Tools {#118tools119}
 
-Allows servers to expose tools that can be invoked by language models. The MCP Server Boot Starter provides:
+允许服务器公开可由语言模型调用的工具。MCP Server Boot Starter 提供：
 
-- Change notification support
-- [Spring AI Tools](/spring/spring-ai/api/tools) are automatically converted to sync/async specifications based on the server type
-- Automatic tool specification through Spring beans:
+- 变更通知支持
+- [Spring AI Tools](/spring/spring-ai/api/tools) 根据服务器类型自动转换为同步/异步规范
+- 通过 Spring bean 自动工具规范：
 
 ```java
 @Bean
@@ -122,7 +122,7 @@ public ToolCallbackProvider myTools(...) {
 }
 ```
 
-or using the low-level API:
+或使用低级 API：
 
 ```java
 @Bean
@@ -132,31 +132,31 @@ public List<McpServerFeatures.SyncToolSpecification> myTools(...) {
 }
 ```
 
-The auto-configuration will automatically detect and register all tool callbacks from:
+自动配置将自动检测和注册所有工具回调：
 
-- Individual `ToolCallback` beans
-- Lists of `ToolCallback` beans
-- `ToolCallbackProvider` beans
+- 单个 `ToolCallback` bean
+- `ToolCallback` bean 列表
+- `ToolCallbackProvider` bean
 
-Tools are de-duplicated by name, with the first occurrence of each tool name being used.
+工具按名称去重，使用每个工具名称的第一次出现。
 
-::: tip TIP
-You can disable the automatic detection and registration of all tool callbacks by setting the `tool-callback-converter` to `false`.
+::: tip 提示
+您可以通过将 `tool-callback-converter` 设置为 `false` 来禁用所有工具回调的自动检测和注册。
 :::
 
-#### Tool Context Support {#tool-context-support}
+#### Tool Context 支持 {#tool-context-support}
 
-The [ToolContext](/spring/spring-ai/api/tools#tool-context) is supported, allowing contextual information to be passed to tool calls. It contains an `McpSyncServerExchange` instance under the `exchange` key, accessible via `McpToolUtils.getMcpExchange(toolContext)`. See this [example](https://github.com/spring-projects/spring-ai-examples/blob/3fab8483b8deddc241b1e16b8b049616604b7767/model-context-protocol/sampling/mcp-weather-webmvc-server/src/main/java/org/springframework/ai/mcp/sample/server/WeatherService.java#L59-L126) demonstrating `exchange.loggingNotification(...)` and `exchange.createMessage(...)`.
+支持 [ToolContext](/spring/spring-ai/api/tools#tool-context)，允许将上下文信息传递给工具调用。它在 `exchange` 键下包含一个 `McpSyncServerExchange` 实例，可通过 `McpToolUtils.getMcpExchange(toolContext)` 访问。请参阅此[示例](https://github.com/spring-projects/spring-ai-examples/blob/3fab8483b8deddc241b1e16b8b049616604b7767/model-context-protocol/sampling/mcp-weather-webmvc-server/src/main/java/org/springframework/ai/mcp/sample/server/WeatherService.java#L59-L126)，演示 `exchange.loggingNotification(...)` 和 `exchange.createMessage(...)`。
 
-### undefinedResourcesundefined {#120resources121}
+### Resources {#120resources121}
 
-Provides a standardized way for servers to expose resources to clients.
+为服务器向客户端公开资源提供标准化方式。
 
-- Static and dynamic resource specifications
-- Optional change notifications
-- Support for resource templates
-- Automatic conversion between sync/async resource specifications
-- Automatic resource specification through Spring beans:
+- 静态和动态资源规范
+- 可选变更通知
+- 支持资源模板
+- 同步/异步资源规范之间的自动转换
+- 通过 Spring bean 自动资源规范：
 
 ```java
 @Bean
@@ -178,14 +178,14 @@ public List<McpServerFeatures.SyncResourceSpecification> myResources(...) {
 }
 ```
 
-### undefinedPromptsundefined {#122prompts123}
+### Prompts {#122prompts123}
 
-Provides a standardized way for servers to expose prompt templates to clients.
+为服务器向客户端公开提示模板提供标准化方式。
 
-- Change notification support
-- Template versioning
-- Automatic conversion between sync/async prompt specifications
-- Automatic prompt specification through Spring beans:
+- 变更通知支持
+- 模板版本控制
+- 同步/异步提示规范之间的自动转换
+- 通过 Spring bean 自动提示规范：
 
 ```java
 @Bean
@@ -204,12 +204,12 @@ public List<McpServerFeatures.SyncPromptSpecification> myPrompts() {
 }
 ```
 
-### undefinedCompletionsundefined {#124completions125}
+### Completions {#124completions125}
 
-Provides a standardized way for servers to expose completion capabilities to clients.
+为服务器向客户端公开完成功能提供标准化方式。
 
-- Support for both sync and async completion specifications
-- Automatic registration through Spring beans:
+- 支持同步和异步完成规范
+- 通过 Spring bean 自动注册：
 
 ```java
 @Bean
@@ -217,7 +217,7 @@ public List<McpServerFeatures.SyncCompletionSpecification> myCompletions() {
     var completion = new McpServerFeatures.SyncCompletionSpecification(
         McpSchema.PromptReference.builder( "code-completion").title("Provides code completion suggestions").build(),
         (exchange, request) -> {
-            // Implementation that returns completion suggestions
+            // 返回完成建议的实现
             return new McpSchema.CompleteResult(List.of("python", "pytorch", "pyside"), 10, true);
         }
     );
@@ -226,10 +226,10 @@ public List<McpServerFeatures.SyncCompletionSpecification> myCompletions() {
 }
 ```
 
-### undefinedLoggingundefined {#126logging127}
+### Logging {#126logging127}
 
-Provides a standardized way for servers to send structured log messages to clients.
-From within the tool, resource, prompt or completion call handler use the provided `McpSyncServerExchange`/`McpAsyncServerExchange` `exchange` object to send logging messages:
+为服务器向客户端发送结构化日志消息提供标准化方式。
+在工具、资源、提示或完成调用处理程序中使用提供的 `McpSyncServerExchange`/`McpAsyncServerExchange` `exchange` 对象发送日志消息：
 
 ```java
 (exchange, request) -> {
@@ -239,18 +239,18 @@ From within the tool, resource, prompt or completion call handler use the provid
 }
 ```
 
-On the MCP client you can register [logging consumers](/spring/spring-ai/api/mcp/mcp-client-boot-starter-docs#_customization_types) to handle these messages:
+在 MCP 客户端上，您可以注册[日志消费者](/spring/spring-ai/api/mcp/mcp-client-boot-starter-docs#_customization_types)来处理这些消息：
 
 ```java
 mcpClientSpec.loggingConsumer((McpSchema.LoggingMessageNotification log) -> {
-    // Handle log messages
+    // 处理日志消息
 });
 ```
 
-### undefinedProgressundefined {#128progress129}
+### Progress {#128progress129}
 
-Provides a standardized way for servers to send progress updates to clients.
-From within the tool, resource, prompt or completion call handler use the provided `McpSyncServerExchange`/`McpAsyncServerExchange` `exchange` object to send progress notifications:
+为服务器向客户端发送进度更新提供标准化方式。
+在工具、资源、提示或完成调用处理程序中使用提供的 `McpSyncServerExchange`/`McpAsyncServerExchange` `exchange` 对象发送进度通知：
 
 ```java
 (exchange, request) -> {
@@ -261,22 +261,22 @@ From within the tool, resource, prompt or completion call handler use the provid
 }
 ```
 
-The Mcp Client can receive progress notifications and update its UI accordingly.
-For this it needs to register a progress consumer.
+MCP 客户端可以接收进度通知并相应地更新其 UI。
+为此，它需要注册一个进度消费者。
 
 ```java
 mcpClientSpec.progressConsumer((McpSchema.ProgressNotification progress) -> {
-    // Handle progress notifications
+    // 处理进度通知
 });
 ```
 
-### undefinedRoot List Changesundefined {#130root-list-changes131}
+### Root List Changes {#130root-list-changes131}
 
-When roots change, clients that support `listChanged` send a root change notification.
+当 roots 更改时，支持 `listChanged` 的客户端会发送根变更通知。
 
-- Support for monitoring root changes
-- Automatic conversion to async consumers for reactive applications
-- Optional registration through Spring beans
+- 支持监控根变更
+- 为响应式应用程序自动转换为异步消费者
+- 通过 Spring bean 可选注册
 
 ```java
 @Bean
@@ -287,10 +287,10 @@ public BiConsumer<McpSyncServerExchange, List<McpSchema.Root>> rootsChangeHandle
 }
 ```
 
-### undefinedPingundefined {#132ping133}
+### Ping {#132ping133}
 
-Ping mechanism for the server to verify that its clients are still alive.
-From within the tool, resource, prompt or completion call handler use the provided `McpSyncServerExchange`/`McpAsyncServerExchange` `exchange` object to send ping messages:
+服务器用于验证其客户端是否仍然活动的 Ping 机制。
+在工具、资源、提示或完成调用处理程序中使用提供的 `McpSyncServerExchange`/`McpAsyncServerExchange` `exchange` 对象发送 ping 消息：
 
 ```java
 (exchange, request) -> {
@@ -300,10 +300,10 @@ From within the tool, resource, prompt or completion call handler use the provid
 
 ### Keep Alive {#keep-alive}
 
-Server can optionally, periodically issue pings to connected clients to verify connection health.
+服务器可以选择定期向连接的客户端发出 ping 以验证连接健康状况。
 
-By default, keep-alive is disabled.
-To enable keep-alive, set the `keep-alive-interval` property in your configuration:
+默认情况下，keep-alive 是禁用的。
+要启用 keep-alive，在配置中设置 `keep-alive-interval` 属性：
 
 ```yaml
 spring:
@@ -314,16 +314,16 @@ spring:
           keep-alive-interval: 30s
 ```
 
-::: info NOTE
-Currently, for streamable-http servers, the keep-alive mechanism is available only for the [Listening for Messages from the Server (SSE)](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#listening-for-messages-from-the-server) connection.
+::: info 注意
+目前，对于 streamable-http 服务器，keep-alive 机制仅适用于[从服务器监听消息（SSE）](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#listening-for-messages-from-the-server)连接。
 :::
 
-## Usage Examples {#usage-examples}
+## 使用示例 {#usage-examples}
 
-### Streamable HTTP Server Configuration {#streamable-http-server-configuration}
+### Streamable HTTP 服务器配置 {#streamable-http-server-configuration}
 
 ```yaml
-# Using spring-ai-starter-mcp-server-streamable-webmvc
+# 使用 spring-ai-starter-mcp-server-streamable-webmvc
 spring:
   ai:
     mcp:
@@ -341,7 +341,7 @@ spring:
           keep-alive-interval: 30s
 ```
 
-### Creating a Spring Boot Application with MCP Server {#creating-a-spring-boot-application-with-mcp-server}
+### 创建带有 MCP 服务器的 Spring Boot 应用程序 {#creating-a-spring-boot-application-with-mcp-server}
 
 ```java
 @Service
@@ -349,7 +349,7 @@ public class WeatherService {
 
     @Tool(description = "Get weather information by city name")
     public String getWeather(String cityName) {
-        // Implementation
+        // 实现
     }
 }
 
@@ -369,5 +369,5 @@ public class McpServerApplication {
 }
 ```
 
-The auto-configuration will automatically register the tool callbacks as MCP tools.
-You can have multiple beans producing ToolCallbacks, and the auto-configuration will merge them.
+自动配置将自动将工具回调注册为 MCP 工具。
+您可以拥有多个产生 ToolCallbacks 的 bean，自动配置将合并它们。

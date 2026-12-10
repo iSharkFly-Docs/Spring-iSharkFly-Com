@@ -1,45 +1,45 @@
 # Qxotic jinfer Embeddings
 
-[jinfer](https://qxotic.ai/jinfer) is a pure-JVM inference engine from the [Qxotic AI](https://qxotic.ai) project.
-It runs GGUF embedding and reranking models inside your application’s JVM, without a separate inference server or external service.
+[jinfer](https://qxotic.ai/jinfer) 是来自 [Qxotic AI](https://qxotic.ai) 项目的纯 JVM 推理引擎。
+它在您应用程序的 JVM 中运行 GGUF embedding 和重排序模型，无需单独的推理服务器或外部服务。
 
-Spring AI applications use jinfer through two classes:
+Spring AI 应用程序通过两个类使用 jinfer：
 
-- `JinferEmbeddingModel` implements Spring AI’s `EmbeddingModel`.
-- `JinferDocumentPostProcessor` implements the RAG `DocumentPostProcessor` and reranks retrieved documents with a local reranker model. See [reranking](#reranking).
+- `JinferEmbeddingModel` 实现 Spring AI 的 `EmbeddingModel`。
+- `JinferDocumentPostProcessor` 实现 RAG `DocumentPostProcessor` 并使用本地重排序模型对检索到的文档进行重排序。请参阅 [重排序](#reranking)。
 
-::: info NOTE
-The jinfer Spring AI integration is an external module maintained by the Qxotic AI project, not part of the Spring AI repository.
-Its artifacts are published to Maven Central under the `com.qxotic` group.
+::: info 注意
+jinfer Spring AI 集成是由 Qxotic AI 项目维护的外部模块，不是 Spring AI 仓库的一部分。
+其构件发布到 Maven Central，位于 `com.qxotic` 组下。
 :::
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-The jinfer embedding model has the same requirements as the [jinfer chat model](/spring/spring-ai/api/chat/jinfer-chat#_prerequisites):
+jinfer embedding 模型与 [jinfer chat 模型](/spring/spring-ai/api/chat/jinfer-chat#_prerequisites) 有相同的要求：
 
-- Java 25 or later.
-- The JVM flags `--add-modules jdk.incubator.vector --enable-native-access=ALL-UNNAMED`.
-- Spring Boot 4.1 and Spring AI 2.0.
+- Java 25 或更高版本。
+- JVM 标志 `--add-modules jdk.incubator.vector --enable-native-access=ALL-UNNAMED`。
+- Spring Boot 4.1 和 Spring AI 2.0。
 
-Models are configured as a local `.gguf` path or as a [model reference](/spring/spring-ai/api/chat/jinfer-chat#_model_references), such as `Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0`.
-A model reference is downloaded on first use and cached.
+模型配置为本地 `.gguf` 路径或[模型引用](/spring/spring-ai/api/chat/jinfer-chat#_model_references)，如 `Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0`。
+模型引用在首次使用时下载并缓存。
 
-### Supported Models {#supported-models}
+### 支持的模型 {#supported-models}
 
 |   |   |   |
 | --- | --- | --- |
-| Model | Artifact | Notes |
-| [Qwen3-Embedding](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF) (0.6B, 4B, 8B) | `jinfer-qwen3` | Matryoshka-trained: the output dimension can be reduced per request. |
-| [LFM2.5-Embedding-350M](https://huggingface.co/LiquidAI/LFM2.5-Embedding-350M-GGUF) | `jinfer-lfm2` | Fixed output dimension. |
-| [Qwen3-Reranker](https://huggingface.co/mradermacher/Qwen3-Reranker-0.6B-GGUF) | `jinfer-qwen3` | Reranker. Scores are probabilities in `[0, 1]`. |
-| [LFM2.5-ColBERT-350M](https://huggingface.co/LiquidAI/LFM2.5-ColBERT-350M-GGUF) | `jinfer-lfm2` | Reranker. Scores are unbounded MaxSim sums. |
+| 模型 | 构件 | 说明 |
+| [Qwen3-Embedding](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF)（0.6B、4B、8B） | `jinfer-qwen3` | Matryoshka 训练：输出维度可以按请求减少。 |
+| [LFM2.5-Embedding-350M](https://huggingface.co/LiquidAI/LFM2.5-Embedding-350M-GGUF) | `jinfer-lfm2` | 固定输出维度。 |
+| [Qwen3-Reranker](https://huggingface.co/mradermacher/Qwen3-Reranker-0.6B-GGUF) | `jinfer-qwen3` | 重排序器。分数是 `[0, 1]` 范围内的概率。 |
+| [LFM2.5-ColBERT-350M](https://huggingface.co/LiquidAI/LFM2.5-ColBERT-350M-GGUF) | `jinfer-lfm2` | 重排序器。分数是无界的 MaxSim 总和。 |
 
-`jinfer-models-all` includes all model families.
+`jinfer-models-all` 包含所有模型系列。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-Add the jinfer Spring Boot starter and the model families you need.
-Import both BOMs as shown in the [jinfer chat model](/spring/spring-ai/api/chat/jinfer-chat#_auto_configuration) documentation.
+添加 jinfer Spring Boot starter 和您需要的模型系列。
+按照 [jinfer chat 模型](/spring/spring-ai/api/chat/jinfer-chat#_auto_configuration) 文档中所示导入两个 BOM。
 
 ::: code-group
 ```xml [Maven]
@@ -63,24 +63,24 @@ dependencies {
 ```
 :::
 
-The optional `jam-native` and `jam-vector` runtime dependencies speed up inference.
-See [Optional Matrix-Multiplication Backends](/spring/spring-ai/api/chat/jinfer-chat#_optional_matrix_multiplication_backends).
+可选的 `jam-native` 和 `jam-vector` 运行时依赖可以加速推理。
+请参阅 [可选矩阵乘法后端](/spring/spring-ai/api/chat/jinfer-chat#_optional_matrix_multiplication_backends)。
 
-### Embedding Properties {#embedding-properties}
+### Embedding 属性 {#embedding-properties}
 
-::: info NOTE
-Unlike the chat model, the jinfer embedding model must be selected explicitly with `spring.ai.model.embedding=jinfer`.
-A configured `spring.ai.jinfer.embedding.model` alone does not enable it.
+::: info 注意
+与 chat 模型不同，jinfer embedding 模型必须使用 `spring.ai.model.embedding=jinfer` 显式选择。
+仅配置 `spring.ai.jinfer.embedding.model` 不会启用它。
 :::
 
-The prefix `spring.ai.jinfer.embedding` is the property prefix for the jinfer embedding model.
+前缀 `spring.ai.jinfer.embedding` 是 jinfer embedding 模型的属性前缀。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.model.embedding | Selects the embedding provider. Set it to `jinfer`. | \- |
-| spring.ai.jinfer.embedding.model | **Required.** A local GGUF path or a model reference, for example `Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0`. | \- |
-| spring.ai.jinfer.embedding.context-capacity | The batching window, and the maximum length of each embedded text, in tokens. A larger value fits more texts into one forward pass and accepts longer texts, but uses more memory. `0` uses the model’s maximum context length. | `2048` |
+| 属性 | 描述 | 默认值 |
+| spring.ai.model.embedding | 选择 embedding 提供者。设置为 `jinfer`。 | \- |
+| spring.ai.jinfer.embedding.model | **必需。** 本地 GGUF 路径或模型引用，例如 `Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0`。 | \- |
+| spring.ai.jinfer.embedding.context-capacity | 批处理窗口，以及每个嵌入文本的最大长度（以 Token 为单位）。较大的值可以在一次前向传递中容纳更多文本并接受更长的文本，但会使用更多内存。`0` 使用模型的最大上下文长度。 | `2048` |
 
 ```yaml
 spring:
@@ -93,15 +93,15 @@ spring:
         context-capacity: 2048
 ```
 
-The chat and embedding models can be configured side by side.
-For example, a RAG application can run its chat model, embedding model and an in-memory `SimpleVectorStore` in a single JVM.
+chat 和 embedding 模型可以并排配置。
+例如，RAG 应用程序可以在单个 JVM 中运行其 chat 模型、embedding 模型和内存中的 `SimpleVectorStore`。
 
-## Runtime Options {#embedding-options}
+## 运行时选项 {#embedding-options}
 
-`JinferEmbeddingModel` accepts the standard Spring AI `EmbeddingOptions`:
+`JinferEmbeddingModel` 接受标准的 Spring AI `EmbeddingOptions`：
 
-- `dimensions` truncates the vectors to a smaller size and L2-normalizes them again. This works only for Matryoshka-trained models: Qwen3-Embedding accepts any size from 32 up to its native dimension. Models with a fixed output dimension reject this option instead of returning a truncated prefix.
-- `model` must be the loaded model, or unset. Each instance is bound to one GGUF file.
+- `dimensions` 将向量截断为较小的大小并再次进行 L2 归一化。这仅适用于 Matryoshka 训练的模型：Qwen3-Embedding 接受从 32 到其原始维度的任何大小。具有固定输出维度的模型会拒绝此选项，而不是返回截断的前缀。
+- `model` 必须是已加载的模型，或未设置。每个实例绑定到一个 GGUF 文件。
 
 ```java
 EmbeddingResponse response = embeddingModel.call(
@@ -109,33 +109,33 @@ EmbeddingResponse response = embeddingModel.call(
         EmbeddingOptions.builder().dimensions(256).build()));
 ```
 
-`JinferEmbeddingModel` processes inputs in batches: one forward pass embeds many texts at once.
-Ingesting hundreds of RAG chunks therefore takes a handful of passes, not one pass per chunk.
-The token counts in the returned usage come from the model’s real tokenizer, not an estimate.
+`JinferEmbeddingModel` 批量处理输入：一次前向传递可以同时嵌入多个文本。
+因此，摄取数百个 RAG 块只需要几次传递，而不是每个块一次传递。
+返回的使用情况中的 Token 计数来自模型的真实分词器，而不是估计值。
 
-`JinferEmbeddingModel` records Spring AI’s standard embedding model observations, using the `jinfer` provider name.
+`JinferEmbeddingModel` 记录 Spring AI 的标准 embedding 模型观察，使用 `jinfer` 提供者名称。
 
-## Reranking {#reranking}
+## 重排序 {#reranking}
 
-A reranker scores each retrieved document by whether it actually answers the query, rather than by embedding similarity.
-`JinferDocumentPostProcessor` implements the RAG `DocumentPostProcessor` interface and runs a local reranker model.
+重排序器根据每个检索到的文档是否真正回答了查询来对其进行评分，而不是根据嵌入相似性。
+`JinferDocumentPostProcessor` 实现 RAG `DocumentPostProcessor` 接口并运行本地重排序模型。
 
-### Reranking Properties {#reranking-properties}
+### 重排序属性 {#reranking-properties}
 
-The reranker bean is created when `spring.ai.jinfer.rerank.model` is set.
+当设置 `spring.ai.jinfer.rerank.model` 时，会创建重排序器 bean。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.jinfer.rerank.model | A local GGUF path or a model reference for a reranker, for example `mradermacher/Qwen3-Reranker-0.6B-GGUF:Q8_0`. Setting it creates the bean. | \- |
-| spring.ai.jinfer.rerank.context-capacity | The maximum length of the query and document together, in tokens. `0` uses the model’s maximum context length. | `2048` |
-| spring.ai.jinfer.rerank.instruction | The task instruction given to the reranker. When unset, the wording from the model card is used. | \- |
-| spring.ai.jinfer.rerank.top-k | Keeps only the `top-k` best documents. `0` keeps all of them. | `0` |
-| spring.ai.jinfer.rerank.min-score | Drops documents that score below this value. Qwen3-Reranker scores are probabilities, where `0.5` means the model would answer "yes". LFM2.5-ColBERT scores are unbounded, so only use them to rank or for relative thresholds. | \- |
+| 属性 | 描述 | 默认值 |
+| spring.ai.jinfer.rerank.model | 重排序器的本地 GGUF 路径或模型引用，例如 `mradermacher/Qwen3-Reranker-0.6B-GGUF:Q8_0`。设置它会创建 bean。 | \- |
+| spring.ai.jinfer.rerank.context-capacity | 查询和文档一起的最大长度（以 Token 为单位）。`0` 使用模型的最大上下文长度。 | `2048` |
+| spring.ai.jinfer.rerank.instruction | 给重排序器的任务指令。未设置时，使用模型卡片中的措辞。 | \- |
+| spring.ai.jinfer.rerank.top-k | 仅保留最好的 `top-k` 个文档。`0` 保留所有文档。 | `0` |
+| spring.ai.jinfer.rerank.min-score | 丢弃得分低于此值的文档。Qwen3-Reranker 分数是概率，其中 `0.5` 意味着模型会回答"是"。LFM2.5-ColBERT 分数是无界的，因此仅将它们用于排名或相对阈值。 | \- |
 
-### Using the Reranker in a RAG Pipeline {#using-the-reranker-in-a-rag-pipeline}
+### 在 RAG 管道中使用重排序器 {#using-the-reranker-in-a-rag-pipeline}
 
-Add the auto-configured `DocumentPostProcessor` to a `RetrievalAugmentationAdvisor`:
+将自动配置的 `DocumentPostProcessor` 添加到 `RetrievalAugmentationAdvisor`：
 
 ```java
 @Bean
@@ -143,26 +143,26 @@ RetrievalAugmentationAdvisor ragAdvisor(VectorStore vectorStore, DocumentPostPro
     return RetrievalAugmentationAdvisor.builder()
         .documentRetriever(VectorStoreDocumentRetriever.builder()
             .vectorStore(vectorStore)
-            .topK(20)                       // retrieve generously ...
+            .topK(20)                       // 大量检索...
             .build())
-        .documentPostProcessors(reranker)   // ... then let the reranker keep the best ones
+        .documentPostProcessors(reranker)   // ... 然后让重排序器保留最好的
         .build();
 }
 ```
 
-The returned documents are sorted best first.
-Each document’s `getScore()` holds the reranker’s relevance score, which replaces the similarity score from the vector store.
-Documents with equal scores keep their original order.
-All documents in one call share the processed query prefix, so the query is processed once rather than once per document.
+返回的文档按最佳排序。
+每个文档的 `getScore()` 包含重排序器的相关性分数，它替换了向量存储的相似性分数。
+分数相等的文档保持其原始顺序。
+一次调用中的所有文档共享处理后的查询前缀，因此查询只处理一次，而不是每个文档处理一次。
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-To use jinfer without Spring Boot auto-configuration, depend on `com.qxotic:jinfer-spring-ai` and the model families you need.
-For reranking, also add `org.springframework.ai:spring-ai-rag`.
+要在没有 Spring Boot 自动配置的情况下使用 jinfer，请依赖 `com.qxotic:jinfer-spring-ai` 和您需要的模型系列。
+对于重排序，还需添加 `org.springframework.ai:spring-ai-rag`。
 
 ```java
 try (var embeddingModel = JinferEmbeddingModel.builder()
-            .model("Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0")   // or .modelPath(Path.of("embed.gguf"))
+            .model("Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0")   // 或 .modelPath(Path.of("embed.gguf"))
             .contextCapacity(2048)
             .build();
      var reranker = JinferDocumentPostProcessor.builder()
@@ -179,14 +179,14 @@ try (var embeddingModel = JinferEmbeddingModel.builder()
 }
 ```
 
-When you build the models yourself, your application owns them: use try-with-resources or close them at shutdown.
+当您自己构建模型时，您的应用程序拥有它们：使用 try-with-resources 或在关闭时关闭它们。
 
-Each instance processes requests one at a time.
-For parallel processing, build several instances: the operating system’s page cache shares the memory-mapped weights between them.
-Alternatively, load the weights into an arena that your code manages, build with `model(loaded)`, and create additional pipelines with `fork()`.
+每个实例一次处理一个请求。
+对于并行处理，构建多个实例：操作系统的页面缓存在它们之间共享内存映射的权重。
+或者，将权重加载到您的代码管理的 arena 中，使用 `model(loaded)` 构建，并使用 `fork()` 创建额外的管道。
 
-## Related Pages {#related-pages}
+## 相关页面 {#related-pages}
 
 - [Qxotic jinfer Chat](/spring/spring-ai/api/chat/jinfer-chat)
-- [Retrieval Augmented Generation](/spring/spring-ai/api/retrieval-augmented-generation)
-- [Example: local RAG in a single JVM](https://github.com/qxoticai/qxotic/tree/main/jinfer/jinfer-example-local-rag)
+- [检索增强生成](/spring/spring-ai/api/retrieval-augmented-generation)
+- [示例：单个 JVM 中的本地 RAG](https://github.com/qxoticai/qxotic/tree/main/jinfer/jinfer-example-local-rag)

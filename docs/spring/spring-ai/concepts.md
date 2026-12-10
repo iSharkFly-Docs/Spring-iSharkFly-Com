@@ -1,208 +1,208 @@
-# AI Concepts {#concepts}
+# AI 概念 {#concepts}
 
-This section describes core concepts that Spring AI uses. We recommend reading it closely to understand the ideas behind how Spring AI is implemented.
+本节描述 Spring AI 使用的核心概念。我们建议您仔细阅读，以了解 Spring AI 实现背后的思想。
 
-## Models {#models}
+## 模型 {#models}
 
-AI models are algorithms designed to process and generate information, often mimicking human cognitive functions.
-By learning patterns and insights from large datasets, these models can make predictions, generate text and images, or other outputs, enhancing various applications across industries.
+AI 模型是设计用于处理和生成信息的算法，通常模拟人类认知功能。
+通过从大型数据集中学习模式和洞察，这些模型可以进行预测、生成文本和图像或其他输出，从而增强各行业的各种应用。
 
-There are many different types of AI models, each suited for a specific use case.
-While ChatGPT and its generative AI capabilities have captivated users through text input and output, many models and companies offer diverse inputs and outputs.
-Before ChatGPT, many people were fascinated by text-to-image generation models such as Midjourney and Stable Diffusion.
+AI 模型有许多不同类型，每种都适合特定的用例。
+虽然 ChatGPT 及其生成式 AI 功能通过文本输入和输出吸引了用户，但许多模型和公司提供多样化的输入和输出。
+在 ChatGPT 之前，许多人对 Midjourney 和 Stable Diffusion 等文本生成图像模型着迷。
 
-The following table categorizes several models based on their input and output types:
+下表根据输入和输出类型对几种模型进行了分类：
 
-![Model types](/spring/spring-ai/images/spring-ai-concepts-model-types.jpg)
+![模型类型](/spring/spring-ai/images/spring-ai-concepts-model-types.jpg)
 
-Spring AI currently supports models that process input and output as language, image, and audio.
-The last row in the previous table, which accepts text as input and outputs numbers, is more commonly known as embedding text and represents the internal data structures used in an AI model.
-Spring AI has support for embeddings to enable more advanced use cases.
+Spring AI 目前支持处理语言、图像和音频作为输入和输出的模型。
+上表中的最后一行，接受文本作为输入并输出数字，更常被称为文本 Embedding，代表 AI 模型中使用的内部数据结构。
+Spring AI 支持 Embedding 以实现更高级的用例。
 
-What sets models like GPT apart is their pre-trained nature, as indicated by the "P" in GPT—Chat Generative Pre-trained Transformer.
-This pre-training feature transforms AI into a general developer tool that does not require an extensive machine learning or model training background.
+使 GPT 等模型与众不同的是它们的预训练特性，正如 GPT 中的"P"所表示的——Chat Generative Pre-trained Transformer（聊天生成式预训练转换器）。
+这种预训练特性将 AI 转变为通用开发工具，不需要广泛的机器学习或模型训练背景。
 
-## Prompts {#prompts}
+## Prompts 提示词 {#prompts}
 
-Prompts serve as the foundation for the language-based inputs that guide an AI model to produce specific outputs.
-For those familiar with ChatGPT, a prompt might seem like merely the text entered into a dialog box that is sent to the API.
-However, it encompasses much more than that.
-In many AI Models, the text for the prompt is not just a simple string.
+Prompts 提示词作为基于语言的输入的基础，引导 AI 模型产生特定输出。
+对于熟悉 ChatGPT 的人来说，提示词可能看起来只是在对话框中输入并发送到 API 的文本。
+然而，它远不止于此。
+在许多 AI 模型中，提示词的文本不仅仅是一个简单的字符串。
 
-ChatGPT’s API has multiple text inputs within a prompt, with each text input being assigned a role.
-For example, there is the system role, which tells the model how to behave and sets the context for the interaction.
-There is also the user role, which is typically the input from the user.
+ChatGPT 的 API 在一个提示词中有多个文本输入，每个文本输入被分配一个角色。
+例如，有系统角色，它告诉模型如何行为并设置交互的上下文。
+还有用户角色，通常是来自用户的输入。
 
-Crafting effective prompts is both an art and a science.
-ChatGPT was designed for human conversations.
-This is quite a departure from using something like SQL to "ask a question".
-One must communicate with the AI model akin to conversing with another person.
+制作有效的提示词既是艺术也是科学。
+ChatGPT 是为人类对话设计的。
+这与使用 SQL 来"提问"有很大不同。
+人们必须与 AI 模型交流，就像与另一个人交谈一样。
 
-Such is the importance of this interaction style that the term "Prompt Engineering" has emerged as its own discipline.
-There is a burgeoning collection of techniques that improve the effectiveness of prompts.
-Investing time in crafting a prompt can drastically improve the resulting output.
+这种交互风格的重要性如此之大，以至于"Prompt Engineering 提示词工程"这个术语已经作为一门独立学科出现。
+有越来越多的技术可以提高提示词的有效性。
+投入时间制作提示词可以大大改善生成的输出。
 
-Sharing prompts has become a communal practice, and there is active academic research being done on this subject.
-As an example of how counter-intuitive it can be to create an effective prompt (for example, contrasting with SQL), a [recent research paper](https://arxiv.org/abs/2205.11916) found that one of the most effective prompts you can use starts with the phrase, “Take a deep breath and work on this step by step.”
-That should give you an indication of why language is so important.
-We do not yet fully understand how to make the most effective use of previous iterations of this technology, such as ChatGPT 3.5, let alone new versions that are being developed.
+共享提示词已成为一种社区实践，并且正在进行积极的学术研究。
+作为创建有效提示词可能多么反直觉的例子（例如，与 SQL 相比），[最近的一篇研究论文](https://arxiv.org/abs/2205.11916)发现，最有效的提示词之一以"深呼吸，一步一步来解决这个问题"开头。
+这应该能让您了解为什么语言如此重要。
+我们还没有完全理解如何最有效地使用这种技术的先前版本，如 ChatGPT 3.5，更不用说正在开发的新版本了。
 
-### Prompt Templates {#prompt-templates}
+### Prompt Templates 提示词模板 {#prompt-templates}
 
-Creating effective prompts involves establishing the context of the request and substituting parts of the request with values specific to the user’s input.
+创建有效的提示词涉及建立请求的上下文，并用特定于用户输入的值替换请求的部分内容。
 
-This process uses traditional text-based template engines for prompt creation and management.
-Spring AI employs the OSS library [StringTemplate](https://www.stringtemplate.org/) for this purpose.
+这个过程使用传统的基于文本的模板引擎来创建和管理提示词。
+Spring AI 为此目的使用 OSS 库 [StringTemplate](https://www.stringtemplate.org/)。
 
-For instance, consider the simple prompt template:
+例如，考虑这个简单的提示词模板：
 
 ```
 Tell me a {adjective} joke about {content}.
 ```
 
-In Spring AI, prompt templates can be likened to the "View" in Spring MVC architecture.
-A model object, typically a `java.util.Map`, is provided to populate placeholders within the template.
-The "rendered" string becomes the content of the prompt supplied to the AI model.
+在 Spring AI 中，提示词模板可以比作 Spring MVC 架构中的"视图"。
+提供一个模型对象，通常是 `java.util.Map`，用于填充模板中的占位符。
+"渲染"后的字符串成为提供给 AI 模型的提示词内容。
 
-There is considerable variability in the specific data format of the prompt sent to the model.
-Initially starting as simple strings, prompts have evolved to include multiple messages, where each string in each message represents a distinct role for the model.
+提示词发送到模型的具体数据格式有相当大的变化。
+最初作为简单字符串开始，提示词已经演变为包含多个消息，其中每个消息中的每个字符串代表模型的不同角色。
 
-## Embeddings {#embeddings}
+## Embeddings 嵌入 {#embeddings}
 
-Embeddings are numerical representations of text, images, or videos that capture relationships between inputs.
+Embeddings 嵌入是文本、图像或视频的数值表示，捕获输入之间的关系。
 
-Embeddings work by converting text, image, and video into arrays of floating point numbers, called vectors.
-These vectors are designed to capture the meaning of the text, images, and videos.
-The length of the embedding array is called the vector’s dimensionality.
+Embeddings 通过将文本、图像和视频转换为浮点数数组（称为向量）来工作。
+这些向量旨在捕获文本、图像和视频的含义。
+嵌入数组的长度称为向量的维度。
 
-By calculating the numerical distance between the vector representations of two pieces of text, an application can determine the similarity between the objects used to generate the embedding vectors.
+通过计算两段文本的向量表示之间的数值距离，应用程序可以确定用于生成嵌入向量的对象之间的相似性。
 
 ![Embeddings](/spring/spring-ai/images/spring-ai-embeddings.jpg)
 
-As a Java developer exploring AI, it’s not necessary to comprehend the intricate mathematical theories or the specific implementations behind these vector representations.
-A basic understanding of their role and function within AI systems suffices, particularly when you’re integrating AI functionalities into your applications.
+作为探索 AI 的 Java 开发者，没有必要理解这些向量表示背后复杂的数学理论或具体实现。
+对它们在 AI 系统中的角色和功能有基本了解就足够了，特别是当您将 AI 功能集成到应用程序中时。
 
-Embeddings are particularly relevant in practical applications like the Retrieval Augmented Generation (RAG) pattern.
-They enable the representation of data as points in a semantic space, which is akin to the 2-D space of Euclidean geometry, but in higher dimensions.
-This means just like how points on a plane in Euclidean geometry can be close or far based on their coordinates, in a semantic space, the proximity of points reflects the similarity in meaning.
-Sentences about similar topics are positioned closer in this multi-dimensional space, much like points lying close to each other on a graph.
-This proximity aids in tasks like text classification, semantic search, and even product recommendations, as it allows the AI to discern and group related concepts based on their "location" in this expanded semantic landscape.
+Embeddings 在 RAG（检索增强生成）模式等实际应用中特别相关。
+它们能够将数据表示为语义空间中的点，这类似于欧几里得几何的二维空间，但维度更高。
+这意味着就像欧几里得几何中平面上的点可以根据其坐标而接近或远离一样，在语义空间中，点的接近程度反映了含义的相似性。
+关于相似主题的句子在这个多维空间中位置更近，就像图表上彼此靠近的点一样。
+这种接近性有助于文本分类、语义搜索甚至产品推荐等任务，因为它允许 AI 根据概念在这个扩展的语义景观中的"位置"来辨别和分组相关概念。
 
-You can think of this semantic space as a vector.
+您可以将这个语义空间想象为一个向量。
 
-## Tokens {#tokens}
+## Tokens 令牌 {#tokens}
 
-Tokens serve as the building blocks of how an AI model works.
-On input, models convert words to tokens. On output, they convert tokens back to words.
+Tokens 令牌是 AI 模型工作方式的基本构建块。
+在输入时，模型将单词转换为令牌。在输出时，它们将令牌转换回单词。
 
-In English, one token roughly corresponds to 75% of a word. For reference, Shakespeare’s complete works, totaling around 900,000 words, translate to approximately 1.2 million tokens.
+在英语中，一个令牌大约对应于一个单词的 75%。作为参考，莎士比亚的全集，总共约 90 万个单词，大约转换为 120 万个令牌。
 
 ![Tokens](/spring/spring-ai/images/spring-ai-concepts-tokens.png)
 
-Perhaps more important is that Tokens = Money.
-In the context of hosted AI models, your charges are determined by the number of tokens used. Both input and output contribute to the overall token count.
+也许更重要的是，令牌 = 金钱。
+在托管 AI 模型的情况下，您的费用由使用的令牌数量决定。输入和输出都计入总令牌数。
 
-Also, models are subject to token limits, which restrict the amount of text processed in a single API call.
-This threshold is often referred to as the "context window". The model does not process any text that exceeds this limit.
+此外，模型受到令牌限制，这限制了单个 API 调用中处理的文本量。
+这个阈值通常被称为"上下文窗口"。模型不会处理任何超过此限制的文本。
 
-For instance, ChatGPT3 has a 4K token limit, while GPT4 offers varying options, such as 8K, 16K, and 32K.
-Anthropic’s Claude AI model features a 100K token limit, and Meta’s recent research yielded a 1M token limit model.
+例如，ChatGPT3 有 4K 令牌限制，而 GPT4 提供多种选项，如 8K、16K 和 32K。
+Anthropic 的 Claude AI 模型具有 100K 令牌限制，Meta 最近的研究产生了 1M 令牌限制的模型。
 
-To summarize the collected works of Shakespeare with GPT4, you need to devise software engineering strategies to chop up the data and present the data within the model’s context window limits.
-The Spring AI project helps you with this task.
+要用 GPT4 总结莎士比亚全集，您需要设计软件工程策略来分割数据，并在模型的上下文窗口限制内呈现数据。
+Spring AI 项目帮助您完成这项任务。
 
-## Structured Output {#structured-output}
+## Structured Output 结构化输出 {#structured-output}
 
-The output of AI models traditionally arrives as a `java.lang.String`, even if you ask for the reply to be in JSON.
-It may be a correct JSON, but it is not a JSON data structure. It is just a string.
-Also, asking “for JSON” as part of the prompt is not 100% accurate.
+AI 模型的输出传统上以 `java.lang.String` 形式到达，即使您要求以 JSON 格式回复。
+它可能是正确的 JSON，但它不是 JSON 数据结构。它只是一个字符串。
+此外，作为提示词的一部分要求"JSON"并非 100% 准确。
 
-This intricacy has led to the emergence of a specialized field involving the creation of prompts to yield the intended output, followed by converting the resulting simple string into a usable data structure for application integration.
+这种复杂性导致了一个专门领域的出现，涉及创建提示词以产生预期输出，然后将生成的简单字符串转换为可用于应用程序集成的数据结构。
 
-![Structured Output Converter Architecture](/spring/spring-ai/images/structured-output-architecture.jpg)
+![结构化输出转换器架构](/spring/spring-ai/images/structured-output-architecture.jpg)
 
-The [Structured output conversion](/spring/spring-ai/api/structured-output) employs meticulously crafted prompts, often necessitating multiple interactions with the model to achieve the desired formatting.
+[结构化输出转换](/spring/spring-ai/api/structured-output)采用精心制作的提示词，通常需要与模型进行多次交互才能实现所需的格式。
 
-## Bringing Your Data &amp; APIs to the AI Model {#bringing-your-data-apis-to-the-ai-model}
+## 将您的数据和 API 引入 AI 模型 {#bringing-your-data-apis-to-the-ai-model}
 
-How can you equip the AI model with information on which it has not been trained?
+您如何为 AI 模型配备它未经训练的信息？
 
-Note that the GPT 3.5/4.0 dataset extends only until September 2021.
-Consequently, the model says that it does not know the answer to questions that require knowledge beyond that date.
-An interesting bit of trivia is that this dataset is around 650GB.
+请注意，GPT 3.5/4.0 数据集仅延伸到 2021 年 9 月。
+因此，模型会说它不知道需要超过该日期知识的问题的答案。
+一个有趣的小知识是这个数据集大约有 650GB。
 
-Three techniques exist for customizing the AI model to incorporate your data:
+有三种技术可以定制 AI 模型以纳入您的数据：
 
-- **Fine Tuning**: This traditional machine learning technique involves tailoring the model and changing its internal weighting.
-  However, it is a challenging process for machine learning experts and extremely resource-intensive for models like GPT due to their size. Additionally, some models might not offer this option.
-- **Prompt Stuffing**: A more practical alternative involves embedding your data within the prompt provided to the model. Given a model’s token limits, techniques are required to present relevant data within the model’s context window.
-  This approach is colloquially referred to as “stuffing the prompt.”
-  The Spring AI library helps you implement solutions based on the “stuffing the prompt” technique otherwise known as [Retrieval Augmented Generation (RAG)](/spring/spring-ai/concepts#concept-rag).
+- **Fine Tuning 微调**：这种传统的机器学习技术涉及定制模型并改变其内部权重。
+  然而，对于机器学习专家来说这是一个具有挑战性的过程，由于 GPT 等模型的规模，资源消耗极大。此外，某些模型可能不提供此选项。
+- **Prompt Stuffing 提示词填充**：一个更实用的替代方案是将您的数据嵌入提供给模型的提示词中。鉴于模型的令牌限制，需要技术在模型的上下文窗口内呈现相关数据。
+  这种方法俗称"填充提示词"。
+  Spring AI 库帮助您实现基于"填充提示词"技术的解决方案，也称为 [RAG 检索增强生成](/spring/spring-ai/concepts#concept-rag)。
 
-![Prompt stuffing](/spring/spring-ai/images/spring-ai-prompt-stuffing.jpg)
+![提示词填充](/spring/spring-ai/images/spring-ai-prompt-stuffing.jpg)
 
-- **[Tool Calling](/spring/spring-ai/concepts#concept-fc)**: This technique allows registering tools (user-defined services) that connect the large language models to the APIs of external systems.
-  Spring AI greatly simplifies code you need to write to support [tool calling](/spring/spring-ai/api/tools).
+- **[Tool Calling 工具调用](/spring/spring-ai/concepts#concept-fc)**：这种技术允许注册工具（用户定义的服务），将大语言模型连接到外部系统的 API。
+  Spring AI 大大简化了您需要编写的代码以支持[工具调用](/spring/spring-ai/api/tools)。
 
-### Retrieval Augmented Generation {#concept-rag}
+### RAG 检索增强生成 {#concept-rag}
 
-A technique termed Retrieval Augmented Generation (RAG) has emerged to address the challenge of incorporating relevant data into prompts for accurate AI model responses.
+一种称为 RAG 检索增强生成的技术已经出现，以解决在提示词中纳入相关数据以获得准确 AI 模型响应的挑战。
 
-The approach involves a batch processing style programming model, where the job reads unstructured data from your documents, transforms it, and then writes it into a vector database.
-At a high level, this is an ETL (Extract, Transform and Load) pipeline.
-The vector database is used in the retrieval part of RAG technique.
+该方法涉及批处理风格的编程模型，作业从您的文档中读取非结构化数据，对其进行转换，然后将其写入向量数据库。
+在高层次上，这是一个 ETL（提取、转换和加载）管道。
+向量数据库用于 RAG 技术的检索部分。
 
-As part of loading the unstructured data into the vector database, one of the most important transformations is to split the original document into smaller pieces.
-The procedure of splitting the original document into smaller pieces has two important steps:
+作为将非结构化数据加载到向量数据库的一部分，最重要的转换之一是将原始文档拆分为较小的片段。
+将原始文档拆分为较小片段的过程有两个重要步骤：
 
-1. Split the document into parts while preserving the semantic boundaries of the content.
-   For example, for a document with paragraphs and tables, one should avoid splitting the document in the middle of a paragraph or table.
-   For code, avoid splitting the code in the middle of a method’s implementation.
-2. Split the document’s parts further into parts whose size is a small percentage of the AI Model’s token limit.
+1. 在保留内容语义边界的同时拆分文档。
+   例如，对于有段落和表格的文档，应该避免在段落或表格中间拆分文档。
+   对于代码，避免在方法实现中间拆分代码。
+2. 将文档的部分进一步拆分为大小是 AI 模型令牌限制的一小部分的片段。
 
-The next phase in RAG is processing user input.
-When a user’s question is to be answered by an AI model, the question and all the “similar” document pieces are placed into the prompt that is sent to the AI model.
-This is the reason to use a vector database. It is very good at finding similar content.
+RAG 的下一阶段是处理用户输入。
+当用户的问题需要由 AI 模型回答时，问题和所有"相似"的文档片段被放入发送给 AI 模型的提示词中。
+这就是使用向量数据库的原因。它非常擅长查找相似内容。
 
 ![Spring AI RAG](/spring/spring-ai/images/spring-ai-rag.jpg)
 
-- The [ETL Pipeline](/spring/spring-ai/api/etl-pipeline) provides further information about orchestrating the flow of extracting data from data sources and storing it in a structured vector store, ensuring data is in the optimal format for retrieval when passing it to the AI model.
-- The [ChatClient - RAG](/spring/spring-ai/api/chatclient#_retrieval_augmented_generation) explains how to use the `QuestionAnswerAdvisor` to enable the RAG capability in your application.
+- [ETL 管道](/spring/spring-ai/api/etl-pipeline)提供了有关编排从数据源提取数据并将其存储在结构化向量存储中的流程的更多信息，确保数据在传递给 AI 模型时处于最佳检索格式。
+- [ChatClient - RAG](/spring/spring-ai/api/chatclient#_retrieval_augmented_generation) 解释了如何使用 `QuestionAnswerAdvisor` 在您的应用程序中启用 RAG 功能。
 
-### Tool Calling {#concept-fc}
+### Tool Calling 工具调用 {#concept-fc}
 
-Large Language Models (LLMs) are frozen after training, leading to stale knowledge, and they are unable to access or modify external data.
+大语言模型（LLM）在训练后被冻结，导致知识陈旧，并且无法访问或修改外部数据。
 
-The [Tool Calling](/spring/spring-ai/api/tools) mechanism addresses these shortcomings.
-It allows you to register your own services as tools to connect the large language models to the APIs of external systems.
-These systems can provide LLMs with real-time data and perform data processing actions on their behalf.
+[Tool Calling 工具调用](/spring/spring-ai/api/tools)机制解决了这些缺点。
+它允许您将自己的服务注册为工具，以将大语言模型连接到外部系统的 API。
+这些系统可以为 LLM 提供实时数据，并代表它们执行数据处理操作。
 
-Spring AI greatly simplifies code you need to write to support tool invocation.
-It handles the tool invocation conversation for you.
-You can provide your tool as a `@Tool`-annotated method and provide it in your prompt options to make it available to the model.
-Additionally, you can define and reference multiple tools in a single prompt.
+Spring AI 大大简化了您需要编写的代码以支持工具调用。
+它为您处理工具调用对话。
+您可以将工具作为 `@Tool` 注解的方法提供，并在提示词选项中提供以使其对模型可用。
+此外，您可以在单个提示词中定义和引用多个工具。
 
-![The main sequence of actions for tool calling](/spring/spring-ai/images/tools/tool-calling-01.jpg)
+![工具调用的主要操作序列](/spring/spring-ai/images/tools/tool-calling-01.jpg)
 
-1. When we want to make a tool available to the model, we include its definition in the chat request. Each tool definition comprises of a name, a description, and the schema of the input parameters.
-2. When the model decides to call a tool, it sends a response with the tool name and the input parameters modeled after the defined schema.
-3. The application is responsible for using the tool name to identify and execute the tool with the provided input parameters.
-4. The result of the tool call is processed by the application.
-5. The application sends the tool call result back to the model.
-6. The model generates the final response using the tool call result as additional context.
+1. 当我们想让工具对模型可用时，我们在聊天请求中包含其定义。每个工具定义包含名称、描述和输入参数的模式。
+2. 当模型决定调用工具时，它发送包含工具名称和根据定义模式建模的输入参数的响应。
+3. 应用程序负责使用工具名称来识别并使用提供的输入参数执行工具。
+4. 工具调用的结果由应用程序处理。
+5. 应用程序将工具调用结果发送回模型。
+6. 模型使用工具调用结果作为额外上下文生成最终响应。
 
-Follow the [Tool Calling](/spring/spring-ai/api/tools) documentation for further information on how to use this feature with different AI models.
+请参阅 [Tool Calling 工具调用](/spring/spring-ai/api/tools)文档以获取有关如何在不同 AI 模型中使用此功能的更多信息。
 
-## Evaluating AI responses {#concept-evaluating-ai-responses}
+## 评估 AI 响应 {#concept-evaluating-ai-responses}
 
-Effectively evaluating the output of an AI system in response to user requests is very important to ensuring the accuracy and usefulness of the final application.
-Several emerging techniques enable the use of the pre-trained model itself for this purpose.
+有效评估 AI 系统响应用户请求的输出对于确保最终应用程序的准确性和实用性非常重要。
+几种新兴技术使得可以使用预训练模型本身来实现这一目的。
 
-This evaluation process involves analyzing whether the generated response aligns with the user’s intent and the context of the query. Metrics such as relevance, coherence, and factual correctness are used to gauge the quality of the AI-generated response.
+这个评估过程涉及分析生成的响应是否与用户的意图和查询的上下文一致。相关性、连贯性和事实正确性等指标用于衡量 AI 生成响应的质量。
 
-One approach involves presenting both the user’s request and the AI model’s response to the model, querying whether the response aligns with the provided data.
+一种方法是将用户的请求和 AI 模型的响应都呈现给模型，查询响应是否与提供的数据一致。
 
-Furthermore, leveraging the information stored in the vector database as supplementary data can enhance the evaluation process, aiding in the determination of response relevance.
+此外，利用向量数据库中存储的信息作为补充数据可以增强评估过程，帮助确定响应的相关性。
 
-The Spring AI project provides an `Evaluator` API which currently gives access to basic strategies to evaluate model responses.
-Follow the [Evaluation Testing](/spring/spring-ai/api/testing) documentation for further information.
+Spring AI 项目提供了一个 `Evaluator` API，目前提供访问基本策略来评估模型响应。
+请参阅[评估测试](/spring/spring-ai/api/testing)文档以获取更多信息。

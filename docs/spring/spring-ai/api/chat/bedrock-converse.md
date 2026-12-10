@@ -1,42 +1,42 @@
 # Bedrock Converse API
 
-[Amazon Bedrock Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html) provides a unified interface for conversational AI models with enhanced capabilities including function/tool calling, multimodal inputs, and streaming responses.
+[Amazon Bedrock Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html) 提供了一个统一的对话式 AI 模型接口，具有增强的功能，包括函数/工具调用、多模态输入和流式响应。
 
-The Bedrock Converse API has the following high-level features:
+Bedrock Converse API 具有以下高级特性：
 
-- Tool/Function Calling: Support for function definitions and tool use during conversations
-- Multimodal Input: Ability to process both text and image inputs in conversations
-- Streaming Support: Real-time streaming of model responses
-- System Messages: Support for system-level instructions and context setting
+- 工具/函数调用：支持对话过程中的函数定义和工具使用
+- 多模态输入：能够在对话中处理文本和图像输入
+- 流式支持：实时流式传输模型响应
+- 系统消息：支持系统级指令和上下文设置
 
-::: tip TIP
-The Bedrock Converse API provides a unified interface across multiple model providers while handling AWS-specific authentication and infrastructure concerns.
-Currently, the Converse API [Supported Models](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html) include:
-`Amazon Titan`, `Amazon Nova`, `AI21 Labs`, `Anthropic Claude`, `Cohere Command`, `Meta Llama`, `Mistral AI`.
+::: tip 提示
+Bedrock Converse API 在多个模型提供商之间提供了统一的接口，同时处理 AWS 特定的身份验证和基础设施问题。
+目前，Converse API [支持的模型](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html) 包括：
+`Amazon Titan`、`Amazon Nova`、`AI21 Labs`、`Anthropic Claude`、`Cohere Command`、`Meta Llama`、`Mistral AI`。
 :::
 
-::: info NOTE
-Following the Bedrock recommendations, Spring AI is transitioning to using Amazon Bedrock’s Converse API for all chat conversation implementations in Spring AI.
-While the existing [InvokeModel API](/spring/spring-ai/api/bedrock-chat) supports conversation applications, we strongly recommend adopting the Converse API for all Chat conversation models.
+::: info 注意
+按照 Bedrock 的建议，Spring AI 正在过渡到使用 Amazon Bedrock 的 Converse API 来实现 Spring AI 中的所有聊天对话功能。
+虽然现有的 [InvokeModel API](/spring/spring-ai/api/bedrock-chat) 支持对话应用程序，但我们强烈建议对所有聊天对话模型采用 Converse API。
 
-The Converse API does not support embedding operations, so these will remain in the current API and the embedding model functionality in the existing `InvokeModel API` will be maintained
+Converse API 不支持 Embedding 操作，因此这些操作将保留在当前 API 中，现有 `InvokeModel API` 中的 Embedding 模型功能将继续维护。
 :::
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-Refer to [Getting started with Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/getting-started.html) for setting up API access
+请参阅 [Amazon Bedrock 入门](https://docs.aws.amazon.com/bedrock/latest/userguide/getting-started.html) 来设置 API 访问权限。
 
-- Obtain AWS credentials: If you don’t have an AWS account and AWS CLI configured yet, this video guide can help you configure it: [AWS CLI &amp; SDK Setup in Less Than 4 Minutes!](https://youtu.be/gswVHTrRX8I?si=buaY7aeI0l3-bBVb). You should be able to obtain your access and security keys.
-- Enable the Models to use: Go to [Amazon Bedrock](https://us-east-1.console.aws.amazon.com/bedrock/home) and from the [Model Access](https://us-east-1.console.aws.amazon.com/bedrock/home?region=us-east-1#/modelaccess) menu on the left, configure access to the models you are going to use.
+- 获取 AWS 凭证：如果您还没有 AWS 账户和配置好的 AWS CLI，这个视频指南可以帮助您进行配置：[AWS CLI &amp; SDK Setup in Less Than 4 Minutes!](https://youtu.be/gswVHTrRX8I?si=buaY7aeI0l3-bBVb)。您应该能够获得您的访问密钥和安全密钥。
+- 启用要使用的模型：前往 [Amazon Bedrock](https://us-east-1.console.aws.amazon.com/bedrock/home)，从左侧的 [Model Access](https://us-east-1.console.aws.amazon.com/bedrock/home?region=us-east-1#/modelaccess) 菜单中，配置对您要使用的模型的访问权限。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的 artifact 名称已经有了重大变更。
+请参阅 [升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) 了解更多信息。
 :::
 
-Add the `spring-ai-starter-model-bedrock-converse` dependency to your project’s Maven `pom.xml` or Gradle `build.gradle` build files:
+将 `spring-ai-starter-model-bedrock-converse` 依赖项添加到您项目的 Maven `pom.xml` 或 Gradle `build.gradle` 构建文件中：
 
 ::: code-group
 ```xml [Maven]
@@ -53,57 +53,57 @@ dependencies {
 ```
 :::
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分，将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-### Chat Properties {#chat-properties}
+### 聊天属性 {#chat-properties}
 
-The prefix `spring.ai.bedrock.aws` is the property prefix to configure the connection to AWS Bedrock.
+前缀 `spring.ai.bedrock.aws` 是用于配置 AWS Bedrock 连接的属性前缀。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.bedrock.aws.region | AWS region to use | us-east-1 |
-| spring.ai.bedrock.aws.timeout | AWS max duration for entire API call | 5m |
-| spring.ai.bedrock.aws.connection-timeout | Max duration to wait while establishing connection | 5s |
-| spring.ai.bedrock.aws.connection-acquisition-timeout | Max duration to wait for new connection from the pool | 30s |
-| spring.ai.bedrock.aws.async-read-timeout | Max duration spent reading asynchronous responses | 30s |
-| spring.ai.bedrock.aws.access-key | AWS access key | \- |
-| spring.ai.bedrock.aws.secret-key | AWS secret key | \- |
-| spring.ai.bedrock.aws.session-token | AWS session token for temporary credentials | \- |
-| spring.ai.bedrock.aws.profile.name | AWS profile name. | \- |
-| spring.ai.bedrock.aws.profile.credentials-path | AWS credentials file path. | \- |
-| spring.ai.bedrock.aws.profile.configuration-path | AWS config file path. | \- |
+| spring.ai.bedrock.aws.region | 要使用的 AWS 区域 | us-east-1 |
+| spring.ai.bedrock.aws.timeout | 整个 API 调用的 AWS 最大持续时间 | 5m |
+| spring.ai.bedrock.aws.connection-timeout | 建立连接时的最大等待时间 | 5s |
+| spring.ai.bedrock.aws.connection-acquisition-timeout | 从连接池获取新连接的最大等待时间 | 30s |
+| spring.ai.bedrock.aws.async-read-timeout | 读取异步响应的最大持续时间 | 30s |
+| spring.ai.bedrock.aws.access-key | AWS 访问密钥 | \- |
+| spring.ai.bedrock.aws.secret-key | AWS 私有密钥 | \- |
+| spring.ai.bedrock.aws.session-token | 临时凭证的 AWS 会话 Token | \- |
+| spring.ai.bedrock.aws.profile.name | AWS 配置文件名称 | \- |
+| spring.ai.bedrock.aws.profile.credentials-path | AWS 凭证文件路径 | \- |
+| spring.ai.bedrock.aws.profile.configuration-path | AWS 配置文件路径 | \- |
 
-::: info NOTE
-Enabling and disabling of the chat auto-configurations are now configured via top level properties with the prefix `spring.ai.model.chat`.
+::: info 注意
+聊天自动配置的启用和禁用现在通过前缀为 `spring.ai.model.chat` 的顶级属性进行配置。
 
-To enable, spring.ai.model.chat=bedrock-converse (It is enabled by default)
+要启用，设置 spring.ai.model.chat=bedrock-converse（默认已启用）
 
-To disable, spring.ai.model.chat=none (or any value which doesn’t match bedrock-converse)
+要禁用，设置 spring.ai.model.chat=none（或任何不匹配 bedrock-converse 的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-The prefix `spring.ai.bedrock.converse.chat` is the property prefix that configures the chat model implementation for the Converse API.
+前缀 `spring.ai.bedrock.converse.chat` 是为 Converse API 配置聊天模型实现的属性前缀。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.bedrock.converse.chat.enabled (Removed and no longer valid) | Enable Bedrock Converse chat model. | true |
-| spring.ai.model.chat | Enable Bedrock Converse chat model. | bedrock-converse |
-| spring.ai.bedrock.converse.chat.model | The model ID to use. You can use the [Supported models and model features](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html) | None. Select your [modelId](https://us-east-1.console.aws.amazon.com/bedrock/home?region=us-east-1#/models) from the AWS Bedrock console. |
-| spring.ai.bedrock.converse.chat.temperature | Controls the randomness of the output. Values can range over [0.0,1.0] | 0.8 |
-| spring.ai.bedrock.converse.chat.top-p | The maximum cumulative probability of tokens to consider when sampling. | AWS Bedrock default |
-| spring.ai.bedrock.converse.chat.top-k | Number of token choices for generating the next token. | AWS Bedrock default |
-| spring.ai.bedrock.converse.chat.max-tokens | Maximum number of tokens in the generated response. | 500 |
+| spring.ai.bedrock.converse.chat.enabled（已移除且不再有效） | 启用 Bedrock Converse 聊天模型。 | true |
+| spring.ai.model.chat | 启用 Bedrock Converse 聊天模型。 | bedrock-converse |
+| spring.ai.bedrock.converse.chat.model | 要使用的模型 ID。您可以使用 [支持的模型和模型特性](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html) | 无。从 AWS Bedrock 控制台选择您的 [modelId](https://us-east-1.console.aws.amazon.com/bedrock/home?region=us-east-1#/models)。 |
+| spring.ai.bedrock.converse.chat.temperature | 控制输出的随机性。值范围为 [0.0,1.0] | 0.8 |
+| spring.ai.bedrock.converse.chat.top-p | 采样时考虑的 Token 的最大累积概率。 | AWS Bedrock 默认值 |
+| spring.ai.bedrock.converse.chat.top-k | 生成下一个 Token 时的 Token 选择数量。 | AWS Bedrock 默认值 |
+| spring.ai.bedrock.converse.chat.max-tokens | 生成响应中的最大 Token 数。 | 500 |
 
-## Runtime Options {#chat-options}
+## 运行时选项 {#chat-options}
 
-Use the portable `ChatOptions` or `BedrockChatOptions` portable builders to create model configurations, such as temperature, maxToken, topP, etc.
+使用可移植的 `ChatOptions` 或 `BedrockChatOptions` 可移植构建器来创建模型配置，例如 temperature、maxToken、topP 等。
 
-On start-up, the default options can be configured with the `BedrockConverseProxyChatModel(api, options)` constructor or the `spring.ai.bedrock.converse.chat.*` properties.
+在启动时，可以使用 `BedrockConverseProxyChatModel(api, options)` 构造函数或 `spring.ai.bedrock.converse.chat.*` 属性配置默认选项。
 
-At run-time you can override the default options by adding new, request specific, options to the `Prompt` call:
+在运行时，您可以通过向 `Prompt` 调用添加新的、特定于请求的选项来覆盖默认选项：
 
 ```java
 var options = BedrockChatOptions.builder()
@@ -123,52 +123,52 @@ String response = ChatClient.create(this.chatModel)
     .content();
 ```
 
-## Prompt Caching {#prompt-caching}
+## 提示缓存 {#prompt-caching}
 
-AWS Bedrock’s [prompt caching feature](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html) allows you to cache frequently used prompts to reduce costs and improve response times for repeated interactions.
-When you cache a prompt, subsequent identical requests can reuse the cached content, significantly reducing the number of input tokens processed.
+AWS Bedrock 的 [提示缓存功能](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html) 允许您缓存常用提示，以降低成本并提高重复交互的响应时间。
+当您缓存一个提示时，后续的相同请求可以重用缓存的内容，显著减少处理的输入 Token 数量。
 
-::: info NOTE
-**Supported Models**
+::: info 注意
+**支持的模型**
 
-Prompt caching is supported on Claude 3.x, Claude 4.x, and Amazon Nova models available through AWS Bedrock.
+提示缓存支持通过 AWS Bedrock 提供的 Claude 3.x、Claude 4.x 和 Amazon Nova 模型。
 
-**Token Requirements**
+**Token 要求**
 
-Different models have different minimum token thresholds for cache effectiveness:
-\- Claude Sonnet 4 and most models: 1024+ tokens
-\- Model-specific requirements may vary - consult AWS Bedrock documentation
+不同的模型有不同的最小 Token 阈值才能使缓存有效：
+\- Claude Sonnet 4 和大多数模型：1024+ Token
+\- 特定模型的要求可能有所不同 - 请查阅 AWS Bedrock 文档
 :::
 
-### Cache Strategies {#cache-strategies}
+### 缓存策略 {#cache-strategies}
 
-Spring AI provides strategic cache placement through the `BedrockCacheStrategy` enum:
+Spring AI 通过 `BedrockCacheStrategy` 枚举提供策略性缓存放置：
 
-- `NONE`: Disables prompt caching completely (default)
-- `SYSTEM_ONLY`: Caches only the system message content
-- `TOOLS_ONLY`: Caches tool definitions only (Claude models only)
-- `SYSTEM_AND_TOOLS`: Caches both system message and tool definitions (Claude models only)
-- `CONVERSATION_HISTORY`: Caches entire conversation history in chat memory scenarios
+- `NONE`：完全禁用提示缓存（默认）
+- `SYSTEM_ONLY`：仅缓存系统消息内容
+- `TOOLS_ONLY`：仅缓存工具定义（仅限 Claude 模型）
+- `SYSTEM_AND_TOOLS`：同时缓存系统消息和工具定义（仅限 Claude 模型）
+- `CONVERSATION_HISTORY`：在聊天记忆场景中缓存整个对话历史
 
-This strategic approach ensures optimal cache breakpoint placement while staying within AWS Bedrock’s 4-breakpoint limit.
+这种策略性方法确保最佳的缓存断点放置，同时保持在 AWS Bedrock 的 4 个断点限制内。
 
-::: info NOTE
-**Amazon Nova Limitations**
+::: info 注意
+**Amazon Nova 限制**
 
-Amazon Nova models (Nova Micro, Lite, Pro, Premier) only support caching for `system` and `messages` content.
-They do **not** support caching for `tools`.
+Amazon Nova 模型（Nova Micro、Lite、Pro、Premier）仅支持对 `system` 和 `messages` 内容进行缓存。
+它们**不**支持对 `tools` 进行缓存。
 
-If you attempt to use `TOOLS_ONLY` or `SYSTEM_AND_TOOLS` strategies with Nova models, AWS will return a `ValidationException`.
-Use `SYSTEM_ONLY` strategy for Amazon Nova models.
+如果您尝试对 Nova 模型使用 `TOOLS_ONLY` 或 `SYSTEM_AND_TOOLS` 策略，AWS 将返回 `ValidationException`。
+对于 Amazon Nova 模型，请使用 `SYSTEM_ONLY` 策略。
 :::
 
-### Enabling Prompt Caching {#enabling-prompt-caching}
+### 启用提示缓存 {#enabling-prompt-caching}
 
-Enable prompt caching by setting `cacheOptions` on `BedrockChatOptions` and choosing a `strategy`.
+通过在 `BedrockChatOptions` 上设置 `cacheOptions` 并选择一个 `strategy` 来启用提示缓存。
 
-#### System-Only Caching {#system-only-caching}
+#### 仅系统缓存 {#system-only-caching}
 
-The most common use case - cache system instructions across multiple requests:
+最常见的用例 - 在多个请求之间缓存系统指令：
 
 ```java
 // Cache system message content
@@ -189,9 +189,9 @@ ChatResponse response = chatModel.call(
 );
 ```
 
-#### Tools-Only Caching {#tools-only-caching}
+#### 仅工具缓存 {#tools-only-caching}
 
-Cache large tool definitions while keeping system prompts dynamic (Claude models only):
+缓存大型工具定义，同时保持系统提示动态（仅限 Claude 模型）：
 
 ```java
 // Cache tool definitions only
@@ -210,14 +210,14 @@ ChatResponse response = chatModel.call(
 );
 ```
 
-::: info NOTE
-This strategy is only supported on Claude models.
-Amazon Nova models will return a `ValidationException`.
+::: info 注意
+此策略仅在 Claude 模型上受支持。
+Amazon Nova 模型将返回 `ValidationException`。
 :::
 
-#### System and Tools Caching {#system-and-tools-caching}
+#### 系统和工具缓存 {#system-and-tools-caching}
 
-Cache both system instructions and tool definitions for maximum reuse (Claude models only):
+同时缓存系统指令和工具定义以实现最大重用（仅限 Claude 模型）：
 
 ```java
 // Cache system message and tool definitions
@@ -239,17 +239,17 @@ ChatResponse response = chatModel.call(
 );
 ```
 
-::: info NOTE
-This strategy uses 2 cache breakpoints (one for tools, one for system).
-Only supported on Claude models.
+::: info 注意
+此策略使用 2 个缓存断点（一个用于工具，一个用于系统）。
+仅在 Claude 模型上受支持。
 :::
 
-#### Conversation History Caching {#conversation-history-caching}
+#### 对话历史缓存 {#conversation-history-caching}
 
-Cache growing conversation history for multi-turn chatbots and assistants:
+为多轮聊天机器人和助手缓存不断增长的对话历史：
 
-::: info NOTE
-`MessageChatMemoryAdvisor` and the `ChatMemory` API are deprecated since 2.1.0, for removal in 3.0.0, in favor of [session memory](/spring/spring-ai/api/session); see [Migrating to Session Memory](/spring/spring-ai/api/chat-memory#chat-memory-migration).
+::: info 注意
+`MessageChatMemoryAdvisor` 和 `ChatMemory` API 自 2.1.0 版本起已弃用，将在 3.0.0 版本中移除，建议使用 [会话记忆](/spring/spring-ai/api/session)；请参阅 [迁移到会话记忆](/spring/spring-ai/api/chat-memory#chat-memory-migration)。
 :::
 
 ```java
@@ -273,12 +273,12 @@ String response = chatClient.prompt()
     .content();
 ```
 
-#### Tool Result Caching {#tool-result-caching}
+#### 工具结果缓存 {#tool-result-caching}
 
-Multi-round tool calling appends an assistant `toolUse` message and a user `toolResult` message on every round.
-With conversation-history caching alone, those appended tool results remain after the user-message cache point and are processed again on the next request.
+多轮工具调用会在每轮添加一个助手 `toolUse` 消息和一个用户 `toolResult` 消息。
+仅使用对话历史缓存时，这些附加的工具结果保留在用户消息缓存点之后，并在下一个请求中被再次处理。
 
-Enable `cacheToolResults` to add another cache point after the final tool result message in the request:
+启用 `cacheToolResults` 可在请求中最后一个工具结果消息之后添加另一个缓存点：
 
 ```java
 BedrockCacheOptions cacheOptions = BedrockCacheOptions.builder()
@@ -287,11 +287,11 @@ BedrockCacheOptions cacheOptions = BedrockCacheOptions.builder()
     .build();
 ```
 
-The option defaults to `false` and takes effect only with the `CONVERSATION_HISTORY` strategy.
-When multiple tool-calling rounds are present, only the last tool result message receives the additional cache point, allowing all preceding tool outputs to become part of the cached prefix.
-This additional point counts toward AWS Bedrock’s per-request cache checkpoint limit.
+该选项默认为 `false`，仅在 `CONVERSATION_HISTORY` 策略下生效。
+当存在多轮工具调用时，只有最后一个工具结果消息会获得额外的缓存点，从而使所有前面的工具输出成为缓存前缀的一部分。
+此额外的点计入 AWS Bedrock 的每请求缓存检查点限制。
 
-The same option can be configured through Spring Boot properties:
+相同的选项可以通过 Spring Boot 属性进行配置：
 
 ```yaml
 spring:
@@ -304,14 +304,14 @@ spring:
             cache-tool-results: true
 ```
 
-#### Multi-Block System Message Caching {#multi-block-system-message-caching}
+#### 多块系统消息缓存 {#multi-block-system-message-caching}
 
-When using advisors (e.g., RAG context injection), your system prompt may consist of multiple `SystemMessage` instances: a static prefix (your base instructions) and a dynamic suffix (advisor-injected context that changes each request).
+当使用 advisor（例如 RAG 上下文注入）时，您的系统提示可能由多个 `SystemMessage` 实例组成：一个静态前缀（您的基础指令）和一个动态后缀（advisor 注入的上下文，每次请求都会变化）。
 
-By default, when `SYSTEM_ONLY` or `SYSTEM_AND_TOOLS` caching is enabled, each `SystemMessage` is emitted as a separate `SystemContentBlock` and the cache point is placed **after the last block**.
-If any part of that content changes between requests, the entire system cache is invalidated — resulting in a 1.25x cache write cost on every request instead of the much cheaper cache read.
+默认情况下，当启用 `SYSTEM_ONLY` 或 `SYSTEM_AND_TOOLS` 缓存时，每个 `SystemMessage` 都作为单独的 `SystemContentBlock` 发出，缓存点放置在**最后一个块之后**。
+如果该内容的任何部分在请求之间发生变化，整个系统缓存将失效 - 导致每次请求都产生 1.25 倍的缓存写入成本，而不是便宜得多的缓存读取。
 
-The `multiBlockSystemCaching` option solves this by placing the cache point **after the second-to-last** system block (i.e., at the boundary between the static prefix and the dynamic suffix), so the static portion remains cached even as the last block changes freely.
+`multiBlockSystemCaching` 选项通过将缓存点放置在**倒数第二个**系统块之后（即静态前缀和动态后缀之间的边界）来解决此问题，因此即使最后一个块自由变化，静态部分仍然保持缓存。
 
 ```java
 BedrockCacheOptions cacheOptions = BedrockCacheOptions.builder()
@@ -333,18 +333,18 @@ SystemMessage dynamicContext = new SystemMessage("Relevant context: " + ragResul
 Prompt prompt = new Prompt(List.of(staticPrompt, dynamicContext, new UserMessage("...")), chatOptions);
 ```
 
-This produces a Bedrock `system` array of the form `[text(static), cachePoint, text(dynamic)]` so only the static prefix participates in the cache key.
+这会生成形如 `[text(static), cachePoint, text(dynamic)]` 的 Bedrock `system` 数组，因此只有静态前缀参与缓存键。
 
-::: info NOTE
-If only a single `SystemMessage` is present, the cache point is placed after that single block (same as the default behavior).
-The `multiBlockSystemCaching` option only changes placement when there are two or more system messages.
+::: info 注意
+如果只有一个 `SystemMessage`，缓存点将放置在该单个块之后（与默认行为相同）。
+`multiBlockSystemCaching` 选项仅在有两个或更多系统消息时才会改变放置位置。
 :::
 
-::: warning IMPORTANT
-Message ordering matters. The cache point is always placed after the second-to-last system block, so static content must come before dynamic content in the message list. If you register your base instructions as the first `SystemMessage` and let advisors append dynamic context after, this ordering is naturally satisfied.
+::: warning 警告
+消息顺序很重要。缓存点始终放置在倒数第二个系统块之后，因此静态内容必须在消息列表中排在动态内容之前。如果您将基础指令注册为第一个 `SystemMessage`，并让 advisor 在之后附加动态上下文，这种顺序自然就满足了。
 :::
 
-#### Using ChatClient Fluent API {#using-chatclient-fluent-api}
+#### 使用 ChatClient 流式 API {#using-chatclient-fluent-api}
 
 ```java
 String response = ChatClient.create(chatModel)
@@ -361,9 +361,9 @@ String response = ChatClient.create(chatModel)
     .content();
 ```
 
-### Usage Example {#usage-example}
+### 使用示例 {#usage-example}
 
-Here’s a complete example demonstrating prompt caching with cost tracking:
+以下是一个完整的示例，演示了带有成本跟踪的提示缓存：
 
 ```java
 // Create system content that will be reused multiple times
@@ -426,14 +426,14 @@ System.out.println("Cache creation tokens: " + cacheWrite2); // Should be 0
 System.out.println("Cache read tokens: " + cacheRead2);      // Should be > 0
 ```
 
-### Token Usage Tracking {#token-usage-tracking}
+### Token 使用跟踪 {#token-usage-tracking}
 
-AWS Bedrock provides cache-specific metrics through the response.
-Cache metrics are accessible via two methods:
+AWS Bedrock 通过响应提供特定于缓存的指标。
+缓存指标可以通过两种方法访问：
 
-#### Native Usage Object (Recommended for Observability) {#native-usage-object-recommended-for-observability}
+#### 原生使用对象（推荐用于可观测性） {#native-usage-object-recommended-for-observability}
 
-For observability handlers and metrics collection, access cache metrics through the native `TokenUsage` object:
+对于可观测性处理程序和指标收集，通过原生 `TokenUsage` 对象访问缓存指标：
 
 ```java
 import software.amazon.awssdk.services.bedrockruntime.model.TokenUsage;
@@ -452,9 +452,9 @@ if (tokenUsage != null) {
 }
 ```
 
-#### Metadata Map (Backward Compatible) {#metadata-map-backward-compatible}
+#### 元数据 Map（向后兼容） {#metadata-map-backward-compatible}
 
-Cache metrics are also available via the metadata Map for backward compatibility:
+缓存指标也可以通过元数据 Map 访问，以实现向后兼容：
 
 ```java
 ChatResponse response = chatModel.call(/* ... */);
@@ -468,24 +468,24 @@ Integer cacheRead = (Integer) response.getMetadata()
     .get("cacheReadInputTokens");
 ```
 
-Cache-specific metrics include:
+特定于缓存的指标包括：
 
-- `cacheWriteInputTokens`: Returns the number of tokens used when creating a cache entry
-- `cacheReadInputTokens`: Returns the number of tokens read from an existing cache entry
+- `cacheWriteInputTokens`：返回创建缓存条目时使用的 Token 数量
+- `cacheReadInputTokens`：返回从现有缓存条目读取的 Token 数量
 
-When you first send a cached prompt:
-\- `cacheWriteInputTokens` will be greater than 0
-\- `cacheReadInputTokens` will be 0
+当您首次发送缓存提示时：
+\- `cacheWriteInputTokens` 将大于 0
+\- `cacheReadInputTokens` 将为 0
 
-When you send the same cached prompt again (within 5-minute TTL):
-\- `cacheWriteInputTokens` will be 0
-\- `cacheReadInputTokens` will be greater than 0
+当您再次发送相同的缓存提示时（在 5 分钟 TTL 内）：
+\- `cacheWriteInputTokens` 将为 0
+\- `cacheReadInputTokens` 将大于 0
 
-### Real-World Use Cases {#real-world-use-cases}
+### 实际用例 {#real-world-use-cases}
 
-#### Legal Document Analysis {#legal-document-analysis}
+#### 法律文档分析 {#legal-document-analysis}
 
-Analyze large legal contracts or compliance documents efficiently by caching document content across multiple questions:
+通过在多个问题之间缓存文档内容，高效分析大型法律合同或合规文档：
 
 ```java
 // Load a legal contract (PDF or text)
@@ -531,9 +531,9 @@ ChatResponse obligationAnalysis = chatModel.call(
 );
 ```
 
-#### Batch Code Review {#batch-code-review}
+#### 批量代码审查 {#batch-code-review}
 
-Process multiple code files with consistent review criteria while caching the review guidelines:
+使用一致的审查标准处理多个代码文件，同时缓存审查指南：
 
 ```java
 // Define comprehensive code review guidelines
@@ -577,9 +577,9 @@ for (String filename : codeFiles) {
 // Guidelines cached after first request, subsequent reviews are faster and cheaper
 ```
 
-#### Customer Support with Knowledge Base {#customer-support-with-knowledge-base}
+#### 带知识库的客户支持 {#customer-support-with-knowledge-base}
 
-Create a customer support system that caches your product knowledge base for consistent, accurate responses:
+创建一个缓存产品知识库的客户支持系统，以提供一致、准确的响应：
 
 ```java
 // Load comprehensive product knowledge
@@ -621,9 +621,9 @@ public class CustomerSupportService {
 // Multiple support agents can benefit from the same cached content
 ```
 
-#### Multi-Tenant SaaS Application {#multi-tenant-saas-application}
+#### 多租户 SaaS 应用程序 {#multi-tenant-saas-application}
 
-Cache shared tool definitions across different tenants while customizing system prompts per tenant:
+在不同租户之间缓存共享的工具定义，同时为每个租户自定义系统提示：
 
 ```java
 // Shared tool definitions (cached once, used across all tenants)
@@ -661,22 +661,22 @@ public class MultiTenantAIService {
 // Tools cached once, each tenant gets customized system prompt
 ```
 
-### Best Practices {#best-practices}
+### 最佳实践 {#best-practices}
 
-1. **Choose the Right Strategy**:
+1. **选择正确的策略**：
 
-   - Use `SYSTEM_ONLY` for reusable system prompts and instructions (works with all models)
-   - Use `TOOLS_ONLY` when you have large stable tools but dynamic system prompts (Claude only)
-   - Use `SYSTEM_AND_TOOLS` when both system and tools are large and stable (Claude only)
-   - Use `CONVERSATION_HISTORY` with ChatClient memory for multi-turn conversations
-   - Use `NONE` to explicitly disable caching
+   - 对于可重用的系统提示和指令，使用 `SYSTEM_ONLY`（适用于所有模型）
+   - 当您有大型稳定工具但动态系统提示时，使用 `TOOLS_ONLY`（仅限 Claude）
+   - 当系统和工具都很大且稳定时，使用 `SYSTEM_AND_TOOLS`（仅限 Claude）
+   - 对于多轮对话，将 `CONVERSATION_HISTORY` 与 ChatClient 记忆一起使用
+   - 使用 `NONE` 显式禁用缓存
 
-2. **Meet Token Requirements**: Focus on caching content that meets the minimum token requirements (1024+ tokens for most models).
+2. **满足 Token 要求**：专注于缓存满足最小 Token 要求的内容（大多数模型为 1024+ Token）。
 
-3. **Reuse Identical Content**: Caching works best with exact matches of prompt content.
-   Even small changes will require a new cache entry.
+3. **重用相同内容**：缓存在提示内容完全匹配时效果最好。
+   即使是微小的更改也需要新的缓存条目。
 
-4. **Monitor Token Usage**: Track cache effectiveness using the metadata metrics:
+4. **监控 Token 使用情况**：使用元数据指标跟踪缓存有效性：
 
    ```text
    Integer cacheWrite = (Integer) response.getMetadata().getMetadata().get("cacheWriteInputTokens");
@@ -686,35 +686,35 @@ public class MultiTenantAIService {
    }
    ```
 
-5. **Strategic Cache Placement**: The implementation automatically places cache breakpoints at optimal locations based on your chosen strategy, ensuring compliance with AWS Bedrock’s 4-breakpoint limit.
+5. **策略性缓存放置**：实现会根据您选择的策略自动在最佳位置放置缓存断点，确保符合 AWS Bedrock 的 4 个断点限制。
 
-6. **Cache Lifetime**: AWS Bedrock caches have a default 5-minute TTL (Time To Live), but they also support a 1-hour TTL duration.
-   Each cache access resets the timer.
-   This can be configured using `BedrockCacheTtl` on `BedrockCacheOptions` or via the `spring.ai.bedrock.converse.chat.cache-options.ttl` property.
+6. **缓存生命周期**：AWS Bedrock 缓存的默认 TTL（生存时间）为 5 分钟，但也支持 1 小时的 TTL 持续时间。
+   每次缓存访问都会重置计时器。
+   这可以使用 `BedrockCacheOptions` 上的 `BedrockCacheTtl` 或通过 `spring.ai.bedrock.converse.chat.cache-options.ttl` 属性进行配置。
 
-7. **Model Compatibility**: Be aware of model-specific limitations:
+7. **模型兼容性**：注意特定于模型的限制：
 
-   - **Claude models**: Support all caching strategies
-   - **Amazon Nova models**: Only support `SYSTEM_ONLY` and `CONVERSATION_HISTORY` (tool caching not supported)
+   - **Claude 模型**：支持所有缓存策略
+   - **Amazon Nova 模型**：仅支持 `SYSTEM_ONLY` 和 `CONVERSATION_HISTORY`（不支持工具缓存）
 
-8. **Tool Stability**: When using `TOOLS_ONLY`, `SYSTEM_AND_TOOLS`, or `CONVERSATION_HISTORY` strategies, ensure tools remain stable.
-   Changing tool definitions will invalidate all downstream cache breakpoints due to cascade invalidation.
+8. **工具稳定性**：当使用 `TOOLS_ONLY`、`SYSTEM_AND_TOOLS` 或 `CONVERSATION_HISTORY` 策略时，确保工具保持稳定。
+   更改工具定义将由于级联失效而使所有下游缓存断点失效。
 
-### Cache Invalidation and Cascade Behavior {#cache-invalidation-and-cascade-behavior}
+### 缓存失效和级联行为 {#cache-invalidation-and-cascade-behavior}
 
-AWS Bedrock follows a hierarchical cache model with cascade invalidation:
+AWS Bedrock 遵循具有级联失效的分层缓存模型：
 
-**Cache Hierarchy**: `Tools → System → Messages`
+**缓存层次结构**：`工具 → 系统 → 消息`
 
-Changes at each level invalidate that level and all subsequent levels:
+每个级别的更改会使该级别及所有后续级别失效：
 
-| What Changes | Tools Cache | System Cache | Messages Cache |
+| 变更内容 | 工具缓存 | 系统缓存 | 消息缓存 |
 | --- | --- | --- | --- |
-| Tools | ❌ Invalid | ❌ Invalid | ❌ Invalid |
-| System | ✅ Valid | ❌ Invalid | ❌ Invalid |
-| Messages | ✅ Valid | ✅ Valid | ❌ Invalid |
+| 工具 | ❌ 失效 | ❌ 失效 | ❌ 失效 |
+| 系统 | ✅ 有效 | ❌ 失效 | ❌ 失效 |
+| 消息 | ✅ 有效 | ✅ 有效 | ❌ 失效 |
 
-**Example with `SYSTEM_AND_TOOLS` strategy**:
+**使用 `SYSTEM_AND_TOOLS` 策略的示例**：
 
 ```java
 // Request 1: Cache both tools and system
@@ -760,26 +760,26 @@ ChatResponse r3 = chatModel.call(
 // Result: BOTH caches MISS (tools change invalidates everything downstream)
 ```
 
-### Implementation Details {#implementation-details}
+### 实现细节 {#implementation-details}
 
-The prompt caching implementation in Spring AI follows these key design principles:
+Spring AI 中的提示缓存实现遵循以下关键设计原则：
 
-1. **Strategic Cache Placement**: Cache breakpoints are automatically placed at optimal locations based on the chosen strategy, ensuring compliance with AWS Bedrock’s 4-breakpoint limit.
-2. **Provider Portability**: Cache configuration is done through `BedrockChatOptions` rather than individual messages, preserving compatibility when switching between different AI providers.
-3. **Thread Safety**: The cache breakpoint tracking is implemented with thread-safe mechanisms to handle concurrent requests correctly.
-4. **UNION Type Pattern**: AWS SDK uses UNION types where cache points are added as separate blocks rather than properties.
-   This is different from direct API approaches but ensures type safety and API compliance.
-5. **Incremental Caching**: The `CONVERSATION_HISTORY` strategy places cache breakpoints on the last user message, enabling incremental caching where each conversation turn builds on the previous cached prefix.
+1. **策略性缓存放置**：缓存断点根据选择的策略自动放置在最佳位置，确保符合 AWS Bedrock 的 4 个断点限制。
+2. **提供商可移植性**：缓存配置通过 `BedrockChatOptions` 完成，而不是通过单个消息，在切换不同 AI 提供商时保持兼容性。
+3. **线程安全**：缓存断点跟踪采用线程安全机制实现，以正确处理并发请求。
+4. **UNION 类型模式**：AWS SDK 使用 UNION 类型，其中缓存点作为单独的块添加，而不是作为属性。
+   这与直接 API 方法不同，但确保了类型安全和 API 合规性。
+5. **增量缓存**：`CONVERSATION_HISTORY` 策略将缓存断点放置在最后一条用户消息上，启用增量缓存，其中每个对话轮次都建立在之前缓存的前缀之上。
 
-### Cost Considerations {#cost-considerations}
+### 成本考虑 {#cost-considerations}
 
-AWS Bedrock pricing for prompt caching (approximate, varies by model):
+AWS Bedrock 提示缓存定价（大约，因模型而异）：
 
-- **Cache writes**: ~25% more expensive than base input tokens
-- **Cache reads**: ~90% cheaper (only 10% of base input token price)
-- **Break-even point**: After just 1 cache read, you’ve saved money
+- **缓存写入**：比基础输入 Token 贵约 25%
+- **缓存读取**：便宜约 90%（仅为基础输入 Token 价格的 10%）
+- **盈亏平衡点**：仅需 1 次缓存读取，您就已经省钱了
 
-**Example cost calculation**:
+**成本计算示例**：
 
 ```java
 // System prompt: 2000 tokens
@@ -796,10 +796,10 @@ AWS Bedrock pricing for prompt caching (approximate, varies by model):
 // Savings: (10,250 - 3,550) / 10,250 = 65% cost reduction
 ```
 
-## Reasoning {#reasoning}
+## 推理 {#reasoning}
 
-When extended thinking is enabled, a response is a single `Generation` whose message holds one `MessagePart` per Converse content block, in the order Bedrock returned them: typically a `ReasoningPart`, then a `TextPart` and any ``ToolCallPart`s.
-`getResult()`` therefore returns the reasoning, the text and the tool calls together.
+当启用扩展思考时，响应是一个单独的 `Generation`，其消息按照 Bedrock 返回的顺序为每个 Converse 内容块保存一个 `MessagePart`：通常是一个 `ReasoningPart`，然后是一个 `TextPart` 和任何 `ToolCallPart`。
+因此，`getResult()` 会将推理、文本和工具调用一起返回。
 
 ```java
 var options = BedrockChatOptions.builder()
@@ -820,51 +820,51 @@ for (ReasoningPart reasoning : message.getReasoning()) {
 System.out.println("Answer: " + message.getText());
 ```
 
-| Part | Payload | Description |
+| Part | 载荷 | 描述 |
 | --- | --- | --- |
-| **`ReasoningPart`** | `OpaquePayload("bedrock", "signature", ...)` | Signed reasoning in `text()`. The payload is the signature, which must be replayed unchanged. |
-| **`ReasoningPart` (redacted)** | `OpaquePayload("bedrock", "redacted_content", ...)` | Reasoning Bedrock withheld, identified by the `ConverseApiUtils.PAYLOAD_REDACTED_CONTENT` payload kind. `text()` is `null` and the payload data is the Base64 encoded redacted content. |
-| **`ReasoningPart` (unsigned)** | *(none)* | Reasoning returned without a signature, for example by the OpenAI gpt-oss models. It is replayed to Bedrock without a signature. |
-| **`TextPart`** | *(none)* | The answer text, also available joined through `getText()`. |
-| **`ToolCallPart`** | *(none)* | A tool call, also available through `getToolCalls()`. |
+| **`ReasoningPart`** | `OpaquePayload("bedrock", "signature", ...)` | `text()` 中的签名推理。载荷是签名，必须原样重放。 |
+| **`ReasoningPart`（已编辑）** | `OpaquePayload("bedrock", "redacted_content", ...)` | Bedrock 保留的推理，由 `ConverseApiUtils.PAYLOAD_REDACTED_CONTENT` 载荷类型标识。`text()` 为 `null`，载荷数据是 Base64 编码的已编辑内容。 |
+| **`ReasoningPart`（未签名）** | *(无)* | 没有签名返回的推理，例如由 OpenAI gpt-oss 模型返回。它在重放到 Bedrock 时不带签名。 |
+| **`TextPart`** | *(无)* | 答案文本，也可以通过 `getText()` 连接获取。 |
+| **`ToolCallPart`** | *(无)* | 工具调用，也可以通过 `getToolCalls()` 获取。 |
 
-The provider and payload kinds are available as the `BEDROCK_PROVIDER`, `PAYLOAD_SIGNATURE` and `PAYLOAD_REDACTED_CONTENT` constants of `ConverseApiUtils`.
-Every reasoning part Bedrock returned also carries the `provider` attribute (`MessagePart.PROVIDER_ATTRIBUTE`) set to `bedrock`, which is how unsigned reasoning, having no payload, is recognized as Bedrock’s own.
-Other content block types, such as citations, are not mapped to parts yet.
+提供商和载荷类型可作为 `ConverseApiUtils` 的 `BEDROCK_PROVIDER`、`PAYLOAD_SIGNATURE` 和 `PAYLOAD_REDACTED_CONTENT` 常量使用。
+Bedrock 返回的每个推理部分还带有设置为 `bedrock` 的 `provider` 属性（`MessagePart.PROVIDER_ATTRIBUTE`），这是识别没有载荷的未签名推理为 Bedrock 自身产生的方式。
+其他内容块类型，如引用，尚未映射到部分。
 
-Reasoning is fully supported in streaming mode.
-Every delta chunk carries one part stamped with the content block index it belongs to (see `StreamingParts`): reasoning deltas arrive as partial ``ReasoningPart`s and text deltas as partial `TextPart`s.
-The signature arrives as a partial `ReasoningPart`` with an empty text and the payload once its block is done, and redacted reasoning as one complete `ReasoningPart`.
-A tool use is announced when its block starts and each of its input deltas follows, as partial ``ToolCallPart`s that are not tool calls (see link:/spring/spring-ai/api/tools#streaming-tool-call-arguments[Streaming Tool Call Arguments]).
-The final chunk of the response carries the complete tool calls, along with any reasoning whose block never finished.
-`MessageAggregator`` (used by `ChatClient` and the advisors) rebuilds the ordered parts from these chunks, so the aggregated message has the same shape as a non-streaming response.
+推理在流式模式下完全支持。
+每个增量块都带有一个标记了其所属内容块索引的部分（参见 `StreamingParts`）：推理增量作为部分 `ReasoningPart` 到达，文本增量作为部分 `TextPart` 到达。
+签名在其块完成后作为带有空文本和载荷的部分 `ReasoningPart` 到达，已编辑的推理作为一个完整的 `ReasoningPart` 到达。
+工具使用在其块开始时宣布，其每个输入增量随后到达，作为不是工具调用的部分 `ToolCallPart`（参见 link:/spring/spring-ai/api/tools#streaming-tool-call-arguments[流式工具调用参数]）。
+响应的最终块携带完整的工具调用，以及任何块从未完成的推理。
+`MessageAggregator`（由 `ChatClient` 和 advisor 使用）从这些块重建有序的部分，因此聚合的消息与非流式响应具有相同的形状。
 
-## Tool Calling {#tool-calling}
+## 工具调用 {#tool-calling}
 
-`BedrockProxyChatModel` supports tool calling. The model can request tool execution but does not run tools itself — Spring AI handles execution.
+`BedrockProxyChatModel` 支持工具调用。模型可以请求工具执行，但不会自己运行工具 - Spring AI 处理执行。
 
-For most applications, use `ChatClient` with the auto-registered `ToolCallingAdvisor` — see [Tool Calling](/spring/spring-ai/api/tools). For low-level control where you drive the loop yourself (for example, when combining tool calling with prompt caching), see [ChatModel Tool Calling](/spring/spring-ai/api/tools/chatmodel-tool-calling).
+对于大多数应用程序，使用带有自动注册的 `ToolCallingAdvisor` 的 `ChatClient` - 参见 [工具调用](/spring/spring-ai/api/tools)。对于您自己驱动循环的低级控制（例如，当将工具调用与提示缓存结合时），参见 [ChatModel 工具调用](/spring/spring-ai/api/tools/chatmodel-tool-calling)。
 
-### Reasoning with Tool Calls {#reasoning-with-tool-calls}
+### 带工具调用的推理 {#reasoning-with-tool-calls}
 
-When extended thinking is enabled and the model decides to call a tool, the signed reasoning parts from that response are automatically preserved and replayed in the follow-up request alongside the tool results.
-Amazon Bedrock requires those reasoning blocks to be present in the replay — omitting them causes an API error.
-An assistant message is replayed in part order, so the signed reasoning stays in front of the tool call it led to.
+当启用扩展思考并且模型决定调用工具时，来自该响应的签名推理部分会自动保留，并在后续请求中与工具结果一起重放。
+Amazon Bedrock 要求这些推理块出现在重放中 - 省略它们会导致 API 错误。
+助手消息按部分顺序重放，因此签名的推理保持在它导致的工具调用之前。
 
-No special configuration is needed.
-Spring AI handles the replay transparently whether you use the auto-managed tool loop (`ChatClient` with `ToolCallingAdvisor`) or drive the loop manually via `ToolCallingManager`, in both synchronous and streaming mode.
-Any `AssistantMessage` holding Bedrock reasoning parts replays correctly, including one restored from a chat memory that preserves message parts.
-Reasoning produced by another provider is not replayed, because Bedrock rejects reasoning it cannot verify.
-Unsigned reasoning is replayed only when its `provider` attribute says Bedrock produced it, so it is lost when the conversation history is stored or rebuilt without part attributes.
+不需要特殊配置。
+无论您使用自动管理的工具循环（带 `ToolCallingAdvisor` 的 `ChatClient`）还是通过 `ToolCallingManager` 手动驱动循环，Spring AI 都会透明地处理重放，在同步和流式模式下都是如此。
+任何持有 Bedrock 推理部分的 `AssistantMessage` 都能正确重放，包括从保留消息部分的聊天记忆恢复的消息。
+由另一个提供商产生的推理不会被重放，因为 Bedrock 会拒绝它无法验证的推理。
+未签名的推理仅在其 `provider` 属性表明 Bedrock 产生它时才会重放，因此当对话历史在没有部分属性的情况下存储或重建时，它会丢失。
 
-## Structured Output {#structured-output}
+## 结构化输出 {#structured-output}
 
-AWS Bedrock supports native structured outputs through JSON Schema, ensuring the model generates responses that strictly conform to your specified structure.
-This feature is available for [supported models](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html) including Anthropic Claude and Amazon Nova.
+AWS Bedrock 通过 JSON Schema 支持原生结构化输出，确保模型生成严格符合您指定结构的响应。
+此功能适用于 [支持的模型](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html)，包括 Anthropic Claude 和 Amazon Nova。
 
-### Using ChatClient with Native Structured Output {#using-chatclient-with-native-structured-output}
+### 使用 ChatClient 和原生结构化输出 {#using-chatclient-with-native-structured-output}
 
-The simplest way to use structured output is with the `ChatClient` high-level API and the `ENABLE_NATIVE_STRUCTURED_OUTPUT` advisor:
+使用结构化输出的最简单方法是使用 `ChatClient` 高级 API 和 `ENABLE_NATIVE_STRUCTURED_OUTPUT` advisor：
 
 ```java
 record ActorsFilms(String actor, List<String> movies) {}
@@ -879,15 +879,15 @@ ActorsFilms actorsFilms = ChatClient.create(chatModel).prompt()
     .entity(ActorsFilms.class);
 ```
 
-This approach automatically:
+此方法自动：
 
-- Generates a JSON schema from your Java class
-- Sets the `outputSchema` on `BedrockChatOptions` via the AWS Bedrock `OutputConfig` API
-- Parses the JSON response into your specified type
+- 从您的 Java 类生成 JSON schema
+- 通过 AWS Bedrock `OutputConfig` API 在 `BedrockChatOptions` 上设置 `outputSchema`
+- 将 JSON 响应解析为您指定的类型
 
-### Using outputSchema Directly {#using-outputschema-directly}
+### 直接使用 outputSchema {#using-outputschema-directly}
 
-For more control, you can set the JSON schema directly on `BedrockChatOptions`:
+为了获得更多控制，您可以直接在 `BedrockChatOptions` 上设置 JSON schema：
 
 ```java
 String jsonSchema = """
@@ -915,33 +915,33 @@ ChatResponse response = chatModel.call(
 String content = response.getResult().getOutput().getText();
 ```
 
-::: info NOTE
-AWS Bedrock structured output uses a fixed schema name `response_schema` internally when constructing the `OutputConfig`.
-The schema JSON is passed directly to the AWS SDK’s `JsonSchemaDefinition`.
+::: info 注意
+AWS Bedrock 结构化输出在构造 `OutputConfig` 时内部使用固定的 schema 名称 `response_schema`。
+schema JSON 直接传递给 AWS SDK 的 `JsonSchemaDefinition`。
 :::
 
-For more information, see the [Structured Output](/spring/spring-ai/api/structured-output) documentation.
+更多信息，请参阅 [结构化输出](/spring/spring-ai/api/structured-output) 文档。
 
-## Multimodal {#multimodal}
+## 多模态 {#multimodal}
 
-Multimodality refers to a model’s ability to simultaneously understand and process information from various sources, including text, images, video, pdf, doc, html, md and more data formats.
+多模态是指模型同时理解和处理来自各种来源的信息的能力，包括文本、图像、视频、pdf、doc、html、md 和更多数据格式。
 
-The Bedrock Converse API supports multimodal inputs, including text and image inputs, and can generate a text response based on the combined input.
+Bedrock Converse API 支持多模态输入，包括文本和图像输入，并可以基于组合输入生成文本响应。
 
-You need a model that supports multimodal inputs, such as the Anthropic Claude or Amazon Nova models.
+您需要一个支持多模态输入的模型，例如 Anthropic Claude 或 Amazon Nova 模型。
 
-### Images {#images}
+### 图像 {#images}
 
-For [models](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html) that support vision multimodality, such as Amazon Nova, Anthropic Claude, Llama 3.2, the Bedrock Converse API Amazon allows you to include multiple images in the payload. Those models can analyze the passed images and answer questions, classify an image, as well as summarize images based on provided instructions.
+对于支持视觉多模态的 [模型](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html)，例如 Amazon Nova、Anthropic Claude、Llama 3.2，Bedrock Converse API 允许您在载荷中包含多个图像。这些模型可以分析传递的图像并回答问题、对图像进行分类，以及根据提供的指令总结图像。
 
-Currently, Bedrock Converse supports the `base64` encoded images of `image/jpeg`, `image/png`, `image/gif` and `image/webp` mime types.
+目前，Bedrock Converse 支持 `image/jpeg`、`image/png`、`image/gif` 和 `image/webp` MIME 类型的 `base64` 编码图像。
 
-Spring AI’s `Message` interface supports multimodal AI models by introducing the `Media` type.
-It contains data and information about media attachments in messages, using Spring’s `org.springframework.util.MimeType` and a `java.lang.Object` for the raw media data.
+Spring AI 的 `Message` 接口通过引入 `Media` 类型支持多模态 AI 模型。
+它包含消息中媒体附件的数据和信息，使用 Spring 的 `org.springframework.util.MimeType` 和 `java.lang.Object` 作为原始媒体数据。
 
-The parts of a `UserMessage` are sent in their order, one content block each.
-A message built with `text(...)` and `media(...)` sends its text before its media.
-To place media before or between text (Amazon Nova recommends placing media before the instructions), build the message from parts:
+`UserMessage` 的各部分按其顺序发送，每个都是一个内容块。
+使用 `text(...)` 和 `media(...)` 构建的消息会在媒体之前发送文本。
+要将媒体放在文本之前或之间（Amazon Nova 建议将媒体放在指令之前），请从部分构建消息：
 
 ```java
 var userMessage = UserMessage.builder()
@@ -950,9 +950,9 @@ var userMessage = UserMessage.builder()
     .build();
 ```
 
-Blank text parts are not sent, because the Converse API rejects empty text blocks.
+空白文本部分不会被发送，因为 Converse API 会拒绝空文本块。
 
-Below is a simple code example, demonstrating the combination of user text with an image.
+下面是一个简单的代码示例，演示了用户文本与图像的组合。
 
 ```java
 String response = ChatClient.create(chatModel)
@@ -965,27 +965,27 @@ String response = ChatClient.create(chatModel)
 logger.info(response);
 ```
 
-It takes as an input the `test.png` image:
+它以 `test.png` 图像作为输入：
 
-![Multimodal Test Image](/spring/spring-ai/images/multimodal.test.png)
+![多模态测试图像](/spring/spring-ai/images/multimodal.test.png)
 
-along with the text message "Explain what do you see on this picture?", and generates a response something like:
+以及文本消息 "Explain what do you see on this picture?"，并生成类似以下的响应：
 
 ```
 The image shows a close-up view of a wire fruit basket containing several pieces of fruit.
 ...
 ```
 
-### Video {#video}
+### 视频 {#video}
 
-The [Amazon Nova models](https://docs.aws.amazon.com/nova/latest/userguide/modalities-video.html) allow you to include a single video in the payload, which can be provided either in base64 format or through an Amazon S3 URI.
+[Amazon Nova 模型](https://docs.aws.amazon.com/nova/latest/userguide/modalities-video.html) 允许您在载荷中包含单个视频，可以以 base64 格式或通过 Amazon S3 URI 提供。
 
-Currently, Bedrock Nova supports the videos of `video/x-matroska`, `video/quicktime`, `video/mp4`, `video/webm`, `video/x-flv`, `video/mpeg`, `video/x-ms-wmv` and `video/3gpp` mime types.
+目前，Bedrock Nova 支持 `video/x-matroska`、`video/quicktime`、`video/mp4`、`video/webm`、`video/x-flv`、`video/mpeg`、`video/x-ms-wmv` 和 `video/3gpp` MIME 类型的视频。
 
-Spring AI’s `Message` interface supports multimodal AI models by introducing the `Media` type.
-It contains data and information about media attachments in messages, using Spring’s `org.springframework.util.MimeType` and a `java.lang.Object` for the raw media data.
+Spring AI 的 `Message` 接口通过引入 `Media` 类型支持多模态 AI 模型。
+它包含消息中媒体附件的数据和信息，使用 Spring 的 `org.springframework.util.MimeType` 和 `java.lang.Object` 作为原始媒体数据。
 
-Below is a simple code example, demonstrating the combination of user text with a video.
+下面是一个简单的代码示例，演示了用户文本与视频的组合。
 
 ```java
 String response = ChatClient.create(chatModel)
@@ -998,28 +998,28 @@ String response = ChatClient.create(chatModel)
 logger.info(response);
 ```
 
-It takes as an input the `test.video.mp4` image:
+它以 `test.video.mp4` 视频作为输入：
 
-![Multimodal Test Video](/spring/spring-ai/images/test.video.jpeg)
+![多模态测试视频](/spring/spring-ai/images/test.video.jpeg)
 
-along with the text message "Explain what do you see in this video?", and generates a response something like:
+以及文本消息 "Explain what do you see in this video?"，并生成类似以下的响应：
 
 ```
 The video shows a group of baby chickens, also known as chicks, huddled together on a surface
 ...
 ```
 
-### Documents {#documents}
+### 文档 {#documents}
 
-For some models, Bedrock allows you to include documents in the payload through Converse API document support, which can be provided in bytes.
-The document support has two different variants as explained below:
+对于某些模型，Bedrock 允许您通过 Converse API 文档支持在载荷中包含文档，可以以字节形式提供。
+文档支持有两种不同的变体，如下所述：
 
-- **Text document types** (txt, csv, html, md, and so on), where the emphasis is on text understanding. These use case include answering based on textual elements of the document.
-- **Media document types** (pdf, docx, xlsx), where the emphasis is on vision-based understanding to answer questions. These use cases include answering questions based on charts, graphs, and so on.
+- **文本文档类型**（txt、csv、html、md 等），重点是文本理解。这些用例包括基于文档文本元素回答问题。
+- **媒体文档类型**（pdf、docx、xlsx），重点是基于视觉的理解来回答问题。这些用例包括基于图表、图形等回答问题。
 
-Currently the Anthropic [PDF support (beta)](https://docs.anthropic.com/en/docs/build-with-claude/pdf-support) and Amazon Bedrock Nova models support document multimodality.
+目前 Anthropic [PDF 支持（测试版）](https://docs.anthropic.com/en/docs/build-with-claude/pdf-support) 和 Amazon Bedrock Nova 模型支持文档多模态。
 
-Below is a simple code example, demonstrating the combination of user text with a media document.
+下面是一个简单的代码示例，演示了用户文本与媒体文档的组合。
 
 ```java
 String response = ChatClient.create(chatModel)
@@ -1033,11 +1033,11 @@ String response = ChatClient.create(chatModel)
 logger.info(response);
 ```
 
-It takes as an input the `spring-ai-reference-overview.pdf` document:
+它以 `spring-ai-reference-overview.pdf` 文档作为输入：
 
-![Multimodal Test PNG](/spring/spring-ai/images/test.pdf.png)
+![多模态测试 PNG](/spring/spring-ai/images/test.pdf.png)
 
-along with the text message "You are a very professional document summarization specialist. Please summarize the given document.", and generates a response something like:
+以及文本消息 "You are a very professional document summarization specialist. Please summarize the given document."，并生成类似以下的响应：
 
 ```
 **Introduction:**
@@ -1045,17 +1045,17 @@ along with the text message "You are a very professional document summarization 
 ...
 ```
 
-### Security Considerations {#security-considerations}
+### 安全考虑 {#security-considerations}
 
-When `Media` content is supplied as a `String` or `java.net.URL` pointing to an `http`/`https` resource, `BedrockProxyChatModel` fetches the bytes server-side before forwarding them to Amazon Bedrock.
-Fetching a URL supplied by an untrusted caller (for example, a URL pasted by a chat user) is a classic Server-Side Request Forgery (SSRF) risk: without protection, the application server could be made to reach internal services that were never meant to be exposed.
+当 `Media` 内容作为指向 `http`/`https` 资源的 `String` 或 `java.net.URL` 提供时，`BedrockProxyChatModel` 会在将其转发到 Amazon Bedrock 之前在服务器端获取字节。
+获取由不受信任的调用者提供的 URL（例如，聊天用户粘贴的 URL）是经典的服务器端请求伪造（SSRF）风险：没有保护措施，应用程序服务器可能被迫访问从未打算暴露的内部服务。
 
-By default, `BedrockProxyChatModel` fetches through a `MediaFetcher` that blocks requests to addresses that are not globally reachable, including loopback, link-local, and private-use ranges, as well as less common ones such as IPv6 Unique Local Addresses and IPv4 carrier-grade NAT space.
+默认情况下，`BedrockProxyChatModel` 通过 `MediaFetcher` 获取，该获取器阻止对非全局可达地址的请求，包括回环、链路本地和私有使用范围，以及不太常见的范围，如 IPv6 唯一本地地址和 IPv4 运营商级 NAT 空间。
 
-::: warning IMPORTANT
-This blocklist is defense-in-depth, not a substitute for restricting fetches to known-good hosts.
-A blocklist can only reject address ranges it already knows about, so it cannot guarantee that every current or future non-public address range is covered.
-If your application accepts media URLs from untrusted users, configure `MediaFetcher` with an explicit host allowlist instead of relying on the blocklist alone.
+::: warning 警告
+此黑名单是深度防御，不能替代将获取限制为已知良好主机。
+黑名单只能拒绝它已经知道的地址范围，因此它不能保证覆盖每个当前或未来的非公共地址范围。
+如果您的应用程序接受来自不受信任用户的媒体 URL，请配置 `MediaFetcher` 使用显式主机白名单，而不是仅依赖黑名单。
 :::
 
 ```java
@@ -1068,13 +1068,13 @@ BedrockProxyChatModel chatModel = BedrockProxyChatModel.builder()
     .build();
 ```
 
-Only hosts in the allowlist (exact matches or `*.suffix` wildcards) are fetched; every other host is rejected before any network request is made, regardless of what the blocklist would otherwise allow.
+只有白名单中的主机（精确匹配或 `*.suffix` 通配符）才会被获取；无论黑名单允许什么，每个其他主机在发出任何网络请求之前都会被拒绝。
 
-## Sample Controller {#sample-controller}
+## 示例 Controller {#sample-controller}
 
-Create a new Spring Boot project and add the `spring-ai-starter-model-bedrock-converse` to your dependencies.
+创建一个新的 Spring Boot 项目并将 `spring-ai-starter-model-bedrock-converse` 添加到您的依赖项中。
 
-Add an `application.properties` file under `src/main/resources`:
+在 `src/main/resources` 下添加 `application.properties` 文件：
 
 ```properties
 spring.ai.bedrock.aws.region=eu-central-1
@@ -1088,7 +1088,7 @@ spring.ai.bedrock.converse.chat.temperature=0.8
 spring.ai.bedrock.converse.chat.top-k=15
 ```
 
-Here’s an example controller using the chat model:
+以下是使用聊天模型的示例 controller：
 
 ```java
 @RestController

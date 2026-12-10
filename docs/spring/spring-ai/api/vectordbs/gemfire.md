@@ -1,28 +1,28 @@
 # GemFire Vector Store
 
-This section walks you through setting up the `GemFireVectorStore` to store document embeddings and perform similarity searches.
+本节将引导您设置 `GemFireVectorStore` 来存储文档嵌入向量并执行相似性搜索。
 
-[GemFire](https://tanzu.vmware.com/gemfire) is a distributed, in-memory, key-value store performing read and write operations at blazingly fast speeds. It offers highly available parallel message queues, continuous availability, and an event-driven architecture you can scale dynamically without downtime. As your data size requirements increase to support high-performance, real-time apps, GemFire can easily scale linearly.
+[GemFire](https://tanzu.vmware.com/gemfire) 是一个分布式内存键值存储，以极快的速度执行读写操作。它提供高可用的并行消息队列、持续可用性和事件驱动的架构，您可以动态扩展而无需停机。随着数据大小需求的增加以支持高性能、实时应用程序，GemFire 可以轻松线性扩展。
 
-[GemFire VectorDB](https://docs.vmware.com/en/VMware-GemFire-VectorDB/1.0/gemfire-vectordb/overview.html) extends GemFire’s capabilities, serving as a versatile vector database that efficiently stores, retrieves, and performs vector similarity searches.
+[GemFire VectorDB](https://docs.vmware.com/en/VMware-GemFire-VectorDB/1.0/gemfire-vectordb/overview.html) 扩展了 GemFire 的功能，作为一个多功能的向量数据库，可以高效地存储、检索和执行向量相似性搜索。
 
-## Prerequisites {#prerequisites}
+## 先决条件 {#prerequisites}
 
-1. A GemFire cluster with the GemFire VectorDB extension enabled
+1. 启用了 GemFire VectorDB 扩展的 GemFire 集群
 
-   - [Install GemFire VectorDB extension](https://docs.vmware.com/en/VMware-GemFire-VectorDB/1.0/gemfire-vectordb/install.html)
+   - [安装 GemFire VectorDB 扩展](https://docs.vmware.com/en/VMware-GemFire-VectorDB/1.0/gemfire-vectordb/install.html)
 
-2. An `EmbeddingModel` bean to compute the document embeddings. Refer to the [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) section for more information.
-   An option that runs locally on your machine is [ONNX](/spring/spring-ai/api/embeddings/onnx) and the all-MiniLM-L6-v2 Sentence Transformers.
+2. 用于计算文档嵌入向量的 `EmbeddingModel` bean。请参阅 [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) 部分了解更多信息。
+   一个在您本地机器上运行的选项是 [ONNX](/spring/spring-ai/api/embeddings/onnx) 和 all-MiniLM-L6-v2 Sentence Transformers。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的 artifact 名称发生了重大变化。
+请参阅[升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html)了解更多信息。
 :::
 
-Add the GemFire VectorStore Spring Boot starter to you project’s Maven build file `pom.xml`:
+将 GemFire VectorStore Spring Boot starter 添加到您项目的 Maven 构建文件 `pom.xml` 中：
 
 ```xml
 <dependency>
@@ -31,7 +31,7 @@ Add the GemFire VectorStore Spring Boot starter to you project’s Maven build f
 </dependency>
 ```
 
-or to your Gradle `build.gradle` file
+或添加到您的 Gradle `build.gradle` 文件中
 
 ```xml
 dependencies {
@@ -39,11 +39,11 @@ dependencies {
 }
 ```
 
-### Configuration properties {#configuration-properties}
+### 配置属性 {#configuration-properties}
 
-You can use the following properties in your Spring Boot configuration to further configure the `GemFireVectorStore`.
+您可以在 Spring Boot 配置中使用以下属性来进一步配置 `GemFireVectorStore`。
 
-| Property | Default value |
+| 属性 | 默认值 |
 | --- | --- |
 | `spring.ai.vectorstore.gemfire.host` | localhost |
 | `spring.ai.vectorstore.gemfire.port` | 8080 |
@@ -58,9 +58,9 @@ You can use the following properties in your Spring Boot configuration to furthe
 | `spring.ai.vectorstore.gemfire.password` | null |
 | `spring.ai.vectorstore.gemfire.token` | null |
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-To use just the `GemFireVectorStore`, without Spring Boot’s Auto-configuration add the following dependency to your project’s Maven `pom.xml`:
+要仅使用 `GemFireVectorStore`，而不使用 Spring Boot 的自动配置，请将以下依赖项添加到您项目的 Maven `pom.xml` 中：
 
 ```xml
 <dependency>
@@ -69,7 +69,7 @@ To use just the `GemFireVectorStore`, without Spring Boot’s Auto-configuration
 </dependency>
 ```
 
-For Gradle users, add the following to your `build.gradle` file under the dependencies block to use just the `GemFireVectorStore`:
+对于 Gradle 用户，将以下内容添加到您的 `build.gradle` 文件的 dependencies 块下以仅使用 `GemFireVectorStore`：
 
 ```
 dependencies {
@@ -77,9 +77,9 @@ dependencies {
 }
 ```
 
-## Usage {#usage}
+## 用法 {#usage}
 
-Here is a sample that creates an instance of the `GemfireVectorStore` instead of using AutoConfiguration
+这是一个创建 `GemfireVectorStore` 实例而不使用 AutoConfiguration 的示例
 
 ```java
 @Bean
@@ -96,11 +96,11 @@ public GemFireVectorStore vectorStore(EmbeddingModel embeddingModel) {
 }
 ```
 
-::: info NOTE
-The default configuration connects to a GemFire cluster at `localhost:8080`
+::: info 注意
+默认配置连接到 `localhost:8080` 的 GemFire 集群
 :::
 
-- In your application, create a few documents:
+- 在您的应用程序中，创建一些文档：
 
 ```java
 List<Document> documents = List.of(
@@ -109,22 +109,22 @@ List<Document> documents = List.of(
    new Document("You walk forward facing the past and you turn back toward the future.", Map.of("country", "NL", "year", 2023)));
 ```
 
-- Add the documents to the vector store:
+- 将文档添加到向量存储中：
 
 ```java
 vectorStore.add(documents);
 ```
 
-- And to retrieve documents using similarity search:
+- 使用相似性搜索检索文档：
 
 ```java
 List<Document> results = vectorStore.similaritySearch(
    SearchRequest.builder().query("Spring").topK(5).build());
 ```
 
-You should retrieve the document containing the text "Spring AI rocks!!".
+您应该检索到包含文本"Spring AI rocks!!"的文档。
 
-You can also limit the number of results using a similarity threshold:
+您还可以使用相似度阈值限制结果数量：
 
 ```java
 List<Document> results = vectorStore.similaritySearch(
@@ -132,11 +132,11 @@ List<Document> results = vectorStore.similaritySearch(
       .similarityThreshold(0.5d).build());
 ```
 
-## Metadata Filtering {#metadata-filtering}
+## 元数据过滤 {#metadata-filtering}
 
-You can leverage the generic, portable [metadata filters](/spring/spring-ai/api/vectordbs#metadata-filters) with GemFire VectorStore as well.
+您也可以利用通用、可移植的[元数据过滤器](/spring/spring-ai/api/vectordbs#metadata-filters)与 GemFire VectorStore 一起使用。
 
-For example, you can use either the text expression language:
+例如，您可以使用文本表达式语言：
 
 ```java
 vectorStore.similaritySearch(SearchRequest.builder()
@@ -146,7 +146,7 @@ vectorStore.similaritySearch(SearchRequest.builder()
         .filterExpression("country == 'BG' && year >= 2020").build());
 ```
 
-or programmatically using the `Filter.Expression` DSL:
+或使用 `Filter.Expression` DSL 以编程方式：
 
 ```java
 FilterExpressionBuilder b = new FilterExpressionBuilder();
@@ -160,38 +160,38 @@ vectorStore.similaritySearch(SearchRequest.builder()
                 b.gte("year", 2020)).build()).build());
 ```
 
-::: info NOTE
-Those (portable) filter expressions get automatically converted into the proprietary GemFire VectorDB query format.
+::: info 注意
+这些（可移植的）过滤器表达式会自动转换为专有的 GemFire VectorDB 查询格式。
 :::
 
-For example, this portable filter expression:
+例如，这个可移植的过滤器表达式：
 
 ```sql
 country == 'BG' && year >= 2020
 ```
 
-is converted into the proprietary GemFire VectorDB filter format:
+转换为专有的 GemFire VectorDB 过滤器格式：
 
 ```
 country:BG AND year:[2020 TO *]
 ```
 
-The GemFire VectorStore supports a wide range of filter operations:
+GemFire VectorStore 支持广泛的过滤操作：
 
-- **Equality**: `country == 'BG'` → `country:BG`
-- **Inequality**: `city != 'Sofia'` → `city: NOT Sofia`
-- **Greater Than**: `year > 2020` → `year:{2020 TO *]`
-- **Greater Than or Equal**: `year >= 2020` → `year:[2020 TO *]`
-- **Less Than**: `year < 2025` → `year:[* TO 2025}`
-- **Less Than or Equal**: `year <= 2025` → `year:[* TO 2025]`
-- **IN**: `country in ['BG', 'NL']` → `country:(BG OR NL)`
-- **NOT IN**: `country nin ['BG', 'NL']` → `NOT country:(BG OR NL)`
-- **AND/OR**: Logical operators for combining conditions
-- **Grouping**: Use parentheses for complex expressions
-- **Date Filtering**: Date values in ISO 8601 format (e.g., `2024-01-07T14:29:12Z`)
+- **相等**：`country == 'BG'` -> `country:BG`
+- **不等**：`city != 'Sofia'` -> `city: NOT Sofia`
+- **大于**：`year > 2020` -> `year:{2020 TO *]`
+- **大于或等于**：`year >= 2020` -> `year:[2020 TO *]`
+- **小于**：`year < 2025` -> `year:[* TO 2025}`
+- **小于或等于**：`year <= 2025` -> `year:[* TO 2025]`
+- **IN**：`country in ['BG', 'NL']` -> `country:(BG OR NL)`
+- **NOT IN**：`country nin ['BG', 'NL']` -> `NOT country:(BG OR NL)`
+- **AND/OR**：用于组合条件的逻辑运算符
+- **分组**：使用括号进行复杂表达式
+- **日期过滤**：ISO 8601 格式的日期值（例如 `2024-01-07T14:29:12Z`）
 
-::: warning IMPORTANT
-To use metadata filtering with GemFire VectorStore, you must specify the metadata fields that can be filtered when creating the vector store. This is done using the `fields` parameter in the builder:
+::: warning 警告
+要使用 GemFire VectorStore 的元数据过滤，您必须在创建向量存储时指定可以过滤的元数据字段。这是通过使用构建器中的 `fields` 参数完成的：
 
 ```java
 GemFireVectorStore.builder(embeddingModel)
@@ -199,7 +199,7 @@ GemFireVectorStore.builder(embeddingModel)
     .build();
 ```
 
-Or via configuration properties:
+或通过配置属性：
 
 ```properties
 spring.ai.vectorstore.gemfire.fields=country,year,activationDate

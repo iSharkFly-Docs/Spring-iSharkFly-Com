@@ -1,15 +1,15 @@
-# MCP Server Annotations
+# MCP Server 注解
 
-The MCP Server Annotations provide a declarative way to implement MCP server functionality using Java annotations.
-These annotations simplify the creation of tools, resources, prompts, and completion handlers.
+MCP Server 注解提供了一种声明式的方式来使用 Java 注解实现 MCP 服务器功能。
+这些注解简化了工具、资源、提示和完成处理程序的创建。
 
-## Server Annotations {#server-annotations}
+## Server 注解 {#server-annotations}
 
 ### @McpTool {#mcptool}
 
-The `@McpTool` annotation marks a method as an MCP tool implementation with automatic JSON schema generation.
+`@McpTool` 注解将方法标记为具有自动 JSON schema 生成的 MCP 工具实现。
 
-#### Basic Usage {#basic-usage}
+#### 基本用法 {#basic-usage}
 
 ```java
 @Component
@@ -24,22 +24,22 @@ public class CalculatorTools {
 }
 ```
 
-#### Annotation Attributes {#annotation-attributes}
+#### 注解属性 {#annotation-attributes}
 
-The `@McpTool` annotation supports the following attributes:
+`@McpTool` 注解支持以下属性：
 
-| Attribute | Default | Description |
+| 属性 | 默认值 | 描述 |
 | --- | --- | --- |
-| `name` | method name | The tool identifier. Defaults to the method name if not provided. |
-| `description` | method name | Human-readable description of the tool. |
-| `title` | `""` | Intended for UI and end-user contexts — optimized to be human-readable. If not provided, `name` is used for display. (Precedence: `annotations.title` &gt; `title` &gt; `name`) |
-| `generateOutputSchema` | `false` | If `true`, automatically generates a JSON output schema for non-primitive return types. |
-| `annotations` | `@McpAnnotations` | Additional hints for clients (see tool annotations below). |
-| `metaProvider` | `DefaultMetaProvider.class` | Class implementing `MetaProvider` that supplies data for the `_meta` field in the tool declaration. |
-| `icons` | `{}` | Optional `@McpIcon` entries (`src`, `mimeType`, `sizes`, `theme`) published in the tool definition. |
-| `requiredCapabilities` | `{}` | `McpClientCapability` values (`ELICITATION_FORM`, `ELICITATION_URL`, `SAMPLING`, `ROOTS`) the tool cannot work without. The modern server refuses a request that does not declare them with `-32021` before the method runs; the legacy servers ignore the attribute with a warning. |
+| `name` | 方法名 | 工具标识符。如未提供，默认为方法名。 |
+| `description` | 方法名 | 工具的人类可读描述。 |
+| `title` | `""` | 用于 UI 和最终用户上下文 - 优化为人类可读。如未提供，则使用 `name` 显示。（优先级：`annotations.title` > `title` > `name`） |
+| `generateOutputSchema` | `false` | 如为 `true`，自动为非原始返回类型生成 JSON 输出 schema。 |
+| `annotations` | `@McpAnnotations` | 客户端的附加提示（见下方工具注解）。 |
+| `metaProvider` | `DefaultMetaProvider.class` | 实现 `MetaProvider` 的类，为工具声明中的 `_meta` 字段提供数据。 |
+| `icons` | `{}` | 可选的 `@McpIcon` 条目（`src`、`mimeType`、`sizes`、`theme`），发布在工具定义中。 |
+| `requiredCapabilities` | `{}` | 工具无法工作所需的 `McpClientCapability` 值（`ELICITATION_FORM`、`ELICITATION_URL`、`SAMPLING`、`ROOTS`）。现代服务器在方法运行前用 `-32021` 拒绝未声明它们的请求；遗留服务器忽略该属性并显示警告。 |
 
-#### Tool Annotations (Hints) {#tool-annotations-hints}
+#### 工具注解（提示） {#tool-annotations-hints}
 
 ```java
 @McpTool(name = "calculate-area",
@@ -60,19 +60,19 @@ public AreaResult calculateRectangleArea(
 }
 ```
 
-The `McpAnnotations` nested annotation provides client hints:
+`McpAnnotations` 嵌套注解提供客户端提示：
 
-| Hint | Default | Description |
+| 提示 | 默认值 | 描述 |
 | --- | --- | --- |
-| `title` | `""` | Human-readable title for the tool. |
-| `readOnlyHint` | `false` | If `true`, the tool does not modify its environment. |
-| `destructiveHint` | `true` | If `true`, the tool may perform destructive updates (meaningful only when `readOnlyHint == false`). |
-| `idempotentHint` | `false` | If `true`, calling with the same arguments has no additional effect (meaningful only when `readOnlyHint == false`). |
-| `openWorldHint` | `true` | If `true`, the tool may interact with external entities (e.g., web search). If `false`, the domain is closed. |
+| `title` | `""` | 工具的人类可读标题。 |
+| `readOnlyHint` | `false` | 如为 `true`，工具不修改其环境。 |
+| `destructiveHint` | `true` | 如为 `true`，工具可能执行破坏性更新（仅当 `readOnlyHint == false` 时有意义）。 |
+| `idempotentHint` | `false` | 如为 `true`，使用相同参数调用没有额外效果（仅当 `readOnlyHint == false` 时有意义）。 |
+| `openWorldHint` | `true` | 如为 `true`，工具可能与外部实体交互（例如网络搜索）。如为 `false`，域是封闭的。 |
 
-#### With Request Context {#with-request-context}
+#### 使用请求上下文 {#with-request-context}
 
-Tools can access the request context for advanced operations:
+工具可以访问请求上下文进行高级操作：
 
 ```java
 @McpTool(name = "process-data", description = "Process data with request context")
@@ -80,29 +80,29 @@ public String processData(
         McpSyncRequestContext context,
         @McpToolParam(description = "Data to process", required = true) String data) {
 
-    // Send logging notification
+    // 发送日志通知
     context.info("Processing data: " + data);
 
-    // Send progress notification (using convenient method)
+    // 发送进度通知（使用便捷方法）
     context.progress(p -> p.progress(0.5).total(1.0).message("Processing..."));
 
-    // Ping the client
+    // Ping 客户端
     context.ping();
 
     return "Processed: " + data.toUpperCase();
 }
 ```
 
-#### Dynamic Schema Support {#dynamic-schema-support}
+#### 动态 Schema 支持 {#dynamic-schema-support}
 
-Tools can accept `CallToolRequest` for runtime schema handling:
+工具可以接受 `CallToolRequest` 进行运行时 schema 处理：
 
 ```java
 @McpTool(name = "flexible-tool", description = "Process dynamic schema")
 public CallToolResult processDynamic(CallToolRequest request) {
     Map<String, Object> args = request.arguments();
 
-    // Process based on runtime schema
+    // 基于运行时 schema 处理
     String result = "Processed " + args.size() + " arguments dynamically";
 
     return CallToolResult.builder()
@@ -111,9 +111,9 @@ public CallToolResult processDynamic(CallToolRequest request) {
 }
 ```
 
-#### Progress Tracking {#progress-tracking}
+#### 进度跟踪 {#progress-tracking}
 
-Tools can receive progress tokens for tracking long-running operations:
+工具可以接收进度令牌以跟踪长时间运行的操作：
 
 ```java
 @McpTool(name = "long-task", description = "Long-running task with progress")
@@ -121,13 +121,13 @@ public String performLongTask(
         McpSyncRequestContext context,
         @McpToolParam(description = "Task name", required = true) String taskName) {
 
-    // Access progress token from context
+    // 从上下文访问进度令牌
     String progressToken = context.request().progressToken();
 
     if (progressToken != null) {
         context.progress(p -> p.progress(0.0).total(1.0).message("Starting task"));
 
-        // Perform work...
+        // 执行工作...
 
         context.progress(p -> p.progress(1.0).total(1.0).message("Task completed"));
     }
@@ -136,72 +136,71 @@ public String performLongTask(
 }
 ```
 
-#### Exception Handling {#exception-handling}
+#### 异常处理 {#exception-handling}
 
-Exceptions thrown by an `@McpTool` method follow the same contract as regular [Spring AI `@Tool` methods](/spring/spring-ai/api/tools#exception-handling).
+`@McpTool` 方法抛出的异常遵循与常规 [Spring AI `@Tool` 方法](/spring/spring-ai/api/tools#exception-handling)相同的契约。
 
-- A `RuntimeException` is converted to an error `CallToolResult` and conveyed to the model, which can reason about it or retry.
-- A declared checked exception or an `Error` bubbles up and fails the tool call, so it is not conveyed to the model.
+- `RuntimeException` 被转换为错误 `CallToolResult` 并传达给模型，模型可以推理或重试。
+- 声明的检查异常或 `Error` 会向上冒泡并使工具调用失败，因此不会传达给模型。
 
-In other words, if you do not want a failure to reach the model, declare a checked exception in the tool method signature and throw it.
+换句话说，如果您不希望失败传达给模型，请在工具方法签名中声明检查异常并抛出它。
 
 ```java
 @McpTool(name = "read-file", description = "Read a file from disk")
 public String readFile(@McpToolParam(description = "Path", required = true) String path) throws IOException {
-    // An IOException bubbles up and fails the tool call instead of being
-    // sent back to the model as an error result.
+    // IOException 向上冒泡并使工具调用失败，而不是作为错误结果发送回模型。
     return Files.readString(Path.of(path));
 }
 ```
 
-A `RuntimeException`, by contrast, is reported to the model as an error result so it can recover.
+相反，`RuntimeException` 作为错误结果报告给模型，以便它可以恢复。
 
 ```java
 @McpTool(name = "divide", description = "Divide two numbers")
 public double divide(int a, int b) {
     if (b == 0) {
-        // Conveyed to the model as an error result.
+        // 作为错误结果传达给模型。
         throw new IllegalArgumentException("Cannot divide by zero");
     }
     return (double) a / b;
 }
 ```
 
-::: info NOTE
-Protocol-level `McpError` exceptions (for example, those used for URL elicitation and other MCP protocol flows) always propagate to the MCP protocol layer rather than being converted to an error `CallToolResult`.
-This applies whether the `McpError` is thrown directly or emitted through a reactive return type (`Mono` or `Flux`).
+::: info 注意
+协议级 `McpError` 异常（例如用于 URL 引出和其他 MCP 协议流程的异常）始终传播到 MCP 协议层，而不是被转换为错误 `CallToolResult`。
+无论 `McpError` 是直接抛出还是通过响应式返回类型（`Mono` 或 `Flux`）发出，都适用此规则。
 :::
 
 ### @McpResource {#mcpresource}
 
-The `@McpResource` annotation provides access to resources via URI templates.
+`@McpResource` 注解通过 URI 模板提供对资源的访问。
 
-#### Annotation Attributes {#annotation-attributes-2}
+#### 注解属性 {#annotation-attributes-2}
 
-| Attribute | Default | Description |
+| 属性 | 默认值 | 描述 |
 | --- | --- | --- |
-| `uri` | `""` | The URI (or URI template) of the resource. Use `{varName}` for template variables. |
-| `name` | `""` | Programmatic identifier. Also used as display name when `title` is absent. |
-| `title` | `""` | Optional human-readable name for display purposes. |
-| `description` | `""` | Description of what the resource represents. |
-| `mimeType` | `"text/plain"` | The MIME type of the resource content. |
-| `metaProvider` | `DefaultMetaProvider.class` | Class implementing `MetaProvider` that supplies data for the `_meta` field. |
-| `annotations` | `@McpAnnotations(...)` | Client annotations for audience, priority, and last-modified metadata. |
-| `ttlMs` | `0` | How long, in milliseconds, clients may cache the read result. Only transmitted by the modern (`protocol=MODERN`) server; ignored with a warning otherwise. |
-| `cacheScope` | `CacheScope.PRIVATE` | Whether a cached read result may be shared across authorization contexts (`PUBLIC`) or not (`PRIVATE`). Only transmitted by the modern server. |
-| `icons` | `{}` | Optional `@McpIcon` entries published in the resource definition. |
-| `size` | `-1` | Size of the resource content in bytes when known; `-1` leaves it unset. |
-| `requiredCapabilities` | `{}` | `McpClientCapability` values (`ELICITATION_FORM`, `ELICITATION_URL`, `SAMPLING`, `ROOTS`) the resource cannot work without. The modern server refuses a request that does not declare them with `-32021` before the method runs; the legacy servers ignore the attribute with a warning. |
+| `uri` | `""` | 资源的 URI（或 URI 模板）。使用 `{varName}` 作为模板变量。 |
+| `name` | `""` | 程序标识符。当 `title` 不存在时也用作显示名称。 |
+| `title` | `""` | 可选的人类可读显示名称。 |
+| `description` | `""` | 资源表示内容的描述。 |
+| `mimeType` | `"text/plain"` | 资源内容的 MIME 类型。 |
+| `metaProvider` | `DefaultMetaProvider.class` | 实现 `MetaProvider` 的类，为 `_meta` 字段提供数据。 |
+| `annotations` | `@McpAnnotations(...)` | 用于受众、优先级和最后修改元数据的客户端注解。 |
+| `ttlMs` | `0` | 客户端可以缓存读取结果的时间（毫秒）。仅由现代（`protocol=MODERN`）服务器传输；否则忽略并显示警告。 |
+| `cacheScope` | `CacheScope.PRIVATE` | 缓存的读取结果是否可以在授权上下文之间共享（`PUBLIC`）或不共享（`PRIVATE`）。仅由现代服务器传输。 |
+| `icons` | `{}` | 发布在资源定义中的可选 `@McpIcon` 条目。 |
+| `size` | `-1` | 已知时资源内容的大小（字节）；`-1` 表示未设置。 |
+| `requiredCapabilities` | `{}` | 资源无法工作所需的 `McpClientCapability` 值（`ELICITATION_FORM`、`ELICITATION_URL`、`SAMPLING`、`ROOTS`）。现代服务器在方法运行前用 `-32021` 拒绝未声明它们的请求；遗留服务器忽略该属性并显示警告。 |
 
-The nested `McpAnnotations` for resources supports:
+资源的嵌套 `McpAnnotations` 支持：
 
-| Attribute | Default | Description |
+| 属性 | 默认值 | 描述 |
 | --- | --- | --- |
-| `audience` | `{Role.USER}` | Describes intended consumers (`Role.USER`, `Role.ASSISTANT`, or both). |
-| `priority` | `0.5` | Importance from `0.0` (least) to `1.0` (most). A value of `1.0` indicates effectively required. |
-| `lastModified` | `""` | ISO 8601 date-time when the resource was last modified. |
+| `audience` | `{Role.USER}` | 描述预期消费者（`Role.USER`、`Role.ASSISTANT` 或两者）。 |
+| `priority` | `0.5` | 重要性从 `0.0`（最低）到 `1.0`（最高）。值为 `1.0` 表示实际上是必需的。 |
+| `lastModified` | `""` | 资源最后修改的 ISO 8601 日期时间。 |
 
-#### Basic Usage {#basic-usage-2}
+#### 基本用法 {#basic-usage-2}
 
 ```java
 @Component
@@ -218,7 +217,7 @@ public class ResourceProvider {
 }
 ```
 
-#### With ReadResourceResult {#with-readresourceresult}
+#### 使用 ReadResourceResult {#with-readresourceresult}
 
 ```java
 @McpResource(
@@ -236,7 +235,7 @@ public ReadResourceResult getUserProfile(String username) {
 }
 ```
 
-#### With Request Context {#with-request-context-2}
+#### 使用请求上下文 {#with-request-context-2}
 
 ```java
 @McpResource(
@@ -247,10 +246,10 @@ public ReadResourceResult getData(
         McpSyncRequestContext context,
         String id) {
 
-    // Send logging notification using convenient method
+    // 使用便捷方法发送日志通知
     context.info("Accessing resource: " + id);
 
-    // Ping the client
+    // Ping 客户端
     context.ping();
 
     String data = fetchData(id);
@@ -263,25 +262,25 @@ public ReadResourceResult getData(
 
 ### @McpPrompt {#mcpprompt}
 
-The `@McpPrompt` annotation generates prompt messages for AI interactions.
+`@McpPrompt` 注解为 AI 交互生成提示消息。
 
-#### Annotation Attributes {#annotation-attributes-3}
+#### 注解属性 {#annotation-attributes-3}
 
-| Attribute | Default | Description |
+| 属性 | 默认值 | 描述 |
 | --- | --- | --- |
-| `name` | `""` | Unique identifier for the prompt. |
-| `title` | `""` | Optional human-readable name for display purposes. |
-| `description` | `""` | Optional human-readable description. |
-| `metaProvider` | `DefaultMetaProvider.class` | Class implementing `MetaProvider` that supplies data for the `_meta` field. |
-| `icons` | `{}` | Optional `@McpIcon` entries published in the prompt definition. |
-| `requiredCapabilities` | `{}` | `McpClientCapability` values (`ELICITATION_FORM`, `ELICITATION_URL`, `SAMPLING`, `ROOTS`) the prompt cannot work without. The modern server refuses a request that does not declare them with `-32021` before the method runs; the legacy servers ignore the attribute with a warning. |
+| `name` | `""` | 提示的唯一标识符。 |
+| `title` | `""` | 可选的人类可读显示名称。 |
+| `description` | `""` | 可选的人类可读描述。 |
+| `metaProvider` | `DefaultMetaProvider.class` | 实现 `MetaProvider` 的类，为 `_meta` 字段提供数据。 |
+| `icons` | `{}` | 发布在提示定义中的可选 `@McpIcon` 条目。 |
+| `requiredCapabilities` | `{}` | 提示无法工作所需的 `McpClientCapability` 值（`ELICITATION_FORM`、`ELICITATION_URL`、`SAMPLING`、`ROOTS`）。现代服务器在方法运行前用 `-32021` 拒绝未声明它们的请求；遗留服务器忽略该属性并显示警告。 |
 
-`@McpArg` accepts `name`, `description`, `required` and, since 2.1.0, `title`, a display name for the argument.
-`@McpToolParam` accepts `description`, `required` and, since 2.1.0, `header`: when `true`, the parameter’s schema carries `x-mcp-header: <name>` so Streamable HTTP clients also send it as the `Mcp-Param-<name>` header, which the modern transports hand to the SDK: a call that omits the header or whose header disagrees with the argument is rejected with `-32020`, so the header is mandatory for that tool (parameters whose schema type is `string`, `integer` or `boolean`, which includes enums; other types are rejected at startup).
-The keyword is defined by the 2026-07-28 revision, but the schema generator is shared, so legacy and stateless servers publish it too.
-Clients of earlier revisions ignore unknown keywords, and the type restriction applies at startup on every server kind.
+`@McpArg` 接受 `name`、`description`、`required`，以及从 2.1.0 开始的 `title`（参数的显示名称）。
+`@McpToolParam` 接受 `description`、`required`，以及从 2.1.0 开始的 `header`：当为 `true` 时，参数的 schema 携带 `x-mcp-header: <name>`，因此 Streamable HTTP 客户端也将其作为 `Mcp-Param-<name>` 头发送，现代传输将其传递给 SDK：省略头或头与参数不一致的调用将被 `-32020` 拒绝，因此该工具的头是强制性的（schema 类型为 `string`、`integer` 或 `boolean` 的参数，包括枚举；其他类型在启动时被拒绝）。
+该关键字由 2026-07-28 修订版定义，但 schema 生成器是共享的，因此遗留和无状态服务器也会发布它。
+早期修订版的客户端会忽略未知关键字，类型限制在每种服务器类型上都在启动时应用。
 
-#### Basic Usage {#basic-usage-3}
+#### 基本用法 {#basic-usage-3}
 
 ```java
 @Component
@@ -303,7 +302,7 @@ public class PromptProvider {
 }
 ```
 
-#### With Optional Arguments {#with-optional-arguments}
+#### 使用可选参数 {#with-optional-arguments}
 
 ```java
 @McpPrompt(
@@ -319,12 +318,12 @@ public GetPromptResult personalizedMessage(
 
     if (age != null) {
         message.append("At ").append(age).append(" years old, ");
-        // Add age-specific content
+        // 添加年龄特定内容
     }
 
     if (interests != null && !interests.isEmpty()) {
         message.append("Your interest in ").append(interests);
-        // Add interest-specific content
+        // 添加兴趣特定内容
     }
 
     return GetPromptResult.builder(List.of(new PromptMessage(Role.ASSISTANT, TextContent.builder(message.toString()).build())))
@@ -335,21 +334,21 @@ public GetPromptResult personalizedMessage(
 
 ### @McpComplete {#mcpcomplete}
 
-The `@McpComplete` annotation provides auto-completion functionality for prompts and resource URI templates.
+`@McpComplete` 注解为提示和资源 URI 模板提供自动完成功能。
 
-Use either the `prompt` or `uri` attribute — not both simultaneously:
+使用 `prompt` 或 `uri` 属性之一 — 不能同时使用：
 
-- `prompt` — completes an argument of the named prompt
-- `uri` — completes a URI template expression of the named resource URI
+- `prompt` — 完成命名提示的参数
+- `uri` — 完成命名资源 URI 的 URI 模板表达式
 
-::: info NOTE
-On the modern server (`spring.ai.mcp.server.protocol=MODERN`) a completion belongs to its prompt or template.
-The named prompt must be an `@McpPrompt` method and the URI an `@McpResource` URI template, or the application fails to start, and the server completes only the arguments that the prompt or template declares.
-A completion whose prompt or template method is skipped, for example because of an unsupported return type, is skipped too, with a warning.
-See [Completions](/spring/spring-ai/api/mcp/mcp-modern-server-boot-starter-docs#_completions).
+::: info 注意
+在现代服务器（`spring.ai.mcp.server.protocol=MODERN`）上，完成属于其提示或模板。
+命名的提示必须是 `@McpPrompt` 方法，URI 必须是 `@McpResource` URI 模板，否则应用程序启动失败，并且服务器仅完成提示或模板声明的参数。
+如果提示或模板方法被跳过（例如由于不支持的返回类型），其完成也会被跳过并显示警告。
+请参阅 [Completions](/spring/spring-ai/api/mcp/mcp-modern-server-boot-starter-docs#_completions)。
 :::
 
-#### Prompt Argument Completion {#prompt-argument-completion}
+#### 提示参数完成 {#prompt-argument-completion}
 
 ```java
 @Component
@@ -365,7 +364,7 @@ public class CompletionProvider {
 }
 ```
 
-#### Resource URI Completion {#resource-uri-completion}
+#### 资源 URI 完成 {#resource-uri-completion}
 
 ```java
 @McpComplete(uri = "config://{key}")
@@ -377,7 +376,7 @@ public List<String> completeConfigKey(String prefix) {
 }
 ```
 
-#### With CompleteRequest.CompleteArgument {#with-completerequest-completeargument}
+#### 使用 CompleteRequest.CompleteArgument {#with-completerequest-completeargument}
 
 ```java
 @McpComplete(prompt = "travel-planner")
@@ -385,7 +384,7 @@ public List<String> completeTravelDestination(CompleteRequest.CompleteArgument a
     String prefix = argument.value().toLowerCase();
     String argumentName = argument.name();
 
-    // Different completions based on argument name
+    // 基于参数名称的不同完成
     if ("city".equals(argumentName)) {
         return completeCities(prefix);
     } else if ("country".equals(argumentName)) {
@@ -396,7 +395,7 @@ public List<String> completeTravelDestination(CompleteRequest.CompleteArgument a
 }
 ```
 
-#### With CompleteResult {#with-completeresult}
+#### 使用 CompleteResult {#with-completeresult}
 
 ```java
 @McpComplete(prompt = "code-completion")
@@ -407,17 +406,17 @@ public CompleteResult completeCode(String prefix) {
         new CompleteResult.CompleteCompletion(
             completions,
             completions.size(),  // total
-            hasMoreCompletions   // hasMore flag
+            hasMoreCompletions   // hasMore 标志
         )
     );
 }
 ```
 
-## Stateless vs Stateful Implementations {#stateless-vs-stateful-implementations}
+## 无状态与有状态实现 {#stateless-vs-stateful-implementations}
 
-### Unified Request Context (Recommended) {#unified-request-context-recommended}
+### 统一请求上下文（推荐） {#unified-request-context-recommended}
 
-Use `McpSyncRequestContext` or `McpAsyncRequestContext` for a unified interface that works with both stateful and stateless operations:
+使用 `McpSyncRequestContext` 或 `McpAsyncRequestContext` 获得适用于有状态和无状态操作的统一接口：
 
 ```java
 public record UserInfo(String name, String email, int age) {}
@@ -427,35 +426,34 @@ public String unifiedTool(
         McpSyncRequestContext context,
         @McpToolParam(description = "Input", required = true) String input) {
 
-    // Access request and metadata
+    // 访问请求和元数据
     String progressToken = context.request().progressToken();
 
-    // Logging with convenient methods
+    // 使用便捷方法记录日志
     context.info("Processing: " + input);
 
-    // Progress notifications (Note client should set a progress token
-    // with its request to be able to receive progress updates)
-    context.progress(50); // Simple percentage
+    // 进度通知（注意客户端应在其请求中设置进度令牌才能接收进度更新）
+    context.progress(50); // 简单百分比
 
-    // Ping client
+    // Ping 客户端
     context.ping();
 
-    // Check capabilities before using
+    // 使用前检查功能
     if (context.elicitEnabled()) {
-        // Request user input (only in stateful mode)
+        // 请求用户输入（仅在有状态模式下）
         StructuredElicitResult<UserInfo> elicitResult = context.elicit(UserInfo.class);
         if (elicitResult.action() == ElicitResult.Action.ACCEPT) {
-            // Use elicited data
+            // 使用引出的数据
         }
     }
 
     if (context.sampleEnabled()) {
-        // Request LLM sampling (only in stateful mode)
+        // 请求 LLM 采样（仅在有状态模式下）
         CreateMessageResult samplingResult = context.sample("Generate response");
-        // Use sampling result
+        // 使用采样结果
     }
 
-    // Access root directories (only in stateful mode)
+    // 访问根目录（仅在有状态模式下）
     if (context.rootsEnabled()) {
         ListRootsResult roots = context.roots();
         roots.roots().forEach(root -> context.info("Root: " + root.uri()));
@@ -465,9 +463,9 @@ public String unifiedTool(
 }
 ```
 
-### Simple Operations (No Context) {#simple-operations-no-context}
+### 简单操作（无上下文） {#simple-operations-no-context}
 
-For simple operations, you can omit context parameters entirely:
+对于简单操作，您可以完全省略上下文参数：
 
 ```java
 @McpTool(name = "simple-add", description = "Simple addition")
@@ -478,46 +476,46 @@ public int simpleAdd(
 }
 ```
 
-### Lightweight Stateless (with McpTransportContext) {#lightweight-stateless-with-mcptransportcontext}
+### 轻量级无状态（使用 McpTransportContext） {#lightweight-stateless-with-mcptransportcontext}
 
-For stateless operations where you need minimal transport context:
+对于需要最小传输上下文的无状态操作：
 
 ```java
 @McpTool(name = "stateless-tool", description = "Stateless with transport context")
 public String statelessTool(
         McpTransportContext context,
         @McpToolParam(description = "Input", required = true) String input) {
-    // Access transport-level context only
-    // No bidirectional operations (roots, elicitation, sampling)
+    // 仅访问传输级上下文
+    // 无双向操作（roots、elicitation、sampling）
     return "Processed: " + input;
 }
 ```
 
-::: warning IMPORTANT
-**Stateless servers do not support bidirectional operations:**
+::: warning 警告
+**无状态服务器不支持双向操作：**
 :::
 
-Therefore methods using `McpSyncRequestContext` or `McpAsyncRequestContext` in stateless mode are ignored.
+因此，在无状态模式下使用 `McpSyncRequestContext` 或 `McpAsyncRequestContext` 的方法会被忽略。
 
-## Method Filtering by Server Type {#method-filtering-by-server-type}
+## 按服务器类型过滤方法 {#method-filtering-by-server-type}
 
-The MCP annotations framework automatically filters annotated methods based on the server type and method characteristics. This ensures that only appropriate methods are registered for each server configuration.
-A warning is logged for each filtered method to help with debugging.
+MCP 注解框架根据服务器类型和方法特征自动过滤注解方法。这确保只有适当的方法被注册到每个服务器配置。
+为每个被过滤的方法记录警告以帮助调试。
 
-### Synchronous vs Asynchronous Filtering {#synchronous-vs-asynchronous-filtering}
+### 同步与异步过滤 {#synchronous-vs-asynchronous-filtering}
 
-#### Synchronous Servers {#synchronous-servers}
+#### 同步服务器 {#synchronous-servers}
 
-Synchronous servers (configured with `spring.ai.mcp.server.type=SYNC`) use synchronous providers that:
+同步服务器（使用 `spring.ai.mcp.server.type=SYNC` 配置）使用同步提供程序：
 
-- **Accept** methods with non-reactive return types:
+- **接受**具有非响应式返回类型的方法：
 
-  - Primitive types (`int`, `double`, `boolean`)
-  - Object types (`String`, `Integer`, custom POJOs)
-  - MCP types (`CallToolResult`, `ReadResourceResult`, `GetPromptResult`, `CompleteResult`)
-  - Collections (`List<String>`, `Map<String, Object>`)
+  - 原始类型（`int`、`double`、`boolean`）
+  - 对象类型（`String`、`Integer`、自定义 POJO）
+  - MCP 类型（`CallToolResult`、`ReadResourceResult`、`GetPromptResult`、`CompleteResult`）
+  - 集合（`List<String>`、`Map<String, Object>`）
 
-- **Filter out** methods with reactive return types:
+- **过滤掉**具有响应式返回类型的方法：
 
   - `Mono<T>`
   - `Flux<T>`
@@ -529,39 +527,39 @@ public class SyncTools {
 
     @McpTool(name = "sync-tool", description = "Synchronous tool")
     public String syncTool(String input) {
-        // This method WILL be registered on sync servers
+        // 此方法将在同步服务器上注册
         return "Processed: " + input;
     }
 
     @McpTool(name = "async-tool", description = "Async tool")
     public Mono<String> asyncTool(String input) {
-        // This method will be FILTERED OUT on sync servers
-        // A warning will be logged
+        // 此方法将在同步服务器上被过滤掉
+        // 将记录警告
         return Mono.just("Processed: " + input);
     }
 }
 ```
 
-::: info NOTE
-On the modern server (`spring.ai.mcp.server.protocol=MODERN`), the synchronous providers also filter out methods that return a `CompletableFuture` or `CompletionStage`, which they cannot wait for.
+::: info 注意
+在现代服务器（`spring.ai.mcp.server.protocol=MODERN`）上，同步提供程序还会过滤掉返回 `CompletableFuture` 或 `CompletionStage` 的方法，因为它们无法等待这些方法。
 :::
 
-#### Asynchronous Servers {#asynchronous-servers}
+#### 异步服务器 {#asynchronous-servers}
 
-Asynchronous servers (configured with `spring.ai.mcp.server.type=ASYNC`) use asynchronous providers that:
+异步服务器（使用 `spring.ai.mcp.server.type=ASYNC` 配置）使用异步提供程序：
 
-- **Accept** methods with reactive return types:
+- **接受**具有响应式返回类型的方法：
 
-  - `Mono<T>` (for single results)
-  - `Flux<T>` (for streaming results)
-  - `Publisher<T>` (generic reactive type)
+  - `Mono<T>`（用于单个结果）
+  - `Flux<T>`（用于流式结果）
+  - `Publisher<T>`（通用响应式类型）
 
-- **Filter out** methods with non-reactive return types:
+- **过滤掉**具有非响应式返回类型的方法：
 
-  - Primitive types
-  - Object types
-  - Collections
-  - MCP result types
+  - 原始类型
+  - 对象类型
+  - 集合
+  - MCP 结果类型
 
 ```java
 @Component
@@ -569,45 +567,45 @@ public class AsyncTools {
 
     @McpTool(name = "async-tool", description = "Async tool")
     public Mono<String> asyncTool(String input) {
-        // This method WILL be registered on async servers
+        // 此方法将在异步服务器上注册
         return Mono.just("Processed: " + input);
     }
 
     @McpTool(name = "sync-tool", description = "Sync tool")
     public String syncTool(String input) {
-        // This method will be FILTERED OUT on async servers
-        // A warning will be logged
+        // 此方法将在异步服务器上被过滤掉
+        // 将记录警告
         return "Processed: " + input;
     }
 }
 ```
 
-::: info NOTE
-The modern server (`spring.ai.mcp.server.protocol=MODERN`) with `type=ASYNC` is the exception: it serves non-reactive methods as well, and its streaming parameter is the SDK `McpAsyncNotifier`.
-A method declared to return a `Flux` fails the application at startup, because an MCP request has one result; return a `Mono` of the result instead, for example a `Mono<List<String>>`.
-A non-reactive method runs on Reactor’s `boundedElastic` scheduler, or on the calling thread when the transport serves the request blocking, as the WebMVC transport does.
-A method that declares the notifier of the other programming model is skipped with a warning.
-See [MCP 2026-07-28 ("Modern") Servers](/spring/spring-ai/api/mcp/mcp-modern-server-boot-starter-docs#mcp-modern-server-boot-starter).
+::: info 注意
+现代服务器（`spring.ai.mcp.server.protocol=MODERN`）使用 `type=ASYNC` 是例外：它也服务非响应式方法，其流参数是 SDK `McpAsyncNotifier`。
+声明返回 `Flux` 的方法会在启动时使应用程序失败，因为 MCP 请求只有一个结果；改为返回结果的 `Mono`，例如 `Mono<List<String>>`。
+非响应式方法在 Reactor 的 `boundedElastic` 调度器上运行，或者当传输阻塞地服务请求时在调用线程上运行，如 WebMVC 传输所做的那样。
+声明另一个编程模型的通知器的方法会被跳过并显示警告。
+请参阅 [MCP 2026-07-28（"现代"）服务器](/spring/spring-ai/api/mcp/mcp-modern-server-boot-starter-docs#mcp-modern-server-boot-starter)。
 :::
 
-### Stateful vs Stateless Filtering {#stateful-vs-stateless-filtering}
+### 有状态与无状态过滤 {#stateful-vs-stateless-filtering}
 
-#### Stateful Servers {#stateful-servers}
+#### 有状态服务器 {#stateful-servers}
 
-Stateful servers support bidirectional communication and accept methods with:
+有状态服务器支持双向通信并接受具有以下内容的方法：
 
-- **Bidirectional context parameters**:
+- **双向上下文参数**：
 
-  - `McpSyncRequestContext` (for sync operations)
-  - `McpAsyncRequestContext` (for async operations)
-  - `McpSyncServerExchange` (legacy, for sync operations)
-  - `McpAsyncServerExchange` (legacy, for async operations)
+  - `McpSyncRequestContext`（用于同步操作）
+  - `McpAsyncRequestContext`（用于异步操作）
+  - `McpSyncServerExchange`（遗留，用于同步操作）
+  - `McpAsyncServerExchange`（遗留，用于异步操作）
 
-- Support for bidirectional operations:
+- 支持双向操作：
 
-  - `roots()` - Access root directories
-  - `elicit()` - Request user input
-  - `sample()` - Request LLM sampling
+  - `roots()` - 访问根目录
+  - `elicit()` - 请求用户输入
+  - `sample()` - 请求 LLM 采样
 
 ```java
 @Component
@@ -618,11 +616,11 @@ public class StatefulTools {
             McpSyncRequestContext context,
             @McpToolParam(description = "Input", required = true) String input) {
 
-        // This method WILL be registered on stateful servers
-        // Can use elicitation, sampling, roots
+        // 此方法将在有状态服务器上注册
+        // 可以使用 elicitation、sampling、roots
         if (context.sampleEnabled()) {
             var samplingResult = context.sample("Generate response");
-            // Process sampling result...
+            // 处理采样结果...
         }
 
         return "Processed with context";
@@ -630,29 +628,29 @@ public class StatefulTools {
 }
 ```
 
-#### Stateless Servers {#stateless-servers}
+#### 无状态服务器 {#stateless-servers}
 
-Stateless servers are optimized for simple request-response patterns and:
+无状态服务器针对简单的请求-响应模式进行了优化：
 
-- **Filter out** methods with bidirectional context parameters:
+- **过滤掉**具有双向上下文参数的方法：
 
-  - Methods with `McpSyncRequestContext` are skipped
-  - Methods with `McpAsyncRequestContext` are skipped
-  - Methods with `McpSyncServerExchange` are skipped
-  - Methods with `McpAsyncServerExchange` are skipped
-  - A warning is logged for each filtered method
+  - 具有 `McpSyncRequestContext` 的方法被跳过
+  - 具有 `McpAsyncRequestContext` 的方法被跳过
+  - 具有 `McpSyncServerExchange` 的方法被跳过
+  - 具有 `McpAsyncServerExchange` 的方法被跳过
+  - 为每个被过滤的方法记录警告
 
-- **Accept** methods with:
+- **接受**具有以下内容的方法：
 
-  - `McpTransportContext` (lightweight stateless context)
-  - No context parameter at all
-  - Only regular `@McpToolParam` parameters
+  - `McpTransportContext`（轻量级无状态上下文）
+  - 完全没有上下文参数
+  - 仅常规 `@McpToolParam` 参数
 
-- Do **not** support bidirectional operations:
+- **不**支持双向操作：
 
-  - `roots()` - Not available
-  - `elicit()` - Not available
-  - `sample()` - Not available
+  - `roots()` - 不可用
+  - `elicit()` - 不可用
+  - `sample()` - 不可用
 
 ```java
 @Component
@@ -660,7 +658,7 @@ public class StatelessTools {
 
     @McpTool(name = "simple-tool", description = "Simple stateless tool")
     public String simpleTool(@McpToolParam(description = "Input") String input) {
-        // This method WILL be registered on stateless servers
+        // 此方法将在无状态服务器上注册
         return "Processed: " + input;
     }
 
@@ -668,7 +666,7 @@ public class StatelessTools {
     public String contextTool(
             McpTransportContext context,
             @McpToolParam(description = "Input") String input) {
-        // This method WILL be registered on stateless servers
+        // 此方法将在无状态服务器上注册
         return "Processed: " + input;
     }
 
@@ -676,35 +674,35 @@ public class StatelessTools {
     public String bidirectionalTool(
             McpSyncRequestContext context,
             @McpToolParam(description = "Input") String input) {
-        // This method will be FILTERED OUT on stateless servers
-        // A warning will be logged
+        // 此方法将在无状态服务器上被过滤掉
+        // 将记录警告
         return "Processed with sampling";
     }
 }
 ```
 
-### Filtering Summary {#filtering-summary}
+### 过滤摘要 {#filtering-summary}
 
-| Server Type | Accepted Methods | Filtered Methods |
+| 服务器类型 | 接受的方法 | 过滤的方法 |
 | --- | --- | --- |
-| **Sync Stateful** | Non-reactive returns + bidirectional context | Reactive returns (Mono/Flux) |
-| **Async Stateful** | Reactive returns (Mono/Flux) + bidirectional context | Non-reactive returns |
-| **Sync Stateless** | Non-reactive returns + no bidirectional context | Reactive returns OR bidirectional context parameters |
-| **Async Stateless** | Reactive returns (Mono/Flux) + no bidirectional context | Non-reactive returns OR bidirectional context parameters |
+| **同步有状态** | 非响应式返回 + 双向上下文 | 响应式返回（Mono/Flux） |
+| **异步有状态** | 响应式返回（Mono/Flux）+ 双向上下文 | 非响应式返回 |
+| **同步无状态** | 非响应式返回 + 无双向上下文 | 响应式返回或双向上下文参数 |
+| **异步无状态** | 响应式返回（Mono/Flux）+ 无双向上下文 | 非响应式返回或双向上下文参数 |
 
-::: tip TIP
-**Best Practices for Method Filtering:**
+::: tip 提示
+**方法过滤最佳实践：**
 :::
 
-1. **Keep methods aligned** with your server type - use sync methods for sync servers, async for async servers
-2. **Separate stateful and stateless** implementations into different classes for clarity
-3. **Check logs** during startup for filtered method warnings
-4. **Use the right context** - `McpSyncRequestContext`/`McpAsyncRequestContext` for stateful, `McpTransportContext` for stateless
-5. **Test both modes** if you support both stateful and stateless deployments
+1. **保持方法与服务器类型一致** - 同步服务器使用同步方法，异步服务器使用异步方法
+2. **将有状态和无状态实现分离**到不同的类中以提高清晰度
+3. **检查启动时的日志**以查看被过滤方法的警告
+4. **使用正确的上下文** - 有状态使用 `McpSyncRequestContext`/`McpAsyncRequestContext`，无状态使用 `McpTransportContext`
+5. **测试两种模式** 如果您同时支持有状态和无状态部署
 
-## Async Support {#async-support}
+## 异步支持 {#async-support}
 
-All server annotations support asynchronous implementations using Reactor:
+所有服务器注解都支持使用 Reactor 的异步实现：
 
 ```java
 @Component
@@ -715,7 +713,7 @@ public class AsyncTools {
             @McpToolParam(description = "URL", required = true) String url) {
 
         return Mono.fromCallable(() -> {
-            // Simulate async operation
+            // 模拟异步操作
             return fetchFromUrl(url);
         }).subscribeOn(Schedulers.boundedElastic());
     }
@@ -732,9 +730,9 @@ public class AsyncTools {
 }
 ```
 
-## Spring Boot Integration {#spring-boot-integration}
+## Spring Boot 集成 {#spring-boot-integration}
 
-With Spring Boot auto-configuration, annotated beans are automatically detected and registered:
+使用 Spring Boot 自动配置，注解的 bean 会自动被检测和注册：
 
 ```java
 @SpringBootApplication
@@ -746,39 +744,39 @@ public class McpServerApplication {
 
 @Component
 public class MyMcpTools {
-    // Your @McpTool annotated methods
+    // 您的 @McpTool 注解方法
 }
 
 @Component
 public class MyMcpResources {
-    // Your @McpResource annotated methods
+    // 您的 @McpResource 注解方法
 }
 ```
 
-The auto-configuration will:
+自动配置将：
 
-1. Scan for beans with MCP annotations
-2. Create appropriate specifications
-3. Register them with the MCP server
-4. Handle both sync and async implementations based on configuration
+1. 扫描带有 MCP 注解的 bean
+2. 创建适当的规范
+3. 将它们注册到 MCP 服务器
+4. 根据配置处理同步和异步实现
 
-## Configuration Properties {#configuration-properties}
+## 配置属性 {#configuration-properties}
 
-Configure the server annotation scanner:
+配置服务器注解扫描器：
 
 ```yaml
 spring:
   ai:
     mcp:
       server:
-        type: SYNC  # or ASYNC
+        type: SYNC  # 或 ASYNC
         annotation-scanner:
           enabled: true
 ```
 
-## Additional Resources {#additional-resources}
+## 其他资源 {#additional-resources}
 
-- [MCP Annotations Overview](/spring/spring-ai/api/mcp/mcp-annotations-overview)
-- [Client Annotations](/spring/spring-ai/api/mcp/mcp-annotations-client)
-- [Special Parameters](/spring/spring-ai/api/mcp/mcp-annotations-special-params)
+- [MCP 注解概述](/spring/spring-ai/api/mcp/mcp-annotations-overview)
+- [Client 注解](/spring/spring-ai/api/mcp/mcp-annotations-client)
+- [特殊参数](/spring/spring-ai/api/mcp/mcp-annotations-special-params)
 - [MCP Server Boot Starter](/spring/spring-ai/api/mcp/mcp-server-boot-starter-docs)

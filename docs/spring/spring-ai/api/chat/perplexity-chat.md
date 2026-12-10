@@ -1,32 +1,32 @@
 # Perplexity Chat
 
-[Perplexity AI](https://perplexity.ai/) provides a unique AI service that integrates its language models with real-time search capabilities. It offers a variety of models and supports streaming responses for conversational AI.
+[Perplexity AI](https://perplexity.ai/) 提供了一项独特的 AI 服务，将其语言模型与实时搜索功能相结合。它提供多种模型并支持对话式 AI 的流式响应。
 
-Spring AI integrates with Perplexity AI by reusing the existing [OpenAI](/spring/spring-ai/api/chat/openai-chat) client. To get started, you’ll need to obtain a [Perplexity API Key](https://docs.perplexity.ai/guides/getting-started), configure the base URL, and select one of the supported [models](https://docs.perplexity.ai/guides/model-cards).
+Spring AI 通过复用现有的 [OpenAI](/spring/spring-ai/api/chat/openai-chat) 客户端与 Perplexity AI 集成。要开始使用，您需要获取 [Perplexity API Key](https://docs.perplexity.ai/guides/getting-started)，配置 base URL，并选择一个支持的[模型](https://docs.perplexity.ai/guides/model-cards)。
 
 ![spring ai perplexity integration](/spring/spring-ai/images/spring-ai-perplexity-integration.jpg)
 
-::: info NOTE
-The Perplexity API is not fully compatible with the OpenAI API.
-Perplexity combines realtime web search results with its language model responses.
-Unlike OpenAI, Perplexity does not expose `toolCalls` - `function call` mechanisms.
-Additionally, currently Perplexity doesn’t support multimodal messages.
+::: info 注意
+Perplexity API 与 OpenAI API 并非完全兼容。
+Perplexity 将实时网络搜索结果与其语言模型响应相结合。
+与 OpenAI 不同，Perplexity 不暴露 `toolCalls` - `function call` 机制。
+此外，目前 Perplexity 不支持多模态消息。
 :::
 
-Check the [PerplexityWithOpenAiChatModelIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/chat/proxy/PerplexityWithOpenAiChatModelIT.java) tests for examples of using Perplexity with Spring AI.
+请查看 [PerplexityWithOpenAiChatModelIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/chat/proxy/PerplexityWithOpenAiChatModelIT.java) 测试用例，了解如何将 Perplexity 与 Spring AI 配合使用的示例。
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-- **Create an API Key**:
-  Visit [here](https://docs.perplexity.ai/guides/getting-started) to create an API Key.
-  Configure it using the `spring.ai.openai.api-key` property in your Spring AI project.
-- **Set the Perplexity Base URL**:
-  Set the `spring.ai.openai.base-url` property to `https://api.perplexity.ai`.
-- **Select a Perplexity Model**:
-  Use the `spring.ai.openai.chat.model=<model name>` property to specify the model.
-  Refer to [Supported Models](https://docs.perplexity.ai/guides/model-cards) for available options.
+- **创建 API Key**：
+  访问[此处](https://docs.perplexity.ai/guides/getting-started)创建 API Key。
+  在您的 Spring AI 项目中使用 `spring.ai.openai.api-key` 属性进行配置。
+- **设置 Perplexity Base URL**：
+  将 `spring.ai.openai.base-url` 属性设置为 `https://api.perplexity.ai`。
+- **选择 Perplexity 模型**：
+  使用 `spring.ai.openai.chat.model=<model name>` 属性指定模型。
+  请参阅[支持的模型](https://docs.perplexity.ai/guides/model-cards)了解可用选项。
 
-You can set these configuration properties in your `application.properties` file:
+您可以在 `application.properties` 文件中设置这些配置属性：
 
 ```properties
 spring.ai.openai.api-key=<your-perplexity-api-key>
@@ -34,10 +34,10 @@ spring.ai.openai.base-url=https://api.perplexity.ai
 spring.ai.openai.chat.model=llama-3.1-sonar-small-128k-online
 ```
 
-For enhanced security when handling sensitive information like API keys, you can use Spring Expression Language (SpEL) to reference custom environment variables:
+为了在处理敏感信息（如 API Key）时增强安全性，您可以使用 Spring 表达式语言（SpEL）引用自定义环境变量：
 
 ```yaml
-# In application.yml
+# 在 application.yml 中
 spring:
   ai:
     openai:
@@ -48,37 +48,37 @@ spring:
 ```
 
 ```bash
-# In your environment or .env file
+# 在您的环境或 .env 文件中
 export PERPLEXITY_API_KEY=<your-perplexity-api-key>
 export PERPLEXITY_BASE_URL=https://api.perplexity.ai
 export PERPLEXITY_MODEL=llama-3.1-sonar-small-128k-online
 ```
 
-You can also set these configurations programmatically in your application code:
+您也可以在应用程序代码中以编程方式设置这些配置：
 
 ```java
-// Retrieve configuration from secure sources or environment variables
+// 从安全来源或环境变量获取配置
 String apiKey = System.getenv("PERPLEXITY_API_KEY");
 String baseUrl = System.getenv("PERPLEXITY_BASE_URL");
 String model = System.getenv("PERPLEXITY_MODEL");
 ```
 
-### Add Repositories and BOM {#add-repositories-and-bom}
+### 添加仓库和 BOM {#add-repositories-and-bom}
 
-Spring AI artifacts are published in Maven Central and Spring Snapshot repositories.
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add these repositories to your build system.
+Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参阅[构件仓库](/spring/spring-ai/getting-started#artifact-repositories)部分将这些仓库添加到您的构建系统中。
 
-To help with dependency management, Spring AI provides a BOM (bill of materials) to ensure that a consistent version of Spring AI is used throughout the entire project. Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build system.
+为了帮助管理依赖，Spring AI 提供了 BOM（物料清单）以确保在整个项目中使用一致的 Spring AI 版本。请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建系统中。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置和 starter 模块的构件名称已有重大变更。
+请参阅[升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html)了解更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the OpenAI Chat Client.
-To enable it add the following dependency to your project’s Maven `pom.xml` or Gradle `build.gradle` build files:
+Spring AI 为 OpenAI Chat Client 提供 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到项目的 Maven `pom.xml` 或 Gradle `build.gradle` 构建文件中：
 
 ::: code-group
 ```xml [Maven]
@@ -95,73 +95,73 @@ dependencies {
 ```
 :::
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-### Chat Properties {#chat-properties}
+### Chat 属性 {#chat-properties}
 
-#### Retry Properties {#retry-properties}
+#### 重试属性 {#retry-properties}
 
-The prefix `spring.ai.retry` is used as the property prefix that lets you configure the retry mechanism for the OpenAI chat model.
+前缀 `spring.ai.retry` 用作属性前缀，让您配置 OpenAI chat 模型的重试机制。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.retry.max-attempts | Maximum number of retry attempts. | 10 |
-| spring.ai.retry.backoff.initial-interval | Initial sleep duration for the exponential backoff policy. | 2 sec. |
-| spring.ai.retry.backoff.multiplier | Backoff interval multiplier. | 5 |
-| spring.ai.retry.backoff.max-interval | Maximum backoff duration. | 3 min. |
-| spring.ai.retry.on-client-errors | If false, throw a NonTransientAiException, and do not attempt retry for `4xx` client error codes | false |
-| spring.ai.retry.exclude-on-http-codes | List of HTTP status codes that should not trigger a retry (e.g. to throw NonTransientAiException). | empty |
-| spring.ai.retry.on-http-codes | List of HTTP status codes that should trigger a retry (e.g. to throw TransientAiException). | empty |
+| spring.ai.retry.max-attempts | 最大重试次数。 | 10 |
+| spring.ai.retry.backoff.initial-interval | 指数退避策略的初始休眠时间。 | 2 秒 |
+| spring.ai.retry.backoff.multiplier | 退避间隔乘数。 | 5 |
+| spring.ai.retry.backoff.max-interval | 最大退避时间。 | 3 分钟 |
+| spring.ai.retry.on-client-errors | 如果为 false，则抛出 NonTransientAiException，且不对 `4xx` 客户端错误码进行重试 | false |
+| spring.ai.retry.exclude-on-http-codes | 不应触发重试的 HTTP 状态码列表（例如抛出 NonTransientAiException）。 | 空 |
+| spring.ai.retry.on-http-codes | 应触发重试的 HTTP 状态码列表（例如抛出 TransientAiException）。 | 空 |
 
-#### Connection Properties {#connection-properties}
+#### 连接属性 {#connection-properties}
 
-The prefix `spring.ai.openai` is used as the property prefix that lets you connect to OpenAI.
+前缀 `spring.ai.openai` 用作属性前缀，让您连接到 OpenAI。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.openai.base-url | The URL to connect to. Must be set to `https://api.perplexity.ai` | \- |
-| spring.ai.openai.chat.api-key | Your Perplexity API Key | \- |
+| spring.ai.openai.base-url | 要连接的 URL。必须设置为 `https://api.perplexity.ai` | \- |
+| spring.ai.openai.chat.api-key | 您的 Perplexity API Key | \- |
 
-#### Configuration Properties {#configuration-properties}
+#### 配置属性 {#configuration-properties}
 
-::: info NOTE
-Enabling and disabling of the chat auto-configurations are now configured via top level properties with the prefix `spring.ai.model.chat`.
+::: info 注意
+chat 自动配置的启用和禁用现在通过前缀为 `spring.ai.model.chat` 的顶级属性进行配置。
 
-To enable, spring.ai.model.chat=openai (It is enabled by default)
+要启用，spring.ai.model.chat=openai（默认已启用）
 
-To disable, spring.ai.model.chat=none (or any value which doesn’t match openai)
+要禁用，spring.ai.model.chat=none（或任何不匹配 openai 的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-The prefix `spring.ai.openai.chat` is the property prefix that lets you configure the chat model implementation for OpenAI.
+前缀 `spring.ai.openai.chat` 是用于配置 OpenAI chat 模型实现的属性前缀。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.model.chat | Enable OpenAI chat model. | openai |
-| spring.ai.openai.chat.model | One of the supported [Perplexity models](https://docs.perplexity.ai/guides/model-cards). Example: `llama-3.1-sonar-small-128k-online`. | \- |
-| spring.ai.openai.chat.base-url | Optional overrides the spring.ai.openai.base-url to provide chat specific url. Must be set to `https://api.perplexity.ai` | \- |
-| spring.ai.openai.chat.temperature | The amount of randomness in the response, valued between 0 inclusive and 2 exclusive. Higher values are more random, and lower values are more deterministic. Required range: `0 < x < 2`. | 0.2 |
-| spring.ai.openai.chat.frequency-penalty | A multiplicative penalty greater than 0. Values greater than 1.0 penalize new tokens based on their existing frequency in the text so far, decreasing the model’s likelihood to repeat the same line verbatim. A value of 1.0 means no penalty. Incompatible with presence_penalty. Required range: `x > 0`. | 1 |
-| spring.ai.openai.chat.max-tokens | The maximum number of completion tokens returned by the API. The total number of tokens requested in max_tokens plus the number of prompt tokens sent in messages must not exceed the context window token limit of model requested. If left unspecified, then the model will generate tokens until either it reaches its stop token or the end of its context window. | \- |
-| spring.ai.openai.chat.presence-penalty | A value between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the model’s likelihood to talk about new topics. Incompatible with `frequency_penalty`. Required range: `-2 < x < 2` | 0 |
-| spring.ai.openai.chat.top-p | The nucleus sampling threshold, valued between 0 and 1 inclusive. For each subsequent token, the model considers the results of the tokens with top_p probability mass. We recommend either altering top_k or top_p, but not both. Required range: `0 < x < 1` | 0.9 |
-| spring.ai.openai.chat.stream-usage | (For streaming only) Set to add an additional chunk with token usage statistics for the entire request. The `choices` field for this chunk is an empty array and all other chunks will also include a usage field, but with a null value. | false |
+| spring.ai.model.chat | 启用 OpenAI chat 模型。 | openai |
+| spring.ai.openai.chat.model | 支持的 [Perplexity 模型](https://docs.perplexity.ai/guides/model-cards)之一。例如：`llama-3.1-sonar-small-128k-online`。 | \- |
+| spring.ai.openai.chat.base-url | 可选，覆盖 spring.ai.openai.base-url 以提供 chat 专用 URL。必须设置为 `https://api.perplexity.ai` | \- |
+| spring.ai.openai.chat.temperature | 响应中的随机程度，取值范围为 0（包含）到 2（不包含）。较高的值使输出更随机，较低的值使输出更集中和确定性。要求范围：`0 < x < 2`。 | 0.2 |
+| spring.ai.openai.chat.frequency-penalty | 大于 0 的乘法惩罚。大于 1.0 的值根据新 Token 在当前文本中的现有频率进行惩罚，降低模型逐字重复相同内容的可能性。值为 1.0 表示无惩罚。与 presence_penalty 不兼容。要求范围：`x > 0`。 | 1 |
+| spring.ai.openai.chat.max-tokens | API 返回的最大完成 Token 数。max_tokens 中请求的 Token 总数加上消息中发送的提示 Token 数不得超过请求模型的上下文窗口 Token 限制。如果未指定，模型将生成 Token 直到达到其停止 Token 或上下文窗口末尾。 | \- |
+| spring.ai.openai.chat.presence-penalty | 取值范围在 -2.0 到 2.0 之间。正值根据新 Token 是否出现在当前文本中进行惩罚，增加模型讨论新话题的可能性。与 `frequency_penalty` 不兼容。要求范围：`-2 < x < 2` | 0 |
+| spring.ai.openai.chat.top-p | 核采样阈值，取值范围在 0 到 1 之间（包含）。对于每个后续 Token，模型考虑具有 top_p 概率质量的 Token 结果。我们建议修改 top_k 或 top_p 其中之一，而不是同时修改两者。要求范围：`0 < x < 1` | 0.9 |
+| spring.ai.openai.chat.stream-usage | （仅用于流式传输）设置为添加一个包含整个请求 Token 使用统计信息的附加块。此块的 `choices` 字段为空数组，所有其他块也将包含 usage 字段，但值为 null。 | false |
 
-::: tip TIP
-All properties prefixed with `spring.ai.openai.chat` can be overridden at runtime by adding a request specific [chat-options](#chat-options) to the `Prompt` call.
+::: tip 提示
+所有以 `spring.ai.openai.chat` 为前缀的属性都可以在运行时通过向 `Prompt` 调用添加请求特定的 [chat-options](#chat-options) 来覆盖。
 :::
 
-## Runtime Options {#chat-options}
+## 运行时选项 {#chat-options}
 
-The [OpenAiChatOptions.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatOptions.java) provides model configurations, such as the model to use, the temperature, the frequency penalty, etc.
+[OpenAiChatOptions.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatOptions.java) 提供模型配置，例如要使用的模型、温度、频率惩罚等。
 
-On start-up, the default options can be configured with the `OpenAiChatModel(api, options)` constructor or the `spring.ai.openai.chat.*` properties.
+在启动时，可以通过 `OpenAiChatModel(api, options)` 构造函数或 `spring.ai.openai.chat.*` 属性配置默认选项。
 
-At run-time you can override the default options by adding new, request specific, options to the `Prompt` call.
-For example to override the default model and temperature for a specific request:
+在运行时，您可以通过向 `Prompt` 调用添加新的、请求特定的选项来覆盖默认选项。
+例如，要为特定请求覆盖默认模型和温度：
 
 ```java
 ChatResponse response = chatModel.call(
@@ -174,27 +174,27 @@ ChatResponse response = chatModel.call(
     ));
 ```
 
-::: tip TIP
-In addition to the model specific [OpenAiChatOptions](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatOptions.java) you can use a portable [ChatOptions](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java) instance, created with the [ChatOptions#builder()](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java).
+::: tip 提示
+除了模型特定的 [OpenAiChatOptions](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/main/java/org/springframework/ai/openai/OpenAiChatOptions.java) 之外，您还可以使用可移植的 [ChatOptions](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java) 实例，通过 [ChatOptions#builder()](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java) 创建。
 :::
 
-## Tool Calling {#tool-calling}
+## 工具调用 {#tool-calling}
 
-::: info NOTE
-Perplexity does not support explicit tool calling. Instead, it integrates search results directly into responses. See [Tool Calling](/spring/spring-ai/api/tools) for Spring AI’s general tool-calling architecture.
+::: info 注意
+Perplexity 不支持显式工具调用。相反，它将搜索结果直接集成到响应中。有关 Spring AI 通用工具调用架构，请参阅[工具调用](/spring/spring-ai/api/tools)。
 :::
 
-## Multimodal {#multimodal}
+## 多模态 {#multimodal}
 
-::: info NOTE
-Currently, the Perplexity API doesn’t support media content.
+::: info 注意
+目前，Perplexity API 不支持媒体内容。
 :::
 
-## Sample Controller {#sample-controller}
+## 示例控制器 {#sample-controller}
 
-[Create](https://start.spring.io/) a new Spring Boot project and add the `spring-ai-starter-model-openai` to your pom (or gradle) dependencies.
+[创建](https://start.spring.io/)一个新的 Spring Boot 项目，并将 `spring-ai-starter-model-openai` 添加到您的 pom（或 gradle）依赖中。
 
-Add a `application.properties` file, under the `src/main/resources` directory, to enable and configure the OpenAi chat model:
+在 `src/main/resources` 目录下添加 `application.properties` 文件，以启用和配置 OpenAi chat 模型：
 
 ```application.properties
 spring.ai.openai.api-key=<PERPLEXITY_API_KEY>
@@ -202,16 +202,16 @@ spring.ai.openai.base-url=https://api.perplexity.ai
 spring.ai.openai.chat.model=llama-3.1-sonar-small-128k-online
 spring.ai.openai.chat.temperature=0.7
 
-# The Perplexity API doesn't support embeddings, so we need to disable it.
+# Perplexity API 不支持 embeddings，因此我们需要禁用它。
 spring.ai.model.embedding=none
 ```
 
-::: tip TIP
-replace the `api-key` with your Perplexity Api key.
+::: tip 提示
+将 `api-key` 替换为您的 Perplexity Api key。
 :::
 
-This will create a `OpenAiChatModel` implementation that you can inject into your class.
-Here is an example of a simple `@Controller` class that uses the chat model for text generations.
+这将创建一个 `OpenAiChatModel` 实现，您可以将其注入到您的类中。
+以下是一个使用 chat 模型进行文本生成的简单 `@Controller` 类示例。
 
 ```java
 @RestController
@@ -237,13 +237,13 @@ public class ChatController {
 }
 ```
 
-## Supported Models {#supported-models}
+## 支持的模型 {#supported-models}
 
-Perplexity supports several models optimized for search-enhanced conversational AI. Refer to [Supported Models](https://docs.perplexity.ai/guides/model-cards) for details.
+Perplexity 支持多个针对搜索增强对话式 AI 优化的模型。请参阅[支持的模型](https://docs.perplexity.ai/guides/model-cards)了解详情。
 
-## References {#references}
+## 参考资料 {#references}
 
-- [Documentation Home](https://docs.perplexity.ai/home)
-- [API Reference](https://docs.perplexity.ai/api-reference/chat-completions)
-- [Getting Started](https://docs.perplexity.ai/guides/getting-started)
-- [Rate Limits](https://docs.perplexity.ai/guides/rate-limits)
+- [文档首页](https://docs.perplexity.ai/home)
+- [API 参考](https://docs.perplexity.ai/api-reference/chat-completions)
+- [入门指南](https://docs.perplexity.ai/guides/getting-started)
+- [速率限制](https://docs.perplexity.ai/guides/rate-limits)

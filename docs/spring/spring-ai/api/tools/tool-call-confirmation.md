@@ -1,37 +1,37 @@
-# Tool Call Confirmation {#ToolCallConfirmation}
+# Tool Call 确认 {#ToolCallConfirmation}
 
-Some tools should not run just because the model asked for them.
-Booking a flight, deleting a file or sending an email are actions a person may want to approve first.
-Spring AI lets you mark such tools as needing confirmation.
-When the model calls one, the tool-calling loop *pauses*: no tool call of that reply runs, and the reply goes back to your application with the calls that wait for a decision.
-Your application shows them to a person, runs the reply’s calls as the person decided, and continues the conversation with the results.
+有些工具不应该仅仅因为模型请求就运行。
+预订航班、删除文件或发送电子邮件是用户可能想要先批准的操作。
+Spring AI 允许您将此类工具标记为需要确认。
+当模型调用其中一个时，工具调用循环*暂停*：该回复的任何工具调用都不会运行，回复会带着等待决定的调用返回给您的应用程序。
+您的应用程序将它们展示给用户，按照用户的决定运行回复的调用，然后使用结果继续对话。
 
-The loop keeps nothing while it waits.
-The pause is an ordinary response, and the resumption is an ordinary request.
-This keeps the feature stateless on the framework side and lets it survive restarts, as long as your application keeps the conversation.
+循环在等待时不保留任何状态。
+暂停是一个普通的响应，恢复是一个普通的请求。
+这使该功能在框架端保持无状态，只要您的应用程序保持对话，它就能在重启后存活。
 
-::: info NOTE
-Tool call confirmation is available since Spring AI 2.1.0.
+::: info 注意
+Tool call 确认自 Spring AI 2.1.0 起可用。
 :::
 
-## How It Works {#how-it-works}
+## 工作原理 {#how-it-works}
 
-The confirmation check lives in the `ToolCallingManager`, the component that executes tool calls.
-Every caller of the manager gets it, including the `ToolCallingAdvisor` loop, custom loops and [user-controlled execution](/spring/spring-ai/api/tools#user-controlled-tool-execution).
+确认检查位于 `ToolCallingManager` 中，这是执行工具调用的组件。
+管理器的每个调用者都能获得它，包括 `ToolCallingAdvisor` 循环、自定义循环和[用户控制的执行](/spring/spring-ai/api/tools#user-controlled-tool-execution)。
 
-1. The model replies with one or more tool calls.
-2. Before any call of the reply runs, the manager asks its `ToolCallConfirmationPolicy` which calls need confirmation.
-3. If any does, the manager throws `ToolCallConfirmationRequiredException`, and nothing of the reply runs.
-4. `ToolCallingAdvisor` catches the exception and returns the reply to the caller, listing the keys of the calls that wait for a decision in the response metadata. A key is usually the call’s id.
-5. Your application collects one `ToolCallDecision` per tool call of the reply: allow it, or deny it with a message.
-6. Your application runs the reply’s calls with those decisions through `ToolCallingManager.executeToolCalls(prompt, reply, decisions)`.
-   Allowed calls run, and a denied call answers the model with the decision’s message instead of running.
-7. Your application sends the tool results to the model as its next request, and the conversation continues.
+1. 模型回复一个或多个工具调用。
+2. 在回复的任何调用运行之前，管理器询问其 `ToolCallConfirmationPolicy` 哪些调用需要确认。
+3. 如果有任何调用需要确认，管理器抛出 `ToolCallConfirmationRequiredException`，回复的任何内容都不会运行。
+4. `ToolCallingAdvisor` 捕获异常并将回复返回给调用者，在响应元数据中列出等待决定的调用的键。键通常是调用的 id。
+5. 您的应用程序为回复的每个工具调用收集一个 `ToolCallDecision`：允许它，或用消息拒绝它。
+6. 您的应用程序通过 `ToolCallingManager.executeToolCalls(prompt, reply, decisions)` 使用这些决定运行回复的调用。
+   允许的调用会运行，拒绝的调用会用决定的消息作为调用结果回复模型，而不是运行。
+7. 您的应用程序将工具结果作为下一个请求发送给模型，对话继续。
 
-## Marking Tools That Need Confirmation {#marking-tools}
+## 标记需要确认的工具 {#marking-tools}
 
-With the default policy, a tool needs confirmation when its metadata says so.
-For a `@Tool` method, set `requiresConfirmation`:
+使用默认策略时，当工具的元数据这样说明时，工具需要确认。
+对于 `@Tool` 方法，设置 `requiresConfirmation`：
 
 ```java
 class BookingTools {
@@ -49,7 +49,7 @@ class BookingTools {
 }
 ```
 
-For a programmatic tool, set it on the `ToolMetadata`:
+对于编程式工具，在 `ToolMetadata` 上设置它：
 
 ```java
 ToolCallback bookFlight = FunctionToolCallback.builder("bookFlight", bookingService::book)
@@ -59,29 +59,29 @@ ToolCallback bookFlight = FunctionToolCallback.builder("bookFlight", bookingServ
     .build();
 ```
 
-Calls of `flightStatus` run as usual.
-A reply that asks for both `flightStatus` and `bookFlight` pauses as a whole, so that the person decides on the reply before any of it runs.
+`flightStatus` 的调用照常运行。
+同时请求 `flightStatus` 和 `bookFlight` 的回复会整体暂停，以便用户在任何内容运行之前对回复做出决定。
 
-## Confirmation Policy {#confirmation-policy}
+## 确认策略 {#confirmation-policy}
 
-The `ToolCallConfirmationPolicy` decides which calls need confirmation.
-It sees the tool call, with its name and arguments, and the metadata of the tool the call would run with.
+`ToolCallConfirmationPolicy` 决定哪些调用需要确认。
+它看到工具调用及其名称和参数，以及调用将使用的工具的元数据。
 
-| Policy | Calls that need confirmation |
+| 策略 | 需要确认的调用 |
 | --- | --- |
-| `ToolCallConfirmationPolicy.fromToolMetadata()` | Calls of tools marked `requiresConfirmation`. This is the default. |
-| `ToolCallConfirmationPolicy.forTools("bookFlight", "cancelBooking")` | Calls of the named tools, whatever their metadata says. Useful for tools you do not own, such as MCP tools. |
-| `ToolCallConfirmationPolicy.none()` | No calls. |
-| `policy.or(other)` | Calls that either policy names. |
+| `ToolCallConfirmationPolicy.fromToolMetadata()` | 标记为 `requiresConfirmation` 的工具的调用。这是默认值。 |
+| `ToolCallConfirmationPolicy.forTools("bookFlight", "cancelBooking")` | 命名工具的调用，无论其元数据如何。对于您不拥有的工具很有用，例如 MCP 工具。 |
+| `ToolCallConfirmationPolicy.none()` | 无调用。 |
+| `policy.or(other)` | 任一策略命名的调用。 |
 
-Since the policy is a functional interface, it can also look at the arguments:
+由于策略是一个函数式接口，它也可以查看参数：
 
 ```java
 ToolCallConfirmationPolicy expensiveTransfers = (toolCall, toolMetadata) ->
         toolCall.name().equals("transferMoney") && amountOf(toolCall.arguments()) > 1_000;
 ```
 
-Configure the policy on the `ToolCallingManager`, and pass that manager to the tool-calling advisor:
+在 `ToolCallingManager` 上配置策略，并将该管理器传递给工具调用 advisor：
 
 ```java
 ToolCallingManager toolCallingManager = ToolCallingManager.builder()
@@ -95,22 +95,22 @@ ChatClient chatClient = ChatClient.builder(chatModel)
     .build();
 ```
 
-Use the same manager to run the decisions when you resume.
+恢复时使用相同的管理器运行决定。
 
 ### Spring Boot {#spring-boot}
 
-The auto-configured `ToolCallingManager` honors the `requiresConfirmation` flag by default.
-The `ChatClient` and the Tool Search Tool auto-configurations use that manager, and so can your application when it resumes, by injecting it.
+自动配置的 `ToolCallingManager` 默认遵循 `requiresConfirmation` 标志。
+`ChatClient` 和 Tool Search Tool 自动配置使用该管理器，您的应用程序在恢复时也可以通过注入它来使用。
 
-Name further tools with a property, for example tools you cannot annotate, such as MCP tools:
+使用属性命名其他工具，例如您无法注解的工具，如 MCP 工具：
 
 ```properties
 spring.ai.tools.confirmation.tools=deleteFile,transferMoney
 ```
 
-Use the names the model sees, including any prefix, since a name that matches no tool has no effect.
+使用模型看到的名称，包括任何前缀，因为不匹配任何工具的名称没有效果。
 
-For rules that look at the call itself, declare `ToolCallConfirmationPolicy` beans:
+对于查看调用本身的规则，声明 `ToolCallConfirmationPolicy` bean：
 
 ```java
 @Bean
@@ -120,30 +120,30 @@ ToolCallConfirmationPolicy largeTransfers() {
 }
 ```
 
-The auto-configuration combines the flag, the property and every policy bean with `or`: a call needs confirmation when any of them says so.
-A property or a bean can therefore only add calls that need confirmation, never remove them.
-The one way to stop honoring the `requiresConfirmation` flag is to disable it explicitly, which logs a warning at startup:
+自动配置使用 `or` 组合标志、属性和每个策略 bean：当其中任何一个这样说时，调用需要确认。
+因此，属性或 bean 只能添加需要确认的调用，永远不能移除它们。
+停止遵循 `requiresConfirmation` 标志的唯一方法是显式禁用它，这会在启动时记录警告：
 
 ```properties
 spring.ai.tools.confirmation.enabled=false
 ```
 
-Do that only where nobody can confirm, such as tests or batch jobs.
-The listed tools and the policy beans still apply.
+仅在没有人可以确认的地方这样做，例如测试或批处理作业。
+列出的工具和策略 bean 仍然适用。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| `spring.ai.tools.confirmation.enabled` | Whether calls of tools marked `requiresConfirmation` need a person’s confirmation. | `true` |
-| `spring.ai.tools.confirmation.tools` | Names of tools whose calls need confirmation, whatever their metadata says. | — |
+| 属性 | 描述 | 默认值 |
+| `spring.ai.tools.confirmation.enabled` | 标记为 `requiresConfirmation` 的工具的调用是否需要用户确认。 | `true` |
+| `spring.ai.tools.confirmation.tools` | 无论其元数据如何，其调用都需要确认的工具名称。 | — |
 
-To take full control of the policy, declare your own `ToolCallingManager` bean, which replaces the auto-configured one.
+要完全控制策略，声明您自己的 `ToolCallingManager` bean，它将替换自动配置的那个。
 
-## Recognizing a Paused Reply {#pausing}
+## 识别暂停的回复 {#pausing}
 
-A paused reply is a regular `ChatResponse` whose assistant message holds the tool calls.
-`ToolCallDecisions.awaitingDecision(response)` returns the keys of the calls that wait for a decision, and an empty list for any other response.
-A key is usually the call’s id, see [Tool Call Keys](/spring/spring-ai/api/tools/tool-call-confirmation#tool-call-keys).
+暂停的回复是一个普通的 `ChatResponse`，其助手消息包含工具调用。
+`ToolCallDecisions.awaitingDecision(response)` 返回等待决定的调用的键，对于任何其他响应返回空列表。
+键通常是调用的 id，参见 [Tool Call 键](/spring/spring-ai/api/tools/tool-call-confirmation#tool-call-keys)。
 
 ```java
 ChatResponse reply = chatClient.prompt()
@@ -154,21 +154,21 @@ ChatResponse reply = chatClient.prompt()
 List<String> awaiting = ToolCallDecisions.awaitingDecision(reply);
 if (!awaiting.isEmpty()) {
     List<AssistantMessage.ToolCall> toolCalls = reply.getResult().getOutput().getToolCalls();
-    // Show the calls, with their names and arguments, to the person
+    // 向用户展示调用及其名称和参数
 }
 ```
 
-::: warning IMPORTANT
-Read the reply with `chatResponse()` or `chatClientResponse()`.
-`content()` returns the paused reply’s text, which is often empty, and gives no sign that the loop paused.
-A streamed `content()` simply ends.
+::: warning 重要
+使用 `chatResponse()` 或 `chatClientResponse()` 读取回复。
+`content()` 返回暂停回复的文本，通常是空的，不会给出循环暂停的任何迹象。
+流式的 `content()` 只是结束。
 :::
 
-The keys name the calls that need confirmation.
-The decisions must still cover *every* call of the reply, see [Decisions](/spring/spring-ai/api/tools/tool-call-confirmation#decisions).
+键命名需要确认的调用。
+决定仍必须覆盖回复的*每个*调用，参见[决定](/spring/spring-ai/api/tools/tool-call-confirmation#decisions)。
 
-When streaming, the reply’s text streams as usual, and a last chunk carries the tool calls and the awaiting keys.
-Check the last chunk, since an aggregated response does not carry the keys:
+流式传输时，回复的文本照常流式传输，最后一个块携带工具调用和等待键。
+检查最后一个块，因为聚合的响应不携带键：
 
 ```java
 List<ChatResponse> chunks = chatClient.prompt()
@@ -182,32 +182,32 @@ ChatResponse last = chunks.get(chunks.size() - 1);
 List<String> awaiting = ToolCallDecisions.awaitingDecision(last);
 ```
 
-The last chunk keeps the reply’s finish reason, so advisors outside the loop see the end of the turn as usual.
+最后一个块保留回复的完成原因，因此循环外的 advisor 照常看到回合的结束。
 
-### Tool Call Keys {#tool-call-keys}
+### Tool Call 键 {#tool-call-keys}
 
-Decisions name the calls of a reply by key.
-A call’s key is its id.
-Some model providers return tool calls without ids, and a reply can give two calls the same id.
-Such a call is named by its position in the reply instead: `#0` for the first call, `#1` for the second, and so on.
+决定通过键命名回复的调用。
+调用的键是其 id。
+一些模型提供商返回没有 id 的工具调用，回复可以给两个调用相同的 id。
+这样的调用通过其在回复中的位置来命名：`#0` 表示第一个调用，`#1` 表示第二个，依此类推。
 
-`ToolCallDecisions.toolCallKeys(message)` returns the keys of a reply’s calls, in the order of `message.getToolCalls()`, so you can show each call next to its key:
+`ToolCallDecisions.toolCallKeys(message)` 按照 `message.getToolCalls()` 的顺序返回回复调用的键，因此您可以在每个调用旁边显示其键：
 
 ```java
 AssistantMessage message = reply.getResult().getOutput();
 List<String> keys = ToolCallDecisions.toolCallKeys(message);
 for (int i = 0; i < keys.size(); i++) {
     AssistantMessage.ToolCall toolCall = message.getToolCalls().get(i);
-    // Show toolCall.name() and toolCall.arguments() for keys.get(i)
+    // 显示 keys.get(i) 的 toolCall.name() 和 toolCall.arguments()
 }
 ```
 
-The reply itself is never changed: the paused reply and the tool results carry the ids as the model gave them.
-A position key depends on the order of the reply’s tool calls, so resume with the reply as it was stored, with its calls in their original order.
+回复本身永远不会更改：暂停的回复和工具结果携带模型给出的 id。
+位置键取决于回复工具调用的顺序，因此使用存储的回复恢复，其调用保持原始顺序。
 
-## Decisions {#decisions}
+## 决定 {#decisions}
 
-`ToolCallDecisions` holds one `ToolCallDecision` per tool call of the paused reply:
+`ToolCallDecisions` 为暂停回复的每个工具调用持有一个 `ToolCallDecision`：
 
 ```java
 ToolCallDecisions decisions = ToolCallDecisions.of(
@@ -216,35 +216,35 @@ ToolCallDecisions decisions = ToolCallDecisions.of(
         ToolCallDecision.deny("call_3", "The user wants an aisle seat, ask again."));
 ```
 
-- `allow(key)` lets the call run.
-- `deny(key)` answers the model with `ToolCallDecision.DEFAULT_DENY_MESSAGE` as the call’s result.
-- `deny(key, message)` answers the model with your message, so it can react, for example by asking the user a question.
+- `allow(key)` 让调用运行。
+- `deny(key)` 用 `ToolCallDecision.DEFAULT_DENY_MESSAGE` 作为调用结果回复模型。
+- `deny(key, message)` 用您的消息回复模型，以便它可以做出反应，例如向用户提问。
 
-The manager enforces three rules before anything runs, and throws `IllegalArgumentException` when one is broken:
+管理器在任何内容运行之前强制执行三条规则，当其中一条被违反时抛出 `IllegalArgumentException`：
 
-- **Every call of the reply needs a decision**, including calls the policy did not flag.
-  The policy is not consulted again on resumption, so a call cannot slip through because the tools or the policy changed in between.
-- **A decision must name a call of the reply.**
-- **An allowed call runs only with a tool the prompt carries.**
-  The resumption never falls back to resolving a tool by name.
+- **回复的每个调用都需要一个决定**，包括策略未标记的调用。
+  恢复时不会再次咨询策略，因此调用不能因为工具或策略在此期间发生变化而漏掉。
+- **决定必须命名回复的调用。**
+- **允许的调用只能使用提示词携带的工具运行。**
+  恢复永远不会回退到按名称解析工具。
 
-## Resuming the Conversation {#resuming}
+## 恢复对话 {#resuming}
 
-Run the decisions through the manager with the prompt the model answered, carrying the tools, and the paused reply.
-The result’s conversation history ends with the reply and a `ToolResponseMessage` holding one result per call, in the order the model asked for them.
+使用模型回答的提示词（携带工具）和暂停的回复，通过管理器运行决定。
+结果的对话历史以回复和一个 `ToolResponseMessage` 结束，该消息按模型请求的顺序为每个调用持有一个结果。
 
-How you continue depends on who keeps the conversation.
+您如何继续取决于谁保持对话。
 
-### Your Application Keeps the Conversation {#resuming-application-conversation}
+### 您的应用程序保持对话 {#resuming-application-conversation}
 
-Pass the conversation as the prompt and send the whole history on:
+将对话作为提示词传递并发送整个历史：
 
 ```java
 ToolCallingChatOptions options = ToolCallingChatOptions.builder()
     .toolCallbacks(ToolCallbacks.from(new BookingTools()))
     .build();
 
-// The conversation the model answered with the paused reply
+// 模型用暂停回复回答的对话
 Prompt prompt = new Prompt(conversation, options);
 
 ToolExecutionResult result = toolCallingManager.executeToolCalls(prompt, reply, decisions);
@@ -255,16 +255,16 @@ String answer = chatClient.prompt()
     .content();
 ```
 
-The prompt may end with the paused reply itself, the history then holds it once.
+提示词可能以暂停的回复本身结束，历史随后只包含它一次。
 
-### A Chat Memory Advisor Keeps the Conversation {#resuming-chat-memory}
+### Chat Memory Advisor 保持对话 {#resuming-chat-memory}
 
-::: info NOTE
-`MessageChatMemoryAdvisor` and the `ChatMemory` API are deprecated since 2.1.0, for removal in 3.0.0, in favor of [session memory](/spring/spring-ai/api/session); see [Migrating to Session Memory](/spring/spring-ai/api/chat-memory#chat-memory-migration).
+::: info 注意
+`MessageChatMemoryAdvisor` 和 `ChatMemory` API 自 2.1.0 起已弃用，将在 3.0.0 中移除，取而代之的是[会话记忆](/spring/spring-ai/api/session)；参见[迁移到会话记忆](/spring/spring-ai/api/chat-memory#chat-memory-migration)。
 :::
 
-The memory already holds the user message and the paused reply.
-Send only the tool results, which are the last message of the history:
+内存已经包含用户消息和暂停的回复。
+只发送工具结果，它们是历史的最后一条消息：
 
 ```java
 ToolExecutionResult result = toolCallingManager.executeToolCalls(
@@ -279,24 +279,24 @@ String answer = chatClient.prompt()
     .content();
 ```
 
-This works with the memory advisor [outside the loop](/spring/spring-ai/api/tools#outside-the-loop) (the default) and [inside the loop](/spring/spring-ai/api/tools#inside-the-loop).
-In both cases the memory ends up with the user message, the reply with the tool calls, the tool results and the final answer, which is the order model providers expect.
+这适用于内存 advisor [在循环外](/spring/spring-ai/api/tools#outside-the-loop)（默认）和[在循环内](/spring/spring-ai/api/tools#inside-the-loop)。
+在这两种情况下，内存最终包含用户消息、带有工具调用的回复、工具结果和最终答案，这是模型提供商期望的顺序。
 
-### Turns With Several Rounds {#multi-round-turns}
+### 多轮回合 {#multi-round-turns}
 
-A turn can run tools before it pauses.
-For example, the model looks up a flight with an ungated tool, then asks to book it with a gated one.
-The paused response carries only the reply that paused, not the earlier rounds of the turn: their tool calls and tool results stay inside the loop.
+一个回合可以在暂停之前运行工具。
+例如，模型使用非受控工具查找航班，然后请求使用受控工具预订它。
+暂停的响应只携带暂停的回复，而不是回合的早期轮次：它们的工具调用和工具结果留在循环内。
 
-Where those rounds end up depends on the memory advisor placement:
+这些轮次最终在哪里取决于内存 advisor 的位置：
 
-- **Outside the loop** (the default), the memory never sees them.
-  The resumed request reaches the model without the earlier results, so the model may lack information it based the paused call on.
-  An application that keeps the conversation itself has the same gap, since it receives only the paused reply.
-- **Inside the loop**, the memory stores every round as it happens.
-  The resumed request carries the whole turn, including the earlier tool calls and results.
+- **在循环外**（默认），内存永远看不到它们。
+  恢复的请求到达模型时没有早期结果，因此模型可能缺少它基于暂停调用的信息。
+  保持对话本身的应用程序也有同样的差距，因为它只收到暂停的回复。
+- **在循环内**，内存在每轮发生时存储它。
+  恢复的请求携带整个回合，包括早期的工具调用和结果。
 
-If the turns of your application can run tools before a gated one, place the memory advisor inside the loop:
+如果您的应用程序的回合可以在受控工具之前运行工具，请将内存 advisor 放在循环内：
 
 ```java
 ChatClient chatClient = ChatClient.builder(chatModel)
@@ -307,71 +307,71 @@ ChatClient chatClient = ChatClient.builder(chatModel)
     .build();
 ```
 
-The auto-registered `ToolCallingAdvisor` then forwards only the newest message of each round and leaves the history to the memory.
-If you register the `ToolCallingAdvisor` yourself, call `disableInternalConversationHistory()` on its builder.
-Resume as shown in [A Chat Memory Advisor Keeps the Conversation](/spring/spring-ai/api/tools/tool-call-confirmation#resuming-chat-memory).
-Inside the loop, the memory stores tool calls and tool results, so check that your `ChatMemoryRepository` supports them.
-See [Tool Calling: Inside the Loop](/spring/spring-ai/api/tools#inside-the-loop).
+然后自动注册的 `ToolCallingAdvisor` 只转发每轮的最新消息，将历史留给内存。
+如果您自己注册 `ToolCallingAdvisor`，请在其构建器上调用 `disableInternalConversationHistory()`。
+按照 [Chat Memory Advisor 保持对话](/spring/spring-ai/api/tools/tool-call-confirmation#resuming-chat-memory) 中所示恢复。
+在循环内，内存存储工具调用和工具结果，因此请检查您的 `ChatMemoryRepository` 是否支持它们。
+参见 [Tool Calling：循环内](/spring/spring-ai/api/tools#inside-the-loop)。
 
 ### Return Direct {#return-direct}
 
-When every call of the reply was allowed and every called tool has `returnDirect = true`, `result.returnDirect()` is `true`.
-The tool results are then the answer, and the model does not need to see them.
-Use `ToolExecutionResult.buildGenerations(result)` to turn them into generations for the caller.
-A denied call always sends the results back to the model.
+当回复的每个调用都被允许且每个被调用的工具都有 `returnDirect = true` 时，`result.returnDirect()` 为 `true`。
+工具结果就是答案，模型不需要看到它们。
+使用 `ToolExecutionResult.buildGenerations(result)` 将它们转换为调用者的生成。
+被拒绝的调用总是将结果发送回模型。
 
-### Tool Call Limits {#limits}
+### Tool Call 限制 {#limits}
 
-[Tool call limits](/spring/spring-ai/api/tools#tool-call-limits) apply to the allowed calls.
-On resumption the manager counts the calls of the current turn that it finds in the prompt, so a prompt without the turn’s earlier rounds counts fewer calls.
-When a limit is exceeded, the manager throws `ToolCallLimitExceededException` to your application, since there is no loop to turn it into a reply.
+[Tool call 限制](/spring/spring-ai/api/tools#tool-call-limits)适用于允许的调用。
+恢复时，管理器计算它在提示词中找到的当前回合的调用，因此没有回合早期轮次的提示词计数更少的调用。
+当超过限制时，管理器向您的应用程序抛出 `ToolCallLimitExceededException`，因为没有循环将其转换为回复。
 
-## Security Considerations {#security}
+## 安全考虑 {#security}
 
-The manager runs the tool calls of the reply you give it, with their arguments.
-**Read the paused reply from storage the end user cannot change**: your own conversation store, a chat memory, or a session log.
-Never take it from a client request.
-A client that can edit the reply can run any tool with any arguments, and approve the call itself.
+管理器使用其参数运行您给它的回复的工具调用。
+**从最终用户无法更改的存储中读取暂停的回复**：您自己的对话存储、chat memory 或会话日志。
+永远不要从客户端请求中获取它。
+可以编辑回复的客户端可以使用任何参数运行任何工具，并自己批准调用。
 
-The framework does not:
+框架不：
 
-- **Authenticate the approver.**
-  Checking that the person who decides may approve the call is your application’s job.
-- **Prevent replays.**
-  Running the same decisions twice runs the tools twice.
-  Make the resumption idempotent, or record that a pause was resolved.
-- **Sanitize deny messages.**
-  A deny message goes to the model as a tool result.
-  Treat it as model input from whoever provides the decision.
+- **验证批准者。**
+  检查做出决定的人是否可以批准调用是您应用程序的工作。
+- **防止重放。**
+  运行相同的决定两次会运行工具两次。
+  使恢复幂等，或记录暂停已解决。
+- **清理拒绝消息。**
+  拒绝消息作为工具结果发送给模型。
+  将其视为来自提供决定的人的模型输入。
 
-## Abandoned Pauses {#abandoned-pauses}
+## 放弃的暂停 {#abandoned-pauses}
 
-If the person never decides, a chat memory holds a reply with tool calls but no tool results.
-Most model providers reject such a conversation on the next request.
-Before you accept new input for a conversation with a pending pause, resolve the pause, for example by denying all its calls with a message such as "The user moved on.".
+如果用户从不做决定，chat memory 会持有一个带有工具调用但没有工具结果的回复。
+大多数模型提供商会在下一个请求时拒绝这样的对话。
+在您接受有待处理暂停的对话的新输入之前，解决暂停，例如通过用"用户继续了。"这样的消息拒绝所有调用。
 
-With [session memory](/spring/spring-ai/api/session/chat-client#session-chat-client-integrity), the `SessionTurnAdvisor` answers the calls of a pending pause when the next turn starts, with a neutral "No result was recorded for this tool call.", so the conversation stays valid if you do not resolve the pause.
-Deny the calls yourself when the model should learn that the person declined.
-After new input was accepted, do not resume that pause.
+使用[会话记忆](/spring/spring-ai/api/session/chat-client#session-chat-client-integrity)，`SessionTurnAdvisor` 在下一个回合开始时用中性的"没有为此工具调用记录结果。"回答待处理暂停的调用，因此如果您不解决暂停，对话仍然有效。
+当模型应该了解用户拒绝时，自己拒绝调用。
+接受新输入后，不要恢复该暂停。
 
 ## Tool Search Tool {#tool-search}
 
-Tool call confirmation works with the [Tool Search Tool](/spring/spring-ai/api/tools/tool-search-tool).
-Tools the search discloses carry their metadata, so a disclosed tool marked `requiresConfirmation` pauses the loop like any other.
-Resume with a prompt that carries your full tool set, the same one you configured on the `ChatClient`.
+Tool call 确认与 [Tool Search Tool](/spring/spring-ai/api/tools/tool-search-tool) 一起工作。
+搜索公开的工具携带其元数据，因此标记为 `requiresConfirmation` 的公开工具会像其他任何工具一样暂停循环。
+使用携带完整工具集的提示词恢复，与您在 `ChatClient` 上配置的相同。
 
-The loop returns only the paused reply, not the search rounds before it, as for any [turn with several rounds](/spring/spring-ai/api/tools/tool-call-confirmation#multi-round-turns).
-With the memory advisor [inside the loop](/spring/spring-ai/api/tools#inside-the-loop), the memory keeps those rounds, and the disclosed tools are offered again after the resumption.
-Otherwise the model sees only the search tool again and searches anew if it needs another tool.
+循环只返回暂停的回复，而不是之前的搜索轮次，就像任何[多轮回合](/spring/spring-ai/api/tools/tool-call-confirmation#multi-round-turns)一样。
+当内存 advisor [在循环内](/spring/spring-ai/api/tools#inside-the-loop)时，内存保留这些轮次，恢复后再次提供公开的工具。
+否则模型再次只看到搜索工具，如果需要另一个工具则重新搜索。
 
-## Custom Tool Calling Managers {#custom-tool-calling-managers}
+## 自定义 Tool Calling Manager {#custom-tool-calling-managers}
 
-`ToolCallingManager.executeToolCalls(Prompt, ChatResponse, ToolCallDecisions)` is a default method that throws `UnsupportedOperationException`.
-A custom manager that delegates to `DefaultToolCallingManager` should delegate this method too, as `GoogleGenAiToolCallingManager` does.
+`ToolCallingManager.executeToolCalls(Prompt, ChatResponse, ToolCallDecisions)` 是一个抛出 `UnsupportedOperationException` 的默认方法。
+委托给 `DefaultToolCallingManager` 的自定义管理器也应该委托此方法，就像 `GoogleGenAiToolCallingManager` 所做的那样。
 
-## See Also {#see-also}
+## 另请参阅 {#see-also}
 
-- [Tool Calling: User-Controlled Tool Execution](/spring/spring-ai/api/tools#user-controlled-tool-execution) — driving the whole loop yourself
-- [ToolCallingAdvisor](/spring/spring-ai/api/tools/tool-calling-advisor) — the loop that pauses
-- [Tool Calling: Memory and the Tool Loop](/spring/spring-ai/api/tools#memory-and-the-tool-loop) — memory advisor placement
-- [Tool Search Tool](/spring/spring-ai/api/tools/tool-search-tool) — progressive tool disclosure
+- [Tool Calling：用户控制的工具执行](/spring/spring-ai/api/tools#user-controlled-tool-execution)——自己驱动整个循环
+- [ToolCallingAdvisor](/spring/spring-ai/api/tools/tool-calling-advisor)——暂停的循环
+- [Tool Calling：内存和工具循环](/spring/spring-ai/api/tools#memory-and-the-tool-loop)——内存 advisor 位置
+- [Tool Search Tool](/spring/spring-ai/api/tools/tool-search-tool)——渐进式工具公开

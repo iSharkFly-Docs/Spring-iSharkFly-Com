@@ -1,27 +1,27 @@
-# MCP Client Annotations
+# MCP Client 注解
 
-The MCP Client Annotations provide a declarative way to implement MCP client handlers using Java annotations.
-These annotations simplify the handling of server notifications and client-side operations.
+MCP Client 注解提供了一种声明式的方式来使用 Java 注解实现 MCP 客户端处理程序。
+这些注解简化了服务器通知和客户端操作的处理。
 
-::: warning IMPORTANT
-**All MCP client annotations MUST include a `clients` parameter** to associate the handler with a specific MCP client connection. The `clients` must match the connection name configured in your application properties.
+::: warning 警告
+**所有 MCP 客户端注解必须包含 `clients` 参数**以将处理程序与特定的 MCP 客户端连接关联。`clients` 必须与应用程序属性中配置的连接名称匹配。
 :::
 
-::: info NOTE
-The same methods also serve connections that speak the MCP 2026-07-28 ("modern") protocol revision, so one method can answer a legacy and a modern server.
-On a modern connection, `@McpElicitation` and `@McpProgress` methods are set for each tool call and can take the `ToolContext` of that call as an additional parameter.
-`@McpToolListChanged`, `@McpPromptListChanged` and `@McpResourceListChanged` methods are called for a modern connection that sets `listen=true`.
-`@McpSampling` and `@McpLogging` methods are not called for a modern connection, because the modern client supports neither sampling nor logging.
-See [Modern Connections](/spring/spring-ai/api/mcp/mcp-client-boot-starter-docs#mcp-modern-connections) for the details.
+::: info 注意
+相同的方法也服务于使用 MCP 2026-07-28（"现代"）协议修订版的连接，因此一个方法可以同时响应遗留服务器和现代服务器。
+在现代连接上，`@McpElicitation` 和 `@McpProgress` 方法为每个工具调用设置，可以将该调用的 `ToolContext` 作为附加参数。
+`@McpToolListChanged`、`@McpPromptListChanged` 和 `@McpResourceListChanged` 方法在设置 `listen=true` 的现代连接上被调用。
+`@McpSampling` 和 `@McpLogging` 方法不会在现代连接上被调用，因为现代客户端不支持采样和日志记录。
+详情请参阅 [Modern Connections](/spring/spring-ai/api/mcp/mcp-client-boot-starter-docs#mcp-modern-connections)。
 :::
 
-## Client Annotations {#client-annotations}
+## Client 注解 {#client-annotations}
 
 ### @McpLogging {#mcplogging}
 
-The `@McpLogging` annotation handles logging message notifications from MCP servers.
+`@McpLogging` 注解处理来自 MCP 服务器的日志消息通知。
 
-#### Basic Usage {#basic-usage}
+#### 基本用法 {#basic-usage}
 
 ```java
 @Component
@@ -35,7 +35,7 @@ public class LoggingHandler {
 }
 ```
 
-#### With Individual Parameters {#with-individual-parameters}
+#### 使用独立参数 {#with-individual-parameters}
 
 ```java
 @McpLogging(clients = "my-mcp-server")
@@ -46,9 +46,9 @@ public void handleLoggingWithParams(LoggingLevel level, String logger, String da
 
 ### @McpSampling {#mcpsampling}
 
-The `@McpSampling` annotation handles sampling requests from MCP servers for LLM completions.
+`@McpSampling` 注解处理来自 MCP 服务器的 LLM 完成采样请求。
 
-#### Synchronous Implementation {#synchronous-implementation}
+#### 同步实现 {#synchronous-implementation}
 
 ```java
 @Component
@@ -56,7 +56,7 @@ public class SamplingHandler {
 
     @McpSampling(clients = "llm-server")
     public CreateMessageResult handleSamplingRequest(CreateMessageRequest request) {
-        // Process the request and generate a response
+        // 处理请求并生成响应
         String response = generateLLMResponse(request);
 
         return CreateMessageResult.builder(Role.ASSISTANT, response, "gpt-4")
@@ -65,7 +65,7 @@ public class SamplingHandler {
 }
 ```
 
-#### Asynchronous Implementation {#asynchronous-implementation}
+#### 异步实现 {#asynchronous-implementation}
 
 ```java
 @Component
@@ -85,9 +85,9 @@ public class AsyncSamplingHandler {
 
 ### @McpElicitation {#mcpelicitation}
 
-The `@McpElicitation` annotation handles elicitation requests to gather additional information from users.
+`@McpElicitation` 注解处理引出请求，以从用户收集额外信息。
 
-#### Basic Usage {#basic-usage-2}
+#### 基本用法 {#basic-usage-2}
 
 ```java
 @Component
@@ -95,7 +95,7 @@ public class ElicitationHandler {
 
     @McpElicitation(clients = "interactive-server")
     public ElicitResult handleElicitationRequest(ElicitRequest request) {
-        // Present the request to the user and gather input
+        // 向用户展示请求并收集输入
         Map<String, Object> userData = presentFormToUser(request.requestedSchema());
 
         if (userData != null) {
@@ -107,7 +107,7 @@ public class ElicitationHandler {
 }
 ```
 
-#### With User Interaction {#with-user-interaction}
+#### 用户交互 {#with-user-interaction}
 
 ```java
 @McpElicitation(clients = "interactive-server")
@@ -115,12 +115,12 @@ public ElicitResult handleInteractiveElicitation(ElicitRequest request) {
     Map<String, Object> schema = request.requestedSchema();
     Map<String, Object> userData = new HashMap<>();
 
-    // Check what information is being requested
+    // 检查请求了哪些信息
     if (schema != null && schema.containsKey("properties")) {
         @SuppressWarnings("unchecked")
         Map<String, Object> properties = (Map<String, Object>) schema.get("properties");
 
-        // Gather user input based on schema
+        // 根据 schema 收集用户输入
         if (properties.containsKey("name")) {
             userData.put("name", promptUser("Enter your name:"));
         }
@@ -136,13 +136,13 @@ public ElicitResult handleInteractiveElicitation(ElicitRequest request) {
 }
 ```
 
-#### Async Elicitation {#async-elicitation}
+#### 异步引出 {#async-elicitation}
 
 ```java
 @McpElicitation(clients = "interactive-server")
 public Mono<ElicitResult> handleAsyncElicitation(ElicitRequest request) {
     return Mono.fromCallable(() -> {
-        // Async user interaction
+        // 异步用户交互
         Map<String, Object> userData = asyncGatherUserInput(request);
         return new ElicitResult(ElicitResult.Action.ACCEPT, userData);
     }).timeout(Duration.ofSeconds(30))
@@ -152,9 +152,9 @@ public Mono<ElicitResult> handleAsyncElicitation(ElicitRequest request) {
 
 ### @McpProgress {#mcpprogress}
 
-The `@McpProgress` annotation handles progress notifications for long-running operations.
+`@McpProgress` 注解处理长时间运行操作的进度通知。
 
-#### Basic Usage {#basic-usage-3}
+#### 基本用法 {#basic-usage-3}
 
 ```java
 @Component
@@ -169,7 +169,7 @@ public class ProgressHandler {
 }
 ```
 
-#### With Individual Parameters {#with-individual-parameters-2}
+#### 使用独立参数 {#with-individual-parameters-2}
 
 ```java
 @McpProgress(clients = "my-mcp-server")
@@ -187,20 +187,20 @@ public void handleProgressWithDetails(
             progressToken, progress * 100, message));
     }
 
-    // Update UI progress bar
+    // 更新 UI 进度条
     updateProgressBar(progressToken, progress);
 }
 ```
 
-#### Client-Specific Progress {#client-specific-progress}
+#### 客户端特定进度 {#client-specific-progress}
 
 ```java
 @McpProgress(clients = "long-running-server")
 public void handleLongRunningProgress(ProgressNotification notification) {
-    // Track progress for specific server
+    // 跟踪特定服务器的进度
     progressTracker.update("long-running-server", notification);
 
-    // Send notifications if needed
+    // 如需要发送通知
     if (notification.progress() >= 1.0) {
         notifyCompletion(notification.progressToken());
     }
@@ -209,9 +209,9 @@ public void handleLongRunningProgress(ProgressNotification notification) {
 
 ### @McpToolListChanged {#mcptoollistchanged}
 
-The `@McpToolListChanged` annotation handles notifications when the server’s tool list changes.
+`@McpToolListChanged` 注解处理服务器工具列表更改时的通知。
 
-#### Basic Usage {#basic-usage-4}
+#### 基本用法 {#basic-usage-4}
 
 ```java
 @Component
@@ -221,10 +221,10 @@ public class ToolListChangedHandler {
     public void handleToolListChanged(List<McpSchema.Tool> updatedTools) {
         System.out.println("Tool list updated: " + updatedTools.size() + " tools available");
 
-        // Update local tool registry
+        // 更新本地工具注册表
         toolRegistry.updateTools(updatedTools);
 
-        // Log new tools
+        // 记录新工具
         for (McpSchema.Tool tool : updatedTools) {
             System.out.println("  - " + tool.name() + ": " + tool.description());
         }
@@ -232,39 +232,39 @@ public class ToolListChangedHandler {
 }
 ```
 
-#### Async Handling {#async-handling}
+#### 异步处理 {#async-handling}
 
 ```java
 @McpToolListChanged(clients = "tool-server")
 public Mono<Void> handleAsyncToolListChanged(List<McpSchema.Tool> updatedTools) {
     return Mono.fromRunnable(() -> {
-        // Process tool list update asynchronously
+        // 异步处理工具列表更新
         processToolListUpdate(updatedTools);
 
-        // Notify interested components
+        // 通知相关组件
         eventBus.publish(new ToolListUpdatedEvent(updatedTools));
     }).then();
 }
 ```
 
-#### Client-Specific Tool Updates {#client-specific-tool-updates}
+#### 客户端特定工具更新 {#client-specific-tool-updates}
 
 ```java
 @McpToolListChanged(clients = "dynamic-server")
 public void handleDynamicServerToolUpdate(List<McpSchema.Tool> updatedTools) {
-    // Handle tools from a specific server that frequently changes its tools
+    // 处理来自频繁更改工具的特定服务器的工具
     dynamicToolManager.updateServerTools("dynamic-server", updatedTools);
 
-    // Re-evaluate tool availability
+    // 重新评估工具可用性
     reevaluateToolCapabilities();
 }
 ```
 
 ### @McpResourceListChanged {#mcpresourcelistchanged}
 
-The `@McpResourceListChanged` annotation handles notifications when the server’s resource list changes.
+`@McpResourceListChanged` 注解处理服务器资源列表更改时的通知。
 
-#### Basic Usage {#basic-usage-5}
+#### 基本用法 {#basic-usage-5}
 
 ```java
 @Component
@@ -274,7 +274,7 @@ public class ResourceListChangedHandler {
     public void handleResourceListChanged(List<McpSchema.Resource> updatedResources) {
         System.out.println("Resources updated: " + updatedResources.size());
 
-        // Update resource cache
+        // 更新资源缓存
         resourceCache.clear();
         for (McpSchema.Resource resource : updatedResources) {
             resourceCache.register(resource);
@@ -283,12 +283,12 @@ public class ResourceListChangedHandler {
 }
 ```
 
-#### With Resource Analysis {#with-resource-analysis}
+#### 资源分析 {#with-resource-analysis}
 
 ```java
 @McpResourceListChanged(clients = "resource-server")
 public void analyzeResourceChanges(List<McpSchema.Resource> updatedResources) {
-    // Analyze what changed
+    // 分析变更内容
     Set<String> newUris = updatedResources.stream()
         .map(McpSchema.Resource::uri)
         .collect(Collectors.toSet());
@@ -301,16 +301,16 @@ public void analyzeResourceChanges(List<McpSchema.Resource> updatedResources) {
         handleRemovedResources(removedUris);
     }
 
-    // Update tracking
+    // 更新跟踪
     previousUris = newUris;
 }
 ```
 
 ### @McpPromptListChanged {#mcppromptlistchanged}
 
-The `@McpPromptListChanged` annotation handles notifications when the server’s prompt list changes.
+`@McpPromptListChanged` 注解处理服务器提示列表更改时的通知。
 
-#### Basic Usage {#basic-usage-6}
+#### 基本用法 {#basic-usage-6}
 
 ```java
 @Component
@@ -320,10 +320,10 @@ public class PromptListChangedHandler {
     public void handlePromptListChanged(List<McpSchema.Prompt> updatedPrompts) {
         System.out.println("Prompts updated: " + updatedPrompts.size());
 
-        // Update prompt catalog
+        // 更新提示目录
         promptCatalog.updatePrompts(updatedPrompts);
 
-        // Refresh UI if needed
+        // 如需要刷新 UI
         if (uiController != null) {
             uiController.refreshPromptList(updatedPrompts);
         }
@@ -331,7 +331,7 @@ public class PromptListChangedHandler {
 }
 ```
 
-#### Async Processing {#async-processing}
+#### 异步处理 {#async-processing}
 
 ```java
 @McpPromptListChanged(clients = "prompt-server")
@@ -346,9 +346,9 @@ public Mono<Void> handleAsyncPromptUpdate(List<McpSchema.Prompt> updatedPrompts)
 }
 ```
 
-## Spring Boot Integration {#spring-boot-integration}
+## Spring Boot 集成 {#spring-boot-integration}
 
-With Spring Boot auto-configuration, client handlers are automatically detected and registered:
+使用 Spring Boot 自动配置，客户端处理程序会自动被检测和注册：
 
 ```java
 @SpringBootApplication
@@ -363,77 +363,77 @@ public class MyClientHandlers {
 
     @McpLogging(clients = "my-server")
     public void handleLogs(LoggingMessageNotification notification) {
-        // Handle logs
+        // 处理日志
     }
 
     @McpSampling(clients = "my-server")
     public CreateMessageResult handleSampling(CreateMessageRequest request) {
-        // Handle sampling
+        // 处理采样
     }
 
     @McpProgress(clients = "my-server")
     public void handleProgress(ProgressNotification notification) {
-        // Handle progress
+        // 处理进度
     }
 }
 ```
 
-The auto-configuration will:
+自动配置将：
 
-1. Scan for beans with MCP client annotations
-2. Create appropriate specifications
-3. Register them with the MCP client
-4. Support both sync and async implementations
-5. Handle multiple clients with client-specific handlers
+1. 扫描带有 MCP 客户端注解的 bean
+2. 创建适当的规范
+3. 将它们注册到 MCP 客户端
+4. 支持同步和异步实现
+5. 使用客户端特定处理程序处理多个客户端
 
-## Configuration Properties {#configuration-properties}
+## 配置属性 {#configuration-properties}
 
-Configure the client annotation scanner and client connections:
+配置客户端注解扫描器和客户端连接：
 
 ```yaml
 spring:
   ai:
     mcp:
       client:
-        type: SYNC  # or ASYNC
+        type: SYNC  # 或 ASYNC
         annotation-scanner:
           enabled: true
-        # Configure client connections - the connection names become clients values
+        # 配置客户端连接 - 连接名称成为 clients 值
         sse:
           connections:
-            my-server:  # This becomes the clients
+            my-server:  # 这成为 clients
               url: http://localhost:8080
-            tool-server:  # Another clients
+            tool-server:  # 另一个 clients
               url: http://localhost:8081
         stdio:
           connections:
-            local-server:  # This becomes the clients
+            local-server:  # 这成为 clients
               command: /path/to/mcp-server
               args:
                 - --mode=production
 ```
 
-::: warning IMPORTANT
-The `clients` parameter in annotations must match the connection names defined in your configuration. In the example above, valid `clients` values would be: `"my-server"`, `"tool-server"`, and `"local-server"`.
+::: warning 警告
+注解中的 `clients` 参数必须与配置中定义的连接名称匹配。在上面的示例中，有效的 `clients` 值为：`"my-server"`、`"tool-server"` 和 `"local-server"`。
 :::
 
-## Usage with MCP Client {#usage-with-mcp-client}
+## 与 MCP Client 配合使用 {#usage-with-mcp-client}
 
-The annotated handlers are automatically integrated with the MCP client:
+注解的处理程序会自动与 MCP 客户端集成：
 
 ```java
 @Autowired
 private List<McpSyncClient> mcpClients;
 
-// The clients will automatically use your annotated handlers based on clients
-// No manual registration needed - handlers are matched to clients by name
+// 客户端将根据 clients 自动使用您的注解处理程序
+// 无需手动注册 - 处理程序按名称与客户端匹配
 ```
 
-For each MCP client connection, handlers with matching `clients` will be automatically registered and invoked when the corresponding events occur.
+对于每个 MCP 客户端连接，具有匹配 `clients` 的处理程序将在相应事件发生时自动注册和调用。
 
-## Additional Resources {#additional-resources}
+## 其他资源 {#additional-resources}
 
-- [MCP Annotations Overview](/spring/spring-ai/api/mcp/mcp-annotations-overview)
-- [Server Annotations](/spring/spring-ai/api/mcp/mcp-annotations-server)
-- [Special Parameters](/spring/spring-ai/api/mcp/mcp-annotations-special-params)
+- [MCP 注解概述](/spring/spring-ai/api/mcp/mcp-annotations-overview)
+- [Server 注解](/spring/spring-ai/api/mcp/mcp-annotations-server)
+- [特殊参数](/spring/spring-ai/api/mcp/mcp-annotations-special-params)
 - [MCP Client Boot Starter](/spring/spring-ai/api/mcp/mcp-client-boot-starter-docs)

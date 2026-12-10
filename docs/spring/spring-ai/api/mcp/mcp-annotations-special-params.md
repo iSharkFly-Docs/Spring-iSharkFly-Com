@@ -1,21 +1,21 @@
-# MCP Annotations Special Parameters
+# MCP 注解特殊参数
 
-The MCP Annotations support several special parameter types that provide additional context and functionality to annotated methods.
-These parameters are automatically injected by the framework and are excluded from JSON schema generation.
+MCP 注解支持几种特殊参数类型，为注解方法提供额外的上下文和功能。
+这些参数由框架自动注入，并从 JSON schema 生成中排除。
 
-## Special Parameter Types {#special-parameter-types}
+## 特殊参数类型 {#special-parameter-types}
 
 ### MetaProvider {#metaprovider}
 
-The `MetaProvider` interface supplies data for the `_meta` field in tool, prompt, and resource declarations.
+`MetaProvider` 接口为工具、提示和资源声明中的 `_meta` 字段提供数据。
 
-#### Overview {#overview}
+#### 概述 {#overview}
 
-- Implemented as a class referenced in `@McpTool(metaProvider = ...)`, `@McpPrompt(metaProvider = ...)`, or `@McpResource(metaProvider = ...)`
-- Allows attaching static or computed metadata to a tool/prompt/resource specification at startup
-- The default `DefaultMetaProvider` returns an empty map (no `_meta` appended)
+- 作为在 `@McpTool(metaProvider = ...)`、`@McpPrompt(metaProvider = ...)` 或 `@McpResource(metaProvider = ...)` 中引用的类实现
+- 允许在启动时将静态或计算的元数据附加到工具/提示/资源规范
+- 默认的 `DefaultMetaProvider` 返回空映射（不附加 `_meta`）
 
-#### Custom MetaProvider {#custom-metaprovider}
+#### 自定义 MetaProvider {#custom-metaprovider}
 
 ```java
 public class MyToolMetaProvider implements MetaProvider {
@@ -38,20 +38,20 @@ public String myTool(@McpToolParam(description = "Input") String input) {
 }
 ```
 
-The same pattern applies to `@McpPrompt` and `@McpResource`.
+相同的模式适用于 `@McpPrompt` 和 `@McpResource`。
 
 ### McpMeta {#mcpmeta}
 
-The `McpMeta` class provides access to metadata from MCP requests, notifications, and results.
+`McpMeta` 类提供对 MCP 请求、通知和结果中元数据的访问。
 
-#### Overview {#overview-2}
+#### 概述 {#overview-2}
 
-- Automatically injected when used as a method parameter
-- Excluded from parameter count limits and JSON schema generation
-- Provides convenient access to metadata through the `get(String key)` method
-- If no metadata is present in the request, an empty `McpMeta` object is injected
+- 当用作方法参数时自动注入
+- 从参数计数限制和 JSON schema 生成中排除
+- 通过 `get(String key)` 方法提供对元数据的便捷访问
+- 如果请求中没有元数据，则注入空的 `McpMeta` 对象
 
-#### Usage in Tools {#usage-in-tools}
+#### 在工具中使用 {#usage-in-tools}
 
 ```java
 @McpTool(name = "contextual-tool", description = "Tool with metadata access")
@@ -59,12 +59,12 @@ public String processWithContext(
         @McpToolParam(description = "Input data", required = true) String data,
         McpMeta meta) {
 
-    // Access metadata from the request
+    // 从请求中访问元数据
     String userId = (String) meta.get("userId");
     String sessionId = (String) meta.get("sessionId");
     String userRole = (String) meta.get("userRole");
 
-    // Use metadata to customize behavior
+    // 使用元数据自定义行为
     if ("admin".equals(userRole)) {
         return processAsAdmin(data, userId);
     } else {
@@ -73,7 +73,7 @@ public String processWithContext(
 }
 ```
 
-#### Usage in Resources {#usage-in-resources}
+#### 在资源中使用 {#usage-in-resources}
 
 ```java
 @McpResource(uri = "secure-data://{id}", name = "Secure Data")
@@ -82,7 +82,7 @@ public ReadResourceResult getSecureData(String id, McpMeta meta) {
     String requestingUser = (String) meta.get("requestingUser");
     String accessLevel = (String) meta.get("accessLevel");
 
-    // Check access permissions using metadata
+    // 使用元数据检查访问权限
     if (!"admin".equals(accessLevel)) {
         return ReadResourceResult.builder(List.of(
             TextResourceContents.builder("secure-data://" + id,
@@ -98,7 +98,7 @@ public ReadResourceResult getSecureData(String id, McpMeta meta) {
 }
 ```
 
-#### Usage in Prompts {#usage-in-prompts}
+#### 在提示中使用 {#usage-in-prompts}
 
 ```java
 @McpPrompt(name = "localized-prompt", description = "Localized prompt generation")
@@ -109,7 +109,7 @@ public GetPromptResult localizedPrompt(
     String language = (String) meta.get("language");
     String region = (String) meta.get("region");
 
-    // Generate localized content based on metadata
+    // 根据元数据生成本地化内容
     String message = generateLocalizedMessage(topic, language, region);
 
     return GetPromptResult.builder(List.of(new PromptMessage(Role.ASSISTANT, TextContent.builder(message).build())))
@@ -120,17 +120,17 @@ public GetPromptResult localizedPrompt(
 
 ### @McpProgressToken {#mcpprogresstoken}
 
-The `@McpProgressToken` annotation marks a parameter to receive progress tokens from MCP requests.
+`@McpProgressToken` 注解标记参数以接收 MCP 请求中的进度令牌。
 
-#### Overview {#overview-3}
+#### 概述 {#overview-3}
 
-- Parameter type should be `String`
-- Automatically receives the progress token value from the request
-- Excluded from the generated JSON schema
-- If no progress token is present, `null` is injected
-- Used for tracking long-running operations
+- 参数类型应为 `String`
+- 自动从请求中接收进度令牌值
+- 从生成的 JSON schema 中排除
+- 如果没有进度令牌，则注入 `null`
+- 用于跟踪长时间运行的操作
 
-#### Usage in Tools {#usage-in-tools-2}
+#### 在工具中使用 {#usage-in-tools-2}
 
 ```java
 @McpTool(name = "long-operation", description = "Long-running operation with progress")
@@ -141,11 +141,11 @@ public String performLongOperation(
         McpSyncServerExchange exchange) {
 
     if (progressToken != null) {
-        // Send initial progress
+        // 发送初始进度
         exchange.progressNotification(ProgressNotification.builder(progressToken, 0.0)
             .total(1.0).message("Starting " + operation).build());
 
-        // Simulate work with progress updates
+        // 模拟带有进度更新的工作
         for (int i = 1; i <= duration; i++) {
             Thread.sleep(1000);
             double progress = (double) i / duration;
@@ -159,7 +159,7 @@ public String performLongOperation(
 }
 ```
 
-#### Usage in Resources {#usage-in-resources-2}
+#### 在资源中使用 {#usage-in-resources-2}
 
 ```java
 @McpResource(uri = "large-file://{path}", name = "Large File Resource")
@@ -172,7 +172,7 @@ public ReadResourceResult getLargeFile(
     long fileSize = file.length();
 
     if (progressToken != null) {
-        // Track file reading progress
+        // 跟踪文件读取进度
         exchange.progressNotification(ProgressNotification.builder(progressToken, 0.0)
             .total(fileSize).message("Reading file").build());
     }
@@ -192,36 +192,36 @@ public ReadResourceResult getLargeFile(
 
 ### McpSyncRequestContext / McpAsyncRequestContext {#mcpsyncrequestcontext-mcpasyncrequestcontext}
 
-Request context objects provide unified access to MCP request information and server-side operations.
+请求上下文对象提供对 MCP 请求信息和服务器端操作的统一访问。
 
-#### Overview {#overview-4}
+#### 概述 {#overview-4}
 
-- Provides unified interface for both stateful and stateless operations
-- Automatically injected when used as a parameter
-- Excluded from JSON schema generation
-- Enables advanced features like logging, progress notifications, sampling, elicitation, and roots access
-- Works with both stateful (server exchange) and stateless (transport context) modes
+- 为有状态和无状态操作提供统一接口
+- 当用作参数时自动注入
+- 从 JSON schema 生成中排除
+- 启用日志、进度通知、采样、引出和 roots 访问等高级功能
+- 适用于有状态（服务器交换）和无状态（传输上下文）模式
 
-::: info NOTE
-The modern server (`spring.ai.mcp.server.protocol=MODERN`) has no session to call back on, so it skips methods that declare `McpSyncRequestContext`, `McpAsyncRequestContext` or a server exchange, with a warning.
-Declare `McpModernRequestContext` there, and the SDK notifier for progress, see [Request Context](/spring/spring-ai/api/mcp/mcp-modern-server-boot-starter-docs#_request_context).
+::: info 注意
+现代服务器（`spring.ai.mcp.server.protocol=MODERN`）没有可回调的会话，因此会跳过声明 `McpSyncRequestContext`、`McpAsyncRequestContext` 或服务器交换的方法，并显示警告。
+在那里声明 `McpModernRequestContext`，以及用于进度的 SDK 通知器，请参阅 [Request Context](/spring/spring-ai/api/mcp/mcp-modern-server-boot-starter-docs#_request_context)。
 :::
 
-#### Context Getters {#context-getters}
+#### 上下文获取器 {#context-getters}
 
-Both `McpSyncRequestContext` and `McpAsyncRequestContext` expose the following read-only context:
+`McpSyncRequestContext` 和 `McpAsyncRequestContext` 都公开以下只读上下文：
 
-| Method | Description |
+| 方法 | 描述 |
 | --- | --- |
-| `request()` | The original MCP request (e.g., `CallToolRequest`, `ReadResourceRequest`). Use `request().progressToken()` to access the progress token. |
-| `exchange()` | The underlying server exchange (`McpSyncServerExchange` / `McpAsyncServerExchange`). Available in stateful mode only; `null` in stateless mode. |
-| `sessionId()` | The current session identifier. |
-| `clientInfo()` | The client implementation info (`Implementation`). |
-| `clientCapabilities()` | The capabilities declared by the client. |
-| `requestMeta()` | Metadata map from the `_meta` field of the request. Prefer this over injecting `McpMeta` when already using a context object. |
-| `transportContext()` | The transport-level context (`McpTransportContext`). |
+| `request()` | 原始 MCP 请求（例如 `CallToolRequest`、`ReadResourceRequest`）。使用 `request().progressToken()` 访问进度令牌。 |
+| `exchange()` | 底层服务器交换（`McpSyncServerExchange` / `McpAsyncServerExchange`）。仅在有状态模式下可用；无状态模式下为 `null`。 |
+| `sessionId()` | 当前会话标识符。 |
+| `clientInfo()` | 客户端实现信息（`Implementation`）。 |
+| `clientCapabilities()` | 客户端声明的功能。 |
+| `requestMeta()` | 请求 `_meta` 字段中的元数据映射。当已使用上下文对象时，优先于注入 `McpMeta`。 |
+| `transportContext()` | 传输级上下文（`McpTransportContext`）。 |
 
-#### McpSyncRequestContext Features {#mcpsyncrequestcontext-features}
+#### McpSyncRequestContext 功能 {#mcpsyncrequestcontext-features}
 
 ```java
 public record UserInfo(String name, String email, int age) {}
@@ -231,18 +231,18 @@ public String advancedTool(
         McpSyncRequestContext context,
         @McpToolParam(description = "Input", required = true) String input) {
 
-    // Send logging notification
+    // 发送日志通知
     context.info("Processing: " + input);
 
-    // Ping the client
+    // Ping 客户端
     context.ping();
 
-    // Send progress updates
-    context.progress(50); // 50% complete
+    // 发送进度更新
+    context.progress(50); // 50% 完成
 
-    // Check if elicitation is supported before using it
+    // 使用前检查是否支持引出
     if (context.elicitEnabled()) {
-        // Request additional information from user
+        // 请求用户提供额外信息
         StructuredElicitResult<UserInfo> elicitResult = context.elicit(
             e -> e.message("Need additional information"),
             UserInfo.class
@@ -250,20 +250,20 @@ public String advancedTool(
 
         if (elicitResult.action() == ElicitResult.Action.ACCEPT) {
             UserInfo userInfo = elicitResult.structuredContent();
-            // Use the user information
+            // 使用用户信息
         }
     }
 
-    // Check if sampling is supported before using it
+    // 使用前检查是否支持采样
     if (context.sampleEnabled()) {
-        // Request LLM sampling
+        // 请求 LLM 采样
         CreateMessageResult samplingResult = context.sample(
             s -> s.message("Process: " + input)
                 .modelPreferences(pref -> pref.modelHints("gpt-4"))
         );
     }
 
-    // Access client root directories (only available in stateful mode)
+    // 访问客户端根目录（仅在有状态模式下可用）
     if (context.rootsEnabled()) {
         ListRootsResult roots = context.roots();
         roots.roots().forEach(root -> context.info("Client root: " + root.uri()));
@@ -273,7 +273,7 @@ public String advancedTool(
 }
 ```
 
-#### McpAsyncRequestContext Features {#mcpasyncrequestcontext-features}
+#### McpAsyncRequestContext 功能 {#mcpasyncrequestcontext-features}
 
 ```java
 public record UserInfo(String name, String email, int age) {}
@@ -287,7 +287,7 @@ public Mono<String> asyncAdvancedTool(
         .then(context.progress(25))
         .then(context.ping())
         .flatMap(v -> {
-            // Perform elicitation if supported
+            // 如果支持则执行引出
             if (context.elicitEnabled()) {
                 return context.elicitation(UserInfo.class)
                     .map(userInfo -> "Processing for user: " + userInfo.name());
@@ -295,7 +295,7 @@ public Mono<String> asyncAdvancedTool(
             return Mono.just("Processing...");
         })
         .flatMap(msg -> {
-            // Perform sampling if supported
+            // 如果支持则执行采样
             if (context.sampleEnabled()) {
                 return context.sampling("Process: " + input)
                     .map(result -> "Completed: " + result);
@@ -307,16 +307,16 @@ public Mono<String> asyncAdvancedTool(
 
 ### McpTransportContext {#mcptransportcontext}
 
-Lightweight context for stateless operations.
+用于无状态操作的轻量级上下文。
 
-#### Overview {#overview-5}
+#### 概述 {#overview-5}
 
-- Provides minimal context without full server exchange
-- Used in stateless implementations
-- Automatically injected when used as a parameter
-- Excluded from JSON schema generation
+- 提供无需完整服务器交换的最小上下文
+- 用于无状态实现
+- 当用作参数时自动注入
+- 从 JSON schema 生成中排除
 
-#### Usage Example {#usage-example}
+#### 使用示例 {#usage-example}
 
 ```java
 @McpTool(name = "stateless-tool", description = "Stateless tool with context")
@@ -324,8 +324,8 @@ public String statelessTool(
         McpTransportContext context,
         @McpToolParam(description = "Input", required = true) String input) {
 
-    // Limited context access
-    // Useful for transport-level operations
+    // 有限的上下文访问
+    // 对传输级操作有用
 
     return "Processed in stateless mode: " + input;
 }
@@ -335,7 +335,7 @@ public ReadResourceResult statelessResource(
         McpTransportContext context,
         String id) {
 
-    // Access transport context if needed
+    // 如需要访问传输上下文
     String data = loadData(id);
 
     return ReadResourceResult.builder(List.of(
@@ -346,23 +346,23 @@ public ReadResourceResult statelessResource(
 
 ### CallToolRequest {#calltoolrequest}
 
-Special parameter for tools that need access to the full request with dynamic schema.
+需要访问具有动态 schema 的完整请求的工具的特殊参数。
 
-#### Overview {#overview-6}
+#### 概述 {#overview-6}
 
-- Provides access to the complete tool request
-- Enables dynamic schema handling at runtime
-- Automatically injected and excluded from schema generation
-- Useful for flexible tools that adapt to different input schemas
+- 提供对完整工具请求的访问
+- 启用运行时动态 schema 处理
+- 自动注入并从 schema 生成中排除
+- 对适应不同输入 schema 的灵活工具有用
 
-#### Usage Examples {#usage-examples}
+#### 使用示例 {#usage-examples}
 
 ```java
 @McpTool(name = "dynamic-tool", description = "Tool with dynamic schema support")
 public CallToolResult processDynamicSchema(CallToolRequest request) {
     Map<String, Object> args = request.arguments();
 
-    // Process based on whatever schema was provided at runtime
+    // 基于运行时提供的任何 schema 进行处理
     StringBuilder result = new StringBuilder("Processed:\n");
 
     for (Map.Entry<String, Object> entry : args.entrySet()) {
@@ -376,7 +376,7 @@ public CallToolResult processDynamicSchema(CallToolRequest request) {
 }
 ```
 
-#### Mixed Parameters {#mixed-parameters}
+#### 混合参数 {#mixed-parameters}
 
 ```java
 @McpTool(name = "hybrid-tool", description = "Tool with typed and dynamic parameters")
@@ -385,16 +385,16 @@ public String processHybrid(
         @McpToolParam(description = "Priority", required = false) Integer priority,
         CallToolRequest request) {
 
-    // Use typed parameters for known fields
+    // 对已知字段使用类型化参数
     String result = "Operation: " + operation;
     if (priority != null) {
         result += " (Priority: " + priority + ")";
     }
 
-    // Access additional dynamic arguments
+    // 访问额外的动态参数
     Map<String, Object> allArgs = request.arguments();
 
-    // Remove known parameters to get only additional ones
+    // 移除已知参数以获取仅额外参数
     Map<String, Object> additionalArgs = new HashMap<>(allArgs);
     additionalArgs.remove("operation");
     additionalArgs.remove("priority");
@@ -407,7 +407,7 @@ public String processHybrid(
 }
 ```
 
-#### With Progress Token {#with-progress-token}
+#### 带进度令牌 {#with-progress-token}
 
 ```java
 @McpTool(name = "flexible-with-progress", description = "Flexible tool with progress")
@@ -423,7 +423,7 @@ public CallToolResult flexibleWithProgress(
             .total(1.0).message("Processing dynamic request").build());
     }
 
-    // Process dynamic arguments
+    // 处理动态参数
     String result = processDynamicArgs(args);
 
     if (progressToken != null) {
@@ -439,9 +439,9 @@ public CallToolResult flexibleWithProgress(
 
 ### ToolContext {#toolcontext}
 
-The `@McpElicitation` and `@McpProgress` methods of a client can take the `ToolContext` of the tool call that they serve, as an additional parameter.
-It holds the entries that the application passes with the chat request, for example `chatClient.prompt(...).toolContext(Map.of("user", userName))`, so the handler knows which caller a request belongs to.
-The example takes the modern schema types of `io.modelcontextprotocol.modern.McpSchema`; a handler can also take the legacy types of `io.modelcontextprotocol.spec.McpSchema`:
+客户端的 `@McpElicitation` 和 `@McpProgress` 方法可以将其服务的工具调用的 `ToolContext` 作为附加参数。
+它保存应用程序随聊天请求传递的条目，例如 `chatClient.prompt(...).toolContext(Map.of("user", userName))`，因此处理程序知道请求属于哪个调用者。
+示例使用 `io.modelcontextprotocol.modern.McpSchema` 的现代 schema 类型；处理程序也可以使用 `io.modelcontextprotocol.spec.McpSchema` 的遗留类型：
 
 ```java
 @McpElicitation(clients = "tickets")
@@ -452,45 +452,45 @@ public ElicitResult confirm(ElicitFormRequest request, ToolContext toolContext) 
 }
 ```
 
-The `ToolContext` is set for the connections that speak the MCP 2026-07-28 ("modern") protocol revision, for both client types.
-It is `null` for a legacy connection, whose elicitation requests and progress notifications are not tied to a tool call, and for a modern client that the application uses directly.
-See [Elicitation and Progress Handlers](/spring/spring-ai/api/mcp/mcp-client-boot-starter-docs#_elicitation_and_progress_handlers).
+`ToolContext` 为使用 MCP 2026-07-28（"现代"）协议修订版的连接设置，适用于两种客户端类型。
+对于遗留连接，其引出请求和进度通知不与工具调用绑定，以及对于应用程序直接使用的现代客户端，它为 `null`。
+请参阅 [Elicitation and Progress Handlers](/spring/spring-ai/api/mcp/mcp-client-boot-starter-docs#_elicitation_and_progress_handlers)。
 
-## Parameter Injection Rules {#parameter-injection-rules}
+## 参数注入规则 {#parameter-injection-rules}
 
-### Automatic Injection {#automatic-injection}
+### 自动注入 {#automatic-injection}
 
-The following parameters are automatically injected by the framework:
+以下参数由框架自动注入：
 
-1. `McpMeta` - Metadata from the `_meta` field of the request
-2. `@McpProgressToken String` - Progress token if available
-3. `McpSyncRequestContext` / `McpAsyncRequestContext` - Unified request context (recommended)
-4. `McpSyncServerExchange` / `McpAsyncServerExchange` - Low-level server exchange context (stateful only)
-5. `McpTransportContext` - Transport context for stateless operations
-6. `CallToolRequest` - Full tool request for dynamic schema (tools only)
-7. `ToolContext` - Tool context of the tool call (client `@McpElicitation` and `@McpProgress` methods only)
+1. `McpMeta` - 请求 `_meta` 字段中的元数据
+2. `@McpProgressToken String` - 进度令牌（如果可用）
+3. `McpSyncRequestContext` / `McpAsyncRequestContext` - 统一请求上下文（推荐）
+4. `McpSyncServerExchange` / `McpAsyncServerExchange` - 低级服务器交换上下文（仅有状态）
+5. `McpTransportContext` - 用于无状态操作的传输上下文
+6. `CallToolRequest` - 用于动态 schema 的完整工具请求（仅工具）
+7. `ToolContext` - 工具调用的工具上下文（仅客户端 `@McpElicitation` 和 `@McpProgress` 方法）
 
-The modern server injects its own types instead of 3 and 4: `McpModernRequestContext`, the SDK `McpRequestContext`, the `McpSyncNotifier` or `McpAsyncNotifier`, and the modern `CallToolRequest`, `ReadResourceRequest` or `GetPromptRequest`.
-See [Tools](/spring/spring-ai/api/mcp/mcp-modern-server-boot-starter-docs#_tools_resources_prompts_and_completions).
+现代服务器注入其自己的类型而不是 3 和 4：`McpModernRequestContext`、SDK `McpRequestContext`、`McpSyncNotifier` 或 `McpAsyncNotifier`，以及现代 `CallToolRequest`、`ReadResourceRequest` 或 `GetPromptRequest`。
+请参阅 [Tools](/spring/spring-ai/api/mcp/mcp-modern-server-boot-starter-docs#_tools_resources_prompts_and_completions)。
 
-### Schema Generation {#schema-generation}
+### Schema 生成 {#schema-generation}
 
-Special parameters are excluded from JSON schema generation:
+特殊参数从 JSON schema 生成中排除：
 
-- They don’t appear in the tool’s input schema
-- They don’t count towards parameter limits
-- They’re not visible to MCP clients
+- 它们不出现在工具的输入 schema 中
+- 它们不计入参数限制
+- 它们对 MCP 客户端不可见
 
-### Null Handling {#null-handling}
+### Null 处理 {#null-handling}
 
-- `McpMeta` - Never null, empty object if no metadata
-- `@McpProgressToken` - Can be null if no token provided
-- Server exchanges - Never null when properly configured
-- `CallToolRequest` - Never null for tool methods
+- `McpMeta` - 永不为 null，如果没有元数据则为空对象
+- `@McpProgressToken` - 如果没有提供令牌则可以为 null
+- 服务器交换 - 正确配置时永不为 null
+- `CallToolRequest` - 对于工具方法永不为 null
 
-## Best Practices {#best-practices}
+## 最佳实践 {#best-practices}
 
-### Use McpMeta for Context {#use-mcpmeta-for-context}
+### 使用 McpMeta 获取上下文 {#use-mcpmeta-for-context}
 
 ```java
 @McpTool(name = "context-aware", description = "Context-aware tool")
@@ -498,7 +498,7 @@ public String contextAware(
         @McpToolParam(description = "Data", required = true) String data,
         McpMeta meta) {
 
-    // Always check for null values in metadata
+    // 始终检查元数据中的 null 值
     String userId = (String) meta.get("userId");
     if (userId == null) {
         userId = "anonymous";
@@ -508,7 +508,7 @@ public String contextAware(
 }
 ```
 
-### Progress Token Null Checks {#progress-token-null-checks}
+### 进度令牌 Null 检查 {#progress-token-null-checks}
 
 ```java
 @McpTool(name = "safe-progress", description = "Safe progress handling")
@@ -517,13 +517,13 @@ public String safeProgress(
         @McpToolParam(description = "Task", required = true) String task,
         McpSyncServerExchange exchange) {
 
-    // Always check if progress token is available
+    // 始终检查进度令牌是否可用
     if (progressToken != null) {
         exchange.progressNotification(ProgressNotification.builder(progressToken, 0.0)
             .total(1.0).message("Starting").build());
     }
 
-    // Perform work...
+    // 执行工作...
 
     if (progressToken != null) {
         exchange.progressNotification(ProgressNotification.builder(progressToken, 1.0)
@@ -534,15 +534,15 @@ public String safeProgress(
 }
 ```
 
-### Choose the Right Context {#choose-the-right-context}
+### 选择正确的上下文 {#choose-the-right-context}
 
-- Use `McpSyncRequestContext` / `McpAsyncRequestContext` for unified access to request context, supporting both stateful and stateless operations with convenient helper methods
-- Use `McpTransportContext` for simple stateless operations when you only need transport-level context
-- Omit context parameters entirely for the simplest cases
+- 使用 `McpSyncRequestContext` / `McpAsyncRequestContext` 统一访问请求上下文，支持有状态和无状态操作，并提供便捷的辅助方法
+- 当只需要传输级上下文时，对简单的无状态操作使用 `McpTransportContext`
+- 对于最简单的情况完全省略上下文参数
 
-### Capability Checking {#capability-checking}
+### 功能检查 {#capability-checking}
 
-Always check capability support before using client features:
+在使用客户端功能之前始终检查功能支持：
 
 ```java
 @McpTool(name = "capability-aware", description = "Tool that checks capabilities")
@@ -550,30 +550,30 @@ public String capabilityAware(
         McpSyncRequestContext context,
         @McpToolParam(description = "Data", required = true) String data) {
 
-    // Check if elicitation is supported before using it
+    // 使用前检查是否支持引出
     if (context.elicitEnabled()) {
-        // Safe to use elicitation
+        // 可以安全使用引出
         var result = context.elicit(UserInfo.class);
-        // Process result...
+        // 处理结果...
     }
 
-    // Check if sampling is supported before using it
+    // 使用前检查是否支持采样
     if (context.sampleEnabled()) {
-        // Safe to use sampling
+        // 可以安全使用采样
         var samplingResult = context.sample("Process: " + data);
-        // Process result...
+        // 处理结果...
     }
 
-    // Note: Stateless servers do not support bidirectional operations
-    // (roots, elicitation, sampling) and will return false for these checks
+    // 注意：无状态服务器不支持双向操作
+    // （roots、elicitation、sampling）这些检查将返回 false
 
     return "Processed with capability awareness";
 }
 ```
 
-## Additional Resources {#additional-resources}
+## 其他资源 {#additional-resources}
 
-- [MCP Annotations Overview](/spring/spring-ai/api/mcp/mcp-annotations-overview)
-- [Server Annotations](/spring/spring-ai/api/mcp/mcp-annotations-server)
-- [Client Annotations](/spring/spring-ai/api/mcp/mcp-annotations-client)
-- [Examples](/spring/spring-ai/api/mcp/mcp-annotations-examples)
+- [MCP 注解概述](/spring/spring-ai/api/mcp/mcp-annotations-overview)
+- [Server 注解](/spring/spring-ai/api/mcp/mcp-annotations-server)
+- [Client 注解](/spring/spring-ai/api/mcp/mcp-annotations-client)
+- [示例](/spring/spring-ai/api/mcp/mcp-annotations-examples)

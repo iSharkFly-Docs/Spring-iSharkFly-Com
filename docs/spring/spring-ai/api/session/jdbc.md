@@ -1,7 +1,7 @@
-# JDBC Repository {#session-jdbc}
+# JDBC 存储库 {#session-jdbc}
 
-`spring-ai-session-jdbc` stores sessions in a relational database.
-It supports PostgreSQL, MySQL, MariaDB, Microsoft SQL Server and H2 out of the box.
+`spring-ai-session-jdbc` 在关系数据库中存储会话。
+它开箱即用地支持 PostgreSQL、MySQL、MariaDB、Microsoft SQL Server 和 H2。
 
 ```xml
 <dependency>
@@ -10,41 +10,41 @@ It supports PostgreSQL, MySQL, MariaDB, Microsoft SQL Server and H2 out of the b
 </dependency>
 ```
 
-## Tables {#tables}
+## 表 {#tables}
 
 ```
-AI_SESSION          session metadata: id, created_at, expires_at, metadata JSON, event_version
-AI_SESSION_INDEX    the indexed metadata attributes: session_id, attr_name, attr_value (FK → AI_SESSION)
-AI_SESSION_EVENT    the event log, ordered by a database-assigned seq (FK → AI_SESSION, ON DELETE CASCADE)
+AI_SESSION          会话元数据：id、created_at、expires_at、metadata JSON、event_version
+AI_SESSION_INDEX    索引的元数据属性：session_id、attr_name、attr_value (FK → AI_SESSION)
+AI_SESSION_EVENT    事件日志，按数据库分配的 seq 排序 (FK → AI_SESSION, ON DELETE CASCADE)
 ```
 
-The log is append-only: a compaction appends a `COMPACTION` row that names the active view by event id, and never updates or deletes a row.
+日志是仅追加的：压缩追加一个 `COMPACTION` 行，按事件 id 命名活动视图，永不更新或删除行。
 
-## Schema {#schema}
+## 模式 {#schema}
 
-The schema scripts are on the classpath.
-Each supported database has a dialect, detected from the database metadata, and a script:
+模式脚本在类路径上。
+每个支持的数据库有一个方言，从数据库元数据检测，和一个脚本：
 
-| Database | Dialect | Script |
+| 数据库 | 方言 | 脚本 |
 | --- | --- | --- |
 | PostgreSQL | `PostgresJdbcSessionRepositoryDialect` | `org/springframework/ai/session/jdbc/schema-postgresql.sql` |
 | MySQL, MariaDB | `MysqlJdbcSessionRepositoryDialect` | `org/springframework/ai/session/jdbc/schema-mysql.sql` |
-| Microsoft SQL Server (2016 and later) | `SqlServerJdbcSessionRepositoryDialect` | `org/springframework/ai/session/jdbc/schema-sqlserver.sql` |
+| Microsoft SQL Server (2016 及更高版本) | `SqlServerJdbcSessionRepositoryDialect` | `org/springframework/ai/session/jdbc/schema-sqlserver.sql` |
 | H2 | `H2JdbcSessionRepositoryDialect` | `org/springframework/ai/session/jdbc/schema-h2.sql` |
 
-Another database is rejected at startup with an `IllegalStateException`; to use one, implement `JdbcSessionRepositoryDialect` and pass it to the builder.
+另一个数据库在启动时被拒绝，抛出 `IllegalStateException`；要使用它，实现 `JdbcSessionRepositoryDialect` 并传递给构建器。
 
-With the auto-configuration, `initialize-schema` applies the script on startup.
-Otherwise use Spring Boot’s SQL initialization, `spring.sql.init.schema-locations=classpath:org/springframework/ai/session/jdbc/schema-postgresql.sql`, or copy the script into your migration tool.
-The scripts are safe to re-run.
+使用自动配置，`initialize-schema` 在启动时应用脚本。
+否则使用 Spring Boot 的 SQL 初始化，`spring.sql.init.schema-locations=classpath:org/springframework/ai/session/jdbc/schema-postgresql.sql`，或将脚本复制到您的迁移工具中。
+脚本可以安全地重新运行。
 
-## Manual bean setup {#manual-bean-setup}
+## 手动 bean 设置 {#manual-bean-setup}
 
 ```java
 @Bean
 SessionRepository sessionRepository(DataSource dataSource) {
     return JdbcSessionRepository.builder()
-        .dataSource(dataSource)                               // the dialect is detected
+        .dataSource(dataSource)                               // 检测方言
         .build();
 }
 
@@ -54,107 +54,107 @@ SessionService sessionService(SessionRepository sessionRepository) {
 }
 ```
 
-The builder accepts optional overrides:
+构建器接受可选的覆盖：
 
 ```java
 JdbcSessionRepository.builder()
     .dataSource(dataSource)
-    .dialect(new PostgresJdbcSessionRepositoryDialect())      // an explicit dialect
-    .transactionManager(transactionManager)                   // a transaction manager of your own
-    .jsonMapper(jsonMapper)                                   // the JSON serialization of metadata and payloads
-    .indexedAttributes(Set.of("tenant"))                      // besides the principal name
+    .dialect(new PostgresJdbcSessionRepositoryDialect())      // 显式方言
+    .transactionManager(transactionManager)                   // 您自己的事务管理器
+    .jsonMapper(jsonMapper)                                   // 元数据和 payload 的 JSON 序列化
+    .indexedAttributes(Set.of("tenant"))                      // 除了 principal name
     .build();
 ```
 
-## Design notes {#design-notes}
+## 设计说明 {#design-notes}
 
-**Event serialization.**
-An event is stored in four columns: `event_type`, `message_type` (the `MessageType` of an event that carries a message, else `NULL`), `message_content` (the plain text of that message, its own column so a store can search it) and `payload` (JSON, never `NULL`).
-The `metadata` columns of a session and of an event are JSON and never `NULL` either; a table created from an earlier script, where they were nullable, needs the constraint added.
-For an event with a message the payload holds the message’s ordered Spring AI ``MessagePart`s and its metadata, serialized with the parts' own polymorphic JSON, so media, tool calls, tool results and provider-signed reasoning all survive a round trip.
-For any other event type it holds `SessionEvent.getPayload()``.
-`SessionEventCodec` defines this shape, so a store of your own can keep the same thing.
+**事件序列化。**
+事件存储在四列中：`event_type`、`message_type`（携带消息的事件的 `MessageType`，否则 `NULL`）、`message_content`（该消息的纯文本，它自己的列以便存储可以搜索它）和 `payload`（JSON，永不 `NULL`）。
+会话和事件的 `metadata` 列是 JSON 且永不 `NULL`；从早期脚本创建的表，其中它们是可空的，需要添加约束。
+对于带消息的事件，payload 保存消息的有序 Spring AI `MessagePart` 和它的元数据，使用部件自己的多态 JSON 序列化，所以媒体、工具调用、工具结果和提供商签名的推理都能在往返中存活。
+对于任何其他事件类型，它保存 `SessionEvent.getPayload()`。
+`SessionEventCodec` 定义这个形状，所以您自己的存储可以保持相同的东西。
 
-**Idempotent append.**
-`appendEvent` looks the event id up under the session row lock before inserting.
-An id already stored for the same session is a retried append and a no-op; an id used by another session is rejected.
-Checking first, rather than relying on a unique-constraint violation, keeps a replay from marking a caller’s surrounding transaction rollback-only, or aborting it on PostgreSQL and, with `XACT_ABORT ON`, on SQL Server.
-`saveIfAbsent` avoids the violation on these two databases for the same reason: `INSERT ... ON CONFLICT DO NOTHING` on PostgreSQL and an insert-only `MERGE` on SQL Server report an existing id through the update count.
+**幂等追加。**
+`appendEvent` 在会话行锁下在插入前查找事件 id。
+已为同一会话存储的 id 是重试的追加，是空操作；另一个会话使用的 id 被拒绝。
+先检查，而不是依赖唯一约束违反，防止重放将调用者的外围事务标记为仅回滚，或在 PostgreSQL 和 SQL Server（使用 `XACT_ABORT ON`）上中止它。
+`saveIfAbsent` 出于同样的原因在这两个数据库上避免违反：PostgreSQL 上的 `INSERT ... ON CONFLICT DO NOTHING` 和 SQL Server 上的仅插入 `MERGE` 通过更新计数报告现有 id。
 
-**Optimistic concurrency.**
-The `event_version` column of `AI_SESSION` advances on every append of a new event and every successful `appendEvents`.
-`appendEvents` claims the version with `UPDATE … WHERE event_version = ?` before inserting, so two concurrent compactions cannot both land a boundary.
-An `appendEvent` bumps the version first too, under the same row lock, so a compaction never misses an event that is being appended: the event’s `seq` is assigned only once the compaction has committed, and it enters the view as appended since.
+**乐观并发。**
+`AI_SESSION` 的 `event_version` 列在每次追加新事件和每次成功的 `appendEvents` 时推进。
+`appendEvents` 在插入前用 `UPDATE … WHERE event_version = ?` 声明版本，所以两个并发压缩不能都落地边界。
+`appendEvent` 也首先在同一行锁下推进版本，所以压缩永远不会错过正在追加的事件：事件的 `seq` 只在压缩提交后才分配，它作为此后追加的进入视图。
 
-![A compaction and a concurrent append](/spring/spring-ai/images/session/session-jdbc-append-sequence.svg)
+![压缩和并发追加](/spring/spring-ai/images/session/session-jdbc-append-sequence.svg)
 
-**The active view.**
-A read with the view flag selects the session’s newest `COMPACTION` row, fetches in one query the rows it names plus every row from the boundary on, ordered by `seq`, and lets `EventFilter.apply` put them in view order, filter and window them.
+**活动视图。**
+带视图标志的读取选择会话的最新 `COMPACTION` 行，在一个查询中获取它命名的行加上从边界开始的每一行，按 `seq` 排序，并让 `EventFilter.apply` 将它们按视图顺序放置，过滤和窗口化它们。
 
-**Windows.**
-A `lastN` window is `ORDER BY seq DESC LIMIT ?`, or `OFFSET 0 ROWS FETCH NEXT ? ROWS ONLY` on SQL Server.
-When the window lands mid-turn, one bounded extra query fetches the rows between the nearest preceding user message and the window, served by the `(session_id, seq)` index, so the window keeps turns whole.
-The newest boundary of a session, read before every view, is served by the `(session_id, event_type, seq)` index.
+**窗口。**
+`lastN` 窗口是 `ORDER BY seq DESC LIMIT ?`，或在 SQL Server 上是 `OFFSET 0 ROWS FETCH NEXT ? ROWS ONLY`。
+当窗口落在轮次中间时，一个有界的额外查询获取最近的前一个用户消息和窗口之间的行，由 `(session_id, seq)` 索引服务，所以窗口保持轮次完整。
+会话的最新边界，在每个视图之前读取，由 `(session_id, event_type, seq)` 索引服务。
 
-**Keys are case-sensitive.**
-On MySQL and MariaDB the id and index columns use the `utf8mb4_bin` collation, and on SQL Server the `Latin1_General_100_BIN2` collation, so `findByMetadata` and the id lookups are case-sensitive, as on the other databases.
-These three databases ignore trailing spaces when they compare keys, so a session id or an event id must not differ from another only by trailing spaces: `abc` and `abc` followed by a space are the same id there, and different ids on PostgreSQL and H2.
-`findByMetadata` is not affected, because it compares the whole value again on the sessions the query returns.
+**键区分大小写。**
+在 MySQL 和 MariaDB 上，id 和索引列使用 `utf8mb4_bin` 排序规则，在 SQL Server 上使用 `Latin1_General_100_BIN2` 排序规则，所以 `findByMetadata` 和 id 查找是区分大小写的，与其他数据库一样。
+这三个数据库在比较键时忽略尾随空格，所以会话 id 或事件 id 不能仅通过尾随空格与另一个不同：`abc` 和 `abc` 后跟一个空格在那里是相同的 id，在 PostgreSQL 和 H2 上是不同的 id。
+`findByMetadata` 不受影响，因为它在返回的会话上再次比较完整值。
 
-**Indexed attributes.**
-On every save the repository copies the metadata entries whose keys are configured as indexed, always including `SessionAttributes.PRINCIPAL_NAME`, into `AI_SESSION_INDEX`, one row per attribute, on the first 512 characters of the value; the whole value is then compared on the sessions the query returns, so the row is a prefix index, not the match.
-`findByMetadata(name, value)` is one query over that table and an exact match on what it returns.
+**索引属性。**
+在每次保存时，存储库将键配置为索引的元数据条目（始终包括 `SessionAttributes.PRINCIPAL_NAME`）复制到 `AI_SESSION_INDEX`，每个属性一行，取值的前 512 个字符；然后在返回的会话上比较完整值，所以该行是前缀索引，不是匹配。
+`findByMetadata(name, value)` 是对该表的一个查询，以及对它返回的内容的精确匹配。
 
-**The `synthetic` column** is stored on its own, not only in the metadata JSON, so `excludeSynthetic` is a SQL predicate rather than an in-process scan.
+**`synthetic` 列**单独存储，不仅在元数据 JSON 中，所以 `excludeSynthetic` 是 SQL 谓词而不是进程内扫描。
 
-**Search.**
-`searchEvents` is one query over the session’s message rows: one `LOWER(COALESCE(message_content, '')) LIKE LOWER(?) ESCAPE '!'` predicate per keyword, joined with `OR` or `AND`, ordered by `seq`.
-The database lower-cases both sides, so one set of rules folds the keyword and the text.
-The keyword is bound between two `%`, with `!`, `%` and `_` escaped, and `[` too on SQL Server, so it matches as text.
-A page is read from the first match on: the query is limited to the page and the pages before it, and the repository keeps the page.
-There is no text index: the search scans the rows of one session, which the `(session_id, seq)` index bounds.
-A dialect can change the predicate and the bound value with `getKeywordPredicate()` and `toKeywordParameter(keyword)`.
+**搜索。**
+`searchEvents` 是对会话消息行的一个查询：每个关键字一个 `LOWER(COALESCE(message_content, '')) LIKE LOWER(?) ESCAPE '!'` 谓词，用 `OR` 或 `AND` 连接，按 `seq` 排序。
+数据库对两边进行小写转换，所以一套规则折叠关键字和文本。
+关键字在两个 `%` 之间绑定，转义 `!`、`%` 和 `_`，在 SQL Server 上也转义 `[`，所以它作为文本匹配。
+一页从第一个匹配开始读取：查询限于该页和之前的页，存储库保留该页。
+没有文本索引：搜索扫描一个会话的行，`(session_id, seq)` 索引限制它。
+方言可以用 `getKeywordPredicate()` 和 `toKeywordParameter(keyword)` 更改谓词和绑定值。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-The starter, `spring-ai-starter-model-session-jdbc`, brings the two auto-configurations with Spring Boot’s JDBC starter.
-`JdbcSessionRepositoryAutoConfiguration` creates a `JdbcSessionRepository` when a single `DataSource` bean is present, and `SessionServiceAutoConfiguration` a `DefaultSessionService` on top of the single `SessionRepository` bean, whatever its implementation.
-Both use `@ConditionalOnMissingBean`: declare your own bean of either type and the auto-configuration backs off.
-The repository runs its writes in the application’s single `PlatformTransactionManager` when that manager is on the same `DataSource`, JDBC or JPA, or a JTA one; with any other manager, one for a message broker or a document store for example, it uses a `DataSourceTransactionManager` of its own.
-A `SessionServiceDecorator` bean wraps the auto-configured service, for a cross-cutting concern such as authorization, without post-processing every `SessionService` bean.
+启动器 `spring-ai-starter-model-session-jdbc` 带来两个自动配置和 Spring Boot 的 JDBC 启动器。
+当存在单个 `DataSource` bean 时，`JdbcSessionRepositoryAutoConfiguration` 创建 `JdbcSessionRepository`，`SessionServiceAutoConfiguration` 在单个 `SessionRepository` bean 之上创建 `DefaultSessionService`，无论其实现如何。
+两者都使用 `@ConditionalOnMissingBean`：声明您自己的任一类型的 bean，自动配置退让。
+存储库在应用程序的单个 `PlatformTransactionManager` 中运行其写入，当该管理器在同一个 `DataSource` 上时，JDBC 或 JPA，或 JTA；使用任何其他管理器，例如消息代理或文档存储的，它使用自己的 `DataSourceTransactionManager`。
+`SessionServiceDecorator` bean 包装自动配置的服务，用于授权等横切关注点，而不需要后处理每个 `SessionService` bean。
 
-| Property | Default | Description |
+| 属性 | 默认值 | 描述 |
 | --- | --- | --- |
-| `spring.ai.session.time-to-live` | `60d` | The time to live of a session the service creates without one of its own; any `Duration`, such as `2h` or `30d`. |
-| `spring.ai.session.allow-system-messages` | `false` | Whether a `SystemMessage` may be stored in a session; see [System Messages](/spring/spring-ai/api/session/system-messages). |
-| `spring.ai.session.repository.jdbc.initialize-schema` | `embedded` | When the schema script runs: `embedded` (an embedded database such as H2), `always` or `never`. |
-| `spring.ai.session.repository.jdbc.schema` | `classpath:org/springframework/ai/session/jdbc/schema-@@platform@@.sql` | The schema script; `@@platform@@` resolves to the detected database. |
-| `spring.ai.session.repository.jdbc.platform` | detected | Overrides the platform detection used to resolve `@@platform@@`. |
-| `spring.ai.session.repository.jdbc.continue-on-error` | `true` | Whether to continue startup if the schema script fails. |
-| `spring.ai.session.repository.jdbc.indexed-attributes` | empty | The metadata keys indexed besides the principal name, so `findByMetadata` answers for them. |
+| `spring.ai.session.time-to-live` | `60d` | 服务创建的没有自己生存时间的会话的生存时间；任何 `Duration`，如 `2h` 或 `30d`。 |
+| `spring.ai.session.allow-system-messages` | `false` | 是否可以在会话中存储 `SystemMessage`；参见[系统消息](/spring/spring-ai/api/session/system-messages)。 |
+| `spring.ai.session.repository.jdbc.initialize-schema` | `embedded` | 模式脚本何时运行：`embedded`（嵌入式数据库如 H2）、`always` 或 `never`。 |
+| `spring.ai.session.repository.jdbc.schema` | `classpath:org/springframework/ai/session/jdbc/schema-@@platform@@.sql` | 模式脚本；`@@platform@@` 解析为检测到的数据库。 |
+| `spring.ai.session.repository.jdbc.platform` | 检测到的 | 覆盖用于解析 `@@platform@@` 的平台检测。 |
+| `spring.ai.session.repository.jdbc.continue-on-error` | `true` | 如果模式脚本失败是否继续启动。 |
+| `spring.ai.session.repository.jdbc.indexed-attributes` | 空 | 除 principal name 外索引的元数据键，以便 `findByMetadata` 为它们回答。 |
 
-## Implementing a repository {#session-jdbc-custom}
+## 实现存储库 {#session-jdbc-custom}
 
-A store implements `SessionRepository` under one rule: the backend owns selection, the core owns interpretation.
-Filtering and windowing are the backend’s job, because their cost grows with the log; what a compaction means is decided in the core and handed to the backend as plain writes.
+存储实现 `SessionRepository` 遵循一条规则：后端拥有选择，核心拥有解释。
+过滤和窗口化是后端的工作，因为它们的成本随日志增长；压缩意味着什么在核心中决定并作为普通写入交给后端。
 
-- **Reads push the filter down.**
-  `findEvents(sessionId, filter)` evaluates the types, the synthetic flag and the window in the query.
-  `EventFilter.apply(events)` is the reference implementation for a log held as a list; use it for what the store cannot express.
-  A view read fetches the rows the newest boundary names plus the rows from the boundary on, and lets `EventFilter.apply` project, filter and window them.
-  A `lastN` window keeps turns whole, as [the filter page](/spring/spring-ai/api/session/event-filter#session-event-filter-turns) describes.
-- **A search can be pushed down too.**
-  `searchEvents(sessionId, query)` has a default that reads the log and runs `EventQuery.apply(events)`.
-  Override it when the store can match text in its query, and agree with the reference: the whole log, message events only, never synthetic ones, oldest first.
-- **Events have one persisted shape.**
-  `SessionEventCodec` encodes an event into its type, message type, text and JSON payload, and decodes it back.
-- **Compaction is an append.**
-  `appendEvents(sessionId, events, expectedVersion)` appends the boundary and its summary events in one version-checked write and returns `false` on a stale version.
-  Existing events never move, change or disappear; `CompactionBoundary.project(log)` is the reference projection.
-- **`findByMetadata` is the one scoped lookup**: every store indexes `SessionAttributes.PRINCIPAL_NAME`.
+- **读取下推过滤器。**
+  `findEvents(sessionId, filter)` 在查询中评估类型、合成标志和窗口。
+  `EventFilter.apply(events)` 是作为列表持有的日志的参考实现；用它来处理存储无法表达的内容。
+  视图读取获取最新边界命名的行加上从边界开始的行，并让 `EventFilter.apply` 投影、过滤和窗口化它们。
+  `lastN` 窗口保持轮次完整，如[过滤器页面](/spring/spring-ai/api/session/event-filter#session-event-filter-turns)所述。
+- **搜索也可以下推。**
+  `searchEvents(sessionId, query)` 有一个默认实现，读取日志并运行 `EventQuery.apply(events)`。
+  当存储可以在其查询中匹配文本时覆盖它，并与参考一致：整个日志，仅消息事件，从不合成的，最旧的在前。
+- **事件有一个持久化形状。**
+  `SessionEventCodec` 将事件编码为其类型、消息类型、文本和 JSON payload，并解码回来。
+- **压缩是追加。**
+  `appendEvents(sessionId, events, expectedVersion)` 在一次版本检查的写入中追加边界及其摘要事件，在过时版本时返回 `false`。
+  现有事件永不移动、更改或消失；`CompactionBoundary.project(log)` 是参考投影。
+- **`findByMetadata` 是唯一的作用域查找**：每个存储为 `SessionAttributes.PRINCIPAL_NAME` 建立索引。
 
-`spring-ai-test` ships `AbstractSessionRepositoryContractTests`, the suite the in-memory, H2, PostgreSQL, MySQL, MariaDB and SQL Server repositories run.
-Extend it and return your repository:
+`spring-ai-test` 提供 `AbstractSessionRepositoryContractTests`，内存、H2、PostgreSQL、MySQL、MariaDB 和 SQL Server 存储库运行的套件。
+扩展它并返回您的存储库：
 
 ```xml
 <dependency>
@@ -169,10 +169,10 @@ class MySessionRepositoryContractTests extends AbstractSessionRepositoryContract
 
     @Override
     protected SessionRepository createRepository() {
-        return new MySessionRepository(/* a fresh or emptied store */);
+        return new MySessionRepository(/* 一个新的或清空的存储 */);
     }
 
 }
 ```
 
-It covers idempotent append, the version rules, `saveIfAbsent` under concurrent creates, expiry cleanup, every filter criterion and window, and every compaction rule: an atomic append under a stale version, rejected ids, and the view a boundary defines, across chained boundaries.
+它涵盖幂等追加、版本规则、并发创建下的 `saveIfAbsent`、过期清理、每个过滤条件和窗口，以及每个压缩规则：在过时版本下的原子追加、被拒绝的 id，以及边界定义的视图，跨越链式边界。

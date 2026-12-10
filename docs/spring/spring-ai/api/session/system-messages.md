@@ -1,77 +1,77 @@
-# System Messages {#session-system-messages}
+# 系统消息 {#session-system-messages}
 
-A system message tells the model how to behave: its persona, rules, output format.
-A session treats it as **configuration** rather than as part of the conversation, and this page says which part of the work belongs to whom.
+系统消息告诉模型如何表现：它的角色、规则、输出格式。
+会话将其视为**配置**而不是对话的一部分，本页说明哪部分工作属于谁。
 
-In short:
+简而言之：
 
-- **Keep system messages out of the session.**
-  Supply the system prompt on every request from your code, and keep per-session settings in `Session.metadata`.
-  The session then holds only the conversation.
-- **The library enforces this by default.**
-  `DefaultSessionService` rejects a stored `SystemMessage` unless `allowSystemMessages` is enabled.
-  If it is, **the latest stored system message wins**: it is the session’s system prompt, and earlier ones are superseded and leave the view when a later compaction cuts.
-- **The integration** uses only the latest stored system message, puts system messages first, drops exact duplicates, and does not re-send the history inside a tool loop.
-  `SessionMemoryAdvisor` does this for `ChatClient`; any other integration must do it itself.
+- **将系统消息排除在会话之外。**
+  从您的代码在每个请求上提供系统提示词，并在 `Session.metadata` 中保留每会话设置。
+  然后会话只保存对话。
+- **库默认强制执行此规则。**
+  `DefaultSessionService` 拒绝存储的 `SystemMessage`，除非启用 `allowSystemMessages`。
+  如果启用了，**最新存储的系统消息获胜**：它是会话的系统提示词，较早的被取代，当后来的压缩切割时离开视图。
+- **集成**只使用最新存储的系统消息，将系统消息放在最前面，删除精确重复，不在工具循环内重新发送历史。
+  `SessionMemoryAdvisor` 为 `ChatClient` 做这些；任何其他集成必须自己做。
 
-## Conversation or configuration? {#conversation-or-configuration}
+## 对话还是配置？ {#conversation-or-configuration}
 
-A conversation is the record of an exchange between its participants: the user, the assistant, and the tools the assistant calls.
-Each entry is something a participant said or did at a point in time, and its position matters.
-That record is what a session stores, filters and compacts.
+对话是参与者之间交流的记录：用户、助手和助手调用的工具。
+每个条目是参与者在某个时间点说的或做的事情，它的位置很重要。
+该记录是会话存储、过滤和压缩的内容。
 
-A system message is usually written by someone else: the developer who deploys the agent.
-Several things mark it as configuration:
+系统消息通常由其他人编写：部署代理的开发人员。
+几件事将其标记为配置：
 
-- **A different author.** No participant says it; it comes from code or a template.
-- **A different lifecycle.** It is versioned and deployed with the application and applies to every session at once; conversation entries belong to one session and never change.
-- **No meaningful position.** "Always answer in French" means the same at turn 1 and at turn 50.
-- **The model APIs treat it as a separate input.** Anthropic’s `system` parameter, Gemini’s `system_instruction` and OpenAI’s `instructions` sit outside the message list.
+- **不同的作者。**没有参与者说它；它来自代码或模板。
+- **不同的生命周期。**它与应用程序一起版本化和部署，并一次应用于每个会话；对话条目属于一个会话且永不更改。
+- **没有有意义的位置。**"总是用法语回答"在第 1 轮和第 50 轮含义相同。
+- **模型 API 将其视为单独的输入。**Anthropic 的 `system` 参数、Gemini 的 `system_instruction` 和 OpenAI 的 `instructions` 位于消息列表之外。
 
-Storing configuration as conversation causes well-known problems in memory frameworks: the prompt goes stale after the application changes it, it is duplicated when it is also sent per request, it is trimmed or summarized away, and rewriting it inside the history breaks prompt caching.
-Most conversation-memory frameworks therefore re-send the system prompt on each request and keep it out of the stored history, and a session is designed for the same approach.
+将配置存储为对话会导致记忆框架中众所周知的问题：应用程序更改后提示词变得过时，当它也按请求发送时会重复，它被修剪或摘要掉，在历史中重写它会破坏提示词缓存。
+因此，大多数对话记忆框架在每个请求上重新发送系统提示词并将其排除在存储的历史之外，会话是为相同方法设计的。
 
-Not every instruction is configuration, though.
-Some happen at a point in time, and their position matters: "the user just upgraded to premium", "you are now handed off to the billing agent".
-Those are conversation: send them as a user message, or as an event of the application’s own, and let them be compacted with their turn.
+然而，并非每个指令都是配置。
+有些发生在某个时间点，它们的位置很重要："用户刚刚升级到高级"，"您现在被交接给计费代理"。
+那些是对话：作为用户消息发送它们，或作为应用程序自己的事件，让它们与它们的轮次一起压缩。
 
-## What the library does {#what-the-library-does}
+## 库做什么 {#what-the-library-does}
 
-These rules hold for every integration, because `SessionService`, the repositories and the compaction strategies implement them.
+这些规则适用于每个集成，因为 `SessionService`、存储库和压缩策略实现它们。
 
-**It stores only what you append, and no system messages by default.**
-The library never creates or injects a system message: the log holds exactly the messages the integration passes to `appendEvent` or `appendMessage`.
-`DefaultSessionService` rejects an event that wraps a `SystemMessage` with an `IllegalArgumentException` that explains the alternatives.
-This catches a common mistake in custom integrations: appending the whole prompt, system prompt included, on every turn.
-Only `DefaultSessionService` enforces the rule; a custom `SessionService` or direct `SessionRepository` access is not checked.
+**它只存储您追加的内容，默认不存储系统消息。**
+库永远不会创建或注入系统消息：日志恰好保存集成传递给 `appendEvent` 或 `appendMessage` 的消息。
+`DefaultSessionService` 拒绝包装 `SystemMessage` 的事件，抛出 `IllegalArgumentException` 解释替代方案。
+这捕获了自定义集成中的常见错误：在每个轮次追加整个提示词，包括系统提示词。
+只有 `DefaultSessionService` 强制执行规则；自定义 `SessionService` 或直接 `SessionRepository` 访问不检查。
 
-**It returns the view, not the log.**
-`getActiveMessages(id)` and `getEvents(id, EventFilter.active())` return the view in log order until the first compaction; after one, the view starts with the pinned latest system message, then the summary, then the preserved and later events.
-Reads do not deduplicate system messages; that is left to the integration.
+**它返回视图，不是日志。**
+`getActiveMessages(id)` 和 `getEvents(id, EventFilter.active())` 在第一次压缩之前按日志顺序返回视图；之后，视图从固定的最新系统消息开始，然后是摘要，然后是保留的和后来的事件。
+读取不去重系统消息；那留给集成。
 
-**Compaction: the latest stored system message wins.**
-If system messages are stored, the latest one is the session’s system prompt; storing a new one replaces the previous one, so it must carry the complete intended content.
-Compaction pins it first in the view, never covers or summarizes it, and gives it no slot of an event or turn window; a token budget subtracts its tokens, because it is sent with the conversation.
-Earlier ones are superseded: the next compaction that cuts covers them wherever they sit, even inside the kept window, and never summarizes them.
-At most one stored system message is ever active, so an integration that stores one per turn cannot grow the view.
+**压缩：最新存储的系统消息获胜。**
+如果存储了系统消息，最新的是会话的系统提示词；存储新的替换前一个，所以它必须携带完整的预期内容。
+压缩将其固定在视图最前面，永不覆盖或摘要它，不给它事件或轮次窗口的槽位；token 预算扣除它的 token，因为它与对话一起发送。
+较早的被取代：下一次切割的压缩覆盖它们无论它们位于何处，即使在保留的窗口内，永不摘要它们。
+最多一个存储的系统消息曾经是活动的，所以每轮存储一个的集成不能增长视图。
 
-## What the integration does {#what-the-integration-does}
+## 集成做什么 {#what-the-integration-does}
 
-Whatever builds the prompt sent to the model owns these steps:
+无论什么构建发送给模型的提示词，拥有这些步骤：
 
-1. **Supply the system prompt on every request**, from code or rendered from `Session.metadata`; do not append it to the session.
-2. **Load only the active view**: `getActiveMessages(id)` or `getEvents(id, EventFilter.active())`.
-3. **Use only the latest stored system message** from the loaded history, and put system messages first: many models reject or ignore a system message that is not at the start.
-4. **Drop exact duplicates**, for example a stored system message that is also supplied with the request; do not merge or rewrite texts, so the prompt stays byte-stable for prompt caching.
-5. **Persist only the conversation**: the user message, the model’s reply, and the tool calls and results.
-6. **In a tool-calling loop**, do not add the stored history to a prompt that already carries it.
-7. **Compact** after a turn when the trigger fires.
+1. **在每个请求上提供系统提示词**，从代码或从 `Session.metadata` 渲染；不要追加到会话。
+2. **只加载活动视图**：`getActiveMessages(id)` 或 `getEvents(id, EventFilter.active())`。
+3. **只使用加载历史中的最新存储系统消息**，将系统消息放在最前面：许多模型拒绝或忽略不在开头的系统消息。
+4. **删除精确重复**，例如也随请求提供的存储系统消息；不要合并或重写文本，这样提示词对于提示词缓存保持字节稳定。
+5. **只持久化对话**：用户消息、模型的回复，以及工具调用和结果。
+6. **在工具调用循环中**，不要将存储的历史添加到已经携带它的提示词。
+7. 当触发器触发时在轮次后**压缩**。
 
-`SessionMemoryAdvisor` implements all of these for `ChatClient`.
+`SessionMemoryAdvisor` 为 `ChatClient` 实现所有这些。
 
-![How the memory advisor builds the prompt](/spring/spring-ai/images/session/session-prompt-assembly-activity.svg)
+![memory advisor 如何构建提示词](/spring/spring-ai/images/session/session-prompt-assembly-activity.svg)
 
-The system prompt comes from `defaultSystem` or `.system(...)` and is never persisted; of the stored system messages the advisor sends only the latest one, puts every `SystemMessage` first, sends exact duplicates once, and inside a tool loop prepends only the history the round’s prompt does not carry yet.
+系统提示词来自 `defaultSystem` 或 `.system(...)`，永不持久化；存储的系统消息中 advisor 只发送最新的一个，将每个 `SystemMessage` 放在最前面，精确重复只发送一次，在工具循环内只前置回合的提示词尚未携带的历史。
 
 ```java
 ChatClient chatClient = ChatClient.builder(chatModel)
@@ -79,8 +79,8 @@ ChatClient chatClient = ChatClient.builder(chatModel)
     .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
     .build();
 
-// Session setup rendered from Session.metadata on each request; a per-request
-// .system(s -> s.text(...)) would replace the default system text, so pass only the parameter
+// 每个请求从 Session.metadata 渲染的会话设置；每请求的
+// .system(s -> s.text(...)) 会替换默认系统文本，所以只传递参数
 String answer = chatClient.prompt()
     .system(s -> s.param("language", session.metadata().get("language")))
     .user(question)
@@ -89,12 +89,12 @@ String answer = chatClient.prompt()
     .content();
 ```
 
-An agent built on the session services directly, with its own loop or another framework, implements the steps itself: read `getEvents(id, EventFilter.active())`, take the latest non-synthetic `SYSTEM` event as the stored prompt if there is one, put the system messages first and deduplicate by text, append the conversation messages, call the model, and persist only the user message and the reply.
+直接构建在会话服务上的代理，使用它自己的循环或另一个框架，自己实现步骤：读取 `getEvents(id, EventFilter.active())`，如果有则取最新的非合成 `SYSTEM` 事件作为存储的提示词，将系统消息放在最前面并按文本去重，追加对话消息，调用模型，只持久化用户消息和回复。
 
-## When storing a system message is acceptable {#when-storing-a-system-message-is-acceptable}
+## 何时存储系统消息是可接受的 {#when-storing-a-system-message-is-acceptable}
 
-Storing is supported for the cases where the instruction cannot come from code on each request, for example when a session is created by one service and continued by another that does not know its setup.
-Enable it first, because it is disabled by default:
+存储被支持用于指令不能在每个请求上从代码来的情况，例如当会话由一个服务创建并由另一个不知道其设置的服务继续时。
+首先启用它，因为默认禁用：
 
 ```java
 SessionService sessionService = DefaultSessionService.builder()
@@ -103,13 +103,13 @@ SessionService sessionService = DefaultSessionService.builder()
     .build();
 ```
 
-or, with the auto-configuration, `spring.ai.session.allow-system-messages=true`.
-Then store the session’s system prompt; it stays active and protected from compaction until a new one is stored:
+或者，使用自动配置，`spring.ai.session.allow-system-messages=true`。
+然后存储会话的系统提示词；它保持活动并受保护免于压缩，直到存储新的：
 
 ```java
 sessionService.appendMessage(session.id(), new SystemMessage("Answer in French."));
-// later: the latest one wins, the previous one is superseded
+// 后来：最新的获胜，前一个被取代
 sessionService.appendMessage(session.id(), new SystemMessage("Answer in German."));
 ```
 
-Keep the trade-offs in mind: it does not change when your code changes, its tokens are sent on every request and count toward a token budget, and a custom loop must still pick the latest one, put it first and drop duplicates.
+记住权衡：当您的代码更改时它不更改，它的 token 在每个请求上发送并计入 token 预算，自定义循环仍然必须选择最新的，放在最前面并删除重复。

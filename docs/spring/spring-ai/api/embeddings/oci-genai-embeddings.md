@@ -1,3 +1,3 @@
 # OCI GenAI Embeddings
 
-The Oracle Cloud Infrastructure Generative AI integration is now maintained by the community, please see the [related documentation](https://github.com/oracle/spring-cloud-oracle/tree/main/spring-ai-oracle) for more details.
+Oracle Cloud Infrastructure 生成式 AI 集成现在由社区维护，请参阅 [相关文档](https://github.com/oracle/spring-cloud-oracle/tree/main/spring-ai-oracle) 获取更多详情。

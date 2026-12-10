@@ -1,83 +1,83 @@
 # Qxotic jinfer Chat
 
-[jinfer](https://qxotic.ai/jinfer) ("JVM inference") is a pure-JVM inference engine from the [Qxotic AI](https://qxotic.ai) project.
-It runs GGUF models inside your application’s JVM.
-It does not use a separate inference server, Docker container, Python runtime, ONNX runtime, or HTTP calls.
-Models are downloaded from Hugging Face the first time they are used and cached locally.
-After that, inference runs entirely on your machine.
+[jinfer](https://qxotic.ai/jinfer)（"JVM inference"）是来自 [Qxotic AI](https://qxotic.ai) 项目的纯 JVM 推理引擎。
+它在应用程序的 JVM 内部运行 GGUF 模型。
+它不使用单独的推理服务器、Docker 容器、Python 运行时、ONNX 运行时或 HTTP 调用。
+模型在首次使用时从 Hugging Face 下载并缓存到本地。
+之后，推理完全在您的机器上运行。
 
-Spring AI applications use jinfer through the `JinferChatModel`, which implements Spring AI’s `ChatModel` and `StreamingChatModel` interfaces.
+Spring AI 应用程序通过 `JinferChatModel` 使用 jinfer，该类实现了 Spring AI 的 `ChatModel` 和 `StreamingChatModel` 接口。
 
-::: info NOTE
-The jinfer Spring AI integration is an external module maintained by the Qxotic AI project, not part of the Spring AI repository.
-Its artifacts are published to Maven Central under the `com.qxotic` group.
-See the [jinfer Spring AI README](https://github.com/qxoticai/qxotic/tree/main/jinfer/jinfer-spring-ai) for the latest details.
+::: info 注意
+jinfer Spring AI 集成是由 Qxotic AI 项目维护的外部模块，不是 Spring AI 仓库的一部分。
+其构件发布在 Maven Central 的 `com.qxotic` 组下。
+请参阅 [jinfer Spring AI README](https://github.com/qxoticai/qxotic/tree/main/jinfer/jinfer-spring-ai) 获取最新详情。
 :::
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-- **Java 25 or later.** jinfer uses the Foreign Function &amp; Memory API and the incubating Vector API.
+- **Java 25 或更高版本。** jinfer 使用 Foreign Function & Memory API 和孵化中的 Vector API。
 
-- **JVM flags.** Every JVM that runs jinfer needs the following options:
+- **JVM 标志。** 每个运行 jinfer 的 JVM 都需要以下选项：
 
   ```text
   --add-modules jdk.incubator.vector --enable-native-access=ALL-UNNAMED
   ```
 
-- **Spring Boot 4.1 and Spring AI 2.0.** jinfer `0.3.1` is built and tested against Spring Boot `4.1.1` and Spring AI `2.0.1`.
+- **Spring Boot 4.1 和 Spring AI 2.0。** jinfer `0.3.1` 是针对 Spring Boot `4.1.1` 和 Spring AI `2.0.1` 构建和测试的。
 
-No API key or external service is required.
+不需要 API 密钥或外部服务。
 
-### Supported Model Families {#supported-model-families}
+### 支持的模型系列 {#supported-model-families}
 
-jinfer loads GGUF checkpoints. Each model architecture is a separate artifact, and `jinfer-models-all` bundles all of them.
-These artifacts contain the architecture code only, not model weights.
+jinfer 加载 GGUF 检查点。每个模型架构都是一个单独的构件，`jinfer-models-all` 捆绑了所有架构。
+这些构件仅包含架构代码，不包含模型权重。
 
 |   |   |   |
 | --- | --- | --- |
-| Family | Capabilities | Artifact |
-| Google Gemma 4 | chat, vision (images and video), audio, speculative decoding (MTP) | `jinfer-gemma4` |
-| Liquid AI LFM 2.5 | chat, vision, embeddings, reranking | `jinfer-lfm2` |
-| Alibaba Qwen 3.5+ | chat, vision, speculative decoding (MTP) | `jinfer-qwen35` |
-| Alibaba Qwen 3 | embeddings, reranking | `jinfer-qwen3` |
+| 系列 | 能力 | 构件 |
+| Google Gemma 4 | chat、vision（图像和视频）、audio、speculative decoding（MTP） | `jinfer-gemma4` |
+| Liquid AI LFM 2.5 | chat、vision、embeddings、reranking | `jinfer-lfm2` |
+| Alibaba Qwen 3.5+ | chat、vision、speculative decoding（MTP） | `jinfer-qwen35` |
+| Alibaba Qwen 3 | embeddings、reranking | `jinfer-qwen3` |
 | OpenAI gpt-oss | chat | `jinfer-gptoss` |
-| Meta Llama 3+, IBM Granite 4.1+, Mistral Ministral 3, Hugging Face SmolLM3, OpenBMB MiniCPM5 | chat | `jinfer-llama` |
+| Meta Llama 3+、IBM Granite 4.1+、Mistral Ministral 3、Hugging Face SmolLM3、OpenBMB MiniCPM5 | chat | `jinfer-llama` |
 | NVIDIA Nemotron-H | chat | `jinfer-nemotronh` |
 | Poolside Laguna XS 2.1 | chat | `jinfer-laguna` |
 | JetBrains Mellum 2 | chat | `jinfer-mellum` |
 | inclusionAI Ling 3 | chat | `jinfer-bailingmoe3` |
 
-The supported quantizations are `Q4_0`, `Q4_1`, `Q5_0`, `Q5_1`, `Q4_K`, `Q5_K`, `Q6_K`, `Q8_0`, `MXFP4`, `NVFP4`, `Q1_0`, `TQ1_0` and `TQ2_0`, plus the dense `F32`, `F16` and `BF16` formats.
-jinfer recommends `Q8_0` as a balance between quality and speed.
+支持的量化格式包括 `Q4_0`、`Q4_1`、`Q5_0`、`Q5_1`、`Q4_K`、`Q5_K`、`Q6_K`、`Q8_0`、`MXFP4`、`NVFP4`、`Q1_0`、`TQ1_0` 和 `TQ2_0`，以及密集格式 `F32`、`F16` 和 `BF16`。
+jinfer 推荐使用 `Q8_0` 作为质量和速度之间的平衡。
 
-### Model References {#model-references}
+### 模型引用 {#model-references}
 
-A model is configured either as a local `.gguf` path or as a model reference:
+模型可以配置为本地 `.gguf` 路径或模型引用：
 
 ```text
 [provider.com/]owner/repository[@revision][/path][:quant]
 ```
 
-For example:
+例如：
 
-- `LiquidAI/LFM2.5-1.2B-Instruct-GGUF:Q8_0` selects the `Q8_0` file from a Hugging Face repository.
-- `unsloth/gemma-4-E2B-it-GGUF/mmproj-F32.gguf` selects one specific file in a repository.
-- `modelscope.cn/Qwen/Qwen3-0.6B-GGUF:Q8_0` selects a file from another provider.
+- `LiquidAI/LFM2.5-1.2B-Instruct-GGUF:Q8_0` 从 Hugging Face 仓库选择 `Q8_0` 文件。
+- `unsloth/gemma-4-E2B-it-GGUF/mmproj-F32.gguf` 选择仓库中的一个特定文件。
+- `modelscope.cn/Qwen/Qwen3-0.6B-GGUF:Q8_0` 从另一个提供者选择文件。
 
-A remote reference is resolved, and downloaded if it is not cached yet, when the application context starts.
-A typo in a model name therefore fails at startup, not on the first request.
-Downloaded models are cached in `~/Library/Caches/jinfer` (macOS), `~/.cache/jinfer` (Linux) or `%LOCALAPPDATA%\jinfer` (Windows).
+远程引用在应用程序上下文启动时解析，如果尚未缓存则下载。
+因此，模型名称中的拼写错误会在启动时失败，而不是在第一个请求时。
+下载的模型缓存在 `~/Library/Caches/jinfer`（macOS）、`~/.cache/jinfer`（Linux）或 `%LOCALAPPDATA%\jinfer`（Windows）。
 
 |   |   |
 | --- | --- |
-| Environment variable | Description |
-| `JINFER_MODELS` | Overrides the model cache directory. |
-| `JINFER_OFFLINE=1` | Only uses models that are already cached and never downloads. |
+| 环境变量 | 描述 |
+| `JINFER_MODELS` | 覆盖模型缓存目录。 |
+| `JINFER_OFFLINE=1` | 仅使用已缓存的模型，从不下载。 |
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-The jinfer Spring Boot starter provides auto-configuration for the chat, embedding, reranking, text-to-speech and transcription models.
-Import the Spring AI and jinfer BOMs, then add the starter and at least one model family:
+jinfer Spring Boot starter 为 chat、embedding、reranking、text-to-speech 和 transcription 模型提供自动配置。
+导入 Spring AI 和 jinfer BOM，然后添加 starter 和至少一个模型系列：
 
 ::: code-group
 ```xml [Maven]
@@ -123,18 +123,18 @@ dependencies {
 ```
 :::
 
-The starter also brings in `spring-ai-client-chat`, `spring-ai-rag`, and the auto-configuration for `ChatClient.Builder`, tool calling and `ChatMemory`.
+该 starter 还引入了 `spring-ai-client-chat`、`spring-ai-rag`，以及 `ChatClient.Builder`、工具调用和 `ChatMemory` 的自动配置。
 
-::: tip TIP
-For a Spring Boot project generated from [start.spring.io](https://start.spring.io), select Java 25 and do not add a Spring AI model starter. jinfer is not listed there, so you add the dependencies above by hand.
+::: tip 提示
+对于从 [start.spring.io](https://start.spring.io) 生成的 Spring Boot 项目，选择 Java 25 且不要添加 Spring AI 模型 starter。jinfer 不在那里列出，因此您需要手动添加上述依赖项。
 :::
 
-### Optional Matrix-Multiplication Backends {#optional-matrix-multiplication-backends}
+### 可选的矩阵乘法后端 {#optional-matrix-multiplication-backends}
 
-Two optional runtime artifacts speed up inference:
+两个可选的运行时构件可以加速推理：
 
-- `jam-native` provides hand-tuned native SIMD kernels.
-- `jam-vector` provides a pure-Java implementation based on the Vector API.
+- `jam-native` 提供手工调优的原生 SIMD 内核。
+- `jam-vector` 提供基于 Vector API 的纯 Java 实现。
 
 ```xml
 <dependency>
@@ -149,13 +149,13 @@ Two optional runtime artifacts speed up inference:
 </dependency>
 ```
 
-When both are present, jinfer uses the native backend and falls back to the Vector API one.
-Without either, it uses its built-in kernels.
+当两者都存在时，jinfer 使用原生后端并回退到 Vector API 后端。
+如果两者都没有，它使用内置内核。
 
-### JVM Options {#jvm-options}
+### JVM 选项 {#jvm-options}
 
-Pass the jinfer JVM flags to `spring-boot:run`.
-Also disable the optimized launch, which limits the JIT compiler and slows inference down noticeably:
+将 jinfer JVM 标志传递给 `spring-boot:run`。
+同时禁用优化启动，该选项会限制 JIT 编译器并显著降低推理速度：
 
 ```xml
 <plugin>
@@ -168,47 +168,47 @@ Also disable the optimized launch, which limits the JIT compiler and slows infer
 </plugin>
 ```
 
-Pass the same flags to `java -jar`, to the `maven-surefire-plugin` `<argLine>` for tests, and to your IDE run configuration.
+将相同的标志传递给 `java -jar`、用于测试的 `maven-surefire-plugin` `<argLine>` 以及您的 IDE 运行配置。
 
-### Chat Properties {#chat-properties}
+### Chat 属性 {#chat-properties}
 
-::: info NOTE
-The chat auto-configuration is enabled in either of two cases:
+::: info 注意
+chat 自动配置在以下两种情况之一启用：
 
-- `spring.ai.model.chat=jinfer` is set. A missing `spring.ai.jinfer.chat.model` is then reported as a startup error.
-- `spring.ai.model.chat` is not set at all, and `spring.ai.jinfer.chat.model` is set.
+- 设置了 `spring.ai.model.chat=jinfer`。此时缺少 `spring.ai.jinfer.chat.model` 会报告为启动错误。
+- `spring.ai.model.chat` 根本未设置，且设置了 `spring.ai.jinfer.chat.model`。
 
-To disable it, set `spring.ai.model.chat` to any other value, for example `none`.
+要禁用它，请将 `spring.ai.model.chat` 设置为任何其他值，例如 `none`。
 :::
 
-The prefix `spring.ai.jinfer.chat` is the property prefix for the jinfer chat model.
+前缀 `spring.ai.jinfer.chat` 是 jinfer chat 模型的属性前缀。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.model.chat | Selects the chat provider. Set it to `jinfer`. | \- |
-| spring.ai.jinfer.chat.model | **Required.** A local GGUF path or a model reference, for example `LiquidAI/LFM2.5-1.2B-Instruct-GGUF:Q8_0`. URLs are rejected: download the file first and configure its local path. | \- |
-| spring.ai.jinfer.chat.companions.&lt;capability&gt; | An auxiliary file for a capability, given as a path or a model reference. Use `media` for a multimodal projector (`mmproj`) and `speculation` for a draft head. | \- |
-| spring.ai.jinfer.chat.context-capacity | The upper bound of the conversation context, in tokens. `0` uses the model’s maximum context length. A value above the model’s maximum fails at startup. | `4096` (or the model maximum, when smaller) |
-| spring.ai.jinfer.chat.retained-sessions | The number of finished conversation states kept in memory. A follow-up request that extends one of them reuses its state instead of processing the whole history again. `0` keeps none. | `1` |
-| spring.ai.jinfer.chat.prompt-cache | The path of a cached-prompt file (`.jkv`) to load read-only at startup. See [prompt-caching](#prompt-caching). | \- |
-| spring.ai.jinfer.chat.temperature | The sampling temperature. `0` gives greedy decoding. | The model’s recommendation |
-| spring.ai.jinfer.chat.top-p | The nucleus sampling probability mass, in `(0, 1]`. | The model’s recommendation |
-| spring.ai.jinfer.chat.top-k | The top-k cutoff. `0` disables it. | The model’s recommendation |
-| spring.ai.jinfer.chat.min-p | The minimum token probability, relative to the most likely token, in `[0, 1]`. | The model’s recommendation, otherwise `0.05` |
-| spring.ai.jinfer.chat.max-tokens | The maximum number of completion tokens. When unset, only the context limits the reply. | \- |
-| spring.ai.jinfer.chat.seed | The sampling seed. Set it to make sampling reproducible. | A new random seed per request |
-| spring.ai.jinfer.chat.thinking | Turns the model’s reasoning on or off. Templates without reasoning ignore it. Models that always reason reject `false`. | `true` |
-| spring.ai.jinfer.chat.max-reasoning-tokens | The maximum number of tokens spent on reasoning. `-1` removes the limit. | The model family’s policy |
-| spring.ai.jinfer.chat.reasoning-cutoff-message | The text inserted when the reasoning limit is reached, phrased as the model’s own words. | A paragraph break |
-| spring.ai.jinfer.chat.timeout | The wall-clock time limit for one generation, for example `30s`. | \- |
-| spring.ai.jinfer.chat.speculation-depth | The number of draft tokens per verification step for speculative decoding. `0` disables it. It has an effect only when a `speculation` companion is configured. | The engine default |
+| 属性 | 描述 | 默认值 |
+| spring.ai.model.chat | 选择 chat 提供者。将其设置为 `jinfer`。 | \- |
+| spring.ai.jinfer.chat.model | **必需。** 本地 GGUF 路径或模型引用，例如 `LiquidAI/LFM2.5-1.2B-Instruct-GGUF:Q8_0`。URL 会被拒绝：请先下载文件并配置其本地路径。 | \- |
+| spring.ai.jinfer.chat.companions.&lt;capability&gt; | 某个能力的辅助文件，以路径或模型引用形式给出。对于多模态投影器（`mmproj`）使用 `media`，对于草稿头使用 `speculation`。 | \- |
+| spring.ai.jinfer.chat.context-capacity | 对话上下文的上限，以 token 为单位。`0` 使用模型的最大上下文长度。超过模型最大值的值会在启动时失败。 | `4096`（或模型最大值，如果更小） |
+| spring.ai.jinfer.chat.retained-sessions | 保留在内存中的已完成对话状态数量。扩展其中一个的后续请求会重用其状态，而不是重新处理整个历史记录。`0` 表示不保留。 | `1` |
+| spring.ai.jinfer.chat.prompt-cache | 在启动时以只读方式加载的缓存提示文件（`.jkv`）的路径。请参阅 [prompt-caching](#prompt-caching)。 | \- |
+| spring.ai.jinfer.chat.temperature | 采样温度。`0` 给出贪婪解码。 | 模型的推荐值 |
+| spring.ai.jinfer.chat.top-p | 核采样概率质量，范围 `(0, 1]`。 | 模型的推荐值 |
+| spring.ai.jinfer.chat.top-k | top-k 截断值。`0` 禁用它。 | 模型的推荐值 |
+| spring.ai.jinfer.chat.min-p | 最小 token 概率，相对于最可能的 token，范围 `[0, 1]`。 | 模型的推荐值，否则为 `0.05` |
+| spring.ai.jinfer.chat.max-tokens | 完成 token 的最大数量。未设置时，只有上下文限制回复。 | \- |
+| spring.ai.jinfer.chat.seed | 采样种子。设置它可使采样可重现。 | 每个请求一个新的随机种子 |
+| spring.ai.jinfer.chat.thinking | 打开或关闭模型的推理功能。没有推理功能的模板会忽略它。始终进行推理的模型会拒绝 `false`。 | `true` |
+| spring.ai.jinfer.chat.max-reasoning-tokens | 用于推理的最大 token 数量。`-1` 移除限制。 | 模型系列的策略 |
+| spring.ai.jinfer.chat.reasoning-cutoff-message | 达到推理限制时插入的文本，措辞为模型自己的话。 | 一个段落分隔符 |
+| spring.ai.jinfer.chat.timeout | 一次生成的挂钟时间限制，例如 `30s`。 | \- |
+| spring.ai.jinfer.chat.speculation-depth | 推测解码每个验证步骤的草稿 token 数量。`0` 禁用它。只有在配置了 `speculation` companion 时才有效。 | 引擎默认值 |
 
-::: tip TIP
-All sampling properties prefixed with `spring.ai.jinfer.chat` can be overridden at runtime by adding request-specific [chat-options](#chat-options) to the `Prompt` call.
+::: tip 提示
+所有以 `spring.ai.jinfer.chat` 为前缀的采样属性都可以在运行时通过向 `Prompt` 调用添加请求特定的 [chat-options](#chat-options) 来覆盖。
 :::
 
-A minimal configuration looks like this:
+最小配置如下所示：
 
 ```yaml
 spring:
@@ -222,27 +222,27 @@ spring:
         max-tokens: 512
 ```
 
-Spring creates the `JinferChatModel` bean and closes it at application shutdown, which releases the model weights.
+Spring 创建 `JinferChatModel` bean 并在应用程序关闭时关闭它，这会释放模型权重。
 
-## Runtime Options {#chat-options}
+## 运行时选项 {#chat-options}
 
-The `JinferChatOptions` class holds the generation options for a request.
-On startup, the options built from the `spring.ai.jinfer.chat` properties become the defaults.
-Options passed with a request override them.
+`JinferChatOptions` 类保存请求的生成选项。
+在启动时，从 `spring.ai.jinfer.chat` 属性构建的选项成为默认值。
+与请求一起传递的选项会覆盖它们。
 
 |   |   |
 | --- | --- |
-| Option | Description |
-| `temperature`, `topP`, `topK`, `maxTokens`, `stopSequences` | The standard Spring AI `ChatOptions`. |
-| `toolCallbacks`, `toolContext` | The standard Spring AI tool-calling options. |
-| `seed` | The sampling seed. |
-| `minP` | The min-p cutoff. |
-| `thinking` | Turns reasoning on or off. |
-| `maxReasoningTokens` | The maximum number of reasoning tokens. `-1` removes the limit. |
-| `reasoningCutoffMessage` | The text inserted when the reasoning limit is reached. |
-| `timeout` | The generation time limit. |
-| `outputSchema` | A JSON schema the reply must conform to. jinfer enforces it while sampling tokens. See [structured-output](#structured-output). |
-| `grammar` | A raw [GBNF grammar](https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md) the reply must conform to. It cannot be combined with `outputSchema`. |
+| 选项 | 描述 |
+| `temperature`、`topP`、`topK`、`maxTokens`、`stopSequences` | 标准 Spring AI `ChatOptions`。 |
+| `toolCallbacks`、`toolContext` | 标准 Spring AI 工具调用选项。 |
+| `seed` | 采样种子。 |
+| `minP` | min-p 截断值。 |
+| `thinking` | 打开或关闭推理。 |
+| `maxReasoningTokens` | 推理 token 的最大数量。`-1` 移除限制。 |
+| `reasoningCutoffMessage` | 达到推理限制时插入的文本。 |
+| `timeout` | 生成时间限制。 |
+| `outputSchema` | 回复必须符合的 JSON schema。jinfer 在采样 token 时强制执行它。请参阅 [structured-output](#structured-output)。 |
+| `grammar` | 回复必须符合的原始 [GBNF 语法](https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md)。它不能与 `outputSchema` 组合使用。 |
 
 ```java
 ChatResponse response = chatModel.call(
@@ -254,17 +254,17 @@ ChatResponse response = chatModel.call(
             .build()));
 ```
 
-Some options are rejected instead of being silently ignored:
+某些选项会被拒绝而不是被静默忽略：
 
-- `frequencyPenalty` and `presencePenalty` are not supported.
-- A per-request `model` that differs from the loaded model fails. Each `JinferChatModel` instance is bound to one GGUF file.
-- Out-of-range sampling values fail with a message that names the option.
+- 不支持 `frequencyPenalty` 和 `presencePenalty`。
+- 与已加载模型不同的每请求 `model` 会失败。每个 `JinferChatModel` 实例绑定到一个 GGUF 文件。
+- 超出范围的采样值会失败，并显示命名该选项的消息。
 
-## Tool Calling {#tool-calling}
+## 工具调用 {#tool-calling}
 
-`JinferChatModel` supports tool calling, both blocking and streaming.
-The model requests tool calls, and Spring AI’s `ToolCallingAdvisor` runs them and sends the results back.
-jinfer is verified against Spring AI’s reusable tool-calling advisor test suite.
+`JinferChatModel` 支持工具调用，包括阻塞和流式。
+模型请求工具调用，Spring AI 的 `ToolCallingAdvisor` 运行它们并将结果发送回去。
+jinfer 已通过 Spring AI 可重用工具调用 advisor 测试套件的验证。
 
 ```java
 class WeatherTools {
@@ -282,23 +282,23 @@ String answer = ChatClient.create(chatModel)
     .content();
 ```
 
-jinfer also works with the [Tool Search Tool](/spring/spring-ai/api/tools/tool-search-tool) advisor.
-For that, configure the jinfer embedding model behind a `VectorStore`-based tool index.
+jinfer 还可以与 [Tool Search Tool](/spring/spring-ai/api/tools/tool-search-tool) advisor 一起使用。
+为此，在基于 `VectorStore` 的工具索引后面配置 jinfer embedding 模型。
 
-::: tip TIP
-Small models vary a lot in how reliably they call tools.
-In multi-step tool loops, `LiquidAI/LFM2.5-8B-A1B-GGUF:Q8_0` (a mixture-of-experts model with about 1B active parameters) performs well.
-A temperature of `0.0` makes the loop more repeatable.
+::: tip 提示
+小模型在调用工具的可靠性方面差异很大。
+在多步骤工具循环中，`LiquidAI/LFM2.5-8B-A1B-GGUF:Q8_0`（一个约有 1B 活跃参数的混合专家模型）表现良好。
+温度为 `0.0` 使循环更可重复。
 :::
 
-For most applications, use `ChatClient` with the auto-registered `ToolCallingAdvisor`, as described in [Tool Calling](/spring/spring-ai/api/tools).
-To drive the loop yourself, see [ChatModel Tool Calling](/spring/spring-ai/api/tools/chatmodel-tool-calling).
+对于大多数应用程序，请使用带有自动注册 `ToolCallingAdvisor` 的 `ChatClient`，如 [工具调用](/spring/spring-ai/api/tools) 中所述。
+要自己驱动循环，请参阅 [ChatModel 工具调用](/spring/spring-ai/api/tools/chatmodel-tool-calling)。
 
-## Structured Output {#structured-output}
+## 结构化输出 {#structured-output}
 
-`JinferChatOptions` implements `StructuredOutputChatOptions`, so jinfer supports [native structured output](/spring/spring-ai/api/structured-output/native).
-jinfer compiles the JSON schema into a grammar and masks every token that would break it during sampling.
-As a result, the output always parses and always matches the schema, unless the token limit or a cancellation cuts the reply short.
+`JinferChatOptions` 实现了 `StructuredOutputChatOptions`，因此 jinfer 支持[原生结构化输出](/spring/spring-ai/api/structured-output/native)。
+jinfer 将 JSON schema 编译为语法，并在采样期间屏蔽每个会破坏它的 token。
+因此，输出总是可解析的并且总是匹配 schema，除非 token 限制或取消截断了回复。
 
 ```java
 record Incident(String severity, String summary, boolean pageOnCall) {}
@@ -313,13 +313,13 @@ Incident incident = ChatClient.create(chatModel)
     .entity(Incident.class, ChatClient.EntityParamSpec::useProviderStructuredOutput);
 ```
 
-::: info NOTE
-jinfer does not repeat the schema in the prompt.
-With `useProviderStructuredOutput`, describe the task and the expected fields yourself.
-Without `useProviderStructuredOutput`, Spring AI’s default `BeanOutputConverter` adds format instructions to the prompt instead, and the output is not grammar-constrained.
+::: info 注意
+jinfer 不会在提示中重复 schema。
+使用 `useProviderStructuredOutput` 时，请自己描述任务和预期字段。
+不使用 `useProviderStructuredOutput` 时，Spring AI 的默认 `BeanOutputConverter` 会将格式说明添加到提示中，输出不受语法约束。
 :::
 
-To constrain the reply to an arbitrary shape instead of a JSON schema, pass a GBNF grammar:
+要将回复约束为任意形状而不是 JSON schema，请传递 GBNF 语法：
 
 ```java
 String grammar = """
@@ -333,13 +333,13 @@ String answer = ChatClient.create(chatModel)
     .content();
 ```
 
-## Reasoning (Thinking) {#reasoning-thinking}
+## 推理（思考） {#reasoning-thinking}
 
-For models that reason before answering, such as Qwen 3.5, gpt-oss and Nemotron-H, jinfer keeps the reasoning separate from the answer:
+对于在回答之前进行推理的模型，如 Qwen 3.5、gpt-oss 和 Nemotron-H，jinfer 将推理与答案分开：
 
-- In a blocking call, the reasoning text is stored in the `AssistantMessage` metadata under the `thinking` key. When the message is sent back as conversation history, the reasoning is included again.
-- In a stream, reasoning chunks are marked with the `isThought` metadata flag, so you can display them separately or drop them.
-- The native usage reports how many completion tokens were spent on reasoning. See [usage-metadata](#usage-metadata).
+- 在阻塞调用中，推理文本存储在 `AssistantMessage` 元数据的 `thinking` 键下。当消息作为对话历史发送回时，推理会再次包含在内。
+- 在流中，推理块用 `isThought` 元数据标志标记，因此您可以单独显示它们或丢弃它们。
+- 原生使用情况报告有多少完成 token 用于推理。请参阅 [usage-metadata](#usage-metadata)。
 
 ```java
 ChatResponse response = chatModel.call(new Prompt("How many r's are in strawberry?",
@@ -350,11 +350,11 @@ String reasoning = (String) message.getMetadata().get("thinking");
 String answer = message.getText();
 ```
 
-Use `thinking(false)` to turn reasoning off for templates that support it, and `maxReasoningTokens` to limit it for models that always reason.
+使用 `thinking(false)` 为支持它的模板关闭推理，使用 `maxReasoningTokens` 为始终进行推理的模型限制它。
 
-::: warning IMPORTANT
-`ChatClient.stream().content()` returns the text of every chunk, including reasoning chunks.
-With a reasoning model, stream `chatResponse()` instead and skip the chunks marked `isThought`, or turn reasoning off.
+::: warning 警告
+`ChatClient.stream().content()` 返回每个块的文本，包括推理块。
+对于推理模型，请改为流式传输 `chatResponse()` 并跳过标记为 `isThought` 的块，或关闭推理。
 :::
 
 ```java
@@ -367,10 +367,10 @@ Flux<String> answerOnly = chatClient.prompt("How many r's are in strawberry?")
     .filter(StringUtils::hasLength);
 ```
 
-## Multimodal {#multimodal}
+## 多模态 {#multimodal}
 
-jinfer accepts images, audio and video through Spring AI’s `Media` type, when the loaded model supports that input type.
-Following the llama.cpp `mmproj` convention, a multimodal model needs its projector configured as the `media` companion:
+当加载的模型支持该输入类型时，jinfer 通过 Spring AI 的 `Media` 类型接受图像、音频和视频。
+遵循 llama.cpp `mmproj` 约定，多模态模型需要将其投影器配置为 `media` companion：
 
 ```yaml
 spring:
@@ -391,21 +391,21 @@ String description = ChatClient.create(chatModel)
     .content();
 ```
 
-Media is decoded locally and turned into model embeddings.
-jinfer never fetches media from the network during inference.
-Images are decoded with the platform image APIs.
-Audio is decoded to 16 kHz mono PCM with `javax.sound`, which falls back to `ffmpeg` (on the `PATH`) for formats it cannot read, such as MP3.
-Video frames are sampled through `ffmpeg`. To change how frames are selected, declare a `VideoSampler` bean; the default samples frames uniformly.
+媒体在本地解码并转换为模型嵌入。
+jinfer 在推理期间从不从网络获取媒体。
+图像使用平台图像 API 解码。
+音频使用 `javax.sound` 解码为 16 kHz 单声道 PCM，对于它无法读取的格式（如 MP3），会回退到 `ffmpeg`（在 `PATH` 上）。
+视频帧通过 `ffmpeg` 采样。要更改帧的选择方式，请声明一个 `VideoSampler` bean；默认情况下均匀采样帧。
 
-Gemma 4 supports image, audio and video input. LFM 2.5-VL and Qwen 3.5 support image input.
+Gemma 4 支持图像、音频和视频输入。LFM 2.5-VL 和 Qwen 3.5 支持图像输入。
 
-## Prompt Caching {#prompt-caching}
+## 提示缓存 {#prompt-caching}
 
-jinfer reuses previously computed model state (the KV cache) in three ways:
+jinfer 通过三种方式重用先前计算的模型状态（KV 缓存）：
 
-- **Shared prefixes.** `withCachedPrompt(messages, tools)` returns a view of the model with a fixed prefix, such as a long system prompt, tool definitions or few-shot examples. The prefix is processed once, and every request through the view starts from that saved state.
-- **Conversation reuse.** `spring.ai.jinfer.chat.retained-sessions` keeps finished conversations in memory, so a follow-up turn only processes the new messages.
-- **Persistent caches.** `saveCachedPrompts(path)` writes the defined prefixes to a `.jkv` file. Another process can load that file with `spring.ai.jinfer.chat.prompt-cache` (or `promptCache(path)` on the builder) and skip processing the prefix entirely.
+- **共享前缀。** `withCachedPrompt(messages, tools)` 返回具有固定前缀（如长系统提示、工具定义或少样本示例）的模型视图。前缀只处理一次，通过该视图的每个请求都从该保存的状态开始。
+- **对话重用。** `spring.ai.jinfer.chat.retained-sessions` 将已完成的对话保留在内存中，因此后续轮次只处理新消息。
+- **持久缓存。** `saveCachedPrompts(path)` 将定义的前缀写入 `.jkv` 文件。另一个进程可以使用 `spring.ai.jinfer.chat.prompt-cache`（或构建器上的 `promptCache(path)`）加载该文件，完全跳过处理前缀。
 
 ```java
 List<Message> instructions = List.of(new SystemMessage(
@@ -417,14 +417,14 @@ support.call("How do I reset my password?"); // the instructions are already in 
 jinferChatModel.saveCachedPrompts(Path.of("personas.jkv"));
 ```
 
-Caching never changes the output: a cached request produces exactly the same tokens as an uncached one.
-A view shares the lifetime of its base model, so close the base model, not the view.
-When the cache is used, the number of reused tokens is reported in `Usage.getCacheReadInputTokens()`.
+缓存永远不会改变输出：缓存的请求产生与未缓存的请求完全相同的 token。
+视图与其基础模型共享生命周期，因此关闭基础模型，而不是视图。
+当使用缓存时，重用的 token 数量在 `Usage.getCacheReadInputTokens()` 中报告。
 
-## Speculative Decoding {#speculative-decoding}
+## 推测解码 {#speculative-decoding}
 
-Models that come with a draft head, such as Gemma 4 and Qwen 3.5, can use it for speculative decoding.
-Configure the draft head as the `speculation` companion:
+带有草稿头的模型（如 Gemma 4 和 Qwen 3.5）可以将其用于推测解码。
+将草稿头配置为 `speculation` companion：
 
 ```yaml
 spring:
@@ -436,41 +436,41 @@ spring:
           speculation: unsloth/gemma-4-E2B-it-GGUF/MTP/mtp-gemma-4-E2B-it-Q8_0.gguf
 ```
 
-The speed-up depends on how well the draft head predicts the text, not on the model.
-jinfer measured Gemma 4 E2B on a 16-core CPU at about 2.0x for lists, 1.7x for code, and 0.9x for prose.
-Check the gain on your own workload. The native usage reports the drafted and accepted token counts.
+加速取决于草稿头预测文本的能力，而不是模型。
+jinfer 在 16 核 CPU 上测量 Gemma 4 E2B，列表约为 2.0 倍，代码约为 1.7 倍，散文约为 0.9 倍。
+请在您自己的工作负载上检查增益。原生使用情况报告草稿和接受的 token 计数。
 
-## Usage and Response Metadata {#usage-metadata}
+## 使用情况和响应元数据 {#usage-metadata}
 
-The `ChatResponse` metadata contains:
+`ChatResponse` 元数据包含：
 
-- `Usage.getPromptTokens()` and `getCompletionTokens()`, counted by the model’s real tokenizer, not estimated.
-- `Usage.getCacheReadInputTokens()`, the number of prompt tokens restored from the cache. It is `null` for requests that did not use the cache.
-- `Usage.getNativeUsage()`, a `JinferChatModel.JinferUsage` record with the prompt and decode timings, the reasoning token count, the cache tier that served the prompt, and the speculative decoding counters.
-- The `prompt-eval-duration` and `eval-duration` metadata entries.
-- A finish reason of `stop`, `length`, `tool_calls` or `other`.
+- `Usage.getPromptTokens()` 和 `getCompletionTokens()`，由模型的真实分词器计数，而非估计值。
+- `Usage.getCacheReadInputTokens()`，从缓存恢复的提示 token 数量。对于未使用缓存的请求，它为 `null`。
+- `Usage.getNativeUsage()`，一个 `JinferChatModel.JinferUsage` 记录，包含提示和解码时间、推理 token 计数、服务提示的缓存层以及推测解码计数器。
+- `prompt-eval-duration` 和 `eval-duration` 元数据条目。
+- 完成原因为 `stop`、`length`、`tool_calls` 或 `other`。
 
-## Observability {#observability}
+## 可观测性 {#observability}
 
-`JinferChatModel` records Spring AI’s standard chat model observations, using the `jinfer` provider name.
-The auto-configuration uses the application’s `ObservationRegistry` and an optional `ChatModelObservationConvention` bean.
-See [Observability](/spring/spring-ai/observability/).
+`JinferChatModel` 记录 Spring AI 的标准 chat 模型观察，使用 `jinfer` 提供者名称。
+自动配置使用应用程序的 `ObservationRegistry` 和可选的 `ChatModelObservationConvention` bean。
+请参阅[可观测性](/spring/spring-ai/observability/)。
 
-## Concurrency and Resources {#concurrency-and-resources}
+## 并发和资源 {#concurrency-and-resources}
 
-A `JinferChatModel` instance processes requests one at a time: concurrent requests wait in a fair queue.
-For parallel processing, load the weights yourself into an arena that your code manages (`Models.load(path, arena)`), and build the model with `model(loaded)`.
-Then create additional pipelines with `fork()`.
-Each fork costs only one extra context, not another copy of the weights.
-A model that loaded its own weights, which includes the auto-configured bean, cannot be forked.
+`JinferChatModel` 实例一次处理一个请求：并发请求在公平队列中等待。
+对于并行处理，请自己将权重加载到您的代码管理的 arena 中（`Models.load(path, arena)`），并使用 `model(loaded)` 构建模型。
+然后使用 `fork()` 创建额外的管道。
+每个 fork 只需要一个额外的上下文，而不是权重的另一个副本。
+加载自己权重的模型（包括自动配置的 bean）无法被 fork。
 
-The model holds its weights in memory, up to `retained-sessions` conversation states, and a KV block cache of up to 2 GiB.
-Size the JVM host accordingly.
-`close()` blocks until in-flight requests have finished, then frees native memory.
+模型在内存中保存其权重，最多 `retained-sessions` 个对话状态，以及最多 2 GiB 的 KV 块缓存。
+相应地调整 JVM 主机大小。
+`close()` 会阻塞直到正在进行的请求完成，然后释放原生内存。
 
-## Sample Controller {#sample-controller}
+## 示例控制器 {#sample-controller}
 
-[Create](https://start.spring.io/) a new Spring Boot project with Java 25, add the dependencies described in [auto-configuration](#auto-configuration), and configure the model in `application.yaml` as shown in [chat-properties](#chat-properties).
+[创建](https://start.spring.io/) 一个使用 Java 25 的新 Spring Boot 项目，添加 [auto-configuration](#auto-configuration) 中描述的依赖项，并按照 [chat-properties](#chat-properties) 中所示在 `application.yaml` 中配置模型。
 
 ```java
 @RestController
@@ -494,9 +494,9 @@ class ChatController {
 }
 ```
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-To use jinfer without Spring Boot auto-configuration, replace the starter with the core integration and the `ChatClient` API:
+要在没有 Spring Boot 自动配置的情况下使用 jinfer，请将 starter 替换为核心集成和 `ChatClient` API：
 
 ::: code-group
 ```xml [Maven]
@@ -518,7 +518,7 @@ dependencies {
 ```
 :::
 
-Keep the BOMs and the model family dependencies described in [auto-configuration](#auto-configuration).
+保留 [auto-configuration](#auto-configuration) 中描述的 BOM 和模型系列依赖项。
 
 ```java
 try (var chatModel = JinferChatModel.builder()
@@ -534,13 +534,13 @@ try (var chatModel = JinferChatModel.builder()
 }
 ```
 
-When you build the model yourself, your application owns it: use try-with-resources or close it at shutdown.
-Configure companions with `companion(capability, ref)` or `companionPath(capability, path)`.
+当您自己构建模型时，您的应用程序拥有它：使用 try-with-resources 或在关闭时关闭它。
+使用 `companion(capability, ref)` 或 `companionPath(capability, path)` 配置 companion。
 
-## Related Pages {#related-pages}
+## 相关页面 {#related-pages}
 
-- [Qxotic jinfer Embeddings and Reranking](/spring/spring-ai/api/embeddings/jinfer-embeddings)
+- [Qxotic jinfer Embeddings 和 Reranking](/spring/spring-ai/api/embeddings/jinfer-embeddings)
 - [Qxotic jinfer Text-to-Speech](/spring/spring-ai/api/audio/speech/jinfer-speech)
 - [Qxotic jinfer Transcription](/spring/spring-ai/api/audio/transcriptions/jinfer-transcriptions)
-- [Example: local RAG in a single JVM](https://github.com/qxoticai/qxotic/tree/main/jinfer/jinfer-example-local-rag)
-- [Example: a local grammar-constrained judge in a self-refine advisor](https://github.com/qxoticai/qxotic/tree/main/jinfer/jinfer-example-judge-advisor)
+- [示例：单个 JVM 中的本地 RAG](https://github.com/qxoticai/qxotic/tree/main/jinfer/jinfer-example-local-rag)
+- [示例：自我改进 advisor 中的本地语法约束判断器](https://github.com/qxoticai/qxotic/tree/main/jinfer/jinfer-example-judge-advisor)

@@ -1,40 +1,40 @@
 # Mistral AI Embeddings
 
-Spring AI supports the Mistral AI’s text embeddings models.
-Embeddings are vectorial representations of text that capture the semantic meaning of paragraphs through their position in a high dimensional vector space. Mistral AI Embeddings API offers cutting-edge, state-of-the-art embeddings for text, which can be used for many NLP tasks.
+Spring AI 支持 Mistral AI 的文本 embeddings 模型。
+Embeddings 是文本的向量表示，通过其在高维向量空间中的位置来捕获段落的语义含义。Mistral AI Embeddings API 提供最先进的文本嵌入，可用于许多 NLP 任务。
 
-## Available Models {#available-models}
+## 可用模型 {#available-models}
 
-Mistral AI provides two embedding models, each optimized for different use cases:
+Mistral AI 提供两种 embedding 模型，每种针对不同用例进行了优化：
 
-| Model | Dimensions | Use Case | Description |
+| 模型 | 维度 | 用例 | 描述 |
 | --- | --- | --- | --- |
-| `mistral-embed` | 1024 | General text | General-purpose embedding model suitable for semantic search, clustering, and text similarity tasks. Ideal for natural language content. |
-| `codestral-embed` | 1536 | Code | Specialized embedding model optimized for code similarity, code search, and retrieval-augmented generation (RAG) with code repositories. Provides higher-dimensional embeddings specifically designed for understanding code semantics. |
+| `mistral-embed` | 1024 | 通用文本 | 通用 embedding 模型，适用于语义搜索、聚类和文本相似性任务。适合自然语言内容。 |
+| `codestral-embed` | 1536 | 代码 | 专门针对代码相似性、代码搜索和代码仓库的检索增强生成（RAG）优化的 embedding 模型。提供专门为理解代码语义而设计的更高维度嵌入。 |
 
-When choosing a model:
+选择模型时：
 
-- Use `mistral-embed` for general text content such as documents, articles, or user queries
-- Use `codestral-embed` when working with code, technical documentation, or building code-aware RAG systems
+- 对于一般文本内容（如文档、文章或用户查询），使用 `mistral-embed`
+- 在处理代码、技术文档或构建代码感知的 RAG 系统时，使用 `codestral-embed`
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-You will need to create an API with MistralAI to access MistralAI embeddings models.
+您需要创建一个 MistralAI API 来访问 MistralAI embeddings 模型。
 
-Create an account at [MistralAI registration page](https://auth.mistral.ai/ui/registration) and generate the token on the [API Keys page](https://console.mistral.ai/api-keys/).
+在 [MistralAI 注册页面](https://auth.mistral.ai/ui/registration) 创建账户，并在 [API Keys 页面](https://console.mistral.ai/api-keys/) 生成 Token。
 
-The Spring AI project defines a configuration property named `spring.ai.mistralai.api-key` that you should set to the value of the `API Key` obtained from console.mistral.ai.
+Spring AI 项目定义了一个名为 `spring.ai.mistralai.api-key` 的配置属性，您应将其设置为从 console.mistral.ai 获取的 `API Key` 的值。
 
-You can set this configuration property in your `application.properties` file:
+您可以在 `application.properties` 文件中设置此配置属性：
 
 ```properties
 spring.ai.mistralai.api-key=<your-mistralai-api-key>
 ```
 
-For enhanced security when handling sensitive information like API keys, you can use Spring Expression Language (SpEL) to reference an environment variable:
+为了在处理敏感信息（如 API 密钥）时增强安全性，您可以使用 Spring 表达式语言（SpEL）引用环境变量：
 
 ```yaml
-# In application.yml
+# 在 application.yml 中
 spring:
   ai:
     mistralai:
@@ -42,33 +42,33 @@ spring:
 ```
 
 ```bash
-# In your environment or .env file
+# 在您的环境或 .env 文件中
 export MISTRALAI_API_KEY=<your-mistralai-api-key>
 ```
 
-You can also set this configuration programmatically in your application code:
+您也可以在应用程序代码中以编程方式设置此配置：
 
 ```java
-// Retrieve API key from a secure source or environment variable
+// 从安全来源或环境变量检索 API 密钥
 String apiKey = System.getenv("MISTRALAI_API_KEY");
 ```
 
-### Add Repositories and BOM {#add-repositories-and-bom}
+### 添加仓库和 BOM {#add-repositories-and-bom}
 
-Spring AI artifacts are published in Maven Central and Spring Snapshot repositories.
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add these repositories to your build system.
+Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参阅 [构件仓库](/spring/spring-ai/getting-started#artifact-repositories) 部分将这些仓库添加到您的构建系统。
 
-To help with dependency management, Spring AI provides a BOM (bill of materials) to ensure that a consistent version of Spring AI is used throughout the entire project. Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build system.
+为了帮助进行依赖管理，Spring AI 提供了 BOM（物料清单）以确保在整个项目中使用一致的 Spring AI 版本。请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建系统。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的构件名称有重大变更。
+请参阅 [升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) 获取更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the MistralAI Embedding Model.
-To enable it add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 MistralAI Embedding 模型提供 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -77,7 +77,7 @@ To enable it add the following dependency to your project’s Maven `pom.xml` fi
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件。
 
 ```groovy
 dependencies {
@@ -85,90 +85,90 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-### Embedding Properties {#embedding-properties}
+### Embedding 属性 {#embedding-properties}
 
-#### Retry Properties {#retry-properties}
+#### 重试属性 {#retry-properties}
 
-The prefix `spring.ai.retry` is used as the property prefix that lets you configure the retry mechanism for the Mistral AI Embedding model.
+前缀 `spring.ai.retry` 用作属性前缀，让您配置 Mistral AI Embedding 模型的重试机制。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.retry.max-attempts | Maximum number of retry attempts. | 10 |
-| spring.ai.retry.backoff.initial-interval | Initial sleep duration for the exponential backoff policy. | 2 sec. |
-| spring.ai.retry.backoff.multiplier | Backoff interval multiplier. | 5 |
-| spring.ai.retry.backoff.max-interval | Maximum backoff duration. | 3 min. |
-| spring.ai.retry.on-client-errors | If false, throw a NonTransientAiException, and do not attempt retry for `4xx` client error codes | false |
-| spring.ai.retry.exclude-on-http-codes | List of HTTP status codes that should not trigger a retry (e.g. to throw NonTransientAiException). | empty |
-| spring.ai.retry.on-http-codes | List of HTTP status codes that should trigger a retry (e.g. to throw TransientAiException). | empty |
+| spring.ai.retry.max-attempts | 最大重试次数。 | 10 |
+| spring.ai.retry.backoff.initial-interval | 指数退避策略的初始休眠时间。 | 2 秒 |
+| spring.ai.retry.backoff.multiplier | 退避间隔乘数。 | 5 |
+| spring.ai.retry.backoff.max-interval | 最大退避时间。 | 3 分钟 |
+| spring.ai.retry.on-client-errors | 如果为 false，对于 `4xx` 客户端错误代码抛出 NonTransientAiException，不尝试重试 | false |
+| spring.ai.retry.exclude-on-http-codes | 不应触发重试的 HTTP 状态码列表（例如抛出 NonTransientAiException）。 | 空 |
+| spring.ai.retry.on-http-codes | 应触发重试的 HTTP 状态码列表（例如抛出 TransientAiException）。 | 空 |
 
-#### Connection Properties {#connection-properties}
+#### 连接属性 {#connection-properties}
 
-The prefix `spring.ai.mistralai` is used as the property prefix that lets you connect to MistralAI.
+前缀 `spring.ai.mistralai` 用作属性前缀，让您连接到 MistralAI。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.mistralai.base-url | The URL to connect to | <https://api.mistral.ai> |
-| spring.ai.mistralai.api-key | The API Key | \- |
+| spring.ai.mistralai.base-url | 连接的 URL | <https://api.mistral.ai> |
+| spring.ai.mistralai.api-key | API 密钥 | \- |
 
-#### Configuration Properties {#configuration-properties}
+#### 配置属性 {#configuration-properties}
 
-::: info NOTE
-Enabling and disabling of the embedding auto-configurations are now configured via top level properties with the prefix `spring.ai.model.embedding`.
+::: info 注意
+embedding 自动配置的启用和禁用现在通过前缀为 `spring.ai.model.embedding` 的顶级属性进行配置。
 
-To enable, spring.ai.model.embedding=mistral (It is enabled by default)
+要启用，spring.ai.model.embedding=mistral（默认启用）
 
-To disable, spring.ai.model.embedding=none (or any value which doesn’t match mistral)
+要禁用，spring.ai.model.embedding=none（或任何与 mistral 不匹配的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-The prefix `spring.ai.mistralai.embedding` is property prefix that configures the `EmbeddingModel` implementation for MistralAI.
+前缀 `spring.ai.mistralai.embedding` 是配置 MistralAI `EmbeddingModel` 实现的属性前缀。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.mistralai.embedding.enabled (Removed and no longer valid) | Enable OpenAI embedding model. | true |
-| spring.ai.model.embedding | Enable OpenAI embedding model. | mistral |
-| spring.ai.mistralai.embedding.base-url | Optional overrides the spring.ai.mistralai.base-url to provide embedding specific url | \- |
-| spring.ai.mistralai.embedding.api-key | Optional overrides the spring.ai.mistralai.api-key to provide embedding specific api-key | \- |
-| spring.ai.mistralai.embedding.metadata-mode | Document content extraction mode. | EMBED |
-| spring.ai.mistralai.embedding.model | The model to use | mistral-embed |
-| spring.ai.mistralai.embedding.encoding-format | The format to return the embeddings in. Can be either float or base64. | \- |
+| spring.ai.mistralai.embedding.enabled（已移除且不再有效） | 启用 OpenAI embedding 模型。 | true |
+| spring.ai.model.embedding | 启用 OpenAI embedding 模型。 | mistral |
+| spring.ai.mistralai.embedding.base-url | 可选覆盖 spring.ai.mistralai.base-url 以提供特定于 embedding 的 url | \- |
+| spring.ai.mistralai.embedding.api-key | 可选覆盖 spring.ai.mistralai.api-key 以提供特定于 embedding 的 api-key | \- |
+| spring.ai.mistralai.embedding.metadata-mode | 文档内容提取模式。 | EMBED |
+| spring.ai.mistralai.embedding.model | 使用的模型 | mistral-embed |
+| spring.ai.mistralai.embedding.encoding-format | 返回嵌入的格式。可以是 float 或 base64。 | \- |
 
-::: info NOTE
-You can override the common `spring.ai.mistralai.base-url` and `spring.ai.mistralai.api-key` for the `ChatModel` and `EmbeddingModel` implementations.
-The `spring.ai.mistralai.embedding.base-url` and `spring.ai.mistralai.embedding.api-key` properties if set take precedence over the common properties.
-Similarly, the `spring.ai.mistralai.chat.base-url` and `spring.ai.mistralai.chat.api-key` properties if set take precedence over the common properties.
-This is useful if you want to use different MistralAI accounts for different models and different model endpoints.
+::: info 注意
+您可以为 `ChatModel` 和 `EmbeddingModel` 实现覆盖通用的 `spring.ai.mistralai.base-url` 和 `spring.ai.mistralai.api-key`。
+如果设置了 `spring.ai.mistralai.embedding.base-url` 和 `spring.ai.mistralai.embedding.api-key` 属性，它们优先于通用属性。
+类似地，如果设置了 `spring.ai.mistralai.chat.base-url` 和 `spring.ai.mistralai.chat.api-key` 属性，它们优先于通用属性。
+如果您想为不同的模型和不同的模型端点使用不同的 MistralAI 账户，这很有用。
 :::
 
-::: tip TIP
-All properties prefixed with `spring.ai.mistralai.embedding` can be overridden at runtime by adding a request specific [embedding-options](#embedding-options) to the `EmbeddingRequest` call.
+::: tip 提示
+所有以 `spring.ai.mistralai.embedding` 为前缀的属性都可以在运行时通过向 `EmbeddingRequest` 调用添加请求特定的 [embedding-options](#embedding-options) 来覆盖。
 :::
 
-## Runtime Options {#embedding-options}
+## 运行时选项 {#embedding-options}
 
-The [MistralAiEmbeddingOptions.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/MistralAiEmbeddingOptions.java) provides the MistralAI configurations, such as the model to use and etc.
+[MistralAiEmbeddingOptions.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-mistral-ai/src/main/java/org/springframework/ai/mistralai/MistralAiEmbeddingOptions.java) 提供 MistralAI 配置，如要使用的模型等。
 
-The default options can be configured using the `spring.ai.mistralai.embedding` properties as well.
+默认选项也可以使用 `spring.ai.mistralai.embedding` 属性进行配置。
 
-At start-time use the `MistralAiEmbeddingModel` constructor to set the  default options used for all embedding requests.
-At run-time you can override the default options, using a `MistralAiEmbeddingOptions` instance as part of your `EmbeddingRequest`.
+在启动时使用 `MistralAiEmbeddingModel` 构造函数设置用于所有 embedding 请求的默认选项。
+在运行时，您可以使用 `MistralAiEmbeddingOptions` 实例作为 `EmbeddingRequest` 的一部分来覆盖默认选项。
 
-For example to override the default model name for a specific request:
+例如，为特定请求覆盖默认模型名称：
 
 ```java
-// Using mistral-embed for general text
+// 对通用文本使用 mistral-embed
 EmbeddingResponse textEmbeddingResponse = embeddingModel.call(
     new EmbeddingRequest(List.of("Hello World", "World is big and salvation is near"),
         MistralAiEmbeddingOptions.builder()
             .withModel("mistral-embed")
         .build()));
 
-// Using codestral-embed for code
+// 对代码使用 codestral-embed
 EmbeddingResponse codeEmbeddingResponse = embeddingModel.call(
     new EmbeddingRequest(List.of("public class HelloWorld {}", "def hello_world():"),
         MistralAiEmbeddingOptions.builder()
@@ -176,10 +176,10 @@ EmbeddingResponse codeEmbeddingResponse = embeddingModel.call(
         .build()));
 ```
 
-## Sample Controller {#sample-controller}
+## 示例控制器 {#sample-controller}
 
-This will create a `EmbeddingModel` implementation that you can inject into your class.
-Here is an example of a simple `@Controller` class that uses the `EmbeddingModel` implementation.
+这将创建一个 `EmbeddingModel` 实现，您可以将其注入到您的类中。
+这是一个使用 `EmbeddingModel` 实现的简单 `@Controller` 类示例。
 
 ```application.properties
 spring.ai.mistralai.api-key=YOUR_API_KEY
@@ -205,10 +205,10 @@ public class EmbeddingController {
 }
 ```
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-If you are not using Spring Boot, you can manually configure the OpenAI Embedding Model.
-For this add the `spring-ai-mistral-ai` dependency to your project’s Maven `pom.xml` file:
+如果您不使用 Spring Boot，可以手动配置 OpenAI Embedding 模型。
+为此，将 `spring-ai-mistral-ai` 依赖添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -217,7 +217,7 @@ For this add the `spring-ai-mistral-ai` dependency to your project’s Maven `po
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件。
 
 ```groovy
 dependencies {
@@ -225,16 +225,16 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-::: info NOTE
-The `spring-ai-mistral-ai` dependency provides access also to the `MistralAiChatModel`.
-For more information about the `MistralAiChatModel` refer to the [MistralAI Chat Client](../chat/mistralai-chat.html) section.
+::: info 注意
+`spring-ai-mistral-ai` 依赖还提供对 `MistralAiChatModel` 的访问。
+有关 `MistralAiChatModel` 的更多信息，请参阅 [MistralAI Chat Client](../chat/mistralai-chat.html) 部分。
 :::
 
-Next, create an `MistralAiEmbeddingModel` instance and use it to compute the similarity between two input texts:
+接下来，创建一个 `MistralAiEmbeddingModel` 实例并使用它计算两个输入文本之间的相似性：
 
 ```java
 var mistralAiApi = new MistralAiApi(System.getenv("MISTRAL_AI_API_KEY"));
@@ -249,5 +249,5 @@ EmbeddingResponse embeddingResponse = this.embeddingModel
         .embedForResponse(List.of("Hello World", "World is big and salvation is near"));
 ```
 
-The `MistralAiEmbeddingOptions` provides the configuration information for the embedding requests.
-The options class offers a `builder()` for easy options creation.
+`MistralAiEmbeddingOptions` 提供 embedding 请求的配置信息。
+options 类提供了一个 `builder()` 以便于创建选项。

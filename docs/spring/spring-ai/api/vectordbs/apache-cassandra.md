@@ -1,70 +1,70 @@
 # Apache Cassandra Vector Store
 
-This section walks you through setting up `CassandraVectorStore` to store document embeddings and perform similarity searches.
+本节将引导您设置 `CassandraVectorStore` 来存储文档嵌入向量并执行相似性搜索。
 
-## What is Apache Cassandra? {#what-is-apache-cassandra}
+## 什么是 Apache Cassandra？ {#what-is-apache-cassandra}
 
-[Apache Cassandra®](https://cassandra.apache.org) is a true open source distributed database renowned for linear scalability, proven fault-tolerance and low latency, making it the perfect platform for mission-critical transactional data.
+[Apache Cassandra](https://cassandra.apache.org) 是一个真正的开源分布式数据库，以线性可扩展性、经过验证的容错能力和低延迟而闻名，使其成为关键任务事务数据的完美平台。
 
-Its Vector Similarity Search (VSS) is based on the JVector library that ensures best-in-class performance and relevancy.
+其向量相似性搜索（VSS）基于 JVector 库，确保最佳的性能和相关性。
 
-A vector search in Apache Cassandra is done as simply as:
+在 Apache Cassandra 中执行向量搜索非常简单：
 
 ```sql
 SELECT content FROM table ORDER BY content_vector ANN OF query_embedding;
 ```
 
-More docs on this can be read [here](https://cassandra.apache.org/doc/latest/cassandra/getting-started/vector-search-quickstart.html).
+更多文档可以在[这里](https://cassandra.apache.org/doc/latest/cassandra/getting-started/vector-search-quickstart.html)阅读。
 
-This Spring AI Vector Store is designed to work for both brand-new RAG applications and be able to be retrofitted on top of existing data and tables.
+这个 Spring AI Vector Store 旨在既可用于全新的 RAG 应用程序，也可以在现有数据和表之上进行改造。
 
-The store can also be used for non-RAG use-cases in an existing database, e.g. semantic searches, geo-proximity searches, etc.
+该存储还可用于现有数据库中的非 RAG 用例，例如语义搜索、地理邻近搜索等。
 
-The store will automatically create, or enhance, the schema as needed according to its configuration. If you don’t want the schema modifications, configure the store with `initializeSchema`.
+存储将根据其配置自动创建或增强模式。如果您不希望进行模式修改，请使用 `initializeSchema` 配置存储。
 
-When using spring-boot-autoconfigure `initializeSchema` defaults to `false`, per Spring Boot standards, and you must opt-in to schema creation/modifications by setting `...initialize-schema=true` in the `application.properties` file.
+当使用 spring-boot-autoconfigure 时，根据 Spring Boot 标准，`initializeSchema` 默认为 `false`，您必须通过在 `application.properties` 文件中设置 `...initialize-schema=true` 来选择启用模式创建/修改。
 
-## What is JVector? {#what-is-jvector}
+## 什么是 JVector？ {#what-is-jvector}
 
-[JVector](https://github.com/jbellis/jvector) is a pure Java embedded vector search engine.
+[JVector](https://github.com/jbellis/jvector) 是一个纯 Java 嵌入式向量搜索引擎。
 
-It stands out from other HNSW Vector Similarity Search implementations by being:
+它通过以下特点从其他 HNSW 向量相似性搜索实现中脱颖而出：
 
-- Algorithmic-fast. JVector uses state of the art graph algorithms inspired by DiskANN and related research that offer high recall and low latency.
-- Implementation-fast. JVector uses the Panama SIMD API to accelerate index build and queries.
-- Memory efficient. JVector compresses vectors using product quantization so they can stay in memory during searches.
-- Disk-aware. JVector’s disk layout is designed to do the minimum necessary iops at query time.
-- Concurrent. Index builds scale linearly to at least 32 threads. Double the threads, half the build time.
-- Incremental. Query your index as you build it. No delay between adding a vector and being able to find it in search results.
-- Easy to embed. API designed for easy embedding, by people using it in production.
+- 算法快速。JVector 使用受 DiskANN 和相关研究启发的最先进图算法，提供高召回率和低延迟。
+- 实现快速。JVector 使用 Panama SIMD API 加速索引构建和查询。
+- 内存高效。JVector 使用乘积量化压缩向量，以便在搜索期间可以保留在内存中。
+- 磁盘感知。JVector 的磁盘布局设计为在查询时执行最少必要的 iops。
+- 并发。索引构建可以线性扩展到至少 32 个线程。线程加倍，构建时间减半。
+- 增量。在构建索引时查询它。添加向量和在搜索结果中找到它之间没有延迟。
+- 易于嵌入。API 设计为易于嵌入，由在生产中使用它的人设计。
 
-## Prerequisites {#prerequisites}
+## 先决条件 {#prerequisites}
 
-1. A `EmbeddingModel` instance to compute the document embeddings. This is usually configured as a Spring Bean. Several options are available:
+1. 一个 `EmbeddingModel` 实例来计算文档嵌入向量。这通常配置为 Spring Bean。有多个选项可用：
 
-   - `Transformers Embedding` - computes the embedding in your local environment. The default is via ONNX and the all-MiniLM-L6-v2 Sentence Transformers. This just works.
-   - If you want to use OpenAI’s Embeddings - uses the OpenAI embedding endpoint. You need to create an account at [OpenAI Signup](https://platform.openai.com/signup) and generate the api-key token at [API Keys](https://platform.openai.com/account/api-keys).
-   - There are many more choices, see `Embeddings API` docs.
+   - `Transformers Embedding` - 在您的本地环境中计算嵌入向量。默认通过 ONNX 和 all-MiniLM-L6-v2 Sentence Transformers。这开箱即用。
+   - 如果您想使用 OpenAI 的 Embeddings - 使用 OpenAI 嵌入端点。您需要在 [OpenAI Signup](https://platform.openai.com/signup) 创建账户并在 [API Keys](https://platform.openai.com/account/api-keys) 生成 api-key 令牌。
+   - 还有更多选择，请参阅 `Embeddings API` 文档。
 
-2. An Apache Cassandra instance, from version 5.0-beta1
+2. Apache Cassandra 实例，版本 5.0-beta1 或更高
 
-   1. [DIY Quick Start](https://cassandra.apache.org/_/quickstart.html)
-   2. For a managed offering [Astra DB](https://astra.datastax.com/) offers a healthy free tier offering.
+   1. [DIY 快速入门](https://cassandra.apache.org/_/quickstart.html)
+   2. 对于托管服务，[Astra DB](https://astra.datastax.com/) 提供健康的免费层服务。
 
-## Dependencies {#dependencies}
+## 依赖项 {#dependencies}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的 artifact 名称发生了重大变化。
+请参阅[升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html)了解更多信息。
 :::
 
-::: tip TIP
-For dependency management, we recommend using the Spring AI BOM as explained in the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section.
+::: tip 提示
+对于依赖管理，我们建议使用[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分中解释的 Spring AI BOM。
 :::
 
-Add these dependencies to your project:
+将这些依赖项添加到您的项目中：
 
-- For just the Cassandra Vector Store:
+- 仅用于 Cassandra Vector Store：
 
 ```xml
 <dependency>
@@ -73,7 +73,7 @@ Add these dependencies to your project:
 </dependency>
 ```
 
-- Or, for everything you need in a RAG application (using the default ONNX Embedding Model):
+- 或者，用于 RAG 应用程序所需的一切（使用默认的 ONNX Embedding Model）：
 
 ```xml
 <dependency>
@@ -82,11 +82,11 @@ Add these dependencies to your project:
 </dependency>
 ```
 
-## Configuration Properties {#configuration-properties}
+## 配置属性 {#configuration-properties}
 
-You can use the following properties in your Spring Boot configuration to customize the Apache Cassandra vector store.
+您可以在 Spring Boot 配置中使用以下属性来自定义 Apache Cassandra Vector Store。
 
-| Property | Default Value |
+| 属性 | 默认值 |
 | --- | --- |
 | `spring.ai.vectorstore.cassandra.keyspace` | springframework |
 | `spring.ai.vectorstore.cassandra.table` | ai_vector_store |
@@ -96,11 +96,11 @@ You can use the following properties in your Spring Boot configuration to custom
 | `spring.ai.vectorstore.cassandra.embedding-column-name` | embedding |
 | `spring.ai.vectorstore.cassandra.fixed-thread-pool-executor-size` | 16 |
 
-## Usage {#usage}
+## 用法 {#usage}
 
-### Basic Usage {#basic-usage}
+### 基本用法 {#basic-usage}
 
-Create a CassandraVectorStore instance as a Spring Bean:
+创建一个 CassandraVectorStore 实例作为 Spring Bean：
 
 ```java
 @Bean
@@ -113,7 +113,7 @@ public VectorStore vectorStore(CqlSession session, EmbeddingModel embeddingModel
 }
 ```
 
-Once you have the vector store instance, you can add documents and perform searches:
+一旦您有了向量存储实例，就可以添加文档并执行搜索：
 
 ```java
 // Add documents
@@ -132,9 +132,9 @@ List<Document> results = vectorStore.similaritySearch(
 );
 ```
 
-### Advanced Configuration {#advanced-configuration}
+### 高级配置 {#advanced-configuration}
 
-For more complex use cases, you can configure additional settings in your Spring Bean:
+对于更复杂的用例，您可以在 Spring Bean 中配置其他设置：
 
 ```java
 @Bean
@@ -169,11 +169,11 @@ public VectorStore vectorStore(CqlSession session, EmbeddingModel embeddingModel
 }
 ```
 
-### Connection Configuration {#connection-configuration}
+### 连接配置 {#connection-configuration}
 
-There are two ways to configure the connection to Cassandra:
+有两种方式配置到 Cassandra 的连接：
 
-- Using an injected CqlSession (recommended):
+- 使用注入的 CqlSession（推荐）：
 
 ```java
 @Bean
@@ -186,7 +186,7 @@ public VectorStore vectorStore(CqlSession session, EmbeddingModel embeddingModel
 }
 ```
 
-- Using connection details directly in the builder:
+- 直接在构建器中使用连接详情：
 
 ```java
 @Bean
@@ -199,11 +199,11 @@ public VectorStore vectorStore(EmbeddingModel embeddingModel) {
 }
 ```
 
-### Metadata Filtering {#metadata-filtering}
+### 元数据过滤 {#metadata-filtering}
 
-You can leverage the generic, portable metadata filters with the CassandraVectorStore. For metadata columns to be searchable they must be either primary keys or SAI indexed. To make non-primary-key columns indexed, configure the metadata column with the `SchemaColumnTags.INDEXED`.
+您可以利用通用、可移植的元数据过滤器与 CassandraVectorStore。对于要可搜索的元数据列，它们必须是主键或 SAI 索引。要使非主键列被索引，请使用 `SchemaColumnTags.INDEXED` 配置元数据列。
 
-For example, you can use either the text expression language:
+例如，您可以使用文本表达式语言：
 
 ```java
 vectorStore.similaritySearch(
@@ -212,7 +212,7 @@ vectorStore.similaritySearch(
         .filterExpression("country in ['UK', 'NL'] && year >= 2020").build());
 ```
 
-or programmatically using the expression DSL:
+或使用表达式 DSL 以编程方式：
 
 ```java
 Filter.Expression f = new FilterExpressionBuilder()
@@ -227,20 +227,20 @@ vectorStore.similaritySearch(
         .filterExpression(f).build());
 ```
 
-The portable filter expressions get automatically converted into [CQL queries](https://cassandra.apache.org/doc/latest/cassandra/developing/cql/index.html).
+可移植的过滤器表达式会自动转换为 [CQL 查询](https://cassandra.apache.org/doc/latest/cassandra/developing/cql/index.html)。
 
-## Advanced Example: Vector Store on top of Wikipedia Dataset {#advanced-example-vector-store-on-top-of-wikipedia-dataset}
+## 高级示例：Wikipedia 数据集上的 Vector Store {#advanced-example-vector-store-on-top-of-wikipedia-dataset}
 
-The following example demonstrates how to use the store on an existing schema. Here we use the schema from the <https://github.com/datastax-labs/colbert-wikipedia-data> project which comes with the full wikipedia dataset ready vectorized for you.
+以下示例演示如何在现有模式上使用存储。这里我们使用来自 <https://github.com/datastax-labs/colbert-wikipedia-data> 项目的模式，该项目附带了完整的 Wikipedia 数据集，已为您进行了向量化。
 
-First, create the schema in the Cassandra database:
+首先，在 Cassandra 数据库中创建模式：
 
 ```bash
 wget https://s.apache.org/colbert-wikipedia-schema-cql -O colbert-wikipedia-schema.cql
 cqlsh -f colbert-wikipedia-schema.cql
 ```
 
-Then configure the store using the builder pattern:
+然后使用构建器模式配置存储：
 
 ```java
 @Bean
@@ -295,27 +295,27 @@ public EmbeddingModel embeddingModel() {
 }
 ```
 
-### Loading the Complete Wikipedia Dataset {#loading-the-complete-wikipedia-dataset}
+### 加载完整的 Wikipedia 数据集 {#loading-the-complete-wikipedia-dataset}
 
-To load the full wikipedia dataset:
+要加载完整的 Wikipedia 数据集：
 
-1. Download `simplewiki-sstable.tar` from <https://s.apache.org/simplewiki-sstable-tar> (this will take a while, the file is tens of GBs)
-2. Load the data:
+1. 从 <https://s.apache.org/simplewiki-sstable-tar> 下载 `simplewiki-sstable.tar`（这需要一段时间，文件有数十 GB）
+2. 加载数据：
 
 ```
 tar -xf simplewiki-sstable.tar -C ${CASSANDRA_DATA}/data/wikidata/articles-*/
 nodetool import wikidata articles ${CASSANDRA_DATA}/data/wikidata/articles-*/
 ```
 
-::: info NOTE
-- If you have existing data in this table, check the tarball’s files don’t clobber existing sstables when doing the `tar`.
-- An alternative to `nodetool import` is to just restart Cassandra.
-- If there are any failures in the indexes they will be rebuilt automatically.
+::: info 注意
+- 如果此表中有现有数据，请检查 tarball 的文件在执行 `tar` 时不会覆盖现有的 sstables。
+- `nodetool import` 的替代方法是简单地重启 Cassandra。
+- 如果索引中有任何故障，它们将自动重建。
 :::
 
-## Accessing the Native Client {#accessing-the-native-client}
+## 访问原生客户端 {#accessing-the-native-client}
 
-The Cassandra Vector Store implementation provides access to the underlying native Cassandra client (`CqlSession`) through the `getNativeClient()` method:
+Cassandra Vector Store 实现通过 `getNativeClient()` 方法提供对底层原生 Cassandra 客户端（`CqlSession`）的访问：
 
 ```java
 CassandraVectorStore vectorStore = context.getBean(CassandraVectorStore.class);
@@ -327,4 +327,4 @@ if (nativeClient.isPresent()) {
 }
 ```
 
-The native client gives you access to Cassandra-specific features and operations that might not be exposed through the `VectorStore` interface.
+原生客户端使您可以访问可能未通过 `VectorStore` 接口公开的 Cassandra 特定功能和操作。

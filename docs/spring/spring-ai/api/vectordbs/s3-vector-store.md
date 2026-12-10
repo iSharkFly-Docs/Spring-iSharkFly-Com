@@ -1,29 +1,29 @@
 # S3 Vector Store
 
-This section walks you through setting up `S3VectorStore` to store document embeddings and perform similarity searches.
+本节将引导您设置 `S3VectorStore` 来存储文档嵌入向量并执行相似性搜索。
 
-[AWS S3 Vector Store](https://aws.amazon.com/s3/features/vectors/) is a serverless object storage which supports storing and querying vector at scale.
+[AWS S3 Vector Store](https://aws.amazon.com/s3/features/vectors/) 是一个无服务器对象存储，支持大规模存储和查询向量。
 
-[S3 Vector Store API](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors.html) extends the core features of AWS S3 Bucket and allows you to use S3 as a vector database:
+[S3 Vector Store API](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors.html) 扩展了 AWS S3 Bucket 的核心功能，允许您将 S3 用作向量数据库：
 
-- Store vectors and the associated metadata within hashes or JSON documents
-- Retrieve vectors
-- Perform vector searches
+- 在哈希或 JSON 文档中存储向量和关联的元数据
+- 检索向量
+- 执行向量搜索
 
-## Prerequisites {#prerequisites}
+## 先决条件 {#prerequisites}
 
-1. A S3 Vector Store Bucket
+1. 一个 S3 Vector Store Bucket
 
-   - [How to create S3 Vector Bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-buckets-create.html)
+   - [如何创建 S3 Vector Bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-buckets-create.html)
 
-2. `EmbeddingModel` instance to compute the document embeddings. Several options are available:
+2. `EmbeddingModel` 实例用于计算文档嵌入向量。有多种选项可用：
 
-   - If required, an API key for the [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) to generate the embeddings stored by the `S3VectorStore`.
+   - 如果需要，获取 [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) 的 API 密钥以生成 `S3VectorStore` 存储的嵌入向量。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-Spring AI provides Spring Boot auto-configuration for the S3 Vector Store.
-To enable it, add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 S3 Vector Store 提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到您项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -32,7 +32,7 @@ To enable it, add the following dependency to your project’s Maven `pom.xml` f
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到您的 Gradle `build.gradle` 构建文件中。
 
 ```groovy
 dependencies {
@@ -40,19 +40,19 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-::: tip TIP
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add Maven Central and/or Snapshot Repositories to your build file.
+::: tip 提示
+请参阅[Artifact 仓库](/spring/spring-ai/getting-started#artifact-repositories)部分将 Maven Central 和/或 Snapshot 仓库添加到您的构建文件中。
 :::
 
-Please have a look at the list of [configuration parameters](#s3-properties) for the vector store to learn about the default values and configuration options.
+请查看向量存储的[配置参数](#s3-properties)列表，了解默认值和配置选项。
 
-Additionally, you will need a configured `EmbeddingModel` bean. Refer to the [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) section for more information.
+此外，您还需要一个配置好的 `EmbeddingModel` bean。请参阅 [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) 部分了解更多信息。
 
-Now you can auto-wire the `S3VectorStore` as a vector store in your application.
+现在您可以在应用程序中自动装配 `S3VectorStore` 作为向量存储。
 
 ```java
 @Autowired VectorStore vectorStore;
@@ -71,22 +71,22 @@ vectorStore.add(documents);
 List<Document> results = this.vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());
 ```
 
-### Configuration Properties {#s3-properties}
+### 配置属性 {#s3-properties}
 
-To connect to AWS S3 Vector Store and use the `S3VectorStore`, you will need to create a `Bean` of `S3VectorsClient` which needs to be supplied with correct Credentials and Region.
+要连接到 AWS S3 Vector Store 并使用 `S3VectorStore`，您需要创建一个 `S3VectorsClient` 的 `Bean`，该 Bean 需要提供正确的凭证和区域。
 
-Properties starting with `spring.ai.vectorstore.s3.*` are used to configure the `S3VectorStore`:
+以 `spring.ai.vectorstore.s3.*` 开头的属性用于配置 `S3VectorStore`：
 
-| Property | Description | Default Value |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| `spring.ai.vectorstore.s3.index-name` | The name of the index to store the vectors | `spring-ai-index` |
-| `spring.ai.vectorstore.s3.vector-bucket-name` | The name of bucket where vectors are located | `my-vector-bucket-on-aws` |
+| `spring.ai.vectorstore.s3.index-name` | 存储向量的索引名称 | `spring-ai-index` |
+| `spring.ai.vectorstore.s3.vector-bucket-name` | 向量所在的存储桶名称 | `my-vector-bucket-on-aws` |
 
-## Metadata Filtering {#metadata-filtering}
+## 元数据过滤 {#metadata-filtering}
 
-You can leverage the generic, portable [metadata filters](/spring/spring-ai/api/vectordbs#metadata-filters) with S3 Vector Store as well.
+您也可以利用通用、可移植的[元数据过滤器](/spring/spring-ai/api/vectordbs#metadata-filters)与 S3 Vector Store 一起使用。
 
-For example, you can use either the text expression language:
+例如，您可以使用文本表达式语言：
 
 ```java
 vectorStore.similaritySearch(SearchRequest.builder()
@@ -96,7 +96,7 @@ vectorStore.similaritySearch(SearchRequest.builder()
         .filterExpression("country in ['UK', 'NL'] && year >= 2020").build());
 ```
 
-or programmatically using the `Filter.Expression` DSL:
+或使用 `Filter.Expression` DSL 以编程方式：
 
 ```java
 FilterExpressionBuilder b = new FilterExpressionBuilder();
@@ -110,31 +110,31 @@ vectorStore.similaritySearch(SearchRequest.builder()
                 b.gte("year", 2020)).build()).build());
 ```
 
-::: info NOTE
-Those (portable) filter expressions get automatically converted into [AWS SDK Java V2 Filter Document object](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/core/document/Document.html).
+::: info 注意
+这些（可移植的）过滤器表达式会自动转换为 [AWS SDK Java V2 Filter Document 对象](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/core/document/Document.html)。
 :::
 
-For example, this portable filter expression:
+例如，这个可移植的过滤器表达式：
 
 ```sql
 country in ['UK', 'NL'] && year >= 2020
 ```
 
-is converted into the S3 Vector Store filter format:
+转换为 S3 Vector Store 过滤器格式：
 
 ```json
 {"$and": [{"country": {"$in": ["UK", "NL"]}}, {"year": {"$gte": 2020}}]}
 ```
 
-### Filter-based Deletion {#filter-based-deletion}
+### 基于过滤器的删除 {#filter-based-deletion}
 
-You can also delete documents by filter expression:
+您也可以通过过滤器表达式删除文档：
 
 ```java
 vectorStore.delete("country in ['UK', 'NL'] && year >= 2020");
 ```
 
-or programmatically:
+或以编程方式：
 
 ```java
 FilterExpressionBuilder b = new FilterExpressionBuilder();
@@ -144,15 +144,15 @@ vectorStore.delete(b.and(
         b.gte("year", 2020)).build());
 ```
 
-::: info NOTE
-S3 Vectors does not provide a server-side filter-delete API.
-Filter-based deletion lists all vectors in the index (paginated, 500 per page) and evaluates the filter expression locally.
-For large indexes this operation is proportional to the total number of stored vectors.
+::: info 注意
+S3 Vectors 不提供服务器端的过滤器删除 API。
+基于过滤器的删除会列出索引中的所有向量（分页，每页 500 个）并在本地评估过滤器表达式。
+对于大型索引，此操作与存储的向量总数成正比。
 :::
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-Instead of using the Spring Boot auto-configuration, you can manually configure the S3 Vector Store. For this you need to add the `spring-ai-s3-vector-store` to your project:
+您可以手动配置 S3 Vector Store，而不是使用 Spring Boot 自动配置。为此，您需要将 `spring-ai-s3-vector-store` 添加到您的项目中：
 
 ```xml
 <dependency>
@@ -161,7 +161,7 @@ Instead of using the Spring Boot auto-configuration, you can manually configure 
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到您的 Gradle `build.gradle` 构建文件中。
 
 ```groovy
 dependencies {
@@ -169,7 +169,7 @@ dependencies {
 }
 ```
 
-Then create the `S3VectorStore` bean using the builder pattern:
+然后使用 builder 模式创建 `S3VectorStore` bean：
 
 ```java
 @Bean
@@ -188,9 +188,9 @@ public EmbeddingModel embeddingModel() {
 }
 ```
 
-## Accessing the Native Client {#accessing-the-native-client}
+## 访问原生客户端 {#accessing-the-native-client}
 
-The S3 Vector Store implementation provides access to the underlying native S3VectorsClient client:
+S3 Vector Store 实现提供对底层原生 S3VectorsClient 客户端的访问：
 
 ```java
 S3VectorStore vectorStore = context.getBean(S3VectorStore.class);
@@ -202,4 +202,4 @@ if (nativeClient.isPresent()) {
 }
 ```
 
-The native client gives you access to S3-Vector-Store-specific features and operations that might not be exposed through the `VectorStore` interface.
+原生客户端使您可以访问可能未通过 `VectorStore` 接口公开的 S3 Vector Store 特定功能和操作。

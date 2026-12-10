@@ -1,52 +1,52 @@
 # Google GenAI Image
 
-The [Gemini 2.5 Flash Image Model](https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-image) and [Gemini 3.1 Flash Image Model](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-image) provides image generation using Google’s image models through either the Gemini Developer API or Vertex AI.
+[Gemini 2.5 Flash Image Model](https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-image) 和 [Gemini 3.1 Flash Image Model](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-image) 通过 Gemini Developer API 或 Vertex AI 使用 Google 的图像模型提供图像生成。
 
-They provide high-quality image generation and conversational editing at a mainstream price point and low latency.
+它们以主流价格和低延迟提供高质量的图像生成和对话式编辑。
 
-It serves as the high-efficiency counterpart to [Gemini 3 Pro Image Model](https://ai.google.dev/gemini-api/docs/models/gemini-3-pro-image), optimized for speed and high-volume developer use cases.
+它是 [Gemini 3 Pro Image Model](https://ai.google.dev/gemini-api/docs/models/gemini-3-pro-image) 的高效率对应版本，针对速度和高容量开发者用例进行了优化。
 
-This implementation provides two authentication modes:
+此实现提供两种认证模式：
 
-- **Gemini Developer API**: Use an API key for quick prototyping and development
-- **Vertex AI**: Use Google Cloud credentials for production deployments with enterprise features
+- **Gemini Developer API**：使用 API 密钥进行快速原型开发和开发
+- **Vertex AI**：使用 Google Cloud 凭据进行具有企业功能的生产部署
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-Choose one of the following authentication methods:
+选择以下认证方法之一：
 
-### Option 1: Gemini Developer API (API Key) {#option-1-gemini-developer-api-api-key}
+### 选项 1：Gemini Developer API（API 密钥） {#option-1-gemini-developer-api-api-key}
 
-- Obtain an API key from the [Google AI Studio](https://aistudio.google.com/app/apikey)
-- Set the API key as an environment variable or in your application properties
+- 从 [Google AI Studio](https://aistudio.google.com/app/apikey) 获取 API 密钥
+- 将 API 密钥设置为环境变量或在应用程序属性中设置
 
-### Option 2: Vertex AI (Google Cloud) {#option-2-vertex-ai-google-cloud}
+### 选项 2：Vertex AI（Google Cloud） {#option-2-vertex-ai-google-cloud}
 
-- Install the [gcloud](https://cloud.google.com/sdk/docs/install) CLI, appropriate for your OS.
-- Authenticate by running the following command.
-  Replace `PROJECT_ID` with your Google Cloud project ID and `ACCOUNT` with your Google Cloud username.
+- 安装适合您操作系统的 [gcloud](https://cloud.google.com/sdk/docs/install) CLI。
+- 通过运行以下命令进行认证。
+  将 `PROJECT_ID` 替换为您的 Google Cloud 项目 ID，将 `ACCOUNT` 替换为您的 Google Cloud 用户名。
 
 ```
 gcloud config set project <PROJECT_ID> &&
 gcloud auth application-default login <ACCOUNT>
 ```
 
-### Add Repositories and BOM {#add-repositories-and-bom}
+### 添加仓库和 BOM {#add-repositories-and-bom}
 
-Spring AI artifacts are published in Maven Central and Spring Snapshot repositories.
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add these repositories to your build system.
+Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参阅 [构件仓库](/spring/spring-ai/getting-started#artifact-repositories) 部分，将这些仓库添加到您的构建系统中。
 
-To help with dependency management, Spring AI provides a BOM (bill of materials) to ensure that a consistent version of Spring AI is used throughout the entire project. Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build system.
+为了帮助依赖管理，Spring AI 提供了一个 BOM（物料清单）以确保在整个项目中使用一致的 Spring AI 版本。请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分，将 Spring AI BOM 添加到您的构建系统中。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的 artifact 名称已有重大变更。
+请参阅 [升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) 了解更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the Google GenAI image Model.
-To enable it add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 Google GenAI image Model 提供 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -55,7 +55,7 @@ To enable it add the following dependency to your project’s Maven `pom.xml` fi
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到您的 Gradle `build.gradle` 构建文件中：
 
 ```groovy
 dependencies {
@@ -63,73 +63,73 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分，将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-### Image generation Properties {#image-generation-properties}
+### Image 生成属性 {#image-generation-properties}
 
-#### Connection Properties {#connection-properties}
+#### 连接属性 {#connection-properties}
 
-The prefix `spring.ai.google.genai.image` is used as the property prefix that lets you connect to Google GenAI image generation API.
+前缀 `spring.ai.google.genai.image` 用作属性前缀，让您可以连接到 Google GenAI image 生成 API。
 
-::: info NOTE
-The connection properties are shared with the Google GenAI Chat module. If you’re using both chat and image, you only need to configure the connection once using either `spring.ai.google.genai` prefix (for chat) or `spring.ai.google.genai.image` prefix (for images).
+::: info 注意
+连接属性与 Google GenAI Chat 模块共享。如果您同时使用 chat 和 image，只需使用 `spring.ai.google.genai` 前缀（用于 chat）或 `spring.ai.google.genai.image` 前缀（用于 images）配置一次连接即可。
 :::
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.google.genai.image.api-key | API key for Gemini Developer API. When provided, the client uses the Gemini Developer API instead of Vertex AI. | \- |
-| spring.ai.google.genai.image.project-id | Google Cloud Platform project ID (required for Vertex AI mode) | \- |
-| spring.ai.google.genai.image.location | Google Cloud region (required for Vertex AI mode) | \- |
-| spring.ai.google.genai.image.credentials-uri | URI to Google Cloud credentials. When provided it is used to create a `GoogleCredentials` instance for authentication. | \- |
+| spring.ai.google.genai.image.api-key | Gemini Developer API 的 API 密钥。提供后，客户端使用 Gemini Developer API 而不是 Vertex AI。 | \- |
+| spring.ai.google.genai.image.project-id | Google Cloud Platform 项目 ID（Vertex AI 模式必需） | \- |
+| spring.ai.google.genai.image.location | Google Cloud 区域（Vertex AI 模式必需） | \- |
+| spring.ai.google.genai.image.credentials-uri | Google Cloud 凭据的 URI。提供后，它将用于创建用于认证的 `GoogleCredentials` 实例。 | \- |
 
-::: info NOTE
-Enabling and disabling of the auto-configurations are now configured via top level properties with the prefix `spring.ai.model.image`.
+::: info 注意
+自动配置的启用和禁用现在通过前缀 `spring.ai.model.image` 的顶级属性进行配置。
 
-To enable, spring.ai.model.image=google-genai (It is enabled by default)
+要启用，spring.ai.model.image=google-genai（默认启用）
 
-To disable, spring.ai.model.image=none (or any value which doesn’t match google-genai)
+要禁用，spring.ai.model.image=none（或任何不匹配 google-genai 的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-#### Image generation Properties {#image-generation-properties-2}
+#### Image 生成属性 {#image-generation-properties-2}
 
-The prefix `spring.ai.google.genai.image` is the property prefix that lets you configure the image model implementation for Google GenAI.
+前缀 `spring.ai.google.genai.image` 是让您配置 Google GenAI 的 image 模型实现的属性前缀。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.model.image | Enable Google GenAI API model. | google-genai |
-| spring.ai.google.genai.image.n | The number of images to generate. Must be between 1 and 4. | \- |
-| spring.ai.google.genai.image.model | The [Google GenAI model](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models) to use. Supported models include `gemini-2.5-flash-image`, `gemini-3-pro-image` and `gemini-3.1-flash-image` | \- |
-| spring.ai.google.genai.image.aspect-ratio | The aspect ratio of the generated images. Supported values are 1:1, 3:4, 4:3, 9:16, and 16:9 | 1:1 |
-| spring.ai.google.genai.image.seed | Random seed for image generation. This is not available when `add-watermark` is set to true. | \- |
-| spring.ai.google.genai.image.safety-filter-level | Filter level for safety filtering. Supported values are BLOCK_LOW_AND_ABOVE, BLOCK_MEDIUM_AND_ABOVE, BLOCK_ONLY_HIGH and BLOCK_NONE. | \- |
-| spring.ai.google.genai.image.person-generation | Allows generation of people by the model. Supported values are DONT_ALLOW, ALLOW_ADULT and ALLOW_ALL. | \- |
-| spring.ai.google.genai.image.output-mime-type | MIME type of the generated image. | \- |
-| spring.ai.google.genai.image.output-compression-quality | Compression quality of the generated image (for `image/jpeg` only). | \- |
-| spring.ai.google.genai.image.labels | User specified labels to track billing usage. | \- |
-| spring.ai.google.genai.image.image-size | The size of the largest dimension of the generated image. Supported sizes are 1K and 2K. | \- |
-| spring.ai.google.genai.image.temperature | Controls the degree of randomness in token selection. Lower values produce less open-ended responses, higher values produce more diverse or creative results. | \- |
-| spring.ai.google.genai.image.top-p | Tokens are selected from the most to least probable until the sum of their probabilities equals this value. | \- |
-| spring.ai.google.genai.image.top-k | For each token selection step, the `top-k` tokens with the highest probabilities are sampled. | \- |
-| spring.ai.google.genai.image.max-output-tokens | Maximum number of tokens that can be generated in the response. | \- |
+| spring.ai.model.image | 启用 Google GenAI API 模型。 | google-genai |
+| spring.ai.google.genai.image.n | 要生成的图像数量。必须在 1 到 4 之间。 | \- |
+| spring.ai.google.genai.image.model | 要使用的 [Google GenAI 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models)。支持的模型包括 `gemini-2.5-flash-image`、`gemini-3-pro-image` 和 `gemini-3.1-flash-image` | \- |
+| spring.ai.google.genai.image.aspect-ratio | 生成图像的宽高比。支持的值有 1:1、3:4、4:3、9:16 和 16:9 | 1:1 |
+| spring.ai.google.genai.image.seed | 图像生成的随机种子。当 `add-watermark` 设置为 true 时不可用。 | \- |
+| spring.ai.google.genai.image.safety-filter-level | 安全过滤的过滤级别。支持的值有 BLOCK_LOW_AND_ABOVE、BLOCK_MEDIUM_AND_ABOVE、BLOCK_ONLY_HIGH 和 BLOCK_NONE。 | \- |
+| spring.ai.google.genai.image.person-generation | 允许模型生成人物。支持的值有 DONT_ALLOW、ALLOW_ADULT 和 ALLOW_ALL。 | \- |
+| spring.ai.google.genai.image.output-mime-type | 生成图像的 MIME 类型。 | \- |
+| spring.ai.google.genai.image.output-compression-quality | 生成图像的压缩质量（仅适用于 `image/jpeg`）。 | \- |
+| spring.ai.google.genai.image.labels | 用于跟踪计费使用情况的用户指定标签。 | \- |
+| spring.ai.google.genai.image.image-size | 生成图像最大尺寸的大小。支持的尺寸有 1K 和 2K。 | \- |
+| spring.ai.google.genai.image.temperature | 控制令牌选择的随机程度。较低的值产生较少开放式的响应，较高的值产生更多样化或创意性的结果。 | \- |
+| spring.ai.google.genai.image.top-p | 从最可能到最不可能选择令牌，直到它们的概率之和等于此值。 | \- |
+| spring.ai.google.genai.image.top-k | 在每个令牌选择步骤中，采样概率最高的 `top-k` 个令牌。 | \- |
+| spring.ai.google.genai.image.max-output-tokens | 响应中可以生成的最大令牌数。 | \- |
 
-## Sample Controller {#sample-controller}
+## 示例 Controller {#sample-controller}
 
-[Create](https://start.spring.io/) a new Spring Boot project and add the `spring-ai-starter-model-google-genai-image` to your pom (or gradle) dependencies.
+[创建](https://start.spring.io/) 一个新的 Spring Boot 项目，并将 `spring-ai-starter-model-google-genai-image` 添加到您的 pom（或 gradle）依赖项中。
 
-Add a `application.properties` file, under the `src/main/resources` directory, to enable and configure the Google GenAI image model:
+在 `src/main/resources` 目录下添加一个 `application.properties` 文件，以启用和配置 Google GenAI image 模型：
 
-### Using Gemini Developer API (API Key) {#using-gemini-developer-api-api-key}
+### 使用 Gemini Developer API（API 密钥） {#using-gemini-developer-api-api-key}
 
 ```application.properties
 spring.ai.google.genai.image.api-key=YOUR_API_KEY
 spring.ai.google.genai.image.model=gemini-2.5-flash-image
 ```
 
-### Using Vertex AI {#using-vertex-ai}
+### 使用 Vertex AI {#using-vertex-ai}
 
 ```application.properties
 spring.ai.google.genai.image.project-id=YOUR_PROJECT_ID
@@ -137,8 +137,8 @@ spring.ai.google.genai.image.location=YOUR_PROJECT_LOCATION
 spring.ai.google.genai.image.model=gemini-2.5-flash-image
 ```
 
-This will create a `GoogleGenAiImageModel` implementation that you can inject into your class.
-Here is an example of a simple `@Controller` class that uses the image model for images generations.
+这将创建一个可以注入到您的类中的 `GoogleGenAiImageModel` 实现。
+以下是一个使用 image 模型进行图像生成的简单 `@Controller` 类示例。
 
 ```java
 @RestController
@@ -160,11 +160,11 @@ public class ImageController {
 }
 ```
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-The [GoogleGenAiImageModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-google-genai-image/src/main/java/org/springframework/ai/google/genai/image/GoogleGenAiImageModel.java) implements the `ImageModel`.
+[GoogleGenAiImageModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-google-genai-image/src/main/java/org/springframework/ai/google/genai/image/GoogleGenAiImageModel.java) 实现了 `ImageModel`。
 
-Add the `spring-ai-google-genai-image` dependency to your project’s Maven `pom.xml` file:
+将 `spring-ai-google-genai-image` 依赖项添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -173,7 +173,7 @@ Add the `spring-ai-google-genai-image` dependency to your project’s Maven `pom
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到您的 Gradle `build.gradle` 构建文件中：
 
 ```groovy
 dependencies {
@@ -181,13 +181,13 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分，将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-Next, create a `GoogleGenAiImageModel` and use it for images:
+接下来，创建一个 `GoogleGenAiImageModel` 并将其用于图像：
 
-### Using API Key {#using-api-key}
+### 使用 API 密钥 {#using-api-key}
 
 ```java
 GoogleGenAiImageConnectionDetails connectionDetails =
@@ -205,7 +205,7 @@ ImageResponse imageResponse = imageModel
 	.call(new ImagePrompt("A painting of a sunset over a mountain"));
 ```
 
-### Using Vertex AI {#using-vertex-ai-2}
+### 使用 Vertex AI {#using-vertex-ai-2}
 
 ```java
 GoogleGenAiImageConnectionDetails connectionDetails =
@@ -224,21 +224,21 @@ ImageResponse imageResponse = imageModel
 	.call(new ImagePrompt("A painting of a sunset over a mountain"));
 ```
 
-## Safety Filter Levels {#safety-filter-levels}
+## 安全过滤级别 {#safety-filter-levels}
 
-The Google GenAI image API supports different filter levels for safety filtering:
+Google GenAI image API 支持不同的安全过滤级别：
 
-- `BLOCK_LOW_AND_ABOVE`: Block when low, medium or high probability of unsafe content
-- `BLOCK_MEDIUM_AND_ABOVE`: Block when medium or high probability of unsafe content
-- `BLOCK_ONLY_HIGH`: Block when high probability of unsafe content
-- `BLOCK_NONE`: Always show regardless of probability of unsafe content
-- `SAFETY_FILTER_LEVEL_UNSPECIFIED`: Threshold is unspecified, block using default threshold
+- `BLOCK_LOW_AND_ABOVE`：当不安全内容的概率为低、中或高时阻止
+- `BLOCK_MEDIUM_AND_ABOVE`：当不安全内容的概率为中或高时阻止
+- `BLOCK_ONLY_HIGH`：当不安全内容的概率为高时阻止
+- `BLOCK_NONE`：无论不安全内容的概率如何都显示
+- `SAFETY_FILTER_LEVEL_UNSPECIFIED`：阈值未指定，使用默认阈值阻止
 
-## Person Generation {#person-generation}
+## 人物生成 {#person-generation}
 
-The Google GenAI image API allows the model to generate images of people with different levels:
+Google GenAI image API 允许模型以不同级别生成人物图像：
 
-- `DONT_ALLOW`: Block generation of images of people
-- `ALLOW_ADULT`: Generate images of adults, but not children
-- `ALLOW_ALL`: Generate images that include adults and children
-- `PERSON_GENERATION_UNSPECIFIED`: Threshold is unspecified, generate images of people using default threshold
+- `DONT_ALLOW`：阻止生成人物图像
+- `ALLOW_ADULT`：生成成人图像，但不生成儿童图像
+- `ALLOW_ALL`：生成包括成人和儿童的图像
+- `PERSON_GENERATION_UNSPECIFIED`：阈值未指定，使用默认阈值生成人物图像

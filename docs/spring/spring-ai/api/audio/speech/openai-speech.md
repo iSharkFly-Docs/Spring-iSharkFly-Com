@@ -1,31 +1,31 @@
 # OpenAI Text-to-Speech (TTS)
 
-## Introduction {#introduction}
+## 介绍 {#introduction}
 
-The Audio API provides a speech endpoint based on OpenAI’s TTS (text-to-speech) model, enabling users to:
+Audio API 提供基于 OpenAI 的 TTS（文本到语音）模型的 speech 端点，使用户能够：
 
-- Narrate a written blog post.
-- Produce spoken audio in multiple languages.
-- Give real-time audio output using streaming.
+- 朗读书面博客文章。
+- 生成多种语言的语音音频。
+- 使用流式传输提供实时音频输出。
 
-::: info NOTE
-Starting from version `2.0.0-M5`, Spring AI uses the official `openai-java` SDK under the hood for all OpenAI models. The transition is expected to be seamless and there are no breaking changes for existing users of the OpenAI API properties and builders. If you find any issues, please report them to us at [Spring AI GitHub Issues](https://github.com/spring-projects/spring-ai/issues).
+::: info 注意
+从 `2.0.0-M5` 版本开始，Spring AI 在底层使用官方的 `openai-java` SDK 来支持所有 OpenAI 模型。这个过渡对于现有使用 OpenAI API 属性和构建器的用户应该是无缝的，不会有破坏性变更。如果您发现任何问题，请在 [Spring AI GitHub Issues](https://github.com/spring-projects/spring-ai/issues) 向我们报告。
 :::
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-1. Create an OpenAI account and obtain an API key. You can sign up at the [OpenAI signup page](https://platform.openai.com/signup) and generate an API key on the [API Keys page](https://platform.openai.com/account/api-keys).
-2. Add the `spring-ai-openai` dependency to your project’s build file. For more information, refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section.
+1. 创建一个 OpenAI 账户并获取 API 密钥。您可以在 [OpenAI 注册页面](https://platform.openai.com/signup) 注册，并在 [API Keys 页面](https://platform.openai.com/account/api-keys) 生成 API 密钥。
+2. 将 `spring-ai-openai` 依赖项添加到项目的构建文件中。有关更多信息，请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的 artifact 名称已有重大变更。
+请参阅 [升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) 了解更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the OpenAI Text-to-Speech Client.
-To enable it add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 OpenAI Text-to-Speech 客户端提供 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -34,7 +34,7 @@ To enable it add the following dependency to your project’s Maven `pom.xml` fi
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file:
+或添加到您的 Gradle `build.gradle` 构建文件中：
 
 ```groovy
 dependencies {
@@ -42,79 +42,79 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分，将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-## Speech Properties {#speech-properties}
+## Speech 属性 {#speech-properties}
 
-### Connection Properties {#connection-properties}
+### 连接属性 {#connection-properties}
 
-The prefix `spring.ai.openai` is used as the property prefix that lets you connect to OpenAI.
+前缀 `spring.ai.openai` 用作属性前缀，让您可以连接到 OpenAI。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.openai.base-url | The URL to connect to | <https://api.openai.com> |
-| spring.ai.openai.api-key | The API Key | \- |
-| spring.ai.openai.organization-id | Optionally you can specify which organization  used for an API request. | \- |
-| spring.ai.openai.project-id | Optionally, you can specify which project is used for an API request. | \- |
-| spring.ai.openai.timeout | Request timeout for the OpenAI client. | 60 sec. |
-| spring.ai.openai.max-retries | Maximum number of retries for the OpenAI client. | 3 |
-| spring.ai.openai.proxy | Proxy settings for the OpenAI client. | \- |
-| spring.ai.openai.custom-headers | Custom HTTP headers to add to OpenAI client requests. | empty |
-| spring.ai.openai.connection-pool-metrics-enabled | Whether to enable connection pool metrics for the underlying OkHttp client. | false |
+| 属性 | 描述 | 默认值 |
+| spring.ai.openai.base-url | 要连接的 URL | <https://api.openai.com> |
+| spring.ai.openai.api-key | API 密钥 | \- |
+| spring.ai.openai.organization-id | 可选，您可以指定用于 API 请求的组织。 | \- |
+| spring.ai.openai.project-id | 可选，您可以指定用于 API 请求的项目。 | \- |
+| spring.ai.openai.timeout | OpenAI 客户端的请求超时时间。 | 60 秒 |
+| spring.ai.openai.max-retries | OpenAI 客户端的最大重试次数。 | 3 |
+| spring.ai.openai.proxy | OpenAI 客户端的代理设置。 | \- |
+| spring.ai.openai.custom-headers | 添加到 OpenAI 客户端请求的自定义 HTTP 头。 | 空 |
+| spring.ai.openai.connection-pool-metrics-enabled | 是否为底层 OkHttp 客户端启用连接池指标。 | false |
 
-::: tip TIP
-For users that belong to multiple organizations (or are accessing their projects through their legacy user API key), optionally, you can specify which organization and project is used for an API request.
-Usage from these API requests will count as usage for the specified organization and project.
+::: tip 提示
+对于属于多个组织的用户（或通过旧版用户 API 密钥访问项目的用户），可以选择指定用于 API 请求的组织和项目。
+这些 API 请求的使用量将计入指定组织和项目的用量。
 :::
 
-### Configuration Properties {#configuration-properties}
+### 配置属性 {#configuration-properties}
 
-::: info NOTE
-Enabling and disabling of the audio speech auto-configurations are now configured via top level properties with the prefix `spring.ai.model.audio.speech`.
+::: info 注意
+音频语音自动配置的启用和禁用现在通过前缀 `spring.ai.model.audio.speech` 的顶级属性进行配置。
 
-To enable, spring.ai.model.audio.speech=openai (It is enabled by default)
+要启用，spring.ai.model.audio.speech=openai（默认启用）
 
-To disable, spring.ai.model.audio.speech=none (or any value which doesn’t match openai)
+要禁用，spring.ai.model.audio.speech=none（或任何不匹配 openai 的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-The prefix `spring.ai.openai.audio.speech` is used as the property prefix that lets you configure the OpenAI Text-to-Speech client.
+前缀 `spring.ai.openai.audio.speech` 用作属性前缀，让您可以配置 OpenAI Text-to-Speech 客户端。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.model.audio.speech | Enable Audio Speech Model | openai |
-| spring.ai.openai.audio.speech.base-url | The URL to connect to | <https://api.openai.com> |
-| spring.ai.openai.audio.speech.api-key | The API Key | \- |
-| spring.ai.openai.audio.speech.organization-id | Optionally you can specify which organization  used for an API request. | \- |
-| spring.ai.openai.audio.speech.project-id | Optionally, you can specify which project is used for an API request. | \- |
-| spring.ai.openai.audio.speech.model | ID of the model to use for generating the audio. Available models: `gpt-4o-mini-tts` (default, optimized for speed and cost), `gpt-4o-tts` (higher quality), `tts-1` (legacy, optimized for speed), or `tts-1-hd` (legacy, optimized for quality). | gpt-4o-mini-tts |
-| spring.ai.openai.audio.speech.voice | The voice to use for synthesis. For OpenAI’s TTS API, One of the available voices for the chosen model: alloy, echo, fable, onyx, nova, and shimmer. | alloy |
-| spring.ai.openai.audio.speech.response-format | The format of the audio output. Supported formats are mp3, opus, aac, flac, wav, and pcm. | mp3 |
-| spring.ai.openai.audio.speech.speed | The speed of the voice synthesis. The acceptable range is from 0.25 (slowest) to 4.0 (fastest). | 1.0 |
-| spring.ai.openai.audio.speech.instructions | Control instructions for the voice delivery (e.g. tone, pace). Only supported by models such as `gpt-4o-mini-tts`; ignored by `tts-1` and `tts-1-hd`. | \- |
+| spring.ai.model.audio.speech | 启用 Audio Speech Model | openai |
+| spring.ai.openai.audio.speech.base-url | 要连接的 URL | <https://api.openai.com> |
+| spring.ai.openai.audio.speech.api-key | API 密钥 | \- |
+| spring.ai.openai.audio.speech.organization-id | 可选，您可以指定用于 API 请求的组织。 | \- |
+| spring.ai.openai.audio.speech.project-id | 可选，您可以指定用于 API 请求的项目。 | \- |
+| spring.ai.openai.audio.speech.model | 用于生成音频的模型 ID。可用模型：`gpt-4o-mini-tts`（默认，针对速度和成本优化）、`gpt-4o-tts`（更高质量）、`tts-1`（旧版，针对速度优化）或 `tts-1-hd`（旧版，针对质量优化）。 | gpt-4o-mini-tts |
+| spring.ai.openai.audio.speech.voice | 用于合成的声音。对于 OpenAI 的 TTS API，是所选模型的可用声音之一：alloy、echo、fable、onyx、nova 和 shimmer。 | alloy |
+| spring.ai.openai.audio.speech.response-format | 音频输出的格式。支持的格式有 mp3、opus、aac、flac、wav 和 pcm。 | mp3 |
+| spring.ai.openai.audio.speech.speed | 语音合成的速度。可接受的范围是 0.25（最慢）到 4.0（最快）。 | 1.0 |
+| spring.ai.openai.audio.speech.instructions | 声音传递的控制指令（例如语调、节奏）。仅由 `gpt-4o-mini-tts` 等模型支持；`tts-1` 和 `tts-1-hd` 忽略此项。 | \- |
 
-::: info NOTE
-You can override the common `spring.ai.openai.base-url`, `spring.ai.openai.api-key`, `spring.ai.openai.organization-id` and `spring.ai.openai.project-id` properties.
-The `spring.ai.openai.audio.speech.base-url`, `spring.ai.openai.audio.speech.api-key`, `spring.ai.openai.audio.speech.organization-id` and `spring.ai.openai.audio.speech.project-id` properties if set take precedence over the common properties.
-This is useful if you want to use different OpenAI accounts for different models and different model endpoints.
+::: info 注意
+您可以覆盖通用的 `spring.ai.openai.base-url`、`spring.ai.openai.api-key`、`spring.ai.openai.organization-id` 和 `spring.ai.openai.project-id` 属性。
+如果设置了 `spring.ai.openai.audio.speech.base-url`、`spring.ai.openai.audio.speech.api-key`、`spring.ai.openai.audio.speech.organization-id` 和 `spring.ai.openai.audio.speech.project-id` 属性，则它们优先于通用属性。
+如果您想为不同的模型和不同的模型端点使用不同的 OpenAI 账户，这将很有用。
 :::
 
-::: tip TIP
-All properties prefixed with `spring.ai.openai.audio.speech` can be overridden at runtime.
+::: tip 提示
+所有以 `spring.ai.openai.audio.speech` 为前缀的属性都可以在运行时覆盖。
 :::
 
-## Runtime Options {#speech-options}
+## 运行时选项 {#speech-options}
 
-The `OpenAiAudioSpeechOptions` class provides the options to use when making a text-to-speech request.
-On start-up, the options specified by `spring.ai.openai.audio.speech` are used but you can override these at runtime.
+`OpenAiAudioSpeechOptions` 类提供发出文本到语音请求时使用的选项。
+在启动时，使用 `spring.ai.openai.audio.speech` 指定的选项，但您可以在运行时覆盖这些选项。
 
-The `OpenAiAudioSpeechOptions` class implements the `TextToSpeechOptions` interface, providing both portable and OpenAI-specific configuration options.
+`OpenAiAudioSpeechOptions` 类实现了 `TextToSpeechOptions` 接口，提供可移植和 OpenAI 特定的配置选项。
 
-For example:
+例如：
 
 ```java
 OpenAiAudioSpeechOptions speechOptions = OpenAiAudioSpeechOptions.builder()
@@ -129,9 +129,9 @@ TextToSpeechPrompt speechPrompt = new TextToSpeechPrompt("Hello, this is a text-
 TextToSpeechResponse response = openAiAudioSpeechModel.call(speechPrompt);
 ```
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-Add the `spring-ai-openai` dependency to your project’s Maven `pom.xml` file:
+将 `spring-ai-openai` 依赖项添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -140,7 +140,7 @@ Add the `spring-ai-openai` dependency to your project’s Maven `pom.xml` file:
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file:
+或添加到您的 Gradle `build.gradle` 构建文件中：
 
 ```groovy
 dependencies {
@@ -148,11 +148,11 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分，将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-Next, create an `OpenAiAudioSpeechModel`:
+接下来，创建一个 `OpenAiAudioSpeechModel`：
 
 ```java
 var openAiAudioApi = new OpenAiAudioApi()
@@ -170,17 +170,17 @@ var speechOptions = OpenAiAudioSpeechOptions.builder()
 var speechPrompt = new TextToSpeechPrompt("Hello, this is a text-to-speech example.", speechOptions);
 TextToSpeechResponse response = openAiAudioSpeechModel.call(speechPrompt);
 
-// Accessing metadata (rate limit info)
+// 访问元数据（速率限制信息）
 OpenAiAudioSpeechResponseMetadata metadata = (OpenAiAudioSpeechResponseMetadata) response.getMetadata();
 
 byte[] responseAsBytes = response.getResult().getOutput();
 ```
 
-## Streaming Real-time Audio {#streaming-real-time-audio}
+## 流式实时音频 {#streaming-real-time-audio}
 
-The Speech API provides support for real-time audio streaming using chunk transfer encoding. This means that the audio is able to be played before the full file has been generated and made accessible.
+Speech API 提供使用块传输编码的实时音频流支持。这意味着音频可以在完整文件生成并可用之前就开始播放。
 
-The `OpenAiAudioSpeechModel` implements the `StreamingTextToSpeechModel` interface, providing both standard and streaming capabilities.
+`OpenAiAudioSpeechModel` 实现了 `StreamingTextToSpeechModel` 接口，提供标准和流式功能。
 
 ```java
 var openAiAudioApi = new OpenAiAudioApi()
@@ -200,24 +200,24 @@ TextToSpeechPrompt speechPrompt = new TextToSpeechPrompt("Today is a wonderful d
 
 Flux<TextToSpeechResponse> responseStream = openAiAudioSpeechModel.stream(speechPrompt);
 
-// You can also stream raw audio bytes directly
+// 您也可以直接流式传输原始音频字节
 Flux<byte[]> audioByteStream = openAiAudioSpeechModel.stream("Hello, world!");
 ```
 
-Each element of the stream carries at most 8 KB of audio, the internal read-buffer size `OpenAiAudioSpeechModel` uses when pulling bytes from the underlying HTTP response; chunks can be smaller than that, depending on how much data has arrived from OpenAI at the time of each read.
+流的每个元素最多携带 8 KB 的音频，这是 `OpenAiAudioSpeechModel` 从底层 HTTP 响应读取字节时使用的内部读取缓冲区大小；块可能比这小，取决于每次读取时从 OpenAI 收到了多少数据。
 
-::: tip TIP
-If you need to hand this stream to an API that only accepts a blocking `java.io.InputStream`, see [Consuming the Stream as a Blocking InputStream](/spring/spring-ai/api/audio/speech#streaming-consume-inputstream) for the practices that matter and a tested reference implementation.
+::: tip 提示
+如果您需要将此流传递给只接受阻塞 `java.io.InputStream` 的 API，请参阅 [将流作为阻塞 InputStream 使用](/spring/spring-ai/api/audio/speech#streaming-consume-inputstream) 了解重要的实践和经过测试的参考实现。
 :::
 
-Each open stream pins a thread for its whole response duration, so `OpenAiAudioSpeechModel` runs streaming on a dedicated bounded-elastic scheduler rather than Reactor’s shared `Schedulers.boundedElastic()`, keeping heavy speech-streaming load from starving unrelated blocking work elsewhere in the application.
-Override it with `OpenAiAudioSpeechModel.builder().streamScheduler(customScheduler)` to share a scheduler across components or to size the pool differently for expected concurrent-stream load.
+每个打开的流在其整个响应持续时间内会占用一个线程，因此 `OpenAiAudioSpeechModel` 在专用的有界弹性调度器上运行流式传输，而不是 Reactor 共享的 `Schedulers.boundedElastic()`，以防止繁重的语音流负载使应用程序中其他不相关的阻塞工作饥饿。
+使用 `OpenAiAudioSpeechModel.builder().streamScheduler(customScheduler)` 覆盖它，以在组件之间共享调度器或根据预期的并发流负载调整池大小。
 
-## Customizing the HTTP Client {#customizing-the-http-client}
+## 自定义 HTTP 客户端 {#customizing-the-http-client}
 
-Spring AI uses the official `openai-java` SDK under the hood and configures its HTTP transport with a custom OkHttp client built by `SpringAiOpenAiHttpClient.Builder`.
-You can intercept that builder before the underlying `OkHttpClient` is created by exposing one or more `OpenAiHttpClientBuilderCustomizer` beans.
-Each customizer receives the same builder used by every OpenAI model (chat, embedding, image, audio, moderation), so the customization applies uniformly.
+Spring AI 在底层使用官方的 `openai-java` SDK，并使用由 `SpringAiOpenAiHttpClient.Builder` 构建的自定义 OkHttp 客户端配置其 HTTP 传输。
+您可以通过暴露一个或多个 `OpenAiHttpClientBuilderCustomizer` bean 来在创建底层 `OkHttpClient` 之前拦截该构建器。
+每个自定义器接收由每个 OpenAI 模型（chat、embedding、image、audio、moderation）使用的相同构建器，因此自定义将统一应用。
 
 ```java
 @FunctionalInterface
@@ -226,15 +226,15 @@ public interface OpenAiHttpClientBuilderCustomizer {
 }
 ```
 
-Typical use cases include:
+典型用例包括：
 
-- registering OkHttp `Interceptor` instances (authentication, propagation headers, custom logging);
-- swapping the dispatcher `ExecutorService` (for example, to route async I/O through virtual threads);
-- configuring proxy, SSL, hostname verification, or the connection-pool sizing exposed by the builder.
+- 注册 OkHttp `Interceptor` 实例（认证、传播头、自定义日志）；
+- 替换调度器 `ExecutorService`（例如，通过虚拟线程路由异步 I/O）；
+- 配置代理、SSL、主机名验证或构建器暴露的连接池大小。
 
-When several customizers are present, they are applied in `@Order` / `Ordered` order, after Spring AI’s own defaults, so user code wins.
+当存在多个自定义器时，它们按 `@Order` / `Ordered` 顺序应用，在 Spring AI 自己的默认值之后，因此用户代码优先。
 
-The same hook is available when wiring a model manually via the `OpenAi*Model.Builder`:
+通过 `OpenAi*Model.Builder` 手动连接模型时，也可以使用相同的钩子：
 
 ```java
 var chatModel = OpenAiChatModel.builder()
@@ -243,129 +243,129 @@ var chatModel = OpenAiChatModel.builder()
     .build();
 ```
 
-## Migration Guide {#migration-guide}
+## 迁移指南 {#migration-guide}
 
-If you’re upgrading from the deprecated `SpeechModel` and `SpeechPrompt` classes, this guide provides detailed instructions for migrating to the new shared interfaces.
+如果您要从已弃用的 `SpeechModel` 和 `SpeechPrompt` 类升级，本指南提供了迁移到新共享接口的详细说明。
 
-### Breaking Changes Summary {#breaking-changes-summary}
+### 破坏性变更摘要 {#breaking-changes-summary}
 
-This migration includes the following breaking changes:
+此迁移包括以下破坏性变更：
 
-1. **Removed Classes**: Six deprecated classes have been removed from `org.springframework.ai.openai.audio.speech` package
-2. **Package Changes**: Core TTS classes moved to `org.springframework.ai.audio.tts` package
-3. **Type Changes**: The `speed` parameter changed from `Float` to `Double` across all OpenAI TTS components
-4. **Interface Hierarchy**: `TextToSpeechModel` now extends `StreamingTextToSpeechModel`
+1. **已移除的类**：从 `org.springframework.ai.openai.audio.speech` 包中移除了六个已弃用的类
+2. **包变更**：核心 TTS 类移至 `org.springframework.ai.audio.tts` 包
+3. **类型变更**：所有 OpenAI TTS 组件中的 `speed` 参数从 `Float` 变更为 `Double`
+4. **接口层次结构**：`TextToSpeechModel` 现在扩展 `StreamingTextToSpeechModel`
 
-### Class Mapping Reference {#class-mapping-reference}
+### 类映射参考 {#class-mapping-reference}
 
-| Deprecated (Removed) | New Interface |
+| 已弃用（已移除） | 新接口 |
 | --- | --- |
 | `SpeechModel` | `TextToSpeechModel` |
 | `StreamingSpeechModel` | `StreamingTextToSpeechModel` |
 | `SpeechPrompt` | `TextToSpeechPrompt` |
 | `SpeechResponse` | `TextToSpeechResponse` |
 | `SpeechMessage` | `TextToSpeechMessage` |
-| `Speech` (in `org.springframework.ai.openai.audio.speech`) | `Speech` (in `org.springframework.ai.audio.tts`) |
+| `Speech`（在 `org.springframework.ai.openai.audio.speech` 中） | `Speech`（在 `org.springframework.ai.audio.tts` 中） |
 
-### Step-by-Step Migration Instructions {#step-by-step-migration-instructions}
+### 分步迁移说明 {#step-by-step-migration-instructions}
 
-#### Step 1: Update Imports {#step-1-update-imports}
+#### 步骤 1：更新导入 {#step-1-update-imports}
 
-Replace all imports from the old `org.springframework.ai.openai.audio.speech` package with the new shared interfaces:
-
-```text
-Find:    import org.springframework.ai.openai.audio.speech.SpeechModel;
-Replace: import org.springframework.ai.audio.tts.TextToSpeechModel;
-
-Find:    import org.springframework.ai.openai.audio.speech.StreamingSpeechModel;
-Replace: import org.springframework.ai.audio.tts.StreamingTextToSpeechModel;
-
-Find:    import org.springframework.ai.openai.audio.speech.SpeechPrompt;
-Replace: import org.springframework.ai.audio.tts.TextToSpeechPrompt;
-
-Find:    import org.springframework.ai.openai.audio.speech.SpeechResponse;
-Replace: import org.springframework.ai.audio.tts.TextToSpeechResponse;
-
-Find:    import org.springframework.ai.openai.audio.speech.SpeechMessage;
-Replace: import org.springframework.ai.audio.tts.TextToSpeechMessage;
-
-Find:    import org.springframework.ai.openai.audio.speech.Speech;
-Replace: import org.springframework.ai.audio.tts.Speech;
-```
-
-#### Step 2: Update Type References {#step-2-update-type-references}
-
-Replace all type references in your code:
+将所有从旧 `org.springframework.ai.openai.audio.speech` 包的导入替换为新的共享接口：
 
 ```text
-Find:    SpeechModel
-Replace: TextToSpeechModel
+查找:    import org.springframework.ai.openai.audio.speech.SpeechModel;
+替换为: import org.springframework.ai.audio.tts.TextToSpeechModel;
 
-Find:    StreamingSpeechModel
-Replace: StreamingTextToSpeechModel
+查找:    import org.springframework.ai.openai.audio.speech.StreamingSpeechModel;
+替换为: import org.springframework.ai.audio.tts.StreamingTextToSpeechModel;
 
-Find:    SpeechPrompt
-Replace: TextToSpeechPrompt
+查找:    import org.springframework.ai.openai.audio.speech.SpeechPrompt;
+替换为: import org.springframework.ai.audio.tts.TextToSpeechPrompt;
 
-Find:    SpeechResponse
-Replace: TextToSpeechResponse
+查找:    import org.springframework.ai.openai.audio.speech.SpeechResponse;
+替换为: import org.springframework.ai.audio.tts.TextToSpeechResponse;
 
-Find:    SpeechMessage
-Replace: TextToSpeechMessage
+查找:    import org.springframework.ai.openai.audio.speech.SpeechMessage;
+替换为: import org.springframework.ai.audio.tts.TextToSpeechMessage;
+
+查找:    import org.springframework.ai.openai.audio.speech.Speech;
+替换为: import org.springframework.ai.audio.tts.Speech;
 ```
 
-#### Step 3: Update Speed Parameter (Float → Double) {#step-3-update-speed-parameter-float-double}
+#### 步骤 2：更新类型引用 {#step-2-update-type-references}
 
-The `speed` parameter has changed from `Float` to `Double`. Update all occurrences:
+替换代码中的所有类型引用：
 
 ```text
-Find:    .speed(1.0f)
-Replace: .speed(1.0)
+查找:    SpeechModel
+替换为: TextToSpeechModel
 
-Find:    .speed(0.5f)
-Replace: .speed(0.5)
+查找:    StreamingSpeechModel
+替换为: StreamingTextToSpeechModel
 
-Find:    Float speed
-Replace: Double speed
+查找:    SpeechPrompt
+替换为: TextToSpeechPrompt
+
+查找:    SpeechResponse
+替换为: TextToSpeechResponse
+
+查找:    SpeechMessage
+替换为: TextToSpeechMessage
 ```
 
-If you have serialized data or configuration files with Float values, you’ll need to update those as well:
+#### 步骤 3：更新 Speed 参数（Float → Double） {#step-3-update-speed-parameter-float-double}
+
+`speed` 参数已从 `Float` 变更为 `Double`。更新所有出现的地方：
+
+```text
+查找:    .speed(1.0f)
+替换为: .speed(1.0)
+
+查找:    .speed(0.5f)
+替换为: .speed(0.5)
+
+查找:    Float speed
+替换为: Double speed
+```
+
+如果您有带有 Float 值的序列化数据或配置文件，您也需要更新它们：
 
 ```json
-// Before
+// 之前
 {
   "speed": 1.0
 }
 
-// After (no code change needed for JSON, but be aware of type change in Java)
+// 之后（JSON 无需代码更改，但要注意 Java 中的类型变更）
 {
   "speed": 1.0
 }
 ```
 
-#### Step 4: Update Bean Declarations {#step-4-update-bean-declarations}
+#### 步骤 4：更新 Bean 声明 {#step-4-update-bean-declarations}
 
-If you have Spring Boot auto-configuration or manual bean definitions:
+如果您有 Spring Boot 自动配置或手动 bean 定义：
 
 ```java
-// Before
+// 之前
 @Bean
 public SpeechModel speechModel(OpenAiAudioApi audioApi) {
     return new OpenAiAudioSpeechModel(audioApi);
 }
 
-// After
+// 之后
 @Bean
 public TextToSpeechModel textToSpeechModel(OpenAiAudioApi audioApi) {
     return new OpenAiAudioSpeechModel(audioApi);
 }
 ```
 
-### Code Migration Examples {#code-migration-examples}
+### 代码迁移示例 {#code-migration-examples}
 
-#### Example 1: Basic Text-to-Speech Conversion {#example-1-basic-text-to-speech-conversion}
+#### 示例 1：基本文本到语音转换 {#example-1-basic-text-to-speech-conversion}
 
-**Before (deprecated):**
+**之前（已弃用）：**
 
 ```java
 import org.springframework.ai.openai.audio.speech.*;
@@ -387,7 +387,7 @@ public class OldNarrationService {
 }
 ```
 
-**After (using shared interfaces):**
+**之后（使用共享接口）：**
 
 ```java
 import org.springframework.ai.audio.tts.*;
@@ -410,9 +410,9 @@ public class NarrationService {
 }
 ```
 
-#### Example 2: Text-to-Speech with Custom Options {#example-2-text-to-speech-with-custom-options}
+#### 示例 2：带自定义选项的文本到语音 {#example-2-text-to-speech-with-custom-options}
 
-**Before (deprecated):**
+**之前（已弃用）：**
 
 ```java
 import org.springframework.ai.openai.audio.speech.*;
@@ -423,7 +423,7 @@ SpeechModel model = new OpenAiAudioSpeechModel(audioApi);
 OpenAiAudioSpeechOptions options = OpenAiAudioSpeechOptions.builder()
     .model("tts-1")
     .voice(OpenAiAudioApi.SpeechRequest.Voice.NOVA)
-    .speed(1.0f)  // Float value
+    .speed(1.0f)  // Float 值
     .responseFormat(OpenAiAudioApi.SpeechRequest.AudioResponseFormat.MP3)
     .build();
 
@@ -432,7 +432,7 @@ SpeechResponse response = model.call(prompt);
 byte[] audio = response.getResult().getOutput();
 ```
 
-**After (using shared interfaces):**
+**之后（使用共享接口）：**
 
 ```java
 import org.springframework.ai.audio.tts.*;
@@ -445,7 +445,7 @@ TextToSpeechModel model = new OpenAiAudioSpeechModel(audioApi);
 OpenAiAudioSpeechOptions options = OpenAiAudioSpeechOptions.builder()
     .model("tts-1")
     .voice(OpenAiAudioApi.SpeechRequest.Voice.NOVA)
-    .speed(1.0)  // Double value
+    .speed(1.0)  // Double 值
     .responseFormat(OpenAiAudioApi.SpeechRequest.AudioResponseFormat.MP3)
     .build();
 
@@ -454,9 +454,9 @@ TextToSpeechResponse response = model.call(prompt);
 byte[] audio = response.getResult().getOutput();
 ```
 
-#### Example 3: Streaming Text-to-Speech {#example-3-streaming-text-to-speech}
+#### 示例 3：流式文本到语音 {#example-3-streaming-text-to-speech}
 
-**Before (deprecated):**
+**之前（已弃用）：**
 
 ```java
 import org.springframework.ai.openai.audio.speech.*;
@@ -468,11 +468,11 @@ SpeechPrompt prompt = new SpeechPrompt("Stream this text");
 Flux<SpeechResponse> stream = model.stream(prompt);
 stream.subscribe(response -> {
     byte[] audioChunk = response.getResult().getOutput();
-    // Process audio chunk
+    // 处理音频块
 });
 ```
 
-**After (using shared interfaces):**
+**之后（使用共享接口）：**
 
 ```java
 import org.springframework.ai.audio.tts.*;
@@ -485,13 +485,13 @@ TextToSpeechPrompt prompt = new TextToSpeechPrompt("Stream this text");
 Flux<TextToSpeechResponse> stream = model.stream(prompt);
 stream.subscribe(response -> {
     byte[] audioChunk = response.getResult().getOutput();
-    // Process audio chunk
+    // 处理音频块
 });
 ```
 
-#### Example 4: Dependency Injection with Spring Boot {#example-4-dependency-injection-with-spring-boot}
+#### 示例 4：使用 Spring Boot 的依赖注入 {#example-4-dependency-injection-with-spring-boot}
 
-**Before (deprecated):**
+**之前（已弃用）：**
 
 ```java
 @RestController
@@ -515,7 +515,7 @@ public class OldSpeechController {
 }
 ```
 
-**After (using shared interfaces):**
+**之后（使用共享接口）：**
 
 ```java
 @RestController
@@ -539,60 +539,60 @@ public class SpeechController {
 }
 ```
 
-### Spring Boot Configuration Changes {#spring-boot-configuration-changes}
+### Spring Boot 配置变更 {#spring-boot-configuration-changes}
 
-The Spring Boot auto-configuration properties remain the same. No changes are required to your `application.properties` or `application.yml` files.
+Spring Boot 自动配置属性保持不变。您不需要更改 `application.properties` 或 `application.yml` 文件。
 
-However, if you have explicit bean references or qualifiers, update them:
+但是，如果您有显式的 bean 引用或限定符，请更新它们：
 
 ```java
-// Before
+// 之前
 @Qualifier("speechModel")
 
-// After
+// 之后
 @Qualifier("textToSpeechModel")
 ```
 
-### Benefits of the Migration {#benefits-of-the-migration}
+### 迁移的好处 {#benefits-of-the-migration}
 
-- **Portability**: Write code once, switch between OpenAI, ElevenLabs, or other TTS providers easily
-- **Consistency**: Same patterns as ChatModel and other Spring AI abstractions
-- **Type Safety**: Improved type hierarchy with proper interface implementations
-- **Future-Proof**: New TTS providers will automatically work with your existing code
-- **Standardization**: Consistent `Double` type for speed parameter across all TTS providers
+- **可移植性**：编写一次代码，轻松在 OpenAI、ElevenLabs 或其他 TTS 提供商之间切换
+- **一致性**：与 ChatModel 和其他 Spring AI 抽象相同的模式
+- **类型安全**：改进的类型层次结构，具有适当的接口实现
+- **面向未来**：新的 TTS 提供商将自动与您现有的代码一起工作
+- **标准化**：所有 TTS 提供商的 speed 参数使用一致的 `Double` 类型
 
-### Common Migration Issues and Solutions {#common-migration-issues-and-solutions}
+### 常见迁移问题和解决方案 {#common-migration-issues-and-solutions}
 
-#### Issue 1: Compilation Error - Cannot Find Symbol SpeechModel {#issue-1-compilation-error-cannot-find-symbol-speechmodel}
+#### 问题 1：编译错误 - 找不到符号 SpeechModel {#issue-1-compilation-error-cannot-find-symbol-speechmodel}
 
-**Error:**
+**错误：**
 
 ```
 error: cannot find symbol SpeechModel
 ```
 
-**Solution:** Update your imports as described in Step 1, changing `SpeechModel` to `TextToSpeechModel`.
+**解决方案：** 按照步骤 1 中的描述更新您的导入，将 `SpeechModel` 更改为 `TextToSpeechModel`。
 
-#### Issue 2: Type Mismatch - Float Cannot Be Converted to Double {#issue-2-type-mismatch-float-cannot-be-converted-to-double}
+#### 问题 2：类型不匹配 - Float 无法转换为 Double {#issue-2-type-mismatch-float-cannot-be-converted-to-double}
 
-**Error:**
+**错误：**
 
 ```
 error: incompatible types: float cannot be converted to Double
 ```
 
-**Solution:** Remove the `f` suffix from floating-point literals (e.g., change `1.0f` to `1.0`).
+**解决方案：** 从浮点字面量中删除 `f` 后缀（例如，将 `1.0f` 更改为 `1.0`）。
 
-#### Issue 3: Bean Creation Error at Runtime {#issue-3-bean-creation-error-at-runtime}
+#### 问题 3：运行时 Bean 创建错误 {#issue-3-bean-creation-error-at-runtime}
 
-**Error:**
+**错误：**
 
 ```
 NoSuchBeanDefinitionException: No qualifying bean of type 'SpeechModel'
 ```
 
-**Solution:** Update your dependency injection to use `TextToSpeechModel` instead of `SpeechModel`.
+**解决方案：** 将您的依赖注入更新为使用 `TextToSpeechModel` 而不是 `SpeechModel`。
 
-## Example Code {#example-code}
+## 示例代码 {#example-code}
 
-- The [OpenAiAudioSpeechModelIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/audio/OpenAiAudioSpeechModelIT.java) test provides some general examples of how to use the library.
+- [OpenAiAudioSpeechModelIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/audio/OpenAiAudioSpeechModelIT.java) 测试提供了一些关于如何使用该库的一般示例。

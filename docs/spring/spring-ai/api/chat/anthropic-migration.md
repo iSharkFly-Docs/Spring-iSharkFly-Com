@@ -1,52 +1,52 @@
-# Migrating the Anthropic Module to the Official Java SDK {#anthropic-migration}
+# 将 Anthropic 模块迁移到官方 Java SDK {#anthropic-migration}
 
-In `2.0.0-M3`, `spring-ai-anthropic` was rewritten on top of the official `com.anthropic:anthropic-java` SDK, replacing the hand-rolled `RestClient` / `WebClient` implementation. The previous `AnthropicApi` class was a 2,300-line file with 47 nested DTO records.
+在 `2.0.0-M3` 版本中，`spring-ai-anthropic` 在官方 `com.anthropic:anthropic-java` SDK 之上进行了重写，取代了手写的 `RestClient` / `WebClient` 实现。之前的 `AnthropicApi` 类是一个包含 47 个嵌套 DTO 记录的 2300 行文件。
 
-The new module is a thin adapter over the SDK rather than a parallel API. Spring AI’s value is in its own abstractions — `ChatModel`, `ChatClient`, advisors, observability, auto-config — and in features that work across providers. Where the SDK already covers a concern (cache-control modeling, streaming, rate-limit handling), the previous module’s wrapper was dropped instead of carried forward, so applications use the SDK’s type directly. This keeps the surface area small and avoids drift as Anthropic ships new SDK releases.
+新模块是 SDK 之上的轻量级适配器，而不是并行 API。Spring AI 的价值在于其自身的抽象 - `ChatModel`、`ChatClient`、advisors、可观测性、自动配置 - 以及跨提供商工作的功能。SDK 已经涵盖的功能（cache-control 建模、流式传输、速率限制处理）在之前模块中的包装器被删除而不是继续保留，因此应用程序直接使用 SDK 的类型。这保持了较小的接口面积，并避免了 Anthropic 发布新 SDK 版本时的漂移。
 
-The Maven coordinates, the `spring-ai-starter-model-anthropic` Boot starter, and the `spring.ai.anthropic.*` configuration properties are all unchanged.
-The `ChatClient` API is unchanged.
-`ChatModel.call(Prompt)` and `ChatModel.stream(Prompt)` keep their signatures.
-`AnthropicChatOptions` keeps all existing fields, adding new ones for skills, web search, service tier, inference geo, and structured output.
+Maven 坐标、`spring-ai-starter-model-anthropic` Boot starter 和 `spring.ai.anthropic.*` 配置属性均保持不变。
+`ChatClient` API 保持不变。
+`ChatModel.call(Prompt)` 和 `ChatModel.stream(Prompt)` 保持其签名不变。
+`AnthropicChatOptions` 保留所有现有字段，并为 skills、web search、service tier、inference geo 和 structured output 添加新字段。
 
 ## Anthropic Java SDK 3.x {#anthropic-sdk-3}
 
-Spring AI now uses Anthropic Java SDK `3.4.0` with API version `2026-10-21`.
-The upgrade does not require additional dependency version changes.
+Spring AI 现在使用 Anthropic Java SDK `3.4.0`，API 版本为 `2026-10-21`。
+此升级不需要额外的依赖版本更改。
 
-Remove `temperature`, `topP` and `topK` from Java configuration and prompt options, including explicit default values.
-Remove the corresponding `spring.ai.anthropic.chat.temperature`, `spring.ai.anthropic.chat.top-p` and `spring.ai.anthropic.chat.top-k` properties, including their legacy `.options` aliases.
-The Java methods and Boot properties are retained and deprecated for compatibility.
-Non-null sampling values, whether set as model defaults or as request overrides, are discarded and never sent to the API.
-A `WARN` message that lists the discarded values is logged when the model is constructed and for each request that carries them.
-Extended thinking no longer requires setting `temperature(1.0)`.
+从 Java 配置和 prompt 选项中移除 `temperature`、`topP` 和 `topK`，包括显式默认值。
+移除相应的 `spring.ai.anthropic.chat.temperature`、`spring.ai.anthropic.chat.top-p` 和 `spring.ai.anthropic.chat.top-k` 属性，包括它们的遗留 `.options` 别名。
+Java 方法和 Boot 属性为了兼容性而保留并标记为已弃用。
+非空采样值，无论是作为模型默认值还是作为请求覆盖设置的，都会被丢弃且永远不会发送到 API。
+当构建模型时以及对于每个携带这些值的请求，都会记录一条列出丢弃值的 `WARN` 消息。
+Extended thinking 不再需要设置 `temperature(1.0)`。
 
-API keys now use the `Authorization: Bearer` header instead of `X-Api-Key`.
-Update proxies, request interceptors and header allowlists that depend on the previous header.
-Custom interceptors that override authentication must now replace `Authorization`.
+API Key 现在使用 `Authorization: Bearer` 头而不是 `X-Api-Key`。
+更新依赖于之前头的代理、请求拦截器和头白名单。
+覆盖认证的自定义拦截器现在必须替换 `Authorization`。
 
-Direct SDK callers must use `addUserMessageOfContentBlockParams` and `addAssistantMessageOfContentBlockParams` instead of their `OfBlockParams` equivalents.
-`MessageParam` is now a union of role-specific message types and its content accessors use `contentBlockParams`, `asContentBlockParams` and `isContentBlockParams`.
-`HttpRequest.body()` and the renamed `RequestOptions.timeout()` and `RequestOptions.followRedirects()` accessors return `Optional`.
-`HttpRequest` builders require a base URL.
+直接 SDK 调用者必须使用 `addUserMessageOfContentBlockParams` 和 `addAssistantMessageOfContentBlockParams` 而不是它们的 `OfBlockParams` 等效项。
+`MessageParam` 现在是角色特定消息类型的联合，其内容访问器使用 `contentBlockParams`、`asContentBlockParams` 和 `isContentBlockParams`。
+`HttpRequest.body()` 和重命名的 `RequestOptions.timeout()` 和 `RequestOptions.followRedirects()` 访问器返回 `Optional`。
+`HttpRequest` 构建器需要 base URL。
 
-See the [Anthropic API migration guide](https://platform.claude.com/docs/en/api/migration-2026-10-21#java) for the upstream changes.
+请参阅 [Anthropic API 迁移指南](https://platform.claude.com/docs/en/api/migration-2026-10-21#java)了解上游更改。
 
-## What Changed {#what-changed}
+## 变更内容 {#what-changed}
 
-| Area | Change |
+| 领域 | 变更 |
 | --- | --- |
-| `AnthropicChatModel` construction | Public constructors removed. Use `AnthropicChatModel.builder()`. |
-| `org.springframework.ai.anthropic.api.AnthropicApi` and its nested DTOs | Removed. For direct API access, use the SDK’s `com.anthropic.client.AnthropicClient`. |
-| `AnthropicCacheOptions`, `AnthropicCacheStrategy`, `AnthropicCacheTtl`, `CacheBreakpointTracker`, `CacheEligibilityResolver` | Moved out of `org.springframework.ai.anthropic.api` (and `api.utils`) into the root `org.springframework.ai.anthropic` package. Enum values unchanged. |
-| `CitationDocument` | Renamed to `AnthropicCitationDocument`. |
-| `AnthropicCacheType`, `StreamHelper`, `metadata.AnthropicRateLimit` | Removed without direct replacement. |
-| Default `maxTokens` | Changed from `500` to `4096`. |
-| Transitive `com.squareup.okhttp3:okhttp` | New, pulled in by `com.anthropic:anthropic-java`. |
+| `AnthropicChatModel` 构造 | 移除了公共构造函数。使用 `AnthropicChatModel.builder()`。 |
+| `org.springframework.ai.anthropic.api.AnthropicApi` 及其嵌套 DTO | 已移除。对于直接 API 访问，使用 SDK 的 `com.anthropic.client.AnthropicClient`。 |
+| `AnthropicCacheOptions`、`AnthropicCacheStrategy`、`AnthropicCacheTtl`、`CacheBreakpointTracker`、`CacheEligibilityResolver` | 从 `org.springframework.ai.anthropic.api`（和 `api.utils`）移动到根 `org.springframework.ai.anthropic` 包。枚举值不变。 |
+| `CitationDocument` | 重命名为 `AnthropicCitationDocument`。 |
+| `AnthropicCacheType`、`StreamHelper`、`metadata.AnthropicRateLimit` | 移除，无直接替代。 |
+| 默认 `maxTokens` | 从 `500` 更改为 `4096`。 |
+| 传递依赖 `com.squareup.okhttp3:okhttp` | 新增，由 `com.anthropic:anthropic-java` 引入。 |
 
-## If You Use Only undefined or undefined {#if-you-use-only-423-or-424}
+## 如果您仅使用 ChatClient 或 ChatModel {#if-you-use-only-423-or-424}
 
-If your code looks like this, no migration is needed:
+如果您的代码如下所示，则无需迁移：
 
 ```java
 @Autowired ChatClient.Builder builder;
@@ -57,23 +57,23 @@ String response = builder.build()
     .content();
 ```
 
-The auto-configuration produces an `AnthropicChatModel` bean wired to the new SDK-based implementation. Calling code is unaffected.
+自动配置生成一个连接到基于新 SDK 实现的 `AnthropicChatModel` bean。调用代码不受影响。
 
-The one behavioral change to watch for is the new default `maxTokens` value (see [default-max-tokens](#default-max-tokens)).
+需要注意的一个行为变化是新的默认 `maxTokens` 值（请参阅 [default-max-tokens](#default-max-tokens)）。
 
-## If You Construct `AnthropicChatModel` Programmatically {#programmatic-construction}
+## 如果您以编程方式构造 `AnthropicChatModel` {#programmatic-construction}
 
-Replace direct constructor usage with the builder:
+用构建器替换直接构造函数使用：
 
 ```java
-// Before
+// 之前
 AnthropicApi anthropicApi = new AnthropicApi(apiKey);
 AnthropicChatModel chatModel = new AnthropicChatModel(anthropicApi,
     AnthropicChatOptions.builder().model("claude-haiku-4-5").maxTokens(2048).build(),
     retryTemplate,
     toolCallingManager);
 
-// After
+// 之后
 AnthropicChatModel chatModel = AnthropicChatModel.builder()
     .apiKey(apiKey)
     .defaultOptions(AnthropicChatOptions.builder()
@@ -84,15 +84,15 @@ AnthropicChatModel chatModel = AnthropicChatModel.builder()
     .build();
 ```
 
-The builder also accepts `baseUrl`, `timeout`, `maxRetries`, `proxy`, `customHeaders`, `observationRegistry`, and `observationConvention`.
-There is no `retryTemplate` builder method; retry is now handled by the SDK (see [retry-behavior](#retry-behavior)).
+构建器还接受 `baseUrl`、`timeout`、`maxRetries`、`proxy`、`customHeaders`、`observationRegistry` 和 `observationConvention`。
+没有 `retryTemplate` 构建器方法；重试现在由 SDK 处理（请参阅 [retry-behavior](#retry-behavior)）。
 
-## If You Imported Cache or Citation Types {#if-you-imported-cache-or-citation-types}
+## 如果您导入了 Cache 或 Citation 类型 {#if-you-imported-cache-or-citation-types}
 
-The cache and citation helper classes moved out of the `api` (and `api.utils`) subpackage into the root `org.springframework.ai.anthropic` package.
-Update imports as follows:
+cache 和 citation 辅助类从 `api`（和 `api.utils`）子包移动到根 `org.springframework.ai.anthropic` 包。
+按如下方式更新导入：
 
-| Old import | New import |
+| 旧导入 | 新导入 |
 | --- | --- |
 | `org.springframework.ai.anthropic.api.AnthropicCacheOptions` | `org.springframework.ai.anthropic.AnthropicCacheOptions` |
 | `org.springframework.ai.anthropic.api.AnthropicCacheStrategy` | `org.springframework.ai.anthropic.AnthropicCacheStrategy` |
@@ -101,29 +101,29 @@ Update imports as follows:
 | `org.springframework.ai.anthropic.api.utils.CacheEligibilityResolver` | `org.springframework.ai.anthropic.CacheEligibilityResolver` |
 | `org.springframework.ai.anthropic.api.CitationDocument` | `org.springframework.ai.anthropic.AnthropicCitationDocument` |
 
-Enum values of `AnthropicCacheStrategy` (`NONE`, `TOOLS_ONLY`, `SYSTEM_ONLY`, `SYSTEM_AND_TOOLS`, `CONVERSATION_HISTORY`) and `AnthropicCacheTtl` (`FIVE_MINUTES`, `ONE_HOUR`) are unchanged.
-The `plainText(...)`, `pdf(...)`, and `customContent(...)` factory methods still exist on the renamed `AnthropicCitationDocument`.
+`AnthropicCacheStrategy` 的枚举值（`NONE`、`TOOLS_ONLY`、`SYSTEM_ONLY`、`SYSTEM_AND_TOOLS`、`CONVERSATION_HISTORY`）和 `AnthropicCacheTtl`（`FIVE_MINUTES`、`ONE_HOUR`）保持不变。
+`plainText(...)`、`pdf(...)` 和 `customContent(...)` 工厂方法仍存在于重命名的 `AnthropicCitationDocument` 中。
 
-## If You Used undefined Directly {#if-you-used-425-directly}
+## 如果您直接使用 AnthropicApi {#if-you-used-425-directly}
 
-`AnthropicApi`, its nested DTO records, and `AnthropicCacheType` are gone. Before reaching for the SDK client, consider whether `AnthropicChatModel` covers what you were doing. It usually does, and you keep the framework integration.
+`AnthropicApi`、其嵌套 DTO 记录和 `AnthropicCacheType` 已移除。在使用 SDK 客户端之前，考虑 `AnthropicChatModel` 是否涵盖了您正在做的事情。通常是的，而且您保留了框架集成。
 
-`AnthropicChatModel` adds the following on top of a raw `AnthropicClient`:
+`AnthropicChatModel` 在原始 `AnthropicClient` 之上添加了以下功能：
 
-- Provider-neutral request and response types (`Prompt`, `ChatResponse`, `Generation`, `Usage`), so application code doesn’t depend on `com.anthropic.*`.
-- Tool calling integrated with `ToolCallback` and the `ToolCallingManager` loop, including automatic multi-turn execution.
-- Streaming as a Reactor `Flux<ChatResponse>` rather than the SDK’s callback-based `AsyncStreamResponse`.
-- Prompt caching with strategy modeling, TTL controls, and 4-breakpoint enforcement (`AnthropicCacheOptions`).
-- `Citation` with four location variants surfaced under `ChatResponseMetadata`.
-- Skills, built-in web search, service tier, inference geo, and structured output as `AnthropicChatOptions` fields, all bindable from `spring.ai.anthropic.chat.*`.
-- Spring Boot auto-config and Micrometer observation.
-- The `ChatClient` pipeline above the model (advisors, message templates, RAG, conversation memory, structured-output converter).
-- Provider portability: the same `ChatClient` code runs against OpenAI, Bedrock, Google GenAI, and others.
+- 提供商中立的请求和响应类型（`Prompt`、`ChatResponse`、`Generation`、`Usage`），因此应用程序代码不依赖于 `com.anthropic.*`。
+- 与 `ToolCallback` 和 `ToolCallingManager` 循环集成的工具调用，包括自动多轮执行。
+- 作为 Reactor `Flux<ChatResponse>` 的流式传输，而不是 SDK 基于回调的 `AsyncStreamResponse`。
+- 带有策略建模、TTL 控制和 4 断点强制执行的 Prompt 缓存（`AnthropicCacheOptions`）。
+- 带有四种位置变体的 `Citation` 在 `ChatResponseMetadata` 下公开。
+- Skills、内置 web search、service tier、inference geo 和 structured output 作为 `AnthropicChatOptions` 字段，全部可从 `spring.ai.anthropic.chat.*` 绑定。
+- Spring Boot 自动配置和 Micrometer 可观测性。
+- 模型之上的 `ChatClient` 管道（advisors、消息模板、RAG、对话记忆、structured-output 转换器）。
+- 提供商可移植性：相同的 `ChatClient` 代码可在 OpenAI、Bedrock、Google GenAI 和其他提供商上运行。
 
-For typical chat usage, switch to `AnthropicChatModel.builder()` (see [programmatic-construction](#programmatic-construction)):
+对于典型的 chat 使用，切换到 `AnthropicChatModel.builder()`（请参阅 [programmatic-construction](#programmatic-construction)）：
 
 ```java
-// Before
+// 之前
 AnthropicApi api = new AnthropicApi(apiKey);
 AnthropicApi.ChatCompletionRequest req = new AnthropicApi.ChatCompletionRequest(
     AnthropicApi.ChatModel.CLAUDE_HAIKU_4_5.getValue(),
@@ -131,7 +131,7 @@ AnthropicApi.ChatCompletionRequest req = new AnthropicApi.ChatCompletionRequest(
     null, 1024, null, 0.7, null, null, null, null, false);
 ResponseEntity<AnthropicApi.ChatCompletionResponse> resp = api.chatCompletionEntity(req);
 
-// After
+// 之后
 AnthropicChatModel chatModel = AnthropicChatModel.builder()
     .apiKey(apiKey)
     .defaultOptions(AnthropicChatOptions.builder()
@@ -142,7 +142,7 @@ AnthropicChatModel chatModel = AnthropicChatModel.builder()
 ChatResponse response = chatModel.call(new Prompt("hello"));
 ```
 
-If you genuinely need an Anthropic API surface that `AnthropicChatModel` doesn’t expose (a beta endpoint, files API, custom skills CRUD), drop to the SDK client. You’re outside the framework at that point — no observability, no provider neutrality, no `ChatClient` pipeline:
+如果您确实需要 `AnthropicChatModel` 未暴露的 Anthropic API 表面（beta 端点、files API、custom skills CRUD），请使用 SDK 客户端。此时您在框架之外 - 没有可观测性，没有提供商中立性，没有 `ChatClient` 管道：
 
 ```java
 import com.anthropic.client.AnthropicClient;
@@ -159,145 +159,145 @@ MessageCreateParams params = MessageCreateParams.builder()
 com.anthropic.models.messages.Message message = client.messages().create(params);
 ```
 
-The hand-rolled record types have direct analogues in the SDK under `com.anthropic.models.messages.*`:
+手写的记录类型在 SDK 的 `com.anthropic.models.messages.*` 下有直接对应：
 
-| Removed type (old `AnthropicApi.*`) | SDK replacement (`com.anthropic.models.messages.*`) |
+| 移除的类型（旧 `AnthropicApi.*`） | SDK 替代（`com.anthropic.models.messages.*`） |
 | --- | --- |
 | `ChatCompletionRequest` | `MessageCreateParams` |
 | `ChatCompletionResponse` | `Message` |
 | `AnthropicMessage` | `MessageParam` |
-| `ContentBlock` | `ContentBlock` (sealed union: `TextBlock`, `ToolUseBlock`, `ThinkingBlock`, `RedactedThinkingBlock`, `ServerToolUseBlock`, `WebSearchToolResultBlock`, `ContainerUploadBlock`, …​) |
+| `ContentBlock` | `ContentBlock`（密封联合：`TextBlock`、`ToolUseBlock`、`ThinkingBlock`、`RedactedThinkingBlock`、`ServerToolUseBlock`、`WebSearchToolResultBlock`、`ContainerUploadBlock` 等） |
 | `Tool` | `Tool` |
-| `ToolChoiceAuto` / `ToolChoiceAny` / `ToolChoiceTool` / `ToolChoiceNone` | `ToolChoice` (sealed union with `ToolChoiceAuto`, `ToolChoiceAny`, `ToolChoiceTool`, `ToolChoiceNone` variants) |
-| `Source` (image / PDF media) | `Base64ImageSource`, `UrlImageSource`, `Base64PdfSource`, `UrlPdfSource` |
-| `MessageStartEvent`, `ContentBlockStartEvent`, `ContentBlockDeltaEvent`, `MessageDeltaEvent`, …​ | `RawMessageStreamEvent` (sealed union) |
+| `ToolChoiceAuto` / `ToolChoiceAny` / `ToolChoiceTool` / `ToolChoiceNone` | `ToolChoice`（密封联合，包含 `ToolChoiceAuto`、`ToolChoiceAny`、`ToolChoiceTool`、`ToolChoiceNone` 变体） |
+| `Source`（图像 / PDF 媒体） | `Base64ImageSource`、`UrlImageSource`、`Base64PdfSource`、`UrlPdfSource` |
+| `MessageStartEvent`、`ContentBlockStartEvent`、`ContentBlockDeltaEvent`、`MessageDeltaEvent` 等 | `RawMessageStreamEvent`（密封联合） |
 
-::: info NOTE
-`ToolUseBlock.input()` returns the SDK’s `JsonValue`, not a JSON string. Calling `.toString()` on a `JsonValue` produces Java map syntax (`{key=value}`) that looks like JSON but is not. Walk it with `JsonValue.Visitor<T>` or serialize via Jackson to get a real JSON string.
+::: info 注意
+`ToolUseBlock.input()` 返回 SDK 的 `JsonValue`，而不是 JSON 字符串。在 `JsonValue` 上调用 `.toString()` 会产生 Java map 语法（`{key=value}`），看起来像 JSON 但不是。使用 `JsonValue.Visitor<T>` 遍历它或通过 Jackson 序列化以获取真正的 JSON 字符串。
 :::
 
-## Removed in Favor of SDK Equivalents {#removed-in-favor-of-sdk-equivalents}
+## 移除以支持 SDK 等效项 {#removed-in-favor-of-sdk-equivalents}
 
-These types were dropped because the SDK already exposes the same concept. Use the SDK type directly.
+这些类型被删除是因为 SDK 已经暴露了相同的概念。直接使用 SDK 类型。
 
-| Removed | Use instead |
+| 已移除 | 替代 |
 | --- | --- |
-| `org.springframework.ai.anthropic.api.AnthropicCacheType` | `com.anthropic.models.messages.CacheControlEphemeral`. The old enum carried only the literal `ephemeral` value, which is also the only cache-control type the API supports. |
-| `org.springframework.ai.anthropic.api.StreamHelper` | `com.anthropic.core.http.AsyncStreamResponse<RawMessageStreamEvent>`. `StreamHelper` was the internal SSE-merging helper for the old `WebClient` streaming path; the SDK now delivers stream events natively, and Spring AI bridges them to a Reactor `Flux` internally. Code calling `ChatModel.stream(Prompt)` is unaffected. |
-| `org.springframework.ai.anthropic.metadata.AnthropicRateLimit` | `com.anthropic.errors.RateLimitException` (thrown by the SDK after retries are exhausted), plus the headers on the SDK’s response objects. Replace code that read rate-limit metadata off `ChatResponseMetadata` with exception handling. |
+| `org.springframework.ai.anthropic.api.AnthropicCacheType` | `com.anthropic.models.messages.CacheControlEphemeral`。旧枚举仅携带字面值 `ephemeral`，这也是 API 支持的唯一 cache-control 类型。 |
+| `org.springframework.ai.anthropic.api.StreamHelper` | `com.anthropic.core.http.AsyncStreamResponse<RawMessageStreamEvent>`。`StreamHelper` 是旧 `WebClient` 流式路径的内部 SSE 合并辅助器；SDK 现在原生提供流事件，Spring AI 在内部将它们桥接到 Reactor `Flux`。调用 `ChatModel.stream(Prompt)` 的代码不受影响。 |
+| `org.springframework.ai.anthropic.metadata.AnthropicRateLimit` | `com.anthropic.errors.RateLimitException`（在重试耗尽后由 SDK 抛出），加上 SDK 响应对象上的头。用异常处理替换从 `ChatResponseMetadata` 读取速率限制元数据的代码。 |
 
-## Behavior Changes {#behavior-changes}
+## 行为变更 {#behavior-changes}
 
-### Prompt-level options no longer merge with model defaults {#prompt-option-merging}
+### Prompt 级选项不再与模型默认值合并 {#prompt-option-merging}
 
-The previous module merged prompt-level `AnthropicChatOptions` into the model-level defaults via `ModelOptionsUtils.copyToTarget(...)` and `ModelOptionsUtils.merge(...)`, so `model`, `stopSequences` and any other unset fields were filled in from the model’s defaults:
+之前的模块通过 `ModelOptionsUtils.copyToTarget(...)` 和 `ModelOptionsUtils.merge(...)` 将 prompt 级 `AnthropicChatOptions` 合并到模型级默认值中，因此 `model`、`stopSequences` 和任何其他未设置的字段都从模型的默认值填充：
 
 ```java
-// Before: only maxTokens set; model + stopSequences inherited from defaults.
+// 之前：仅设置 maxTokens；model + stopSequences 从默认值继承。
 Prompt prompt = new Prompt(
     "Tell me a joke",
     AnthropicChatOptions.builder().maxTokens(2048).build());
 chatModel.call(prompt);
 ```
 
-The new module does not merge.
-A prompt-level options instance is used as-is; if the prompt has no options, the model defaults are used.
+新模块不进行合并。
+Prompt 级选项实例按原样使用；如果 prompt 没有选项，则使用模型默认值。
 
 ```java
-// After: prompt-level options must be "full", or null.
+// 之后：prompt 级选项必须是"完整的"，或为 null。
 Prompt prompt = new Prompt(
     "Tell me a joke",
     chatModel.getOptions().mutate().maxTokens(2048).build());
 chatModel.call(prompt);
 ```
 
-This is a forward port of the broader change in [Upgrading to 2.0.0-M5 — ChatOptions Handling](/spring/spring-ai/upgrade-notes#upgrading-to-2-0-0-M5), landed early for Anthropic.
-`ChatClient` performs its own merging before reaching the model, so callers using `ChatClient` are not affected.
+这是 [升级到 2.0.0-M5 - ChatOptions 处理](/spring/spring-ai/upgrade-notes#upgrading-to-2-0-0-M5) 中更广泛变更的前向移植，提前为 Anthropic 着陆。
+`ChatClient` 在到达模型之前执行自己的合并，因此使用 `ChatClient` 的调用者不受影响。
 
-### Default `maxTokens` is now 4096 {#default-max-tokens}
+### 默认 `maxTokens` 现在是 4096 {#default-max-tokens}
 
-`AnthropicChatOptions` defaults `maxTokens` to `4096` instead of `500`.
-The previous default routinely truncated responses; the new value matches the other Spring AI chat modules.
+`AnthropicChatOptions` 将 `maxTokens` 默认值从 `500` 改为 `4096`。
+之前的默认值经常截断响应；新值与其他 Spring AI chat 模块匹配。
 
-If you relied on `500` to bound costs, set it explicitly:
+如果您依赖 `500` 来限制成本，请显式设置它：
 
 ```properties
 spring.ai.anthropic.chat.max-tokens=500
 ```
 
-### Retry uses SDK `maxRetries`, not `RetryTemplate` {#retry-behavior}
+### 重试使用 SDK `maxRetries`，而不是 `RetryTemplate` {#retry-behavior}
 
-The previous module took a Spring Retry `RetryTemplate` in its constructor.
-Retries are now handled by the SDK and configured through `maxRetries` (default `2`):
+之前的模块在其构造函数中接受 Spring Retry `RetryTemplate`。
+重试现在由 SDK 处理并通过 `maxRetries`（默认 `2`）配置：
 
 ```properties
 spring.ai.anthropic.max-retries=5
 ```
 
-Any `RetryTemplate` bean wired specifically for the Anthropic module can be removed.
-For finer control, configure the SDK client through a custom `AnthropicSetup`.
+任何专门为 Anthropic 模块连接的 `RetryTemplate` bean 都可以移除。
+如需更精细的控制，请通过自定义 `AnthropicSetup` 配置 SDK 客户端。
 
-### Streaming thinking events {#streaming-thinking-events}
+### 流式 thinking 事件 {#streaming-thinking-events}
 
-Two changes affect anyone subscribed to the raw `Flux<ChatResponse>` stream (rather than letting `ChatClient` or `MessageAggregator` collapse it).
+两个变更影响订阅原始 `Flux<ChatResponse>` 流（而不是让 `ChatClient` 或 `MessageAggregator` 折叠它）的用户。
 
-Every streamed chunk now carries one `MessagePart` stamped with the index of the content block it belongs to (`StreamingParts.partIndex`) and, for deltas, `StreamingParts.isPartial`.
-The SDK delivers thinking text and its signature as separate events, and the module forwards them that way: partial ``ReasoningPart`s with the thinking text, then a partial `ReasoningPart`` carrying only the signature payload, then the text deltas as partial ``TextPart`s.
-`MessageAggregator`` and \`ChatClient’s built-in aggregation merge the parts of each block and rebuild the message in block order.
+现在每个流式块都携带一个 `MessagePart`，标记有其所属内容块的索引（`StreamingParts.partIndex`），对于 delta 还有 `StreamingParts.isPartial`。
+SDK 将 thinking 文本及其签名作为单独的事件传递，模块以这种方式转发它们：带有 thinking 文本的部分 `ReasoningPart`，然后是仅携带签名负载的部分 `ReasoningPart`，然后是作为部分 `TextPart` 的文本 delta。
+`MessageAggregator` 和 `ChatClient` 的内置聚合合并每个块的部分并按块顺序重建消息。
 
-The full set of streamed chunk shapes:
+流式块形状的完整集合：
 
-| Block | Chunk message carries |
+| 块 | 块消息携带 |
 | --- | --- |
-| Thinking text delta | partial `ReasoningPart(text)` at the block index; `getText()` is empty |
-| Thinking signature delta | partial `ReasoningPart` with empty text and `OpaquePayload("anthropic", "signature", ...)` |
-| Redacted thinking block | complete `ReasoningPart` without text and with `OpaquePayload("anthropic", "redacted_thinking", ...)` |
-| Server tool use or result, container upload | complete `UnknownPart` holding the block JSON, emitted when the block stops |
-| Text delta | partial `TextPart` at the block index; `getText()` returns the delta |
-| Final chunk (`message_delta`) | complete ``ToolCallPart`s at their block indices, finish reason and usage; `getText()`` is empty |
-| Sync thinking block (non-streaming) | one `Generation` whose message holds `ReasoningPart`, `TextPart` and `ToolCallPart` in block order |
+| Thinking 文本 delta | 块索引处的部分 `ReasoningPart(text)`；`getText()` 为空 |
+| Thinking 签名 delta | 带有空文本和 `OpaquePayload("anthropic", "signature", ...)` 的部分 `ReasoningPart` |
+| Redacted thinking 块 | 没有文本但带有 `OpaquePayload("anthropic", "redacted_thinking", ...)` 的完整 `ReasoningPart` |
+| Server tool use 或 result、container upload | 完整的 `UnknownPart` 持有块 JSON，在块停止时发出 |
+| 文本 delta | 块索引处的部分 `TextPart`；`getText()` 返回 delta |
+| 最终块（`message_delta`） | 其块索引处的完整 `ToolCallPart`、finish reason 和 usage；`getText()` 为空 |
+| 同步 thinking 块（非流式） | 一个 `Generation`，其消息按块顺序持有 `ReasoningPart`、`TextPart` 和 `ToolCallPart` |
 
-For one release the thinking, signature and redacted chunks also carry the previous metadata keys `properties.thinking = true`, `properties.thinkingText`, `properties.signature` and `properties.data`.
-They are deprecated and will be removed; read the parts instead.
-The non-streaming response no longer emits one `Generation` per thinking block or the `signature` and `data` metadata keys.
+在一个版本中，thinking、签名和 redacted 块还携带之前的元数据键 `properties.thinking = true`、`properties.thinkingText`、`properties.signature` 和 `properties.data`。
+它们已弃用并将被移除；请改为读取 parts。
+非流式响应不再为每个 thinking 块发出一个 `Generation` 或 `signature` 和 `data` 元数据键。
 
-### Prompt caching changes {#prompt-caching-changes}
+### Prompt 缓存变更 {#prompt-caching-changes}
 
-Three behaviors to know about if you configured `AnthropicCacheOptions`:
+如果您配置了 `AnthropicCacheOptions`，需要了解三个行为：
 
-- **The 4-breakpoint limit is enforced in Spring AI, not at the API.** Anthropic permits at most 4 cache breakpoints per request. The previous module passed markers through and let the API reject excess. `CacheBreakpointTracker` now keeps count and silently skips additions past 4, logging a one-time `WARN`. The most likely way to hit the cap is `SYSTEM_AND_TOOLS` combined with multi-block system caching and citation documents. Requests that previously failed with an API error can now succeed with reduced caching, so check your cache hit rate after the upgrade.
-- **`AnthropicCacheStrategy.NONE` means "unset", not "disabled".** Setting `NONE` at the prompt level falls back to the model default. To turn caching off when the model default has it on, build a second `AnthropicChatModel` with `AnthropicCacheOptions.disabled()` as its default.
-- **Tool cache TTL is taken from `MessageType.SYSTEM`.** `resolveToolCacheControl` looks up `messageTypeTtl(MessageType.SYSTEM)` regardless of strategy. Setting `messageTypeTtl(MessageType.USER, ONE_HOUR)` has no effect on tool caching.
+- **4 断点限制在 Spring AI 中强制执行，而不是在 API 中。** Anthropic 允许每个请求最多 4 个缓存断点。之前的模块传递标记并让 API 拒绝超出的。`CacheBreakpointTracker` 现在保持计数并静默跳过超过 4 的添加，记录一次性 `WARN`。达到上限的最可能方式是 `SYSTEM_AND_TOOLS` 与多块系统缓存和 citation 文档结合。之前因 API 错误失败的请求现在可能以减少的缓存成功，因此请在升级后检查您的缓存命中率。
+- **`AnthropicCacheStrategy.NONE` 表示"未设置"，而不是"已禁用"。** 在 prompt 级别设置 `NONE` 会回退到模型默认值。要在模型默认值启用缓存时关闭缓存，请构建第二个以 `AnthropicCacheOptions.disabled()` 作为默认值的 `AnthropicChatModel`。
+- **Tool 缓存 TTL 取自 `MessageType.SYSTEM`。** `resolveToolCacheControl` 查找 `messageTypeTtl(MessageType.SYSTEM)`，无论策略如何。设置 `messageTypeTtl(MessageType.USER, ONE_HOUR)` 对工具缓存没有影响。
 
-### Citation document consistency is validated client-side {#citation-document-consistency-is-validated-client-side}
+### Citation 文档一致性在客户端验证 {#citation-document-consistency-is-validated-client-side}
 
-The Anthropic API requires every `DocumentBlockParam` with citation configuration in a single request to share the same `citations.enabled` value.
-`AnthropicChatOptions.validateCitationConsistency()` now enforces this and throws `IllegalArgumentException` before the request is sent. The previous module let the API return an HTTP 400.
-Tests or call sites that mixed enabled and disabled citation documents will now fail at build time instead of on the network call.
+Anthropic API 要求单个请求中带有 citation 配置的每个 `DocumentBlockParam` 共享相同的 `citations.enabled` 值。
+`AnthropicChatOptions.validateCitationConsistency()` 现在强制执行此操作，并在发送请求之前抛出 `IllegalArgumentException`。之前的模块让 API 返回 HTTP 400。
+混合启用和禁用 citation 文档的测试或调用站点现在将在构建时失败，而不是在网络调用时失败。
 
-## New OkHttp Transitive Dependency {#new-okhttp-transitive-dependency}
+## 新的 OkHttp 传递依赖 {#new-okhttp-transitive-dependency}
 
-`com.anthropic:anthropic-java` pulls in `com.squareup.okhttp3:okhttp`.
-Most applications will not notice; if you have strict dependency-convergence rules or an existing OkHttp pin, you may need a `<dependencyManagement>` entry.
+`com.anthropic:anthropic-java` 引入了 `com.squareup.okhttp3:okhttp`。
+大多数应用程序不会注意到；如果您有严格的依赖收敛规则或现有的 OkHttp 固定版本，您可能需要一个 `<dependencyManagement>` 条目。
 
-## New Capabilities {#new-capabilities}
+## 新功能 {#new-capabilities}
 
-The migration also enables several Anthropic features. See [Anthropic Chat](/spring/spring-ai/api/chat/anthropic-chat) for the full reference.
+迁移还启用了几个 Anthropic 功能。请参阅 [Anthropic Chat](/spring/spring-ai/api/chat/anthropic-chat) 获取完整参考。
 
-- Native skills (`AnthropicSkill`, `AnthropicSkillContainer`).
-- Built-in web search tool (`AnthropicWebSearchTool`).
-- Service tier selection (`AnthropicServiceTier`).
-- Inference geo for data residency (`us`, `eu`).
-- Native structured output through `JsonOutputFormat` and `Effort` (requires `claude-sonnet-4-6` or newer).
-- Extended-thinking display modes (summarized / omitted).
-- `Citation` type with four location variants (`CHAR_LOCATION`, `PAGE_LOCATION`, `CONTENT_BLOCK_LOCATION`, `WEB_SEARCH_RESULT_LOCATION`).
-- Per-request HTTP headers on `AnthropicChatOptions#httpHeaders`, distinct from client-level `customHeaders` on `AbstractAnthropicOptions`. `customHeaders` is set once on the client and applies to every request; `httpHeaders` is set per `Prompt` and merged in at request-build time. Useful for request tracing, beta-API toggles, and routing.
+- 原生 skills（`AnthropicSkill`、`AnthropicSkillContainer`）。
+- 内置 web search 工具（`AnthropicWebSearchTool`）。
+- Service tier 选择（`AnthropicServiceTier`）。
+- 数据驻留的 Inference geo（`us`、`eu`）。
+- 通过 `JsonOutputFormat` 和 `Effort` 的原生 structured output（需要 `claude-sonnet-4-6` 或更新版本）。
+- Extended-thinking 显示模式（summarized / omitted）。
+- 带有四种位置变体的 `Citation` 类型（`CHAR_LOCATION`、`PAGE_LOCATION`、`CONTENT_BLOCK_LOCATION`、`WEB_SEARCH_RESULT_LOCATION`）。
+- `AnthropicChatOptions#httpHeaders` 上的每请求 HTTP 头，与 `AbstractAnthropicOptions` 上客户端级的 `customHeaders` 不同。`customHeaders` 在客户端上设置一次并应用于每个请求；`httpHeaders` 按 `Prompt` 设置并在请求构建时合并。对请求跟踪、beta-API 切换和路由很有用。
 
-## Things That Fail Silently {#things-that-fail-silently}
+## 静默失败的情况 {#things-that-fail-silently}
 
-The compile errors are easy. These don’t throw; they produce different output instead.
+编译错误很容易发现。这些不会抛出异常；它们会产生不同的输出。
 
-- **Partial prompt-level options.** `new Prompt(text, AnthropicChatOptions.builder().maxTokens(2048).build())` no longer inherits `model`, `stopSequences`, etc. from the model’s defaults (see [prompt-option-merging](#prompt-option-merging)). No compile error, no exception; the request runs with different values. If output drifts after the upgrade and you call `ChatModel` directly, look here first.
-- If costs climb after the upgrade, check whether you were relying on the old `500`-token `maxTokens` default to cap responses.
-- **Cache breakpoints dropped past four.** Stacking multi-block system caching with tools and citation documents can push past Anthropic’s 4-breakpoint cap. `CacheBreakpointTracker` skips the extras and logs `WARN` once. Cache hit rate drops without an error.
-- Stale `org.springframework.ai.anthropic.api.AnthropicCache*` imports are the source of most compile errors after the upgrade. A project-wide find-and-replace fixes them.
+- **部分 prompt 级选项。** `new Prompt(text, AnthropicChatOptions.builder().maxTokens(2048).build())` 不再从模型的默认值继承 `model`、`stopSequences` 等（请参阅 [prompt-option-merging](#prompt-option-merging)）。没有编译错误，没有异常；请求以不同的值运行。如果升级后输出发生漂移并且您直接调用 `ChatModel`，请首先查看这里。
+- 如果升级后成本上升，请检查您是否依赖旧的 `500` Token `maxTokens` 默认值来限制响应。
+- **超过四个的缓存断点被丢弃。** 将多块系统缓存与工具和 citation 文档堆叠可能会超过 Anthropic 的 4 断点上限。`CacheBreakpointTracker` 跳过多余的并记录一次 `WARN`。缓存命中率下降但没有错误。
+- 过时的 `org.springframework.ai.anthropic.api.AnthropicCache*` 导入是升级后大多数编译错误的来源。项目范围的查找替换可以修复它们。
