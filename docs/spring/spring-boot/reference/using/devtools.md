@@ -99,7 +99,7 @@ Whether you’re using an IDE or one of the build plugins, the modified files ha
 The way in which you cause the classpath to be updated depends on the tool that you are using:
 
 - In Eclipse, saving a modified file causes the classpath to be updated and triggers a restart.
-- In IntelliJ IDEA, building the project (`Build 0 Build Project`）具有相同的效果。
+- In IntelliJ IDEA, building the project (`Build -> Build Project`）具有相同的效果。
 - 如果使用构建插件，为 Maven 运行 `mvn compile` 或为 Gradle 运行 `gradle build` 将触发重启。
 :::
 
@@ -433,7 +433,7 @@ For example, if you are using Eclipse or Spring Tools and you have a project nam
 - Create a new `Java Application` “launch configuration”.
 - Browse for the `my-app` project.
 - Use [`RemoteSpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/devtools/RemoteSpringApplication.html) as the main class.
-- Add `0` to the `Program arguments` (or whatever your remote URL is).
+- Add `https://myapp.cfapps.io` to the `Program arguments` (or whatever your remote URL is).
 
 运行中的远程客户端可能类似于以下列表：
 

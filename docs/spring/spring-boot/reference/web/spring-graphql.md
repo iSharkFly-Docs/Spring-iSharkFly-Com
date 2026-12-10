@@ -20,7 +20,7 @@ You can customize the locations with `spring.graphql.schema.locations` and the f
 
 ::: info NOTE
 If you want Spring Boot to detect schema files in all your application modules and dependencies for that location,
-you can set `spring.graphql.schema.locations` to `0` (note the `classpath*:` prefix).
+you can set `spring.graphql.schema.locations` to `"classpath*:graphql/**/"` (note the `classpath*:` prefix).
 :::
 
 In the following sections, we’ll consider this sample GraphQL schema, defining two types and two queries:

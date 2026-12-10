@@ -26,6 +26,20 @@ Spring Boot 参考文档，结构与内容对齐官方 [4.1.3](https://docs.spri
 
 请访问：[Spring Boot 参考文档](./spring-boot/)
 
-<!--@include: ./spring-data-jpa.md-->
+## Spring Data JPA
+
+Spring Data JPA 参考文档，结构与内容对齐官方 [4.1.3](https://docs.spring.io/spring-data/jpa/reference/4.1/index.html) 版本（Spring Data 2026.0.3，与 Spring Boot 4.1.3 使用的版本一致）。来源：[iSharkFly-Open/spring-data-jpa](https://src.sharkdat.com/iSharkFly-Open/spring-data-jpa) 的 `src/main/antora`，以及其中引用的 Spring Data Commons 文档。
+
+文档已翻译为简体中文，代码示例保持原样。
+
+请访问：[Spring Data JPA 参考文档](./spring-data-jpa/)
+
+## Spring AI
+
+Spring AI 参考文档，结构与内容对齐官方 [2.1.0](https://docs.spring.io/spring-ai/reference/2.1/index.html) 版本（来源：[iSharkFly-Open/spring-ai](https://src.sharkdat.com/iSharkFly-Open/spring-ai) 的 `spring-ai-docs/src/main/antora`）。
+
+文档为英文原文，未翻译。
+
+请访问：[Spring AI 参考文档](./spring-ai/)
 
 <!--@include: ./spring-security.md-->

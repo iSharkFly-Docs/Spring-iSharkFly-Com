@@ -1,16 +1,11 @@
-// Build a GitBook-style SUMMARY.md (used by the site's sidebar) from Spring Boot's Antora nav files.
+// Build a GitBook-style SUMMARY.md (used by the site's sidebar) from an Antora component's nav files.
 import fs from 'node:fs';
 import path from 'node:path';
+import * as yaml from 'js-yaml';
 
-// Nav partials of other documentation sets, replaced by links to docs.spring.io.
-function externalNav(target, base) {
-  if (target.includes('nav-maven-plugin')) return [`** [Maven Plugin](${base}/maven-plugin/index.html)`];
-  if (target.includes('nav-gradle-plugin')) return [`** [Gradle Plugin](${base}/gradle-plugin/index.html)`];
-  if (target.includes('nav-actuator-rest-api')) return [`** [Actuator](${base}/api/rest/actuator/index.html)`];
-  return [];
-}
-
-export function buildSummary(docs, { title = 'Table of contents', translateTitle = t => t } = {}) {
+// externalNav(target, externalBase) gives the lines that replace a nav include that is not in the
+// source (the nav of a documentation set published separately).
+export function buildSummary(docs, { title = 'Table of contents', translateTitle = t => t, externalNav = () => [] } = {}) {
   const antora = docs.antora;
   const base = docs.externalBase;
 
@@ -30,7 +25,12 @@ export function buildSummary(docs, { title = 'Table of contents', translateTitle
     return out;
   };
 
-  const lines = expand(path.join(antora, 'nav.adoc'), 'ROOT');
+  // The nav files listed in antora.yml (each in its module), else a nav.adoc next to it.
+  const descriptor = path.join(antora, 'antora.yml');
+  const navs = fs.existsSync(descriptor) ? (yaml.load(fs.readFileSync(descriptor, 'utf-8'))?.nav ?? []) : [];
+  const lines = navs.length
+    ? navs.flatMap(n => expand(path.join(antora, n), n.match(/^modules\/([^/]+)\//)?.[1] ?? 'ROOT'))
+    : expand(path.join(antora, 'nav.adoc'), 'ROOT');
   const summary = [`# ${title}`, ''];
   for (const { text, module } of lines) {
     const m = text.match(/^(\*+)\s+(.*)$/);
@@ -39,14 +39,17 @@ export function buildSummary(docs, { title = 'Table of contents', translateTitle
     const content = m[2].trim();
     const pad = '  '.repeat(depth - 1);
     if (/^\[.*\]\(.*\)$/.test(content)) { summary.push(`${pad}* ${content}`); continue; }
+    const url = content.match(/^(https?:\/\/[^\[\s]+)\[([^,\]]*)/);
+    if (url) { summary.push(`${pad}* [${url[2] || url[1]}](${url[1]})`); continue; }
     const x = content.match(/^xref:([^\[]+)\[([^\]]*)\]$/);
     if (!x) { summary.push(`${pad}* ${translateTitle(content)}`); continue; }
     const [res, fragment] = x[1].split('#');
     const r = docs.resolveId(res, module);
     let label = x[2].split(',')[0];
     if (label.includes('=')) label = '';
-    if (r.path.endsWith('.html')) {
-      summary.push(`${pad}* [${label}](${base}/${r.module}/${r.path})`);
+    if (r.component || r.family === 'attachment' || r.path.endsWith('.html')) {
+      const { url, title: t } = docs.xrefTarget(r, fragment);
+      summary.push(`${pad}* [${(label || t || r.path).replace(/`/g, '')}](${url})`);
       continue;
     }
     const key = docs.pageKey(r.module, r.path);

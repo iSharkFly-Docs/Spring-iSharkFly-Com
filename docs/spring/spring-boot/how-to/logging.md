@@ -75,11 +75,11 @@ Spring Boot 提供了许多 logback 配置，可以在你自己的配置中 `inc
 
 你的 logback 配置文件还可以使用 [`LoggingSystem`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/logging/LoggingSystem.html) 为你创建的系统属性：
 
-- `$\{PID}`：当前进程 ID。
-- `$\{LOG_FILE}`：是否在 Boot 的外部配置中设置了 `logging.file.name`。
-- `$\{LOG_PATH}`：是否在 Boot 的外部配置中设置了 `logging.file.path`（表示日志文件所在的目录）。
-- `$\{LOG_EXCEPTION_CONVERSION_WORD}`：是否在 Boot 的外部配置中设置了 `logging.exception-conversion-word`。
-- `$\{ROLLING_FILE_NAME_PATTERN}`：是否在 Boot 的外部配置中设置了 `logging.pattern.rolling-file-name`。
+- `${PID}`：当前进程 ID。
+- `${LOG_FILE}`：是否在 Boot 的外部配置中设置了 `logging.file.name`。
+- `${LOG_PATH}`：是否在 Boot 的外部配置中设置了 `logging.file.path`（表示日志文件所在的目录）。
+- `${LOG_EXCEPTION_CONVERSION_WORD}`：是否在 Boot 的外部配置中设置了 `logging.exception-conversion-word`。
+- `${ROLLING_FILE_NAME_PATTERN}`：是否在 Boot 的外部配置中设置了 `logging.pattern.rolling-file-name`。
 
 Spring Boot 还通过使用自定义 Logback 转换器在控制台（但不在日志文件中）提供一些漂亮的 ANSI 彩色终端输出。
 请参阅 `defaults.xml` 配置中的 `CONSOLE_LOG_PATTERN` 示例。

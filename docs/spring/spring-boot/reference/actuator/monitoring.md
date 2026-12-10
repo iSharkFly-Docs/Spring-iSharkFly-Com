@@ -34,7 +34,7 @@ management:
 ```
 :::
 
-上面的 `application.properties` 示例将端点从 `/actuator/\{id}` 更改为 `/manage/\{id}`（例如，`/manage/info`）。
+上面的 `application.properties` 示例将端点从 `/actuator/{id}` 更改为 `/manage/{id}`（例如，`/manage/info`）。
 
 ::: info 注意
 除非管理端口已配置为[使用不同的 HTTP 端口暴露端点](/spring/spring-boot/reference/actuator/monitoring#actuator.monitoring.customizing-management-server-port)，否则 `management.endpoints.web.base-path` 相对于 `server.servlet.context-path`（对于 servlet Web 应用程序）或 `spring.webflux.base-path`（对于响应式 Web 应用程序）。

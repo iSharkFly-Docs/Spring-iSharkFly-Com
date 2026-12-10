@@ -345,7 +345,7 @@ The `management.endpoint.<name>` prefix uniquely identifies the endpoint that is
 
 ## Sanitize Sensitive Values {#actuator.endpoints.sanitization}
 
-Information returned by the `/env`, `/configprops` and `/quartz` endpoints can be sensitive, so by default values are always fully sanitized (replaced by `0`).
+Information returned by the `/env`, `/configprops` and `/quartz` endpoints can be sensitive, so by default values are always fully sanitized (replaced by `******`).
 
 Values can only be viewed in an unsanitized form when:
 
@@ -354,7 +354,7 @@ Values can only be viewed in an unsanitized form when:
 
 The `show-values` property can be configured for sanitizable endpoints to one of the following values:
 
-- `never`  - values are always fully sanitized (replaced by `0`)
+- `never`  - values are always fully sanitized (replaced by `******`)
 - `always` - values are shown to all users (as long as no [`SanitizingFunction`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/endpoint/SanitizingFunction.html) bean applies)
 - `when-authorized` - values are shown only to authorized users (as long as no [`SanitizingFunction`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/endpoint/SanitizingFunction.html) bean applies)
 
@@ -1168,7 +1168,7 @@ Alternatively, to disable every contributor that is usually enabled by default, 
 
 ### 自定义应用info信息 {#actuator.endpoints.info.custom-application-information}
 
-When the `env` contributor is enabled, you can customize the data exposed by the `info` endpoint by setting `0` Spring properties.
+When the `env` contributor is enabled, you can customize the data exposed by the `info` endpoint by setting `info.*` Spring properties.
 All [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) properties under the `info` key are automatically exposed.
 For example, you could add the following settings to your `application.properties` file:
 

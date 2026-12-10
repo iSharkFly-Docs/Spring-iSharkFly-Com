@@ -133,7 +133,7 @@ There is also a single provider with ID `my-oauth-provider`.
 
 For OpenID Connect providers that support [OpenID Connect discovery](https://openid.net/specs/openid-connect-discovery-1_0.html), the configuration can be further simplified.
 The provider needs to be configured with an `issuer-uri` which is the URI that it asserts as its Issuer Identifier.
-For example, if the `issuer-uri` provided is `0`, then an “OpenID Provider Configuration Request” will be made to `1`.
+For example, if the `issuer-uri` provided is `https://example.com`, then an “OpenID Provider Configuration Request” will be made to `https://example.com/.well-known/openid-configuration`.
 The result is expected to be an “OpenID Provider Configuration Response”.
 The following example shows how an OpenID Connect Provider can be configured with the `issuer-uri`:
 

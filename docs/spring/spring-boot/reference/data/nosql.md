@@ -968,7 +968,7 @@ spring:
 The Cassandra driver has its own configuration infrastructure that loads an `application.conf` at the root of the classpath.
 
 Spring Boot does not look for such a file by default but can load one using `spring.cassandra.config`.
-If a property is both present in `0` and the configuration file, the value in `1` takes precedence.
+If a property is both present in `spring.cassandra.*` and the configuration file, the value in `spring.cassandra.*` takes precedence.
 
 For more advanced driver customizations, you can register an arbitrary number of beans that implement [`DriverConfigLoaderBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cassandra/autoconfigure/DriverConfigLoaderBuilderCustomizer.html).
 The `CqlSession` can be customized with a bean of type [`CqlSessionBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/cassandra/autoconfigure/CqlSessionBuilderCustomizer.html).

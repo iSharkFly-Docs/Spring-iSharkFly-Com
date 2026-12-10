@@ -60,7 +60,7 @@ app:
 ```
 
 ::: info 注意
-如果您在配置中使用标准的 Spring 占位符（如 `$\{placeholder}`），`useDefaultDelimiters` 属性就很重要。
+如果您在配置中使用标准的 Spring 占位符（如 `${placeholder}`），`useDefaultDelimiters` 属性就很重要。
 如果该属性未设置为 `false`，这些占位符可能会被构建展开。
 :::
 

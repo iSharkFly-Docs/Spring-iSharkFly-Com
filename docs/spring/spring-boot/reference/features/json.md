@@ -198,7 +198,7 @@ The registration is performed by Spring Boot’s [`JacksonMixinModule`](https://
 
 Deprecated auto-configuration for Jackson 2 is provided by the `spring-boot-jackson2` module.
 When this module is on the classpath a [`ObjectMapper`](https://javadoc.io/doc/com.fasterxml.jackson.core/jackson-databind/2.21.8/com/fasterxml/jackson/databind/ObjectMapper.html) bean is automatically configured.
-Several `0` configuration properties are provided for customizing the configuration.
+Several `spring.jackson2.*` configuration properties are provided for customizing the configuration.
 To take more control, define one or more [`Jackson2ObjectMapperBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson2/autoconfigure/Jackson2ObjectMapperBuilderCustomizer.html) beans.
 
 When both Jackson 3 and Jackson 2 are present, various configuration properties can be used to indicate that Jackson 2 is preferred:
@@ -215,7 +215,7 @@ In each case, set the relevant property to `jackson2` to indicate that Jackson 2
 
 Auto-configuration for Gson is provided.
 When Gson is on the classpath a [`Gson`](https://javadoc.io/doc/com.google.code.gson/gson/2.13.2/com/google/gson/Gson.html) bean is automatically configured.
-Several `0` configuration properties are provided for customizing the configuration.
+Several `spring.gson.*` configuration properties are provided for customizing the configuration.
 To take more control, one or more [`GsonBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/gson/autoconfigure/GsonBuilderCustomizer.html) beans can be used.
 
 ## JSON-B {#features.json.json-b}
@@ -228,4 +228,4 @@ The preferred JSON-B implementation is Eclipse Yasson for which dependency manag
 
 Auto-configuration for Kotlin Serialization is provided.
 When `kotlinx-serialization-json` is on the classpath a [Json](https://kotlinlang.org/api/kotlinx.serialization/kotlinx-serialization-json/kotlinx.serialization.json/-json/) bean is automatically configured.
-Several `0` configuration properties are provided for customizing the configuration.
+Several `spring.kotlinx.serialization.json.*` configuration properties are provided for customizing the configuration.

@@ -5,7 +5,7 @@
 
 | 键 | 用途 |
 | --- | --- |
-| `loader.path` | 以逗号分隔的类路径，例如 `lib,$\{HOME}/app/lib`。较早的条目优先，就像 `javac` 命令行上的常规 `-classpath` 一样。 |
+| `loader.path` | 以逗号分隔的类路径，例如 `lib,${HOME}/app/lib`。较早的条目优先，就像 `javac` 命令行上的常规 `-classpath` 一样。 |
 | `loader.home` | 用于解析 `loader.path` 中的相对路径。例如，给定 `loader.path=lib`，则 `${loader.home}/lib` 是一个类路径位置（以及该目录中的所有 jar 文件）。此属性还用于定位 `loader.properties` 文件，例如 `file:///opt/app`。默认为 `${user.dir}`。 |
 | `loader.args` | main 方法的默认参数（以空格分隔）。 |
 | `loader.main` | 要启动的主类名称（例如，`com.app.Application`）。 |

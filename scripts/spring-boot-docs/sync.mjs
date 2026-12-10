@@ -14,13 +14,15 @@
 // 页面内容为上游英文原文；与原中文指南（1.4.x / 2.1.x 的翻译）内容一致的段落和标题，
 // 使用 translation-memory.json 中保存的中文译文。
 //
-// 注意：重新运行会覆盖 docs/spring/spring-boot/ 下由本脚本生成的页面，
-// 直接在页面里修改的译文需要先补充到 translation-memory.json 中。
+// 注意：docs/spring/spring-boot/ 下的页面在生成后已经人工翻译成中文（提交 ed2492ca），
+// 这些译文不在 translation-memory.json 中。重新运行会用英文原文覆盖这些页面，
+// 只适合在对齐新版本时运行，运行后需要通过 git diff 把原有译文合并回来。
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SpringBootDocs } from './convert.mjs';
-import { buildSummary } from './nav.mjs';
+import { AntoraDocs } from '../antora-docs/convert.mjs';
+import { buildSummary } from '../antora-docs/nav.mjs';
+import { buildAttributes } from './attributes.mjs';
 import { loadRedirects } from './tm.mjs';
 import { Translator } from './translator.mjs';
 
@@ -33,7 +35,35 @@ if (!repo || !fs.existsSync(path.join(repo, 'documentation/spring-boot-docs'))) 
   process.exit(1);
 }
 
-const docs = new SpringBootDocs({ repoDir: repo });
+const EXTERNAL_BASE = 'https://docs.spring.io/spring-boot/4.1';
+const main = path.join(repo, 'documentation/spring-boot-docs/src/main');
+const docs = new AntoraDocs({
+  name: 'boot',
+  antoraDir: path.join(repo, 'documentation/spring-boot-docs/src/docs/antora'),
+  attributes: buildAttributes(repo),
+  urlBase: '/spring/spring-boot',
+  externalBase: EXTERNAL_BASE,
+  projectName: 'Spring Boot',
+  // 单独发布的文档（API、Maven / Gradle 插件），链接到 docs.spring.io。
+  externalModules: ['api', 'gradle-plugin', 'maven-plugin'],
+  skipPages: ['ROOT:redirect.adoc'],
+  // ROOT 模块的 example$ 资源是 spring-boot-docs 的源代码。
+  exampleFile: ({ module, path: p }) => {
+    if (module !== 'ROOT') return null;
+    const m = p.match(/^(java|kotlin|resources)\/(.*)$/);
+    return m ? path.join(main, m[1], m[2]) : path.join(main, 'resources', p);
+  },
+  includeCode: { java: path.join(main, 'java'), kotlin: path.join(main, 'kotlin'), basePackage: 'org.springframework.boot.docs' },
+  javadocDefault: type => (type.startsWith('org.springframework.boot') ? `${EXTERNAL_BASE}/api/java` : null),
+});
+
+// 单独发布的文档的导航，替换为指向 docs.spring.io 的链接。
+function externalNav(target, base) {
+  if (target.includes('nav-maven-plugin')) return [`** [Maven Plugin](${base}/maven-plugin/index.html)`];
+  if (target.includes('nav-gradle-plugin')) return [`** [Gradle Plugin](${base}/gradle-plugin/index.html)`];
+  if (target.includes('nav-actuator-rest-api')) return [`** [Actuator](${base}/api/rest/actuator/index.html)`];
+  return [];
+}
 docs.redirects = loadRedirects(path.join(docs.antora, 'modules/ROOT/pages/redirect.adoc'));
 const memory = JSON.parse(fs.readFileSync(path.join(here, 'translation-memory.json'), 'utf-8'));
 const translator = new Translator(memory, docs, { threshold: 0.8 });
@@ -56,7 +86,7 @@ const titleZh = (label, key) => {
   const [module, rel] = key.split(':');
   return translator.lookup({ kind: 'title', md: label, page: { module, rel } }) ?? label;
 };
-fs.writeFileSync(path.join(outDir, 'SUMMARY.md'), buildSummary(docs, { translateTitle: titleZh }));
+fs.writeFileSync(path.join(outDir, 'SUMMARY.md'), buildSummary(docs, { translateTitle: titleZh, externalNav }));
 
 const translated = translator.log.filter(x => x.accepted).length;
 console.log(`Spring Boot ${docs.attributes['version-spring-boot']}: ${docs.pages.length} 个页面，${translated} 个段落使用了中文译文。`);
