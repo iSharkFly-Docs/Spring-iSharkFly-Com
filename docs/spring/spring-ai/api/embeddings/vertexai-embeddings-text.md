@@ -1,39 +1,39 @@
-# Google VertexAI Text Embeddings
+# Google VertexAI 文本 Embeddings
 
-Vertex AI supports two types of embeddings models, text and multimodal.
-This document describes how to create a text embedding using the Vertex AI [Text embeddings API](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text-embeddings-api).
+Vertex AI 支持两种类型的 embeddings 模型：文本和多模态。
+本文档描述了如何使用 Vertex AI [文本 embeddings API](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text-embeddings-api) 创建文本嵌入。
 
-Vertex AI text embeddings API uses dense vector representations.
-Unlike sparse vectors, which tend to directly map words to numbers, dense vectors are designed to better represent the meaning of a piece of text.
-The benefit of using dense vector embeddings in generative AI is that instead of searching for direct word or syntax matches, you can better search for passages that align to the meaning of the query, even if the passages don’t use the same language.
+Vertex AI 文本 embeddings API 使用密集向量表示。
+与稀疏向量（通常直接将单词映射到数字）不同，密集向量旨在更好地表示文本的含义。
+在生成式 AI 中使用密集向量嵌入的好处是，您可以更好地搜索与查询含义一致的段落，即使这些段落没有使用相同的语言，而不是搜索直接的单词或语法匹配。
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-- Install the [gcloud](https://cloud.google.com/sdk/docs/install) CLI, appropriate for you OS.
-- Authenticate by running the following command.
-  Replace `PROJECT_ID` with your Google Cloud project ID and `ACCOUNT` with your Google Cloud username.
+- 安装适用于您操作系统的 [gcloud](https://cloud.google.com/sdk/docs/install) CLI。
+- 通过运行以下命令进行认证。
+  将 `PROJECT_ID` 替换为您的 Google Cloud 项目 ID，将 `ACCOUNT` 替换为您的 Google Cloud 用户名。
 
 ```
 gcloud config set project <PROJECT_ID> &&
 gcloud auth application-default login <ACCOUNT>
 ```
 
-### Add Repositories and BOM {#add-repositories-and-bom}
+### 添加仓库和 BOM {#add-repositories-and-bom}
 
-Spring AI artifacts are published in Maven Central and Spring Snapshot repositories.
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add these repositories to your build system.
+Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参阅 [构件仓库](/spring/spring-ai/getting-started#artifact-repositories) 部分将这些仓库添加到您的构建系统。
 
-To help with dependency management, Spring AI provides a BOM (bill of materials) to ensure that a consistent version of Spring AI is used throughout the entire project. Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build system.
+为了帮助进行依赖管理，Spring AI 提供了 BOM（物料清单）以确保在整个项目中使用一致的 Spring AI 版本。请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建系统。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的构件名称有重大变更。
+请参阅 [升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) 获取更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the VertexAI Embedding Model.
-To enable it add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 VertexAI Embedding 模型提供 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -42,7 +42,7 @@ To enable it add the following dependency to your project’s Maven `pom.xml` fi
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件。
 
 ```groovy
 dependencies {
@@ -50,47 +50,47 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-### Embedding Properties {#embedding-properties}
+### Embedding 属性 {#embedding-properties}
 
-The prefix `spring.ai.vertex.ai.embedding` is used as the property prefix that lets you connect to VertexAI Embedding API.
+前缀 `spring.ai.vertex.ai.embedding` 用作属性前缀，让您连接到 VertexAI Embedding API。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.vertex.ai.embedding.project-id | Google Cloud Platform project ID | \- |
-| spring.ai.vertex.ai.embedding.location | Region | \- |
-| spring.ai.vertex.ai.embedding.api-endpoint | Vertex AI Embedding API endpoint. | \- |
+| spring.ai.vertex.ai.embedding.project-id | Google Cloud Platform 项目 ID | \- |
+| spring.ai.vertex.ai.embedding.location | 区域 | \- |
+| spring.ai.vertex.ai.embedding.api-endpoint | Vertex AI Embedding API 端点。 | \- |
 
-::: info NOTE
-Enabling and disabling of the embedding auto-configurations are now configured via top level properties with the prefix `spring.ai.model.embedding`.
+::: info 注意
+embedding 自动配置的启用和禁用现在通过前缀为 `spring.ai.model.embedding` 的顶级属性进行配置。
 
-To enable, spring.ai.model.embedding.text=vertexai (It is enabled by default)
+要启用，spring.ai.model.embedding.text=vertexai（默认启用）
 
-To disable, spring.ai.model.embedding.text=none (or any value which doesn’t match vertexai)
+要禁用，spring.ai.model.embedding.text=none（或任何与 vertexai 不匹配的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-The prefix `spring.ai.vertex.ai.embedding.text` is the property prefix that lets you configure the embedding model implementation for VertexAI Text Embedding.
+前缀 `spring.ai.vertex.ai.embedding.text` 是用于配置 VertexAI 文本 Embedding 的 embedding 模型实现的属性前缀。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.vertex.ai.embedding.text.enabled (Removed and no longer valid) | Enable Vertex AI Embedding API model. | true |
-| spring.ai.model.embedding.text | Enable Vertex AI Embedding API model. | vertexai |
-| spring.ai.vertex.ai.embedding.text.model | This is the [Vertex Text Embedding model](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings#supported-models) to use | text-embedding-004 |
-| spring.ai.vertex.ai.embedding.text.task-type | The intended downstream application to help the model produce better quality embeddings. Available [task-types](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text-embeddings-api#request_body) | `RETRIEVAL_DOCUMENT` |
-| spring.ai.vertex.ai.embedding.text.title | Optional title, only valid with task_type=RETRIEVAL_DOCUMENT. | \- |
-| spring.ai.vertex.ai.embedding.text.dimensions | The number of dimensions the resulting output embeddings should have. Supported for model version 004 and later. You can use this parameter to reduce the embedding size, for example, for storage optimization. | \- |
-| spring.ai.vertex.ai.embedding.text.auto-truncate | When set to true, input text will be truncated. When set to false, an error is returned if the input text is longer than the maximum length supported by the model. | true |
+| spring.ai.vertex.ai.embedding.text.enabled（已移除且不再有效） | 启用 Vertex AI Embedding API 模型。 | true |
+| spring.ai.model.embedding.text | 启用 Vertex AI Embedding API 模型。 | vertexai |
+| spring.ai.vertex.ai.embedding.text.model | 这是要使用的 [Vertex Text Embedding 模型](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings#supported-models) | text-embedding-004 |
+| spring.ai.vertex.ai.embedding.text.task-type | 预期的下游应用，帮助模型生成更高质量的嵌入。可用的 [task-types](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text-embeddings-api#request_body) | `RETRIEVAL_DOCUMENT` |
+| spring.ai.vertex.ai.embedding.text.title | 可选标题，仅在 task_type=RETRIEVAL_DOCUMENT 时有效。 | \- |
+| spring.ai.vertex.ai.embedding.text.dimensions | 结果输出嵌入应具有的维度数。支持模型版本 004 及更高版本。您可以使用此参数减小嵌入大小，例如用于存储优化。 | \- |
+| spring.ai.vertex.ai.embedding.text.auto-truncate | 设置为 true 时，输入文本将被截断。设置为 false 时，如果输入文本超过模型支持的最大长度，将返回错误。 | true |
 
-## Sample Controller {#sample-controller}
+## 示例控制器 {#sample-controller}
 
-[Create](https://start.spring.io/) a new Spring Boot project and add the `spring-ai-starter-model-vertex-ai-embedding` to your pom (or gradle) dependencies.
+[创建](https://start.spring.io/) 一个新的 Spring Boot 项目并将 `spring-ai-starter-model-vertex-ai-embedding` 添加到您的 pom（或 gradle）依赖中。
 
-Add a `application.properties` file, under the `src/main/resources` directory, to enable and configure the VertexAi chat model:
+在 `src/main/resources` 目录下添加一个 `application.properties` 文件，以启用和配置 VertexAi chat 模型：
 
 ```application.properties
 spring.ai.vertex.ai.embedding.project-id=<YOUR_PROJECT_ID>
@@ -98,8 +98,8 @@ spring.ai.vertex.ai.embedding.location=<YOUR_PROJECT_LOCATION>
 spring.ai.vertex.ai.embedding.text.model=text-embedding-004
 ```
 
-This will create a `VertexAiTextEmbeddingModel` implementation that you can inject into your class.
-Here is an example of a simple `@Controller` class that uses the embedding model for embeddings generations.
+这将创建一个 `VertexAiTextEmbeddingModel` 实现，您可以将其注入到您的类中。
+这是一个使用 embedding 模型生成嵌入的简单 `@Controller` 类示例。
 
 ```java
 @RestController
@@ -120,11 +120,11 @@ public class EmbeddingController {
 }
 ```
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-The [VertexAiTextEmbeddingModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-vertex-ai-embedding/src/main/java/org/springframework/ai/vertexai/embedding/VertexAiTextEmbeddingModel.java) implements the `EmbeddingModel`.
+[VertexAiTextEmbeddingModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-vertex-ai-embedding/src/main/java/org/springframework/ai/vertexai/embedding/VertexAiTextEmbeddingModel.java) 实现了 `EmbeddingModel`。
 
-Add the `spring-ai-vertex-ai-embedding` dependency to your project’s Maven `pom.xml` file:
+将 `spring-ai-vertex-ai-embedding` 依赖添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -133,7 +133,7 @@ Add the `spring-ai-vertex-ai-embedding` dependency to your project’s Maven `po
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件。
 
 ```groovy
 dependencies {
@@ -141,11 +141,11 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-Next, create a `VertexAiTextEmbeddingModel` and use it for text generations:
+接下来，创建一个 `VertexAiTextEmbeddingModel` 并使用它进行文本生成：
 
 ```java
 VertexAiEmbeddingConnectionDetails connectionDetails =
@@ -164,9 +164,9 @@ EmbeddingResponse embeddingResponse = this.embeddingModel
 	.embedForResponse(List.of("Hello World", "World is big and salvation is near"));
 ```
 
-### Load credentials from a Google Service Account {#load-credentials-from-a-google-service-account}
+### 从 Google 服务账户加载凭证 {#load-credentials-from-a-google-service-account}
 
-To programmatically load the GoogleCredentials from a Service Account json file, you can use the following:
+要以编程方式从服务账户 json 文件加载 GoogleCredentials，您可以使用以下方法：
 
 ```java
 GoogleCredentials credentials = GoogleCredentials.fromStream(<INPUT_STREAM_TO_CREDENTIALS_JSON>)

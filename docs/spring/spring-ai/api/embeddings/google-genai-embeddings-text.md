@@ -1,57 +1,57 @@
-# Google GenAI Text Embeddings
+# Google GenAI 文本 Embeddings
 
-The [Google GenAI Embeddings API](https://ai.google.dev/gemini-api/docs/embeddings) provides text embedding generation using Google’s embedding models through either the Gemini Developer API or Vertex AI.
-This document describes how to create text embeddings using the Google GenAI Text embeddings API.
+[Google GenAI Embeddings API](https://ai.google.dev/gemini-api/docs/embeddings) 通过 Gemini Developer API 或 Vertex AI 使用 Google 的 embedding 模型提供文本嵌入生成。
+本文档描述了如何使用 Google GenAI Text embeddings API 创建文本嵌入。
 
-Google GenAI text embeddings API uses dense vector representations.
-Unlike sparse vectors, which tend to directly map words to numbers, dense vectors are designed to better represent the meaning of a piece of text.
-The benefit of using dense vector embeddings in generative AI is that instead of searching for direct word or syntax matches, you can better search for passages that align to the meaning of the query, even if the passages don’t use the same language.
+Google GenAI 文本 embeddings API 使用密集向量表示。
+与稀疏向量（通常直接将单词映射到数字）不同，密集向量旨在更好地表示文本的含义。
+在生成式 AI 中使用密集向量嵌入的好处是，您可以更好地搜索与查询含义一致的段落，即使这些段落没有使用相同的语言，而不是搜索直接的单词或语法匹配。
 
-::: info NOTE
-Currently, the Google GenAI SDK supports text embeddings only. Multimodal embeddings support is pending and will be added when available in the SDK.
+::: info 注意
+目前，Google GenAI SDK 仅支持文本嵌入。多模态嵌入支持正在等待中，将在 SDK 中可用时添加。
 :::
 
-This implementation provides two authentication modes:
+此实现提供两种认证模式：
 
-- **Gemini Developer API**: Use an API key for quick prototyping and development
-- **Vertex AI**: Use Google Cloud credentials for production deployments with enterprise features
+- **Gemini Developer API**：使用 API 密钥进行快速原型设计和开发
+- **Vertex AI**：使用 Google Cloud 凭证进行具有企业功能的生产部署
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-Choose one of the following authentication methods:
+选择以下认证方法之一：
 
-### Option 1: Gemini Developer API (API Key) {#option-1-gemini-developer-api-api-key}
+### 选项 1：Gemini Developer API（API 密钥） {#option-1-gemini-developer-api-api-key}
 
-- Obtain an API key from the [Google AI Studio](https://aistudio.google.com/app/apikey)
-- Set the API key as an environment variable or in your application properties
+- 从 [Google AI Studio](https://aistudio.google.com/app/apikey) 获取 API 密钥
+- 将 API 密钥设置为环境变量或在应用程序属性中设置
 
-### Option 2: Vertex AI (Google Cloud) {#option-2-vertex-ai-google-cloud}
+### 选项 2：Vertex AI（Google Cloud） {#option-2-vertex-ai-google-cloud}
 
-- Install the [gcloud](https://cloud.google.com/sdk/docs/install) CLI, appropriate for your OS.
-- Authenticate by running the following command.
-  Replace `PROJECT_ID` with your Google Cloud project ID and `ACCOUNT` with your Google Cloud username.
+- 安装适用于您操作系统的 [gcloud](https://cloud.google.com/sdk/docs/install) CLI。
+- 通过运行以下命令进行认证。
+  将 `PROJECT_ID` 替换为您的 Google Cloud 项目 ID，将 `ACCOUNT` 替换为您的 Google Cloud 用户名。
 
 ```
 gcloud config set project <PROJECT_ID> &&
 gcloud auth application-default login <ACCOUNT>
 ```
 
-### Add Repositories and BOM {#add-repositories-and-bom}
+### 添加仓库和 BOM {#add-repositories-and-bom}
 
-Spring AI artifacts are published in Maven Central and Spring Snapshot repositories.
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add these repositories to your build system.
+Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参阅 [构件仓库](/spring/spring-ai/getting-started#artifact-repositories) 部分将这些仓库添加到您的构建系统。
 
-To help with dependency management, Spring AI provides a BOM (bill of materials) to ensure that a consistent version of Spring AI is used throughout the entire project. Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build system.
+为了帮助进行依赖管理，Spring AI 提供了 BOM（物料清单）以确保在整个项目中使用一致的 Spring AI 版本。请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建系统。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的构件名称有重大变更。
+请参阅 [升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) 获取更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the Google GenAI Embedding Model.
-To enable it add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 Google GenAI Embedding 模型提供 Spring Boot 自动配置。
+要启用它，请将以下依赖添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -60,7 +60,7 @@ To enable it add the following dependency to your project’s Maven `pom.xml` fi
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件。
 
 ```groovy
 dependencies {
@@ -68,64 +68,64 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-### Embedding Properties {#embedding-properties}
+### Embedding 属性 {#embedding-properties}
 
-#### Connection Properties {#connection-properties}
+#### 连接属性 {#connection-properties}
 
-The prefix `spring.ai.google.genai.embedding` is used as the property prefix that lets you connect to Google GenAI Embedding API.
+前缀 `spring.ai.google.genai.embedding` 用作属性前缀，让您连接到 Google GenAI Embedding API。
 
-::: info NOTE
-The connection properties are shared with the Google GenAI Chat module. If you’re using both chat and embeddings, you only need to configure the connection once using either `spring.ai.google.genai` prefix (for chat) or `spring.ai.google.genai.embedding` prefix (for embeddings).
+::: info 注意
+连接属性与 Google GenAI Chat 模块共享。如果您同时使用聊天和嵌入，只需使用 `spring.ai.google.genai` 前缀（用于聊天）或 `spring.ai.google.genai.embedding` 前缀（用于嵌入）配置一次连接即可。
 :::
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.google.genai.embedding.api-key | API key for Gemini Developer API. When provided, the client uses the Gemini Developer API instead of Vertex AI. | \- |
-| spring.ai.google.genai.embedding.project-id | Google Cloud Platform project ID (required for Vertex AI mode) | \- |
-| spring.ai.google.genai.embedding.location | Google Cloud region (required for Vertex AI mode) | \- |
-| spring.ai.google.genai.embedding.credentials-uri | URI to Google Cloud credentials. When provided it is used to create a `GoogleCredentials` instance for authentication. | \- |
+| spring.ai.google.genai.embedding.api-key | Gemini Developer API 的 API 密钥。提供时，客户端使用 Gemini Developer API 而不是 Vertex AI。 | \- |
+| spring.ai.google.genai.embedding.project-id | Google Cloud Platform 项目 ID（Vertex AI 模式必需） | \- |
+| spring.ai.google.genai.embedding.location | Google Cloud 区域（Vertex AI 模式必需） | \- |
+| spring.ai.google.genai.embedding.credentials-uri | Google Cloud 凭证的 URI。提供时用于创建 `GoogleCredentials` 实例进行认证。 | \- |
 
-::: info NOTE
-Enabling and disabling of the embedding auto-configurations are now configured via top level properties with the prefix `spring.ai.model.embedding`.
+::: info 注意
+embedding 自动配置的启用和禁用现在通过前缀为 `spring.ai.model.embedding` 的顶级属性进行配置。
 
-To enable, spring.ai.model.embedding.text=google-genai (It is enabled by default)
+要启用，spring.ai.model.embedding.text=google-genai（默认启用）
 
-To disable, spring.ai.model.embedding.text=none (or any value which doesn’t match google-genai)
+要禁用，spring.ai.model.embedding.text=none（或任何与 google-genai 不匹配的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-#### Text Embedding Properties {#text-embedding-properties}
+#### 文本 Embedding 属性 {#text-embedding-properties}
 
-The prefix `spring.ai.google.genai.embedding.text` is the property prefix that lets you configure the embedding model implementation for Google GenAI Text Embedding.
+前缀 `spring.ai.google.genai.embedding.text` 是用于配置 Google GenAI Text Embedding 的 embedding 模型实现的属性前缀。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.model.embedding.text | Enable Google GenAI Embedding API model. | google-genai |
-| spring.ai.google.genai.embedding.text.model | The [Google GenAI Text Embedding model](https://ai.google.dev/gemini-api/docs/models/gemini#text-embedding) to use. Supported models include `text-embedding-004` and `text-multilingual-embedding-002` | text-embedding-004 |
-| spring.ai.google.genai.embedding.text.task-type | The intended downstream application to help the model produce better quality embeddings. Available [task-types](https://ai.google.dev/api/embeddings#tasktype): `RETRIEVAL_QUERY`, `RETRIEVAL_DOCUMENT`, `SEMANTIC_SIMILARITY`, `CLASSIFICATION`, `CLUSTERING`, `QUESTION_ANSWERING`, `FACT_VERIFICATION` | `RETRIEVAL_DOCUMENT` |
-| spring.ai.google.genai.embedding.text.title | Optional title, only valid with task_type=RETRIEVAL_DOCUMENT. | \- |
-| spring.ai.google.genai.embedding.text.dimensions | The number of dimensions the resulting output embeddings should have. Supported for model version 004 and later. You can use this parameter to reduce the embedding size, for example, for storage optimization. | \- |
-| spring.ai.google.genai.embedding.text.auto-truncate | When set to true, input text will be truncated. When set to false, an error is returned if the input text is longer than the maximum length supported by the model. | true |
+| spring.ai.model.embedding.text | 启用 Google GenAI Embedding API 模型。 | google-genai |
+| spring.ai.google.genai.embedding.text.model | 使用的 [Google GenAI Text Embedding 模型](https://ai.google.dev/gemini-api/docs/models/gemini#text-embedding)。支持的模型包括 `text-embedding-004` 和 `text-multilingual-embedding-002` | text-embedding-004 |
+| spring.ai.google.genai.embedding.text.task-type | 预期的下游应用，帮助模型生成更高质量的嵌入。可用的 [task-types](https://ai.google.dev/api/embeddings#tasktype)：`RETRIEVAL_QUERY`、`RETRIEVAL_DOCUMENT`、`SEMANTIC_SIMILARITY`、`CLASSIFICATION`、`CLUSTERING`、`QUESTION_ANSWERING`、`FACT_VERIFICATION` | `RETRIEVAL_DOCUMENT` |
+| spring.ai.google.genai.embedding.text.title | 可选标题，仅在 task_type=RETRIEVAL_DOCUMENT 时有效。 | \- |
+| spring.ai.google.genai.embedding.text.dimensions | 结果输出嵌入应具有的维度数。支持模型版本 004 及更高版本。您可以使用此参数减小嵌入大小，例如用于存储优化。 | \- |
+| spring.ai.google.genai.embedding.text.auto-truncate | 设置为 true 时，输入文本将被截断。设置为 false 时，如果输入文本超过模型支持的最大长度，将返回错误。 | true |
 
-## Sample Controller {#sample-controller}
+## 示例控制器 {#sample-controller}
 
-[Create](https://start.spring.io/) a new Spring Boot project and add the `spring-ai-starter-model-google-genai-embedding` to your pom (or gradle) dependencies.
+[创建](https://start.spring.io/) 一个新的 Spring Boot 项目并将 `spring-ai-starter-model-google-genai-embedding` 添加到您的 pom（或 gradle）依赖中。
 
-Add a `application.properties` file, under the `src/main/resources` directory, to enable and configure the Google GenAI embedding model:
+在 `src/main/resources` 目录下添加一个 `application.properties` 文件，以启用和配置 Google GenAI embedding 模型：
 
-### Using Gemini Developer API (API Key) {#using-gemini-developer-api-api-key}
+### 使用 Gemini Developer API（API 密钥） {#using-gemini-developer-api-api-key}
 
 ```application.properties
 spring.ai.google.genai.embedding.api-key=YOUR_API_KEY
 spring.ai.google.genai.embedding.text.model=text-embedding-004
 ```
 
-### Using Vertex AI {#using-vertex-ai}
+### 使用 Vertex AI {#using-vertex-ai}
 
 ```application.properties
 spring.ai.google.genai.embedding.project-id=YOUR_PROJECT_ID
@@ -133,8 +133,8 @@ spring.ai.google.genai.embedding.location=YOUR_PROJECT_LOCATION
 spring.ai.google.genai.embedding.text.model=text-embedding-004
 ```
 
-This will create a `GoogleGenAiTextEmbeddingModel` implementation that you can inject into your class.
-Here is an example of a simple `@Controller` class that uses the embedding model for embeddings generations.
+这将创建一个 `GoogleGenAiTextEmbeddingModel` 实现，您可以将其注入到您的类中。
+这是一个使用 embedding 模型生成嵌入的简单 `@Controller` 类示例。
 
 ```java
 @RestController
@@ -155,11 +155,11 @@ public class EmbeddingController {
 }
 ```
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-The [GoogleGenAiTextEmbeddingModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-google-genai-embedding/src/main/java/org/springframework/ai/google/genai/text/GoogleGenAiTextEmbeddingModel.java) implements the `EmbeddingModel`.
+[GoogleGenAiTextEmbeddingModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-google-genai-embedding/src/main/java/org/springframework/ai/google/genai/text/GoogleGenAiTextEmbeddingModel.java) 实现了 `EmbeddingModel`。
 
-Add the `spring-ai-google-genai-embedding` dependency to your project’s Maven `pom.xml` file:
+将 `spring-ai-google-genai-embedding` 依赖添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -168,7 +168,7 @@ Add the `spring-ai-google-genai-embedding` dependency to your project’s Maven 
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件。
 
 ```groovy
 dependencies {
@@ -176,13 +176,13 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-Next, create a `GoogleGenAiTextEmbeddingModel` and use it for text embeddings:
+接下来，创建一个 `GoogleGenAiTextEmbeddingModel` 并使用它进行文本嵌入：
 
-### Using API Key {#using-api-key}
+### 使用 API 密钥 {#using-api-key}
 
 ```java
 GoogleGenAiEmbeddingConnectionDetails connectionDetails =
@@ -201,7 +201,7 @@ EmbeddingResponse embeddingResponse = embeddingModel
 	.embedForResponse(List.of("Hello World", "World is big and salvation is near"));
 ```
 
-### Using Vertex AI {#using-vertex-ai-2}
+### 使用 Vertex AI {#using-vertex-ai-2}
 
 ```java
 GoogleGenAiEmbeddingConnectionDetails connectionDetails =
@@ -221,56 +221,56 @@ EmbeddingResponse embeddingResponse = embeddingModel
 	.embedForResponse(List.of("Hello World", "World is big and salvation is near"));
 ```
 
-## Task Types {#task-types}
+## 任务类型 {#task-types}
 
-The Google GenAI embeddings API supports different task types to optimize embeddings for specific use cases:
+Google GenAI embeddings API 支持不同的任务类型，以针对特定用例优化嵌入：
 
-- `RETRIEVAL_QUERY`: Optimized for search queries in retrieval systems
-- `RETRIEVAL_DOCUMENT`: Optimized for documents in retrieval systems
-- `SEMANTIC_SIMILARITY`: Optimized for measuring semantic similarity between texts
-- `CLASSIFICATION`: Optimized for text classification tasks
-- `CLUSTERING`: Optimized for clustering similar texts
-- `QUESTION_ANSWERING`: Optimized for question-answering systems
-- `FACT_VERIFICATION`: Optimized for fact verification tasks
+- `RETRIEVAL_QUERY`：针对检索系统中的搜索查询优化
+- `RETRIEVAL_DOCUMENT`：针对检索系统中的文档优化
+- `SEMANTIC_SIMILARITY`：针对测量文本之间的语义相似性优化
+- `CLASSIFICATION`：针对文本分类任务优化
+- `CLUSTERING`：针对聚类相似文本优化
+- `QUESTION_ANSWERING`：针对问答系统优化
+- `FACT_VERIFICATION`：针对事实验证任务优化
 
-Example of using different task types:
+使用不同任务类型的示例：
 
 ```java
-// For indexing documents
+// 用于索引文档
 GoogleGenAiTextEmbeddingOptions docOptions = GoogleGenAiTextEmbeddingOptions.builder()
     .model("text-embedding-004")
     .taskType(TaskType.RETRIEVAL_DOCUMENT)
-    .title("Product Documentation")  // Optional title for documents
+    .title("Product Documentation")  // 文档的可选标题
     .build();
 
-// For search queries
+// 用于搜索查询
 GoogleGenAiTextEmbeddingOptions queryOptions = GoogleGenAiTextEmbeddingOptions.builder()
     .model("text-embedding-004")
     .taskType(TaskType.RETRIEVAL_QUERY)
     .build();
 ```
 
-## Dimension Reduction {#dimension-reduction}
+## 维度缩减 {#dimension-reduction}
 
-For model version 004 and later, you can reduce the embedding dimensions for storage optimization:
+对于模型版本 004 及更高版本，您可以减少嵌入维度以优化存储：
 
 ```java
 GoogleGenAiTextEmbeddingOptions options = GoogleGenAiTextEmbeddingOptions.builder()
     .model("text-embedding-004")
-    .dimensions(256)  // Reduce from default 768 to 256 dimensions
+    .dimensions(256)  // 从默认的 768 减少到 256 维度
     .build();
 ```
 
-## Migration from Vertex AI Text Embeddings {#migration-from-vertex-ai-text-embeddings}
+## 从 Vertex AI Text Embeddings 迁移 {#migration-from-vertex-ai-text-embeddings}
 
-If you’re currently using the Vertex AI Text Embeddings implementation (`spring-ai-vertex-ai-embedding`), you can migrate to Google GenAI with minimal changes:
+如果您当前使用的是 Vertex AI Text Embeddings 实现（`spring-ai-vertex-ai-embedding`），您可以通过最小的更改迁移到 Google GenAI：
 
-Key Differences:
+主要区别：
 
-1. **SDK**: Google GenAI uses the new `com.google.genai.Client` instead of Vertex AI SDK
-2. **Authentication**: Supports both API key and Google Cloud credentials (Vertex AI mode)
-3. **Package Names**: Classes are in `org.springframework.ai.google.genai.text` instead of `org.springframework.ai.vertexai.embedding`
-4. **Property Prefix**: Uses `spring.ai.google.genai.embedding` instead of `spring.ai.vertex.ai.embedding`
-5. **Connection Details**: Uses `GoogleGenAiEmbeddingConnectionDetails` instead of `VertexAiEmbeddingConnectionDetails`
+1. **SDK**：Google GenAI 使用新的 `com.google.genai.Client` 而不是 Vertex AI SDK
+2. **认证**：支持 API 密钥和 Google Cloud 凭证（Vertex AI 模式）
+3. **包名**：类位于 `org.springframework.ai.google.genai.text` 而不是 `org.springframework.ai.vertexai.embedding`
+4. **属性前缀**：使用 `spring.ai.google.genai.embedding` 而不是 `spring.ai.vertex.ai.embedding`
+5. **连接详情**：使用 `GoogleGenAiEmbeddingConnectionDetails` 而不是 `VertexAiEmbeddingConnectionDetails`
 
-Google GenAI supports both quick prototyping with API keys and production deployments using Vertex AI through Google Cloud credentials.
+Google GenAI 支持使用 API 密钥进行快速原型设计，以及通过 Google Cloud 凭证使用 Vertex AI 进行生产部署。

@@ -1,31 +1,31 @@
 # Vector Databases {#vector-databases}
 
-A vector database is a specialized type of database that plays an essential role in AI applications.
+Vector 数据库是一种专门类型的数据库，在 AI 应用中发挥着重要作用。
 
-In vector databases, queries differ from traditional relational databases.
-Instead of exact matches, they perform similarity searches.
-When given a vector as a query, a vector database returns vectors that are “similar” to the query vector.
-Further details on how this similarity is calculated at a high-level is provided in a [Vector Similarity](/spring/spring-ai/api/vectordbs/understand-vectordbs#vectordbs-similarity).
+在 vector 数据库中，查询与传统关系数据库不同。
+它们不是执行精确匹配，而是执行相似性搜索。
+当给定一个向量作为查询时，vector 数据库返回与查询向量"相似"的向量。
+关于如何在高层次上计算这种相似性的更多详细信息，请参阅[向量相似性](/spring/spring-ai/api/vectordbs/understand-vectordbs#vectordbs-similarity)。
 
-Vector databases are used to integrate your data with AI models.
-The first step in their usage is to load your data into a vector database.
-Then, when a user query is to be sent to the AI model, a set of similar documents is first retrieved.
-These documents then serve as the context for the user’s question and are sent to the AI model, along with the user’s query.
-This technique is known as [Retrieval Augmented Generation (RAG)](/spring/spring-ai/concepts#concept-rag).
+Vector 数据库用于将您的数据与 AI 模型集成。
+使用它们的第一步是将数据加载到 vector 数据库中。
+然后，当用户查询要发送到 AI 模型时，首先检索一组相似的文档。
+这些文档然后作为用户问题的上下文，与用户的查询一起发送到 AI 模型。
+这种技术称为[检索增强生成 (RAG)](/spring/spring-ai/concepts#concept-rag)。
 
-The following sections describe the Spring AI interface for using multiple vector database implementations and some high-level sample usage.
+以下部分描述了用于使用多个 vector 数据库实现的 Spring AI 接口和一些高级示例用法。
 
-The last section is intended to demystify the underlying approach of similarity searching in vector databases.
+最后一部分旨在揭开 vector 数据库中相似性搜索底层方法的神秘面纱。
 
-## API Overview {#api-overview}
+## API 概述 {#api-overview}
 
-This section serves as a guide to the `VectorStore` interface and its associated classes within the Spring AI framework.
+本节作为 Spring AI 框架内 `VectorStore` 接口及其相关类的指南。
 
-Spring AI offers an abstracted API for interacting with vector databases through the `VectorStore` interface and its read-only counterpart, the `VectorStoreRetriever` interface.
+Spring AI 通过 `VectorStore` 接口及其只读对应接口 `VectorStoreRetriever` 提供了与 vector 数据库交互的抽象 API。
 
-### VectorStoreRetriever Interface {#vectorstoreretriever-interface}
+### VectorStoreRetriever 接口 {#vectorstoreretriever-interface}
 
-Spring AI provides a read-only interface called `VectorStoreRetriever` that exposes only the document retrieval functionality:
+Spring AI 提供了一个名为 `VectorStoreRetriever` 的只读接口，仅暴露文档检索功能：
 
 ```java
 @FunctionalInterface
@@ -41,11 +41,11 @@ public interface VectorStoreRetriever {
 }
 ```
 
-This functional interface is designed for use cases where you only need to retrieve documents from a vector store without performing any mutation operations. It follows the principle of least privilege by exposing only the necessary functionality for document retrieval.
+此函数式接口专为只需要从 vector store 检索文档而无需执行任何变更操作的用例设计。它通过仅暴露文档检索所需的功能来遵循最小权限原则。
 
-### VectorStore Interface {#vectorstore-interface}
+### VectorStore 接口 {#vectorstore-interface}
 
-The `VectorStore` interface extends `VectorStoreRetriever` and adds mutation capabilities:
+`VectorStore` 接口扩展了 `VectorStoreRetriever` 并添加了变更功能：
 
 ```java
 public interface VectorStore extends DocumentWriter, VectorStoreRetriever {
@@ -70,8 +70,8 @@ public interface VectorStore extends DocumentWriter, VectorStoreRetriever {
 }
 ```
 
-The `VectorStore` interface combines both read and write operations, allowing you to add, delete, and search for documents in a vector database.
-While `add` computes the embeddings for you, `upsert` writes ones you supply yourself; see [Writing User-Supplied Embeddings](#writing-precomputed-embeddings).
+`VectorStore` 接口结合了读写操作，允许您在 vector 数据库中添加、删除和搜索文档。
+虽然 `add` 为您计算 embeddings，但 `upsert` 写入您自己提供的 embeddings；参见[写入用户提供的 Embeddings](#writing-precomputed-embeddings)。
 
 ### SearchRequest Builder {#searchrequest-builder}
 
@@ -149,45 +149,45 @@ public class SearchRequest {
 }
 ```
 
-To insert data into the vector database, encapsulate it within a `Document` object.
-The `Document` class encapsulates content from a data source, such as a PDF or Word document, and includes text represented as a string.
-It also contains metadata in the form of key-value pairs, including details such as the filename.
+要将数据插入 vector 数据库，请将其封装在 `Document` 对象中。
+`Document` 类封装来自数据源（如 PDF 或 Word 文档）的内容，包括表示为字符串的文本。
+它还包含键值对形式的元数据，包括文件名等详细信息。
 
-Upon insertion into the vector database, the text content is transformed into a numerical array, or a `float[]`, known as vector embeddings, using an embedding model. Embedding models, such as [Word2Vec](https://en.wikipedia.org/wiki/Word2vec), [GLoVE](<https://en.wikipedia.org/wiki/GloVe_(machine_learning)>), and [BERT](<https://en.wikipedia.org/wiki/BERT_(language_model)>), or OpenAI’s `text-embedding-ada-002`, are used to convert words, sentences, or paragraphs into these vector embeddings.
+插入 vector 数据库时，使用 embedding 模型将文本内容转换为数值数组或 `float[]`，称为向量 embeddings。Embedding 模型，如 [Word2Vec](https://en.wikipedia.org/wiki/Word2vec)、[GLoVE](<https://en.wikipedia.org/wiki/GloVe_(machine_learning)>) 和 [BERT](<https://en.wikipedia.org/wiki/BERT_(language_model)>)，或 OpenAI 的 `text-embedding-ada-002`，用于将单词、句子或段落转换为这些向量 embeddings。
 
-The vector database’s role is to store and facilitate similarity searches for these embeddings. It does not generate the embeddings itself. For creating vector embeddings, the `EmbeddingModel` should be utilized.
+Vector 数据库的作用是存储和促进这些 embeddings 的相似性搜索。它本身不生成 embeddings。要创建向量 embeddings，应使用 `EmbeddingModel`。
 
-The `similaritySearch` methods in the interface allow for retrieving documents similar to a given query string. These methods can be fine-tuned by using the following parameters:
+接口中的 `similaritySearch` 方法允许检索与给定查询字符串相似的文档。可以使用以下参数微调这些方法：
 
-- `k`: An integer that specifies the maximum number of similar documents to return. This is often referred to as a 'top K' search, or 'K nearest neighbors' (KNN).
-- `threshold`: A double value ranging from 0 to 1, where values closer to 1 indicate higher similarity. By default, if you set a threshold of 0.75, for instance, only documents with a similarity above this value are returned.
-- `Filter.Expression`: A class used for passing a fluent DSL (Domain-Specific Language) expression that functions similarly to a 'where' clause in SQL, but it applies exclusively to the metadata key-value pairs of a `Document`.
-- `filterExpression`: An external DSL based on ANTLR4 that accepts filter expressions as strings. For example, with metadata keys like country, year, and `isActive`, you could use an expression such as: `country == 'UK' && year >= 2020 && isActive == true.`
+- `k`：指定要返回的相似文档最大数量的整数。这通常称为"top K"搜索，或"K 最近邻"(KNN)。
+- `threshold`：范围从 0 到 1 的双精度值，值越接近 1 表示相似度越高。默认情况下，如果您设置 0.75 的阈值，例如，只返回相似度高于此值的文档。
+- `Filter.Expression`：用于传递流畅 DSL（领域特定语言）表达式的类，其功能类似于 SQL 中的"where"子句，但它仅适用于 `Document` 的元数据键值对。
+- `filterExpression`：基于 ANTLR4 的外部 DSL，接受过滤表达式作为字符串。例如，对于 country、year 和 `isActive` 等元数据键，您可以使用如下表达式：`country == 'UK' && year >= 2020 && isActive == true。`
 
-Find more information on the `Filter.Expression` in the [metadata-filters](#metadata-filters) section.
+在[元数据过滤器](#metadata-filters)部分找到有关 `Filter.Expression` 的更多信息。
 
-## Schema Initialization {#schema-initialization}
+## Schema 初始化 {#schema-initialization}
 
-Some vector stores require their backend schema to be initialized before usage.
-It will not be initialized for you by default.
-You must opt-in, by passing a `boolean` for the appropriate constructor argument or, if using Spring Boot, setting the appropriate `initialize-schema` property to `true` in `application.properties` or `application.yml`.
-Check the documentation for the vector store you are using for the specific property name.
+某些 vector stores 需要在使用前初始化其后端 schema。
+默认情况下不会为您初始化。
+您必须选择加入，方法是为适当的构造函数参数传递 `boolean`，或者如果使用 Spring Boot，在 `application.properties` 或 `application.yml` 中将适当的 `initialize-schema` 属性设置为 `true`。
+查看您正在使用的 vector store 的文档以获取特定的属性名称。
 
-## Batching Strategy {#batching-strategy}
+## 批处理策略 {#batching-strategy}
 
-When working with vector stores, it’s often necessary to embed large numbers of documents.
-While it might seem straightforward to make a single call to embed all documents at once, this approach can lead to issues.
-Embedding models process text as tokens and have a maximum token limit, often referred to as the context window size.
-This limit restricts the amount of text that can be processed in a single embedding request.
-Attempting to embed too many tokens in one call can result in errors or truncated embeddings.
+使用 vector stores 时，通常需要嵌入大量文档。
+虽然一次调用嵌入所有文档看起来很简单，但这种方法可能会导致问题。
+Embedding 模型将文本作为 tokens 处理，并有最大 token 限制，通常称为上下文窗口大小。
+此限制限制了单个 embedding 请求中可以处理的文本量。
+尝试在一次调用中嵌入太多 tokens 可能会导致错误或截断的 embeddings。
 
-To address this token limit, Spring AI implements a batching strategy.
-This approach breaks down large sets of documents into smaller batches that fit within the embedding model’s maximum context window.
-Batching not only solves the token limit issue but can also lead to improved performance and more efficient use of API rate limits.
+为了解决这个 token 限制，Spring AI 实现了批处理策略。
+这种方法将大量文档分解为较小的批次，以适应 embedding 模型的最大上下文窗口。
+批处理不仅解决了 token 限制问题，还可以提高性能并更有效地使用 API 速率限制。
 
-Spring AI provides this functionality through the `BatchingStrategy` interface, which allows for processing documents in sub-batches based on their token counts.
+Spring AI 通过 `BatchingStrategy` 接口提供此功能，该接口允许根据文档的 token 计数在子批次中处理文档。
 
-The core `BatchingStrategy` interface is defined as follows:
+核心 `BatchingStrategy` 接口定义如下：
 
 ```java
 public interface BatchingStrategy {
@@ -195,24 +195,24 @@ public interface BatchingStrategy {
 }
 ```
 
-This interface defines a single method, `batch`, which takes a list of documents and returns a list of document batches.
+此接口定义了一个方法 `batch`，它接受文档列表并返回文档批次列表。
 
-### Default Implementation {#default-implementation}
+### 默认实现 {#default-implementation}
 
-Spring AI provides a default implementation called `TokenCountBatchingStrategy`.
-This strategy batches documents based on their token counts, ensuring that each batch does not exceed a calculated maximum input token count.
+Spring AI 提供了一个名为 `TokenCountBatchingStrategy` 的默认实现。
+此策略根据文档的 token 计数对文档进行批处理，确保每个批次不超过计算的最大输入 token 数。
 
-Key features of `TokenCountBatchingStrategy`:
+`TokenCountBatchingStrategy` 的关键特性：
 
-1. Uses [OpenAI’s max input token count](https://platform.openai.com/docs/guides/embeddings/embedding-models) (8191) as the default upper limit.
-2. Incorporates a reserve percentage (default 10%) to provide a buffer for potential overhead.
-3. Calculates the actual max input token count as: `actualMaxInputTokenCount = originalMaxInputTokenCount * (1 - RESERVE_PERCENTAGE)`
+1. 使用 [OpenAI 的最大输入 token 数](https://platform.openai.com/docs/guides/embeddings/embedding-models) (8191) 作为默认上限。
+2. 包含保留百分比（默认 10%）以提供潜在开销的缓冲。
+3. 计算实际最大输入 token 数为：`actualMaxInputTokenCount = originalMaxInputTokenCount * (1 - RESERVE_PERCENTAGE)`
 
-The strategy estimates the token count for each document, groups them into batches without exceeding the max input token count, and throws an exception if a single document exceeds this limit.
+该策略估计每个文档的 token 数，将它们分组为不超过最大输入 token 数的批次，如果单个文档超过此限制则抛出异常。
 
-You can also customize the `TokenCountBatchingStrategy` to better suit your specific requirements. This can be done by creating a new instance with custom parameters in a Spring Boot `@Configuration` class.
+您还可以自定义 `TokenCountBatchingStrategy` 以更好地满足您的特定要求。这可以通过在 Spring Boot `@Configuration` 类中创建具有自定义参数的新实例来完成。
 
-Here’s an example of how to create a custom `TokenCountBatchingStrategy` bean:
+以下是如何创建自定义 `TokenCountBatchingStrategy` bean 的示例：
 
 ```java
 @Configuration
@@ -220,27 +220,27 @@ public class EmbeddingConfig {
     @Bean
     public BatchingStrategy customTokenCountBatchingStrategy() {
         return new TokenCountBatchingStrategy(
-            EncodingType.CL100K_BASE,  // Specify the encoding type
-            8000,                      // Set the maximum input token count
-            0.1                        // Set the reserve percentage
+            EncodingType.CL100K_BASE,  // 指定编码类型
+            8000,                      // 设置最大输入 token 数
+            0.1                        // 设置保留百分比
         );
     }
 }
 ```
 
-In this configuration:
+在此配置中：
 
-1. `EncodingType.CL100K_BASE`: Specifies the encoding type used for tokenization. This encoding type is used by the `JTokkitTokenCountEstimator` to accurately estimate token counts.
-2. `8000`: Sets the maximum input token count. This value should be less than or equal to the maximum context window size of your embedding model.
-3. `0.1`: Sets the reserve percentage. The percentage of tokens to reserve from the max input token count. This creates a buffer for potential token count increases during processing.
+1. `EncodingType.CL100K_BASE`：指定用于分词的编码类型。此编码类型由 `JTokkitTokenCountEstimator` 使用，以准确估计 token 数。
+2. `8000`：设置最大输入 token 数。此值应小于或等于您的 embedding 模型的最大上下文窗口大小。
+3. `0.1`：设置保留百分比。从最大输入 token 数中保留的 token 百分比。这为处理期间潜在的 token 数增加创建缓冲。
 
-By default, this constructor uses `Document.DEFAULT_CONTENT_FORMATTER` for content formatting and `MetadataMode.NONE` for metadata handling. If you need to customize these parameters, you can use the full constructor with additional parameters.
+默认情况下，此构造函数使用 `Document.DEFAULT_CONTENT_FORMATTER` 进行内容格式化，使用 `MetadataMode.NONE` 进行元数据处理。如果需要自定义这些参数，可以使用带有附加参数的完整构造函数。
 
-Once defined, this custom `TokenCountBatchingStrategy` bean will be automatically used by the `EmbeddingModel` implementations in your application, replacing the default strategy.
+一旦定义，此自定义 `TokenCountBatchingStrategy` bean 将自动被应用程序中的 `EmbeddingModel` 实现使用，替换默认策略。
 
-The `TokenCountBatchingStrategy` internally uses a `TokenCountEstimator` (specifically, `JTokkitTokenCountEstimator`) to calculate token counts for efficient batching. This ensures accurate token estimation based on the specified encoding type.
+`TokenCountBatchingStrategy` 在内部使用 `TokenCountEstimator`（具体是 `JTokkitTokenCountEstimator`）来计算 token 数以进行高效批处理。这确保了基于指定编码类型的准确 token 估计。
 
-Additionally, `TokenCountBatchingStrategy` provides flexibility by allowing you to pass in your own implementation of the `TokenCountEstimator` interface. This feature enables you to use custom token counting strategies tailored to your specific needs. For example:
+此外，`TokenCountBatchingStrategy` 通过允许您传入自己的 `TokenCountEstimator` 接口实现提供了灵活性。此功能使您能够使用针对特定需求定制的自定义 token 计数策略。例如：
 
 ```java
 TokenCountEstimator customEstimator = new YourCustomTokenCountEstimator();
@@ -253,17 +253,17 @@ TokenCountBatchingStrategy strategy = new TokenCountBatchingStrategy(
 );
 ```
 
-### Working with Auto-Truncation {#working-with-auto-truncation}
+### 使用自动截断 {#working-with-auto-truncation}
 
-Some embedding models, such as Vertex AI text embedding, support an `auto_truncate` feature. When enabled, the model silently truncates text inputs that exceed the maximum size and continues processing; when disabled, it throws an explicit error for inputs that are too large.
+某些 embedding 模型，如 Vertex AI text embedding，支持 `auto_truncate` 功能。启用时，模型会静默截断超过最大大小的文本输入并继续处理；禁用时，对于太大的输入会抛出显式错误。
 
-When using auto-truncation with the batching strategy, you must configure your batching strategy with a much higher input token count than the model’s actual maximum. This prevents the batching strategy from raising exceptions for large documents, allowing the embedding model to handle truncation internally.
+当将自动截断与批处理策略一起使用时，您必须将批处理策略配置为比模型实际最大值高得多的输入 token 数。这可以防止批处理策略为大型文档引发异常，允许 embedding 模型在内部处理截断。
 
-#### Configuration for Auto-Truncation {#configuration-for-auto-truncation}
+#### 自动截断的配置 {#configuration-for-auto-truncation}
 
-When enabling auto-truncation, set your batching strategy’s maximum input token count much higher than the model’s actual limit. This prevents the batching strategy from raising exceptions for large documents, allowing the embedding model to handle truncation internally.
+启用自动截断时，将批处理策略的最大输入 token 数设置为远高于模型的实际限制。这可以防止批处理策略为大型文档引发异常，允许 embedding 模型在内部处理截断。
 
-Here’s an example configuration for using Vertex AI with auto-truncation and custom `BatchingStrategy` and then using them in the PgVectorStore:
+以下是使用带有自动截断和自定义 `BatchingStrategy` 的 Vertex AI 然后在 PgVectorStore 中使用它们的示例配置：
 
 ```java
 @Configuration
@@ -275,7 +275,7 @@ public class AutoTruncationEmbeddingConfig {
 
         VertexAiTextEmbeddingOptions options = VertexAiTextEmbeddingOptions.builder()
                 .model(VertexAiTextEmbeddingOptions.DEFAULT_MODEL_NAME)
-                .autoTruncate(true)  // Enable auto-truncation
+                .autoTruncate(true)  // 启用自动截断
                 .build();
 
         return new VertexAiTextEmbeddingModel(connectionDetails, options);
@@ -283,77 +283,77 @@ public class AutoTruncationEmbeddingConfig {
 
     @Bean
     public BatchingStrategy batchingStrategy() {
-        // Only use a high token limit if auto-truncation is enabled in your embedding model.
-        // Set a much higher token count than the model actually supports
-        // (e.g., 132,900 when Vertex AI supports only up to 20,000)
+        // 仅当在 embedding 模型中启用了自动截断时才使用高 token 限制。
+        // 设置比模型实际支持的高得多的 token 数
+        // （例如，当 Vertex AI 仅支持最多 20,000 时设置 132,900）
         return new TokenCountBatchingStrategy(
                 EncodingType.CL100K_BASE,
-                132900,  // Artificially high limit
-                0.1      // 10% reserve
+                132900,  // 人为提高的限制
+                0.1      // 10% 保留
         );
     }
 
     @Bean
     public VectorStore vectorStore(JdbcTemplate jdbcTemplate, EmbeddingModel embeddingModel, BatchingStrategy batchingStrategy) {
         return PgVectorStore.builder(jdbcTemplate, embeddingModel)
-            // other properties omitted here
+            // 此处省略其他属性
             .build();
     }
 }
 ```
 
-In this configuration:
+在此配置中：
 
-1. The embedding model has auto-truncation enabled, allowing it to handle oversized inputs gracefully.
-2. The batching strategy uses an artificially high token limit (132,900) that’s much larger than the actual model limit (20,000).
-3. The vector store uses the configured embedding model and the custom `BatchingStrategy` bean.
+1. embedding 模型启用了自动截断，允许它优雅地处理超大输入。
+2. 批处理策略使用人为提高的 token 限制（132,900），远大于实际模型限制（20,000）。
+3. vector store 使用配置的 embedding 模型和自定义 `BatchingStrategy` bean。
 
-#### Why This Works {#why-this-works}
+#### 为什么这样有效 {#why-this-works}
 
-This approach works because:
+这种方法之所以有效是因为：
 
-1. The `TokenCountBatchingStrategy` checks if any single document exceeds the configured maximum and throws an `IllegalArgumentException` if it does.
-2. By setting a very high limit in the batching strategy, we ensure that this check never fails.
-3. Documents or batches exceeding the model’s limit are silently truncated and processed by the embedding model’s auto-truncation feature.
+1. `TokenCountBatchingStrategy` 检查是否有任何单个文档超过配置的最大值，如果超过则抛出 `IllegalArgumentException`。
+2. 通过在批处理策略中设置非常高的限制，我们确保此检查永远不会失败。
+3. 超过模型限制的文档或批次会被 embedding 模型的自动截断功能静默截断和处理。
 
-#### Best Practices {#best-practices}
+#### 最佳实践 {#best-practices}
 
-When using auto-truncation:
+使用自动截断时：
 
-- Set the batching strategy’s max input token count to be at least 5-10x larger than the model’s actual limit to avoid premature exceptions from the batching strategy.
-- Monitor your logs for truncation warnings from the embedding model (note: not all models log truncation events).
-- Consider the implications of silent truncation on your embedding quality.
-- Test with sample documents to ensure truncated embeddings still meet your requirements.
-- Document this configuration for future maintainers, as it is non-standard.
+- 将批处理策略的最大输入 token 数设置为至少比模型实际限制大 5-10 倍，以避免批处理策略过早抛出异常。
+- 监控日志中来自 embedding 模型的截断警告（注意：并非所有模型都会记录截断事件）。
+- 考虑静默截断对 embedding 质量的影响。
+- 使用样本文档进行测试，以确保截断后的 embeddings 仍然满足您的要求。
+- 为未来的维护者记录此配置，因为它是非标准的。
 
-::: danger CAUTION
-While auto-truncation prevents errors, it can result in incomplete embeddings. Important information at the end of long documents may be lost. If your application requires all content to be embedded, split documents into smaller chunks before embedding.
+::: danger 警告
+虽然自动截断可以防止错误，但它可能导致不完整的 embeddings。长文档末尾的重要信息可能会丢失。如果您的应用程序需要嵌入所有内容，请在嵌入之前将文档分割成较小的块。
 :::
 
-#### Spring Boot Auto-Configuration {#spring-boot-auto-configuration}
+#### Spring Boot 自动配置 {#spring-boot-auto-configuration}
 
-If you’re using Spring Boot auto-configuration, you must provide a custom `BatchingStrategy` bean to override the default one that comes with Spring AI:
+如果您使用 Spring Boot 自动配置，则必须提供自定义 `BatchingStrategy` bean 来覆盖 Spring AI 附带的默认 bean：
 
 ```java
 @Bean
 public BatchingStrategy customBatchingStrategy() {
-    // This bean will override the default BatchingStrategy
+    // 此 bean 将覆盖默认的 BatchingStrategy
     return new TokenCountBatchingStrategy(
             EncodingType.CL100K_BASE,
-            132900,  // Much higher than model's actual limit
+            132900,  // 远高于模型实际限制
             0.1
     );
 }
 ```
 
-The presence of this bean in your application context will automatically replace the default batching strategy used by all vector stores.
+应用程序上下文中存在此 bean 将自动替换所有 vector stores 使用的默认批处理策略。
 
-### Custom Implementation {#custom-implementation}
+### 自定义实现 {#custom-implementation}
 
-While `TokenCountBatchingStrategy` provides a robust default implementation, you can customize the batching strategy to fit your specific needs.
-This can be done through Spring Boot’s auto-configuration.
+虽然 `TokenCountBatchingStrategy` 提供了健壮的默认实现，但您可以自定义批处理策略以满足您的特定需求。
+这可以通过 Spring Boot 的自动配置完成。
 
-To customize the batching strategy, define a `BatchingStrategy` bean in your Spring Boot application:
+要自定义批处理策略，请在 Spring Boot 应用程序中定义一个 `BatchingStrategy` bean：
 
 ```java
 @Configuration
@@ -365,65 +365,65 @@ public class EmbeddingConfig {
 }
 ```
 
-This custom `BatchingStrategy` will then be automatically used by the `EmbeddingModel` implementations in your application.
+此自定义 `BatchingStrategy` 将自动被应用程序中的 `EmbeddingModel` 实现使用。
 
-::: info NOTE
-Vector stores supported by Spring AI are configured to use the default `TokenCountBatchingStrategy`.
+::: info 注意
+Spring AI 支持的 Vector stores 配置为使用默认的 `TokenCountBatchingStrategy`。
 :::
 
-## VectorStore Implementations {#vectorstore-implementations}
+## VectorStore 实现 {#vectorstore-implementations}
 
-These are the available implementations of the `VectorStore` interface:
+以下是 `VectorStore` 接口的可用实现：
 
-- [Azure Vector Search](/spring/spring-ai/api/vectordbs/azure) - The [Azure](https://learn.microsoft.com/en-us/azure/search/vector-search-overview) vector store.
-- [Apache Cassandra](/spring/spring-ai/api/vectordbs/apache-cassandra) - The [Apache Cassandra](https://cassandra.apache.org/doc/latest/cassandra/vector-search/overview.html) vector store.
-- [Chroma Vector Store](/spring/spring-ai/api/vectordbs/chroma) - The [Chroma](https://www.trychroma.com/) vector store.
-- [Elasticsearch Vector Store](/spring/spring-ai/api/vectordbs/elasticsearch) - The [Elasticsearch](https://www.elastic.co/) vector store.
-- [GemFire Vector Store](/spring/spring-ai/api/vectordbs/gemfire) - The [GemFire](https://tanzu.vmware.com/content/blog/vmware-gemfire-vector-database-extension) vector store.
-- [MariaDB Vector Store](/spring/spring-ai/api/vectordbs/mariadb) - The [MariaDB](https://mariadb.com/) vector store.
-- [Milvus Vector Store](/spring/spring-ai/api/vectordbs/milvus) - The [Milvus](https://milvus.io/) vector store.
-- [MongoDB Atlas Vector Store](/spring/spring-ai/api/vectordbs/mongodb) - The [MongoDB Atlas](https://www.mongodb.com/atlas/database) vector store.
-- [Neo4j Vector Store](/spring/spring-ai/api/vectordbs/neo4j) - The [Neo4j](https://neo4j.com/) vector store.
-- [OpenSearch Vector Store](/spring/spring-ai/api/vectordbs/opensearch) - The [OpenSearch](https://opensearch.org/platform/search/vector-database.html) vector store.
-- [Oracle Vector Store](/spring/spring-ai/api/vectordbs/oracle) - The [Oracle Database](https://docs.oracle.com/en/database/oracle/oracle-database/23/vecse/overview-ai-vector-search.html) vector store.
-- [PgVector Store](/spring/spring-ai/api/vectordbs/pgvector) - The [PostgreSQL/PGVector](https://github.com/pgvector/pgvector) vector store.
-- [Pinecone Vector Store](/spring/spring-ai/api/vectordbs/pinecone) - [Pinecone](https://www.pinecone.io/) vector store.
-- [Qdrant Vector Store](/spring/spring-ai/api/vectordbs/qdrant) - [Qdrant](https://www.qdrant.tech/) vector store.
-- [Redis Vector Store](/spring/spring-ai/api/vectordbs/redis) - The [Redis](https://redis.io/) vector store.
-- [Typesense Vector Store](/spring/spring-ai/api/vectordbs/typesense) - The [Typesense](https://typesense.org/docs/0.24.0/api/vector-search.html) vector store.
-- [Weaviate Vector Store](/spring/spring-ai/api/vectordbs/weaviate) - The [Weaviate](https://weaviate.io/) vector store.
-- [S3 Vector Store](/spring/spring-ai/api/vectordbs/s3-vector-store) - The [AWS S3](https://aws.amazon.com/s3/features/vectors/) vector store.
-- [SimpleVectorStore](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-vector-store/src/main/java/org/springframework/ai/vectorstore/SimpleVectorStore.java) - A simple implementation of a vector storage, good only for testing purposes.
+- [Azure Vector Search](/spring/spring-ai/api/vectordbs/azure) - [Azure](https://learn.microsoft.com/en-us/azure/search/vector-search-overview) vector store。
+- [Apache Cassandra](/spring/spring-ai/api/vectordbs/apache-cassandra) - [Apache Cassandra](https://cassandra.apache.org/doc/latest/cassandra/vector-search/overview.html) vector store。
+- [Chroma Vector Store](/spring/spring-ai/api/vectordbs/chroma) - [Chroma](https://www.trychroma.com/) vector store。
+- [Elasticsearch Vector Store](/spring/spring-ai/api/vectordbs/elasticsearch) - [Elasticsearch](https://www.elastic.co/) vector store。
+- [GemFire Vector Store](/spring/spring-ai/api/vectordbs/gemfire) - [GemFire](https://tanzu.vmware.com/content/blog/vmware-gemfire-vector-database-extension) vector store。
+- [MariaDB Vector Store](/spring/spring-ai/api/vectordbs/mariadb) - [MariaDB](https://mariadb.com/) vector store。
+- [Milvus Vector Store](/spring/spring-ai/api/vectordbs/milvus) - [Milvus](https://milvus.io/) vector store。
+- [MongoDB Atlas Vector Store](/spring/spring-ai/api/vectordbs/mongodb) - [MongoDB Atlas](https://www.mongodb.com/atlas/database) vector store。
+- [Neo4j Vector Store](/spring/spring-ai/api/vectordbs/neo4j) - [Neo4j](https://neo4j.com/) vector store。
+- [OpenSearch Vector Store](/spring/spring-ai/api/vectordbs/opensearch) - [OpenSearch](https://opensearch.org/platform/search/vector-database.html) vector store。
+- [Oracle Vector Store](/spring/spring-ai/api/vectordbs/oracle) - [Oracle Database](https://docs.oracle.com/en/database/oracle/oracle-database/23/vecse/overview-ai-vector-search.html) vector store。
+- [PgVector Store](/spring/spring-ai/api/vectordbs/pgvector) - [PostgreSQL/PGVector](https://github.com/pgvector/pgvector) vector store。
+- [Pinecone Vector Store](/spring/spring-ai/api/vectordbs/pinecone) - [Pinecone](https://www.pinecone.io/) vector store。
+- [Qdrant Vector Store](/spring/spring-ai/api/vectordbs/qdrant) - [Qdrant](https://www.qdrant.tech/) vector store。
+- [Redis Vector Store](/spring/spring-ai/api/vectordbs/redis) - [Redis](https://redis.io/) vector store。
+- [Typesense Vector Store](/spring/spring-ai/api/vectordbs/typesense) - [Typesense](https://typesense.org/docs/0.24.0/api/vector-search.html) vector store。
+- [Weaviate Vector Store](/spring/spring-ai/api/vectordbs/weaviate) - [Weaviate](https://weaviate.io/) vector store。
+- [S3 Vector Store](/spring/spring-ai/api/vectordbs/s3-vector-store) - [AWS S3](https://aws.amazon.com/s3/features/vectors/) vector store。
+- [SimpleVectorStore](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-vector-store/src/main/java/org/springframework/ai/vectorstore/SimpleVectorStore.java) - vector 存储的简单实现，仅适用于测试目的。
 
-::: info NOTE
-Azure Cosmos DB vector store support is available as an external module maintained by the Azure Cosmos DB team.
-See <https://azurecosmosdb.github.io/spring-ai/docs/index.html> for more information.
+::: info 注意
+Azure Cosmos DB vector store 支持作为由 Azure Cosmos DB 团队维护的外部模块提供。
+参见 <https://azurecosmosdb.github.io/spring-ai/docs/index.html> 了解更多信息。
 :::
 
-::: warning WARNING
-The `SimpleVectorStore` implementation is not designed for production use and should only be used for testing or demonstration purposes.
+::: warning 警告
+`SimpleVectorStore` 实现不适用于生产环境，仅应用于测试或演示目的。
 :::
 
-More implementations may be supported in future releases.
+未来版本可能会支持更多实现。
 
-If you have a vector database that needs to be supported by Spring AI, open an issue on GitHub or, even better, submit a pull request with an implementation.
+如果您有需要 Spring AI 支持的 vector 数据库，请在 GitHub 上提交 issue，或者更好的是，提交带有实现的 pull request。
 
-Information on each of the `VectorStore` implementations can be found in the subsections of this chapter.
+有关每个 `VectorStore` 实现的信息可以在本章的子节中找到。
 
-## Example Usage {#example-usage}
+## 示例用法 {#example-usage}
 
-To compute the embeddings for a vector database, you need to pick an embedding model that matches the higher-level AI model being used.
+要计算 vector 数据库的 embeddings，您需要选择与正在使用的更高级别 AI 模型匹配的 embedding 模型。
 
-For example, with OpenAI’s ChatGPT, we use the `OpenAiEmbeddingModel` and a model named `text-embedding-ada-002`.
+例如，使用 OpenAI 的 ChatGPT，我们使用 `OpenAiEmbeddingModel` 和名为 `text-embedding-ada-002` 的模型。
 
-The Spring Boot starter’s auto-configuration for OpenAI makes an implementation of `EmbeddingModel` available in the Spring application context for dependency injection.
+Spring Boot starter 对 OpenAI 的自动配置使 `EmbeddingModel` 的实现在 Spring 应用程序上下文中可用于依赖注入。
 
-### Writing to a Vector Store {#writing-to-a-vector-store}
+### 写入 Vector Store {#writing-to-a-vector-store}
 
-The general usage of loading data into a vector store is something you would do in a batch-like job, by first loading data into Spring AI’s `Document` class and then calling the `add` method on the `VectorStore` interface.
+将数据加载到 vector store 的一般用法是您在批处理作业中执行的操作，首先将数据加载到 Spring AI 的 `Document` 类中，然后在 `VectorStore` 接口上调用 `add` 方法。
 
-Given a `String` reference to a source file that represents a JSON file with data we want to load into the vector database, we use Spring AI’s `JsonReader` to load specific fields in the JSON, which splits them up into small pieces and then passes those small pieces to the vector store implementation.
-The `VectorStore` implementation computes the embeddings and stores the JSON and the embedding in the vector database:
+给定一个表示要加载到 vector 数据库的 JSON 文件数据的源文件的 `String` 引用，我们使用 Spring AI 的 `JsonReader` 加载 JSON 中的特定字段，将它们分割成小块，然后将这些小块传递给 vector store 实现。
+`VectorStore` 实现计算 embeddings 并将 JSON 和 embedding 存储在 vector 数据库中：
 
 ```java
 @Autowired
@@ -437,28 +437,28 @@ void load(String sourceFile) {
 }
 ```
 
-`add` computes the embeddings for you.
-If you already have the vectors, write them as they are with `upsert` instead; see [Writing User-Supplied Embeddings](#writing-precomputed-embeddings).
+`add` 为您计算 embeddings。
+如果您已经有向量，请使用 `upsert` 原样写入它们；参见[写入用户提供的 Embeddings](#writing-precomputed-embeddings)。
 
-### Writing User-Supplied Embeddings {#writing-precomputed-embeddings}
+### 写入用户提供的 Embeddings {#writing-precomputed-embeddings}
 
-`add` computes an embedding for every document inside the store, using the store’s embedding model.
-Sometimes you already have the vectors and want to write them without embedding anything again: a provider’s batch API computed them overnight at half price, another team owns the embedding pipeline, or you are migrating from a system that exports text and vectors together.
-For those cases the `VectorStore` interface offers `upsert`, which takes the document and its vector paired together in an `EmbeddedDocument` and never embeds anything itself:
+`add` 使用 store 的 embedding 模型为每个文档在 store 内部计算 embedding。
+有时您已经有向量并希望写入它们而无需再次嵌入：提供者的批处理 API 以半价在夜间计算了它们，另一个团队拥有 embedding 管道，或者您正在从一个同时导出文本和向量的系统迁移。
+对于这些情况，`VectorStore` 接口提供了 `upsert`，它接受在 `EmbeddedDocument` 中配对的文档及其向量，并且永远不会自己嵌入任何内容：
 
 ```java
 public record EmbeddedDocument(Document document, float[] embedding) {
 }
 ```
 
-As the name says, `upsert` replaces by id: writing the same id again overwrites the existing row rather than adding a duplicate.
-That makes a re-run with stable ids safe, which is useful for an ingestion job that may be retried after a failure.
+正如名称所说，`upsert` 按 id 替换：再次写入相同的 id 会覆盖现有行而不是添加重复项。
+这使得使用稳定 id 的重新运行是安全的，这对于可能在失败后重试的摄取作业很有用。
 
 ```java
 @Autowired
 VectorStore vectorStore;
 
-// a vector you computed elsewhere
+// 您在其他地方计算的向量
 float[] embedding = ...;
 Document document = new Document("8f14e45f-ceea-467a-9a3e-5b1c2d6f7a90", "some text",
         Map.of("source", "manual"));
@@ -466,13 +466,13 @@ Document document = new Document("8f14e45f-ceea-467a-9a3e-5b1c2d6f7a90", "some t
 this.vectorStore.upsert(List.of(new EmbeddedDocument(document, embedding)));
 ```
 
-::: info NOTE
-Some stores constrain the document id.
-Qdrant requires a UUID, and `PgVectorStore` stores the id in a UUID column unless you configure `idType`, so an arbitrary string fails on those.
-Deriving the UUID from a key of your own, for example `UUID.nameUUIDFromBytes(key.getBytes(UTF_8))`, keeps the id stable across runs, which is what makes a re-run replace the row rather than add a second one.
+::: info 注意
+某些 stores 对文档 id 有约束。
+Qdrant 需要 UUID，而 `PgVectorStore` 将 id 存储在 UUID 列中，除非您配置 `idType`，因此任意字符串在这些上会失败。
+从您自己的键派生 UUID，例如 `UUID.nameUUIDFromBytes(key.getBytes(UTF_8))`，使 id 在运行之间保持稳定，这就是使重新运行替换行而不是添加第二行的原因。
 :::
 
-To write plain text through `upsert`, embed it first and hand over the result:
+要通过 `upsert` 写入纯文本，首先嵌入它并传递结果：
 
 ```java
 @Autowired
@@ -482,133 +482,133 @@ float[] vector = this.embeddingModel.embed(document);
 this.vectorStore.upsert(List.of(new EmbeddedDocument(document, vector)));
 ```
 
-`upsert` is opt-in per store: the default implementation throws `UnsupportedOperationException`, so a store supports it only once it has been implemented.
-It is available on pgvector, Redis, Elasticsearch, Qdrant, OpenSearch, Chroma, MariaDB, MongoDB Atlas, Typesense, Neo4j, and Couchbase, with more stores to follow.
-A custom store that extends `AbstractObservationVectorStore` opts in by implementing `doUpsert` and overriding `supportsUpsert()` to return `true`; for search with a query embedding, the pair is `doSimilaritySearch(float[], SearchRequest)` and `supportsQueryEmbeddingSearch()`.
-`EmbeddedDocument` rejects a vector that is empty or holds `NaN` or an infinity, which is worth knowing when the vectors come from a pipeline you do not control: a `NaN` would otherwise corrupt distance maths rather than fail.
-Some stores normalize vectors for cosine similarity, Redis and Qdrant among them, so what a store keeps may differ in length from what you wrote while pointing the same way.
-Searching is unaffected, but do not rely on reading the exact original vector back from the store’s native client.
-When a store knows its index dimension, it checks every vector in the batch against it before writing anything, so a wrong-sized vector fails fast and cannot partially write.
-The store works out that dimension from a `dimensions` value you configured, or otherwise reads it from the existing index, table, or collection.
-It asks the embedding model for a width only when it has to create the index itself, and never to check vectors against an index that already exists, because the model’s width says nothing about the width of an existing index.
-So an application that only upserts into an existing index, or that configures `dimensions`, never contacts the embedding model and does not need to be able to reach it.
-Where the dimension cannot be determined, for example because the index cannot be read right now, the check is left to the database, which rejects the vector with its own error.
-The store tries to read the dimension again on the next call.
-A pgvector column declared as a plain `vector`, without a size, accepts any width, so nothing is checked there either.
-Redis cannot leave the check to the database: it stores a wrong-sized vector without complaint and never finds it again, so `RedisVectorStore` refuses the write instead.
-Once the dimension is known, the store remembers it, so create a new store instance after you recreate an index with a different width.
+`upsert` 是每个 store 的可选功能：默认实现抛出 `UnsupportedOperationException`，因此 store 仅在实现后才支持它。
+它在 pgvector、Redis、Elasticsearch、Qdrant、OpenSearch、Chroma、MariaDB、MongoDB Atlas、Typesense、Neo4j 和 Couchbase 上可用，更多 stores 将陆续支持。
+扩展 `AbstractObservationVectorStore` 的自定义 store 通过实现 `doUpsert` 并覆盖 `supportsUpsert()` 以返回 `true` 来选择加入；对于使用查询 embedding 的搜索，配对的是 `doSimilaritySearch(float[], SearchRequest)` 和 `supportsQueryEmbeddingSearch()`。
+`EmbeddedDocument` 拒绝空的或包含 `NaN` 或无穷大的向量，当向量来自您无法控制的管道时值得注意：否则 `NaN` 会破坏距离计算而不是失败。
+某些 stores 为余弦相似性规范化向量，Redis 和 Qdrant 在其中，因此 store 保存的可能与您写入的长度不同，但指向相同的方向。
+搜索不受影响，但不要依赖从 store 的原生客户端读回确切的原始向量。
+当 store 知道其索引维度时，它在写入任何内容之前针对它检查批次中的每个向量，因此错误大小的向量会快速失败，无法部分写入。
+Store 从您配置的 `dimensions` 值计算出该维度，或者从现有的索引、表或集合中读取它。
+它仅在必须自己创建索引时才向 embedding 模型询问宽度，永远不会检查向量与已存在索引的匹配，因为模型的宽度与现有索引的宽度无关。
+因此，仅 upsert 到现有索引或配置 `dimensions` 的应用程序永远不会联系 embedding 模型，也不需要能够访问它。
+当无法确定维度时，例如因为现在无法读取索引，检查留给数据库，它会用自己的错误拒绝向量。
+Store 在下一次调用时再次尝试读取维度。
+声明为普通 `vector` 而没有大小的 pgvector 列接受任何宽度，因此那里也不检查任何内容。
+Redis 无法将检查留给数据库：它存储错误大小的向量而不报错，永远找不到它，因此 `RedisVectorStore` 拒绝写入。
+一旦知道维度，store 就会记住它，因此在使用不同宽度重新创建索引后创建新的 store 实例。
 
-Because the vectors come from outside the store, lining them up with the index is yours to get right.
-Three things have to agree, and only the first is checked for you:
+因为向量来自 store 外部，所以将它们与索引对齐是您要正确处理的。
+三件事必须一致，只有第一件为您检查：
 
-- **Width**: Your embedding model decides the width, and the index has to be created with that same width, for example `dimensions(1024)` on the store builder or a pre-created index whose mapping says 1024.
-  A mismatch fails on the first write.
-- **Vector space**: Nothing records which model produced a row, so vectors written by one model and searched with a model from a different embedding space come back plausible but meaningless, with no error anywhere.
-  Writing the model name and version into metadata costs nothing and tells a later reader what a row actually holds.
-- **The query side**: `similaritySearch` with query text embeds the query with the store’s own `EmbeddingModel`, so that model has to produce vectors in the same space and of the same width as the ones you upserted.
-  To keep the store’s model out of it, embed the query yourself with the same model and search with the vector; see [Searching with a User-Supplied Query Embedding](#searching-with-precomputed-embeddings).
+- **宽度**：您的 embedding 模型决定宽度，索引必须使用相同的宽度创建，例如在 store 构建器上的 `dimensions(1024)` 或其映射表示 1024 的预创建索引。
+  不匹配在第一次写入时失败。
+- **向量空间**：没有任何东西记录哪个模型产生了一行，因此由一个模型写入并使用来自不同 embedding 空间的模型搜索的向量返回看似合理但毫无意义的结果，任何地方都没有错误。
+  将模型名称和版本写入元数据不花费任何成本，并告诉后来的读者一行实际包含什么。
+- **查询端**：带有查询文本的 `similaritySearch` 使用 store 自己的 `EmbeddingModel` 嵌入查询，因此该模型必须产生与您 upsert 的向量相同空间和相同宽度的向量。
+  要将 store 的模型排除在外，请使用相同的模型自己嵌入查询并使用向量搜索；参见[使用用户提供的查询 Embedding 搜索](#searching-with-precomputed-embeddings)。
 
-### Indexing Non-Text or Oversized Content {#indexing-non-text-or-oversized-content}
+### 索引非文本或超大内容 {#indexing-non-text-or-oversized-content}
 
-With text, the store keeps the document and its vector together in one row: search matches on the vector and hands back the text.
-A multimodal model breaks that assumption. It gives you a searchable vector for an image, a video segment, or an audio clip, but the content itself lives in S3, a CDN, or a database, and there is no text to put in the row.
-The same applies to text that is simply too large for the row, such as a full article whose chunks were indexed.
+对于文本，store 将文档及其向量一起保存在一行中：搜索在向量上匹配并返回文本。
+多模态模型打破了这一假设。它为图像、视频片段或音频剪辑提供可搜索的向量，但内容本身存在于 S3、CDN 或数据库中，并且没有文本可以放入行中。
+这同样适用于对于行来说太大的文本，例如其块已被索引的完整文章。
 
-The row then keeps everything except the content: id, metadata, vector, and a pointer to where the content lives.
-The pointer goes in metadata under `DocumentMetadata.CONTENT_REF`, and the store never interprets it: it is an S3 URI, a CDN URL, or a database key that only your application resolves.
-Such a row is written with `upsert`, because you supply the vector from the multimodal model yourself:
+然后该行保留除内容之外的所有内容：id、元数据、向量以及指向内容所在位置的指针。
+指针放在 `DocumentMetadata.CONTENT_REF` 下的元数据中，store 永远不会解释它：它是只有您的应用程序解析的 S3 URI、CDN URL 或数据库键。
+此类行使用 `upsert` 写入，因为您自己从多模态模型提供向量：
 
 ```java
-byte[] frame = ...;                                 // the image/video/audio bytes
-float[] embedding = multimodalModel.embed(frame);   // your multimodal model
+byte[] frame = ...;                                 // 图像/视频/音频字节
+float[] embedding = multimodalModel.embed(frame);   // 您的多模态模型
 
 String key = "video-42/frame-4711";
 
 Document reference = Document.builder()
-    // Stable and UUID-shaped, so a re-run replaces this row
+    // 稳定且 UUID 形状，因此重新运行会替换此行
     .id(UUID.nameUUIDFromBytes(key.getBytes(UTF_8)).toString())
-    .text("")                                       // empty: the content lives elsewhere
+    .text("")                                       // 空：内容存在于其他地方
     .metadata(DocumentMetadata.CONTENT_REF.value(), "s3://media/video-42.mp4#t=4711")
-    .metadata("camera", "north-gate")               // still filterable like any row
+    .metadata("camera", "north-gate")               // 仍然像任何行一样可过滤
     .build();
 
 this.vectorStore.upsert(List.of(new EmbeddedDocument(reference, embedding)));
 ```
 
-::: info NOTE
-The empty text is what makes the document valid; it is not content. A document carrying `CONTENT_REF` is a reference row even though `isText()` reports true. `upsert` requires text for this reason: no store can persist a row that carries none, so a media document is rejected rather than half-written.
+::: info 注意
+空文本是使文档有效的；它不是内容。携带 `CONTENT_REF` 的文档是引用行，即使 `isText()` 报告 true。`upsert` 因此需要文本：没有 store 可以持久化不携带任何内容的行，因此媒体文档被拒绝而不是半写入。
 :::
 
-The pointer is an ordinary metadata entry.
-Nothing in the framework reads or validates it, so keeping it non-empty is up to you.
-A row that still has real text of its own can be written with `add`, which is how a summary or a chunk keeps a pointer back to the full article:
+指针是普通的元数据条目。
+框架中没有任何东西读取或验证它，因此保持它非空取决于您。
+仍然有自己真实文本的行可以用 `add` 写入，这就是摘要或块如何保留指向完整文章的指针：
 
 ```java
 Document chunk = Document.builder()
-    .text(chunkText)                                                  // real text, so add can embed it
-    .metadata(DocumentMetadata.CONTENT_REF.value(), "articles/1042")  // where the full article lives
+    .text(chunkText)                                                  // 真实文本，所以 add 可以嵌入它
+    .metadata(DocumentMetadata.CONTENT_REF.value(), "articles/1042")  // 完整文章所在的位置
     .build();
 
 this.vectorStore.add(List.of(chunk));
 ```
 
-Only a row with empty text has to go through `upsert`, because `add` embeds the text and there would be nothing to embed.
+只有文本为空的行必须通过 `upsert`，因为 `add` 嵌入文本，而那里没有任何内容可嵌入。
 
-Search is unchanged. `similaritySearch` matches on vectors and returns `Document` s as always, and for these rows the caller follows the pointer:
+搜索不变。`similaritySearch` 在向量上匹配并像往常一样返回 `Document`，对于这些行，调用者跟随指针：
 
 ```java
 List<Document> results = this.vectorStore.similaritySearch(SearchRequest.builder()
-    .query("a truck at the north gate after dark")   // embedded by the same multimodal model
+    .query("a truck at the north gate after dark")   // 由相同的多模态模型嵌入
     .filterExpression("camera == 'north-gate'")
     .build());
 
 for (Document doc : results) {
     String ref = (String) doc.getMetadata().get(DocumentMetadata.CONTENT_REF.value());
-    byte[] frame = mediaStorage.fetch(ref);           // S3, CDN, wherever the pointer leads
+    byte[] frame = mediaStorage.fetch(ref);           // S3、CDN，无论指针指向哪里
 }
 ```
 
-::: warning WARNING
-Two models are in play here and they have to produce vectors in the same space and of the same width: the one you embed the content with, and the store’s own `EmbeddingModel`, which embeds the query inside `similaritySearch`.
-Spring AI’s `VertexAiMultimodalEmbeddingModel` puts text and images in one 1408-dimension space, but it implements `DocumentEmbeddingModel` rather than `EmbeddingModel`, so using it on both sides means wrapping it for the store.
-Wire an ordinary text model instead and your queries land somewhere else entirely: an error if the widths differ, and quietly meaningless results if they happen to match.
+::: warning 警告
+这里有两个模型在起作用，它们必须产生相同空间和相同宽度的向量：您嵌入内容的模型，以及 store 自己的 `EmbeddingModel`，它在 `similaritySearch` 内部嵌入查询。
+Spring AI 的 `VertexAiMultimodalEmbeddingModel` 将文本和图像放在一个 1408 维空间中，但它实现 `DocumentEmbeddingModel` 而不是 `EmbeddingModel`，因此在两边使用它意味着为 store 包装它。
+改为连接普通文本模型，您的查询完全落在其他地方：如果宽度不同则出错，如果它们碰巧匹配则静默地产生无意义的结果。
 :::
 
-::: info NOTE
-Redis returns only the metadata fields declared when the store is built, so `content_ref` has to be declared for the pointer to survive a read: `.metadataFields(MetadataField.tag(DocumentMetadata.CONTENT_REF.value()))`.
-The same goes for any field you filter on, such as `camera` above.
-Adding a field to a store that already has an index means recreating the index.
+::: info 注意
+Redis 仅返回构建 store 时声明的元数据字段，因此必须声明 `content_ref` 以使指针在读取后存活：`.metadataFields(MetadataField.tag(DocumentMetadata.CONTENT_REF.value()))`。
+对于您过滤的任何字段也是如此，如上面的 `camera`。
+向已有索引的 store 添加字段意味着重新创建索引。
 :::
 
-### Reading from a Vector Store {#reading-from-a-vector-store}
+### 从 Vector Store 读取 {#reading-from-a-vector-store}
 
-Later, when a user question is passed into the AI model, a similarity search is done to retrieve similar documents, which are then "stuffed" into the prompt as context for the user’s question.
+稍后，当用户问题传递给 AI 模型时，会进行相似性搜索以检索相似的文档，然后将这些文档作为用户问题的上下文"填充"到 prompt 中。
 
-For read-only operations, you can use either the `VectorStore` interface or the more focused `VectorStoreRetriever` interface:
+对于只读操作，您可以使用 `VectorStore` 接口或更专注的 `VectorStoreRetriever` 接口：
 
 ```java
 @Autowired
-VectorStoreRetriever retriever; // Could also use VectorStore here
+VectorStoreRetriever retriever; // 也可以在这里使用 VectorStore
 
 String question = "<question from user>";
 List<Document> similarDocuments = retriever.similaritySearch(question);
 
-// Or with more specific search parameters
+// 或使用更具体的搜索参数
 SearchRequest request = SearchRequest.builder()
     .query(question)
-    .topK(5)                       // Return top 5 results
-    .similarityThreshold(0.7)      // Only return results with similarity score >= 0.7
+    .topK(5)                       // 返回前 5 个结果
+    .similarityThreshold(0.7)      // 仅返回相似度分数 >= 0.7 的结果
     .build();
 
 List<Document> filteredDocuments = retriever.similaritySearch(request);
 ```
 
-Additional options can be passed into the `similaritySearch` method to define how many documents to retrieve and a threshold of the similarity search.
+可以将其他选项传递给 `similaritySearch` 方法，以定义要检索的文档数量和相似性搜索的阈值。
 
-### Searching with a User-Supplied Query Embedding {#searching-with-precomputed-embeddings}
+### 使用用户提供的查询 Embedding 搜索 {#searching-with-precomputed-embeddings}
 
-Searching with text embeds the query with the store’s own `EmbeddingModel`.
-If your application computes its embeddings itself, for example because the vectors were written with `upsert`, it can embed the query the same way and search with the vector:
+使用文本搜索会使用 store 自己的 `EmbeddingModel` 嵌入查询。
+如果您的应用程序自己计算其 embeddings，例如因为向量是用 `upsert` 写入的，它可以以相同的方式嵌入查询并使用向量搜索：
 
 ```java
 float[] queryEmbedding = myEmbeddingPipeline.embed(question);
@@ -622,24 +622,24 @@ SearchRequest request = SearchRequest.builder()
 List<Document> documents = retriever.similaritySearch(queryEmbedding, request);
 ```
 
-The request supplies everything except the query: `topK`, the similarity threshold, and the filter expression.
-Its query text, if set, is ignored.
-The store’s `EmbeddingModel` is never used, so an application that writes with `upsert` and searches this way does not need to be able to reach it.
+请求提供除查询之外的所有内容：`topK`、相似度阈值和过滤表达式。
+其查询文本（如果设置）将被忽略。
+Store 的 `EmbeddingModel` 永远不会被使用，因此使用 `upsert` 写入并以这种方式搜索的应用程序不需要能够访问它。
 
-The query embedding has to come from a compatible encoder in the same embedding space as the vectors it is compared against.
-That is usually the same model, but some providers expect different settings for documents and for queries, such as a separate input type for each, so use the setting that is meant for queries.
-A query vector from a different embedding space is not rejected when its width happens to match; the search simply returns results that look plausible and mean nothing.
-What is checked for you: the vector must not be empty or contain `NaN` or infinity, and its width must match the store’s dimension when the store knows it.
+查询 embedding 必须来自与其比较的向量处于相同 embedding 空间的兼容编码器。
+这通常是相同的模型，但某些提供者期望文档和查询使用不同的设置，例如每个都有单独的输入类型，因此请使用用于查询的设置。
+来自不同 embedding 空间的查询向量在其宽度碰巧匹配时不会被拒绝；搜索只是返回看起来合理但毫无意义的结果。
+为您检查的是：向量不能为空或包含 `NaN` 或无穷大，当 store 知道时其宽度必须与 store 的维度匹配。
 
-Searching with a query embedding is opt-in per store, like `upsert`: the default implementation throws `UnsupportedOperationException`.
-It is available on pgvector, Redis, Elasticsearch, Qdrant, OpenSearch, Chroma, MariaDB, MongoDB Atlas, Typesense, Neo4j, and Couchbase.
+使用查询 embedding 搜索是每个 store 的可选功能，就像 `upsert` 一样：默认实现抛出 `UnsupportedOperationException`。
+它在 pgvector、Redis、Elasticsearch、Qdrant、OpenSearch、Chroma、MariaDB、MongoDB Atlas、Typesense、Neo4j 和 Couchbase 上可用。
 
-### Separation of Read and Write Operations {#separation-of-read-and-write-operations}
+### 读写操作分离 {#separation-of-read-and-write-operations}
 
-Using the separate interfaces allows you to clearly define which components need write access and which only need read access:
+使用单独的接口允许您清楚地定义哪些组件需要写入访问权限，哪些只需要读取访问权限：
 
 ```java
-// Write operations in a service that needs full access
+// 需要完全访问权限的服务中的写入操作
 @Service
 class DocumentIndexer {
     private final VectorStore vectorStore;
@@ -653,7 +653,7 @@ class DocumentIndexer {
     }
 }
 
-// Read-only operations in a service that only needs retrieval
+// 只需要检索的服务中的只读操作
 @Service
 class DocumentRetriever {
     private final VectorStoreRetriever retriever;
@@ -668,22 +668,22 @@ class DocumentRetriever {
 }
 ```
 
-This separation of concerns helps create more maintainable and secure applications by limiting access to mutation operations only to components that truly need them.
+这种关注点分离有助于创建更可维护和安全的应用程序，通过仅将变更操作的访问权限限制给真正需要它们的组件。
 
-## Retrieval Operations with VectorStoreRetriever {#retrieval-operations-with-vectorstoreretriever}
+## 使用 VectorStoreRetriever 的检索操作 {#retrieval-operations-with-vectorstoreretriever}
 
-The `VectorStoreRetriever` interface provides a read-only view of a vector store, exposing only the similarity search functionality. This follows the principle of least privilege and is particularly useful in RAG (Retrieval-Augmented Generation) applications where you only need to retrieve documents without modifying the underlying data.
+`VectorStoreRetriever` 接口提供 vector store 的只读视图，仅暴露相似性搜索功能。这遵循最小权限原则，在 RAG（检索增强生成）应用中特别有用，您只需要检索文档而无需修改底层数据。
 
-### Benefits of Using VectorStoreRetriever {#benefits-of-using-vectorstoreretriever}
+### 使用 VectorStoreRetriever 的好处 {#benefits-of-using-vectorstoreretriever}
 
-1. **Separation of Concerns**: Clearly separates read operations from write operations.
-2. **Interface Segregation**: Clients that only need retrieval functionality aren’t exposed to mutation methods.
-3. **Functional Interface**: Can be implemented with lambda expressions or method references for simple use cases.
-4. **Reduced Dependencies**: Components that only need to perform searches don’t need to depend on the full `VectorStore` interface.
+1. **关注点分离**：清楚地将读取操作与写入操作分开。
+2. **接口隔离**：只需要检索功能的客户端不会暴露于变更方法。
+3. **函数式接口**：可以使用 lambda 表达式或方法引用实现简单用例。
+4. **减少依赖**：只需要执行搜索的组件不需要依赖完整的 `VectorStore` 接口。
 
-### Example Usage {#example-usage-2}
+### 示例用法 {#example-usage-2}
 
-You can use `VectorStoreRetriever` directly when you only need to perform similarity searches:
+当您只需要执行相似性搜索时，可以直接使用 `VectorStoreRetriever`：
 
 ```java
 @Service
@@ -711,11 +711,11 @@ public class DocumentRetrievalService {
 }
 ```
 
-In this example, the service only depends on the `VectorStoreRetriever` interface, making it clear that it only performs retrieval operations and doesn’t modify the vector store.
+在此示例中，服务仅依赖于 `VectorStoreRetriever` 接口，明确表明它只执行检索操作，不修改 vector store。
 
-### Integration with RAG Applications {#integration-with-rag-applications}
+### 与 RAG 应用集成 {#integration-with-rag-applications}
 
-The `VectorStoreRetriever` interface is particularly useful in RAG applications, where you need to retrieve relevant documents to provide context for an AI model:
+`VectorStoreRetriever` 接口在 RAG 应用中特别有用，您需要检索相关文档以为 AI 模型提供上下文：
 
 ```java
 @Service
@@ -730,32 +730,32 @@ public class RagService {
     }
 
     public String generateResponse(String userQuery) {
-        // Retrieve relevant documents
+        // 检索相关文档
         List<Document> relevantDocs = retriever.similaritySearch(userQuery);
 
-        // Extract content from documents to use as context
+        // 从文档中提取内容用作上下文
         String context = relevantDocs.stream()
             .map(Document::getContent)
             .collect(Collectors.joining("\n\n"));
 
-        // Generate response using the retrieved context
+        // 使用检索的上下文生成响应
         String prompt = "Context information:\n" + context + "\n\nUser query: " + userQuery;
         return chatModel.generate(prompt);
     }
 }
 ```
 
-This pattern allows for a clean separation between the retrieval component and the generation component in RAG applications.
+这种模式允许在 RAG 应用中清晰地分离检索组件和生成组件。
 
-## Metadata Filters {#metadata-filters}
+## 元数据过滤器 {#metadata-filters}
 
-This section describes various filters that you can use against the results of a query.
+本节描述可以用于查询结果的各种过滤器。
 
 ### Filter String {#filter-string}
 
-You can pass in an SQL-like filter expressions as a `String` to one of the `similaritySearch` overloads.
+您可以将类似 SQL 的过滤表达式作为 `String` 传递给 `similaritySearch` 重载之一。
 
-Consider the following examples:
+考虑以下示例：
 
 - `"country == 'BG'"`
 - `"genre == 'drama' && year >= 2020"`
@@ -763,15 +763,15 @@ Consider the following examples:
 
 ### Filter.Expression {#filter-expression}
 
-You can create an instance of `Filter.Expression` with a `FilterExpressionBuilder` that exposes a fluent API.
-A simple example is as follows:
+您可以使用暴露流畅 API 的 `FilterExpressionBuilder` 创建 `Filter.Expression` 实例。
+一个简单的示例如下：
 
 ```java
 FilterExpressionBuilder b = new FilterExpressionBuilder();
 Expression expression = this.b.eq("country", "BG").build();
 ```
 
-You can build up sophisticated expressions by using the following operators:
+您可以使用以下运算符构建复杂的表达式：
 
 ```text
 EQUALS: '=='
@@ -784,20 +784,20 @@ LE: '<='
 NE: '!='
 ```
 
-You can combine expressions by using the following operators:
+您可以使用以下运算符组合表达式：
 
 ```text
 AND: 'AND' | 'and' | '&&';
 OR: 'OR' | 'or' | '||';
 ```
 
-Considering the following example:
+考虑以下示例：
 
 ```java
 Expression exp = b.and(b.eq("genre", "drama"), b.gte("year", 2020)).build();
 ```
 
-You can also use the following operators:
+您还可以使用以下运算符：
 
 ```text
 IN: 'IN' | 'in';
@@ -805,13 +805,13 @@ NIN: 'NIN' | 'nin';
 NOT: 'NOT' | 'not';
 ```
 
-Consider the following example:
+考虑以下示例：
 
 ```java
 Expression exp = b.and(b.in("genre", "drama", "documentary"), b.not(b.lt("year", 2020))).build();
 ```
 
-You can also use the following operators:
+您还可以使用以下运算符：
 
 ```text
 IS: 'IS' | 'is';
@@ -819,96 +819,96 @@ NULL: 'NULL' | 'null';
 NOT NULL: 'NOT NULL' | 'not null';
 ```
 
-Consider the following example:
+考虑以下示例：
 
 ```java
 Expression exp = b.and(b.isNull("year")).build();
 Expression exp = b.and(b.isNotNull("year")).build();
 ```
 
-::: info NOTE
-`IS NULL` and `IS NOT NULL` have not been implemented in all vector stores yet.
+::: info 注意
+`IS NULL` 和 `IS NOT NULL` 尚未在所有 vector stores 中实现。
 :::
 
-### Partitioning a Shared Index {#partitioning-a-shared-index}
+### 分区共享索引 {#partitioning-a-shared-index}
 
-A single vector store is often shared by many logical groups of documents — for example one index holding content for several customers, projects, or knowledge bases.
-A `VectorStore` operates over the whole index and returns or removes documents based on similarity and the filter you provide, so a filter expression is what selects the group you want to work with.
+单个 vector store 通常由许多逻辑文档组共享——例如，一个索引为多个客户、项目或知识库保存内容。
+`VectorStore` 在整个索引上操作，根据相似性和您提供的过滤器返回或删除文档，因此过滤表达式是选择您要使用的组的方式。
 
-The approach is to tag each document with metadata that identifies its group when it is written, and then apply a matching filter on searches and deletes:
+方法是在写入时用标识其组的元数据标记每个文档，然后在搜索和删除时应用匹配的过滤器：
 
 ```java
-// When writing, record the group the document belongs to.
+// 写入时，记录文档所属的组。
 Document document = new Document(content, Map.of("group", groupId));
 vectorStore.add(List.of(document));
 
-// When searching, select documents from that group.
+// 搜索时，从该组选择文档。
 List<Document> results = vectorStore.similaritySearch(SearchRequest.builder()
     .query(query)
     .filterExpression("group == '" + groupId + "'")
     .build());
 
-// When deleting by filter, target the same group.
+// 通过过滤器删除时，针对同一组。
 Filter.Expression scoped = new FilterExpressionBuilder().eq("group", groupId).build();
 vectorStore.delete(scoped);
 ```
 
-A couple of practices keep the groups cleanly separated:
+一些做法可以保持组清晰分离：
 
-- Add the identifying metadata to every document at write time, so it is always available to filter on later.
-- Apply the corresponding filter consistently on searches and deletes so an operation only affects the intended group.
+- 在写入时向每个文档添加标识元数据，以便以后始终可以过滤。
+- 在搜索和删除时一致地应用相应的过滤器，以便操作只影响预期的组。
 
-## Deleting Documents from Vector Store {#deleting-documents-from-vector-store}
+## 从 Vector Store 删除文档 {#deleting-documents-from-vector-store}
 
-The Vector Store interface provides multiple methods for deleting documents, allowing you to remove data either by specific document IDs or using filter expressions.
+Vector Store 接口提供多种删除文档的方法，允许您通过特定文档 ID 或使用过滤表达式删除数据。
 
-### Delete by Document IDs {#delete-by-document-ids}
+### 按文档 ID 删除 {#delete-by-document-ids}
 
-The simplest way to delete documents is by providing a list of document IDs:
+删除文档的最简单方法是提供文档 ID 列表：
 
 ```java
 void delete(List<String> idList);
 ```
 
-This method removes all documents whose IDs match those in the provided list.
-If any ID in the list doesn’t exist in the store, it will be ignored.
+此方法删除 ID 与提供列表中匹配的所有文档。
+如果列表中的任何 ID 在 store 中不存在，它将被忽略。
 
-**Example usage**
+**示例用法**
 
 ```java
-// Create and add document
+// 创建并添加文档
 Document document = new Document("The World is Big",
     Map.of("country", "Netherlands"));
 vectorStore.add(List.of(document));
 
-// Delete document by ID
+// 按 ID 删除文档
 vectorStore.delete(List.of(document.getId()));
 ```
 
-### Delete by Filter Expression {#delete-by-filter-expression}
+### 按过滤表达式删除 {#delete-by-filter-expression}
 
-For more complex deletion criteria, you can use filter expressions:
+对于更复杂的删除条件，您可以使用过滤表达式：
 
 ```java
 void delete(Filter.Expression filterExpression);
 ```
 
-This method accepts a `Filter.Expression` object that defines the criteria for which documents should be deleted.
-It’s particularly useful when you need to delete documents based on their metadata properties.
+此方法接受定义应删除哪些文档的条件的 `Filter.Expression` 对象。
+当您需要根据文档的元数据属性删除文档时，它特别有用。
 
-**Example usage**
+**示例用法**
 
 ```java
-// Create test documents with different metadata
+// 创建具有不同元数据的测试文档
 Document bgDocument = new Document("The World is Big",
     Map.of("country", "Bulgaria"));
 Document nlDocument = new Document("The World is Big",
     Map.of("country", "Netherlands"));
 
-// Add documents to the store
+// 将文档添加到 store
 vectorStore.add(List.of(bgDocument, nlDocument));
 
-// Delete documents from Bulgaria using filter expression
+// 使用过滤表达式删除来自保加利亚的文档
 Filter.Expression filterExpression = new Filter.Expression(
     Filter.ExpressionType.EQ,
     new Filter.Key("country"),
@@ -916,55 +916,55 @@ Filter.Expression filterExpression = new Filter.Expression(
 );
 vectorStore.delete(filterExpression);
 
-// Verify deletion with search
+// 通过搜索验证删除
 SearchRequest request = SearchRequest.builder()
     .query("World")
     .filterExpression("country == 'Bulgaria'")
     .build();
 List<Document> results = vectorStore.similaritySearch(request);
-// results will be empty as Bulgarian document was deleted
+// results 将为空，因为保加利亚文档已被删除
 ```
 
-### Delete by String Filter Expression {#delete-by-string-filter-expression}
+### 按字符串过滤表达式删除 {#delete-by-string-filter-expression}
 
-For convenience, you can also delete documents using a string-based filter expression:
+为方便起见，您还可以使用基于字符串的过滤表达式删除文档：
 
 ```java
 void delete(String filterExpression);
 ```
 
-This method converts the provided string filter into a `Filter.Expression` object internally.
-It’s useful when you have filter criteria in string format.
+此方法在内部将提供的字符串过滤器转换为 `Filter.Expression` 对象。
+当您的过滤条件是字符串格式时很有用。
 
-**Example usage**
+**示例用法**
 
 ```java
-// Create and add documents
+// 创建并添加文档
 Document bgDocument = new Document("The World is Big",
     Map.of("country", "Bulgaria"));
 Document nlDocument = new Document("The World is Big",
     Map.of("country", "Netherlands"));
 vectorStore.add(List.of(bgDocument, nlDocument));
 
-// Delete Bulgarian documents using string filter
+// 使用字符串过滤器删除保加利亚文档
 vectorStore.delete("country == 'Bulgaria'");
 
-// Verify remaining documents
+// 验证剩余文档
 SearchRequest request = SearchRequest.builder()
     .query("World")
     .topK(5)
     .build();
 List<Document> results = vectorStore.similaritySearch(request);
-// results will only contain the Netherlands document
+// results 将只包含荷兰文档
 ```
 
-### Error Handling When Calling the Delete API {#error-handling-when-calling-the-delete-api}
+### 调用删除 API 时的错误处理 {#error-handling-when-calling-the-delete-api}
 
-All deletion methods may throw exceptions in case of errors:
+所有删除方法在出错时可能会抛出异常：
 
-The best practice is to wrap delete operations in try-catch blocks:
+最佳实践是将删除操作包装在 try-catch 块中：
 
-**Example usage**
+**示例用法**
 
 ```java
 try {
@@ -975,14 +975,14 @@ catch (Exception  e) {
 }
 ```
 
-### Document Versioning Use Case {#document-versioning-use-case}
+### 文档版本控制用例 {#document-versioning-use-case}
 
-A common scenario is managing document versions where you need to upload a new version of a document while removing the old version. Here’s how to handle this using filter expressions:
+一个常见的场景是管理文档版本，您需要上传文档的新版本同时删除旧版本。以下是如何使用过滤表达式处理此问题：
 
-**Example usage**
+**示例用法**
 
 ```java
-// Create initial document (v1) with version metadata
+// 创建带有版本元数据的初始文档 (v1)
 Document documentV1 = new Document(
     "AI and Machine Learning Best Practices",
     Map.of(
@@ -992,10 +992,10 @@ Document documentV1 = new Document(
     )
 );
 
-// Add v1 to the vector store
+// 将 v1 添加到 vector store
 vectorStore.add(List.of(documentV1));
 
-// Create updated version (v2) of the same document
+// 创建同一文档的更新版本 (v2)
 Document documentV2 = new Document(
     "AI and Machine Learning Best Practices - Updated",
     Map.of(
@@ -1005,7 +1005,7 @@ Document documentV2 = new Document(
     )
 );
 
-// First, delete the old version using filter expression
+// 首先，使用过滤表达式删除旧版本
 Filter.Expression deleteOldVersion = new Filter.Expression(
     Filter.ExpressionType.AND,
     new Filter.Expression(
@@ -1021,37 +1021,37 @@ Filter.Expression deleteOldVersion = new Filter.Expression(
 );
 vectorStore.delete(deleteOldVersion);
 
-// Add the new version
+// 添加新版本
 vectorStore.add(List.of(documentV2));
 
-// Verify only v2 exists
+// 验证只有 v2 存在
 SearchRequest request = SearchRequest.builder()
     .query("AI and Machine Learning")
     .filterExpression("docId == 'AIML-001'")
     .build();
 List<Document> results = vectorStore.similaritySearch(request);
-// results will contain only v2 of the document
+// results 将只包含文档的 v2
 ```
 
-You can also accomplish the same using the string filter expression:
+您还可以使用字符串过滤表达式完成相同的操作：
 
-**Example usage**
+**示例用法**
 
 ```java
-// Delete old version using string filter
+// 使用字符串过滤器删除旧版本
 vectorStore.delete("docId == 'AIML-001' AND version == '1.0'");
 
-// Add new version
+// 添加新版本
 vectorStore.add(List.of(documentV2));
 ```
 
-### Performance Considerations While Deleting Documents {#performance-considerations-while-deleting-documents}
+### 删除文档时的性能考虑 {#performance-considerations-while-deleting-documents}
 
-- Deleting by ID list is generally faster when you know exactly which documents to remove.
-- Filter-based deletion may require scanning the index to find matching documents; however, this is vector store implementation-specific.
-- Large deletion operations should be batched to avoid overwhelming the system.
-- Consider using filter expressions when deleting based on document properties rather than collecting IDs first.
+- 当您确切知道要删除哪些文档时，按 ID 列表删除通常更快。
+- 基于过滤器的删除可能需要扫描索引以查找匹配的文档；但是，这是特定于 vector store 实现的。
+- 大型删除操作应分批处理以避免系统过载。
+- 当基于文档属性删除而不是先收集 ID 时，考虑使用过滤表达式。
 
-## Understanding Vectors {#understanding-vectors}
+## 理解向量 {#understanding-vectors}
 
-[Understanding Vectors](/spring/spring-ai/api/vectordbs/understand-vectordbs)
+[理解向量](/spring/spring-ai/api/vectordbs/understand-vectordbs)

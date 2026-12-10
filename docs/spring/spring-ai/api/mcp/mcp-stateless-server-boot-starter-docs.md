@@ -1,23 +1,23 @@
-# Stateless Streamable-HTTP MCP Servers {#stateless-streamable-http-mcp-servers}
+# 无状态 Streamable-HTTP MCP 服务器 {#stateless-streamable-http-mcp-servers}
 
-Stateless Streamable-HTTP MCP servers are designed for simplified deployments where session state is not maintained between requests.
-These servers are ideal for microservices architectures and cloud-native deployments.
+无状态 Streamable-HTTP MCP 服务器设计用于简化部署，其中请求之间不维护会话状态。
+这些服务器非常适合微服务架构和云原生部署。
 
-::: tip TIP
-Set the `spring.ai.mcp.server.protocol=STATELESS` property
+::: tip 提示
+设置 `spring.ai.mcp.server.protocol=STATELESS` 属性
 :::
 
-::: tip TIP
-Use the [Streamable-HTTP clients](/spring/spring-ai/api/mcp/mcp-client-boot-starter-docs#_streamable_http_transport_properties) to connect to the stateless servers.
+::: tip 提示
+使用 [Streamable-HTTP 客户端](/spring/spring-ai/api/mcp/mcp-client-boot-starter-docs#_streamable_http_transport_properties)连接到无状态服务器。
 :::
 
-::: info NOTE
-The stateless servers don’t support message requests to the MCP client (e.g., elicitation, sampling, ping).
+::: info 注意
+无状态服务器不支持向 MCP 客户端发送消息请求（例如引出、采样、ping）。
 :::
 
-### Stateless WebMVC Server {#stateless-webmvc-server}
+### 无状态 WebMVC 服务器 {#stateless-webmvc-server}
 
-Use the `spring-ai-starter-mcp-server-webmvc` dependency:
+使用 `spring-ai-starter-mcp-server-webmvc` 依赖：
 
 ```xml
 <dependency>
@@ -26,20 +26,20 @@ Use the `spring-ai-starter-mcp-server-webmvc` dependency:
 </dependency>
 ```
 
-and set the `spring.ai.mcp.server.protocol` property to `STATELESS`.
+并将 `spring.ai.mcp.server.protocol` 属性设置为 `STATELESS`。
 
 ```
 spring.ai.mcp.server.protocol=STATELESS
 ```
 
-- Stateless operation with Spring MVC transport
-- No session state management
-- Simplified deployment model
-- Optimized for cloud-native environments
+- 使用 Spring MVC 传输的无状态操作
+- 无会话状态管理
+- 简化的部署模型
+- 针对云原生环境优化
 
-### Stateless WebFlux Server {#stateless-webflux-server}
+### 无状态 WebFlux 服务器 {#stateless-webflux-server}
 
-Use the `spring-ai-starter-mcp-server-webflux` dependency:
+使用 `spring-ai-starter-mcp-server-webflux` 依赖：
 
 ```xml
 <dependency>
@@ -48,67 +48,67 @@ Use the `spring-ai-starter-mcp-server-webflux` dependency:
 </dependency>
 ```
 
-and set the `spring.ai.mcp.server.protocol` property to `STATELESS`.
+并将 `spring.ai.mcp.server.protocol` 属性设置为 `STATELESS`。
 
-- Reactive stateless operation with WebFlux transport
-- No session state management
-- Non-blocking request processing
-- Optimized for high-throughput scenarios
+- 使用 WebFlux 传输的响应式无状态操作
+- 无会话状态管理
+- 非阻塞请求处理
+- 针对高吞吐量场景优化
 
-## Configuration Properties {#configuration-properties}
+## 配置属性 {#configuration-properties}
 
-### Common Properties {#common-properties}
+### 通用属性 {#common-properties}
 
-All Common properties are prefixed with `spring.ai.mcp.server`:
+所有通用属性都以 `spring.ai.mcp.server` 为前缀：
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| `enabled` | Enable/disable the stateless MCP server | `true` |
-| `protocol` | MCP server protocol | Must be set to `STATELESS` to enable the stateless server |
-| `tool-callback-converter` | Enable/disable the conversion of Spring AI ToolCallbacks into MCP Tool specs | `true` |
-| `name` | Server name for identification | `mcp-server` |
-| `version` | Server version | `1.0.0` |
-| `instructions` | Optional instructions for client interaction | `null` |
-| `type` | Server type (SYNC/ASYNC) | `SYNC` |
-| `capabilities.resource` | Enable/disable resource capabilities | `true` |
-| `capabilities.tool` | Enable/disable tool capabilities | `true` |
-| `capabilities.prompt` | Enable/disable prompt capabilities | `true` |
-| `capabilities.completion` | Enable/disable completion capabilities | `true` |
-| `expose-mcp-client-tools` | Whether to re-expose downstream MCP tools (provided by MCP clients) as tools in this MCP server | `false` |
-| `tool-response-mime-type` | Response MIME type per tool name | `-` |
-| `request-timeout` | Request timeout duration | `20 seconds` |
+| `enabled` | 启用/禁用无状态 MCP 服务器 | `true` |
+| `protocol` | MCP 服务器协议 | 必须设置为 `STATELESS` 以启用无状态服务器 |
+| `tool-callback-converter` | 启用/禁用将 Spring AI ToolCallbacks 转换为 MCP Tool 规范 | `true` |
+| `name` | 用于标识的服务器名称 | `mcp-server` |
+| `version` | 服务器版本 | `1.0.0` |
+| `instructions` | 客户端交互的可选说明 | `null` |
+| `type` | 服务器类型（SYNC/ASYNC） | `SYNC` |
+| `capabilities.resource` | 启用/禁用资源功能 | `true` |
+| `capabilities.tool` | 启用/禁用工具功能 | `true` |
+| `capabilities.prompt` | 启用/禁用提示功能 | `true` |
+| `capabilities.completion` | 启用/禁用完成功能 | `true` |
+| `expose-mcp-client-tools` | 是否将下游 MCP 工具（由 MCP 客户端提供）重新暴露为此 MCP 服务器中的工具 | `false` |
+| `tool-response-mime-type` | 每个工具名称的响应 MIME 类型 | `-` |
+| `request-timeout` | 请求超时时长 | `20 seconds` |
 
-### MCP Annotations Properties {#mcp-annotations-properties}
+### MCP 注解属性 {#mcp-annotations-properties}
 
-MCP Server Annotations provide a declarative way to implement MCP server handlers using Java annotations.
+MCP Server 注解提供了一种声明式的方式来使用 Java 注解实现 MCP 服务器处理程序。
 
-The server mcp-annotations properties are prefixed with `spring.ai.mcp.server.annotation-scanner`:
+服务器 mcp-annotations 属性以 `spring.ai.mcp.server.annotation-scanner` 为前缀：
 
-| Property | Description | Default Value |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| `enabled` | Enable/disable the MCP server annotations auto-scanning | `true` |
+| `enabled` | 启用/禁用 MCP 服务器注解自动扫描 | `true` |
 
-### Stateless Connection Properties {#stateless-connection-properties}
+### 无状态连接属性 {#stateless-connection-properties}
 
-All connection properties are prefixed with `spring.ai.mcp.server.stateless`:
+所有连接属性都以 `spring.ai.mcp.server.stateless` 为前缀：
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| `mcp-endpoint` | Custom MCP endpoint path | `/mcp` |
-| `disallow-delete` | Disallow delete operations | `false` |
+| `mcp-endpoint` | 自定义 MCP 端点路径 | `/mcp` |
+| `disallow-delete` | 禁止删除操作 | `false` |
 
-## Features and Capabilities {#features-and-capabilities}
+## 功能和能力 {#features-and-capabilities}
 
-The MCP Server Boot Starter allows servers to expose tools, resources, and prompts to clients.
-It automatically converts custom capability handlers registered as Spring beans to sync/async specifications based on the server type:
+MCP Server Boot Starter 允许服务器向客户端公开工具、资源和提示。
+它自动将注册为 Spring bean 的自定义功能处理程序根据服务器类型转换为同步/异步规范：
 
-### undefinedToolsundefined {#186tools187}
+### Tools {#186tools187}
 
-Allows servers to expose tools that can be invoked by language models. The MCP Server Boot Starter provides:
+允许服务器公开可由语言模型调用的工具。MCP Server Boot Starter 提供：
 
-- Change notification support
-- [Spring AI Tools](/spring/spring-ai/api/tools) are automatically converted to sync/async specifications based on the server type
-- Automatic tool specification through Spring beans:
+- 变更通知支持
+- [Spring AI Tools](/spring/spring-ai/api/tools) 根据服务器类型自动转换为同步/异步规范
+- 通过 Spring bean 自动工具规范：
 
 ```java
 @Bean
@@ -118,7 +118,7 @@ public ToolCallbackProvider myTools(...) {
 }
 ```
 
-or using the low-level API:
+或使用低级 API：
 
 ```java
 @Bean
@@ -128,31 +128,31 @@ public List<McpStatelessServerFeatures.SyncToolSpecification> myTools(...) {
 }
 ```
 
-The auto-configuration will automatically detect and register all tool callbacks from:
+自动配置将自动检测和注册所有工具回调：
 
-- Individual `ToolCallback` beans
-- Lists of `ToolCallback` beans
-- `ToolCallbackProvider` beans
+- 单个 `ToolCallback` bean
+- `ToolCallback` bean 列表
+- `ToolCallbackProvider` bean
 
-Tools are de-duplicated by name, with the first occurrence of each tool name being used.
+工具按名称去重，使用每个工具名称的第一次出现。
 
-::: tip TIP
-You can disable the automatic detection and registration of all tool callbacks by setting the `tool-callback-converter` to `false`.
+::: tip 提示
+您可以通过将 `tool-callback-converter` 设置为 `false` 来禁用所有工具回调的自动检测和注册。
 :::
 
-::: info NOTE
-Tool Context Support is not applicable for stateless servers.
+::: info 注意
+Tool Context 支持不适用于无状态服务器。
 :::
 
-### undefinedResourcesundefined {#188resources189}
+### Resources {#188resources189}
 
-Provides a standardized way for servers to expose resources to clients.
+为服务器向客户端公开资源提供标准化方式。
 
-- Static and dynamic resource specifications
-- Optional change notifications
-- Support for resource templates
-- Automatic conversion between sync/async resource specifications
-- Automatic resource specification through Spring beans:
+- 静态和动态资源规范
+- 可选变更通知
+- 支持资源模板
+- 同步/异步资源规范之间的自动转换
+- 通过 Spring bean 自动资源规范：
 
 ```java
 @Bean
@@ -174,14 +174,14 @@ public List<McpStatelessServerFeatures.SyncResourceSpecification> myResources(..
 }
 ```
 
-### undefinedPromptsundefined {#190prompts191}
+### Prompts {#190prompts191}
 
-Provides a standardized way for servers to expose prompt templates to clients.
+为服务器向客户端公开提示模板提供标准化方式。
 
-- Change notification support
-- Template versioning
-- Automatic conversion between sync/async prompt specifications
-- Automatic prompt specification through Spring beans:
+- 变更通知支持
+- 模板版本控制
+- 同步/异步提示规范之间的自动转换
+- 通过 Spring bean 自动提示规范：
 
 ```java
 @Bean
@@ -200,12 +200,12 @@ public List<McpStatelessServerFeatures.SyncPromptSpecification> myPrompts() {
 }
 ```
 
-### undefinedCompletionundefined {#192completion193}
+### Completion {#192completion193}
 
-Provides a standardized way for servers to expose completion capabilities to clients.
+为服务器向客户端公开完成功能提供标准化方式。
 
-- Support for both sync and async completion specifications
-- Automatic registration through Spring beans:
+- 支持同步和异步完成规范
+- 通过 Spring bean 自动注册：
 
 ```java
 @Bean
@@ -213,7 +213,7 @@ public List<McpStatelessServerFeatures.SyncCompletionSpecification> myCompletion
     var completion = new McpStatelessServerFeatures.SyncCompletionSpecification(
         McpSchema.PromptReference.builder("code-completion").title("Provides code completion suggestions").build(),
         (exchange, request) -> {
-            // Implementation that returns completion suggestions
+            // 返回完成建议的实现
             return new McpSchema.CompleteResult(List.of("python", "pytorch", "pyside"), 10, true);
         }
     );
@@ -222,9 +222,9 @@ public List<McpStatelessServerFeatures.SyncCompletionSpecification> myCompletion
 }
 ```
 
-## Usage Examples {#usage-examples}
+## 使用示例 {#usage-examples}
 
-### Stateless Server Configuration {#stateless-server-configuration}
+### 无状态服务器配置 {#stateless-server-configuration}
 
 ```yaml
 spring:
@@ -240,7 +240,7 @@ spring:
           mcp-endpoint: /api/mcp
 ```
 
-### Creating a Spring Boot Application with MCP Server {#creating-a-spring-boot-application-with-mcp-server}
+### 创建带有 MCP 服务器的 Spring Boot 应用程序 {#creating-a-spring-boot-application-with-mcp-server}
 
 ```java
 @Service
@@ -248,7 +248,7 @@ public class WeatherService {
 
     @Tool(description = "Get weather information by city name")
     public String getWeather(String cityName) {
-        // Implementation
+        // 实现
     }
 }
 
@@ -268,5 +268,5 @@ public class McpServerApplication {
 }
 ```
 
-The auto-configuration will automatically register the tool callbacks as MCP tools.
-You can have multiple beans producing ToolCallbacks, and the auto-configuration will merge them.
+自动配置将自动将工具回调注册为 MCP 工具。
+您可以拥有多个产生 ToolCallbacks 的 bean，自动配置将合并它们。

@@ -66,9 +66,9 @@ Spring Boot CLI（命令行界面）是一个命令行工具，你可以用它�
 - [spring-boot-cli-4.1.3-bin.zip](https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-cli/4.1.3/spring-boot-cli-4.1.3-bin.zip)
 - [spring-boot-cli-4.1.3-bin.tar.gz](https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-cli/4.1.3/spring-boot-cli-4.1.3-bin.tar.gz)
 
-Once downloaded, follow the [INSTALL.txt](https://raw.githubusercontent.com/spring-projects/spring-boot/v4.1.3/cli/spring-boot-cli/src/main/content/INSTALL.txt) instructions from the unpacked archive.
-In summary, there is a `spring` script (`spring.bat` for Windows) in a `bin/` directory in the `.zip` file.
-Alternatively, you can use `java -jar` with the `.jar` file (the script helps you to be sure that the classpath is set correctly).
+下载后，按照解压归档中的 [INSTALL.txt](https://raw.githubusercontent.com/spring-projects/spring-boot/v4.1.3/cli/spring-boot-cli/src/main/content/INSTALL.txt) 说明进行操作。
+简而言之，`.zip` 文件的 `bin/` 目录中有一个 `spring` 脚本（Windows 使用 `spring.bat`）。
+或者，你可以对 `.jar` 文件使用 `java -jar`（脚本帮助确保类路径设置正确）。
 
 ### 使用SDKMAN进行安装 {#getting-started.installing.cli.sdkman}
 

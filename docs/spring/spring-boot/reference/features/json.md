@@ -105,13 +105,13 @@ class MyJacksonComponent {
 ```
 :::
 
-All [`@JacksonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonComponent.html) beans in the [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) are automatically registered with Jackson.
-Because [`@JacksonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonComponent.html) is meta-annotated with [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html), the usual component-scanning rules apply.
+[`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 中的所有 [`@JacksonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonComponent.html) Bean 都会自动注册到 Jackson。
+因为 [`@JacksonComponent`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonComponent.html) 使用 [`@Component`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/stereotype/Component.html) 作为元注解，所以通常的组件扫描规则适用。
 
-Spring Boot also provides [`ObjectValueSerializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/ObjectValueSerializer.html) and [`ObjectValueDeserializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/ObjectValueDeserializer.html) base classes that provide useful alternatives to the standard Jackson versions when serializing objects.
-See [`ObjectValueSerializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/ObjectValueSerializer.html) and [`ObjectValueDeserializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/ObjectValueDeserializer.html) in the API documentation for details.
+Spring Boot 还提供了 [`ObjectValueSerializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/ObjectValueSerializer.html) 和 [`ObjectValueDeserializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/ObjectValueDeserializer.html) 基类，它们在序列化对象时提供了对标准 Jackson 版本有用的替代方案。
+有关详细信息，请参阅 API 文档中的 [`ObjectValueSerializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/ObjectValueSerializer.html) 和 [`ObjectValueDeserializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/ObjectValueDeserializer.html)。
 
-The example above can be rewritten to use [`ObjectValueSerializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/ObjectValueSerializer.html) and [`ObjectValueDeserializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/ObjectValueDeserializer.html) as follows:
+上面的示例可以重写为使用 [`ObjectValueSerializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/ObjectValueSerializer.html) 和 [`ObjectValueDeserializer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/ObjectValueDeserializer.html)，如下所示：
 
 ::: code-group
 ```java [Java]
@@ -190,42 +190,42 @@ class MyJacksonComponent {
 
 ### Mixins {#features.json.jackson.mixins}
 
-Jackson has support for mixins that can be used to mix additional annotations into those already declared on a target class.
-Spring Boot’s Jackson auto-configuration will scan your application’s packages for classes annotated with [`@JacksonMixin`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonMixin.html) and register them with the auto-configured [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html).
-The registration is performed by Spring Boot’s [`JacksonMixinModule`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonMixinModule.html).
+Jackson 支持 mixin，可用于将额外的注解混合到目标类上已声明的注解中。
+Spring Boot 的 Jackson 自动配置将扫描你应用程序的包，查找用 [`@JacksonMixin`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonMixin.html) 注解的类，并将它们注册到自动配置的 [`JsonMapper`](https://javadoc.io/doc/tools.jackson.core/jackson-databind/3.1.8/tools.jackson.databind/tools/jackson/databind/json/JsonMapper.html) 中。
+注册由 Spring Boot 的 [`JacksonMixinModule`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson/JacksonMixinModule.html) 执行。
 
 ## Jackson 2 {#features.json.jackson2}
 
-Deprecated auto-configuration for Jackson 2 is provided by the `spring-boot-jackson2` module.
-When this module is on the classpath a [`ObjectMapper`](https://javadoc.io/doc/com.fasterxml.jackson.core/jackson-databind/2.21.8/com/fasterxml/jackson/databind/ObjectMapper.html) bean is automatically configured.
-Several `spring.jackson2.*` configuration properties are provided for customizing the configuration.
-To take more control, define one or more [`Jackson2ObjectMapperBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson2/autoconfigure/Jackson2ObjectMapperBuilderCustomizer.html) beans.
+`spring-boot-jackson2` 模块提供了已弃用的 Jackson 2 自动配置。
+当此模块在 classpath 上时，会自动配置一个 [`ObjectMapper`](https://javadoc.io/doc/com.fasterxml.jackson.core/jackson-databind/2.21.8/com/fasterxml/jackson/databind/ObjectMapper.html) Bean。
+提供了几个 `spring.jackson2.*` 配置属性用于自定义配置。
+要获得更多控制，请定义一个或多个 [`Jackson2ObjectMapperBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/jackson2/autoconfigure/Jackson2ObjectMapperBuilderCustomizer.html) Bean。
 
-When both Jackson 3 and Jackson 2 are present, various configuration properties can be used to indicate that Jackson 2 is preferred:
+当 Jackson 3 和 Jackson 2 都存在时，可以使用各种配置属性来指示首选 Jackson 2：
 
 - `spring.graphql.rsocket.preferred-json-mapper`
-- `spring.http.codecs.preferred-json-mapper` (used by Spring WebFlux and reactive HTTP clients)
-- `spring.http.converters.preferred-json-mapper` (used by Spring MVC and imperative HTTP clients)
+- `spring.http.codecs.preferred-json-mapper`（用于 Spring WebFlux 和响应式 HTTP 客户端）
+- `spring.http.converters.preferred-json-mapper`（用于 Spring MVC 和命令式 HTTP 客户端）
 - `spring.rsocket.preferred-mapper`
 - `spring.websocket.messaging.preferred-json-mapper`
 
-In each case, set the relevant property to `jackson2` to indicate that Jackson 2 is preferred.
+在每种情况下，将相关属性设置为 `jackson2` 以指示首选 Jackson 2。
 
 ## Gson {#features.json.gson}
 
-Auto-configuration for Gson is provided.
-When Gson is on the classpath a [`Gson`](https://javadoc.io/doc/com.google.code.gson/gson/2.13.2/com/google/gson/Gson.html) bean is automatically configured.
-Several `spring.gson.*` configuration properties are provided for customizing the configuration.
-To take more control, one or more [`GsonBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/gson/autoconfigure/GsonBuilderCustomizer.html) beans can be used.
+提供了 Gson 的自动配置。
+当 Gson 在 classpath 上时，会自动配置一个 [`Gson`](https://javadoc.io/doc/com.google.code.gson/gson/2.13.2/com/google/gson/Gson.html) Bean。
+提供了几个 `spring.gson.*` 配置属性用于自定义配置。
+要获得更多控制，可以使用一个或多个 [`GsonBuilderCustomizer`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/gson/autoconfigure/GsonBuilderCustomizer.html) Bean。
 
 ## JSON-B {#features.json.json-b}
 
-Auto-configuration for JSON-B is provided.
-When the JSON-B API and an implementation are on the classpath a [`Jsonb`](https://jakarta.ee/specifications/jsonb/3.0/apidocs/jakarta.json.bind/jakarta/json/bind/Jsonb.html) bean will be automatically configured.
-The preferred JSON-B implementation is Eclipse Yasson for which dependency management is provided.
+提供了 JSON-B 的自动配置。
+当 JSON-B API 和实现在 classpath 上时，会自动配置一个 [`Jsonb`](https://jakarta.ee/specifications/jsonb/3.0/apidocs/jakarta.json.bind/jakarta/json/bind/Jsonb.html) Bean。
+首选的 JSON-B 实现是 Eclipse Yasson，为其提供了依赖管理。
 
 ## Kotlin Serialization {#features.json.kotlin-serialization}
 
-Auto-configuration for Kotlin Serialization is provided.
-When `kotlinx-serialization-json` is on the classpath a [Json](https://kotlinlang.org/api/kotlinx.serialization/kotlinx-serialization-json/kotlinx.serialization.json/-json/) bean is automatically configured.
-Several `spring.kotlinx.serialization.json.*` configuration properties are provided for customizing the configuration.
+提供了 Kotlin Serialization 的自动配置。
+当 `kotlinx-serialization-json` 在 classpath 上时，会自动配置一个 [Json](https://kotlinlang.org/api/kotlinx.serialization/kotlinx-serialization-json/kotlinx.serialization.json/-json/) Bean。
+提供了几个 `spring.kotlinx.serialization.json.*` 配置属性用于自定义配置。

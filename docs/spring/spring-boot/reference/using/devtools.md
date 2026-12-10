@@ -93,13 +93,13 @@ Spring Boot 支持的几个库使用缓存来提高性能。
 
 如果应用使用`spring-boot-devtools`，则只要classpath下的文件有变动，它就会自动重启。这在使用IDE时非常有用，因为可以很快得到代码改变的反馈。默认情况下，classpath下任何指向文件夹的实体都会被监控，注意一些资源的修改比如静态assets，视图模板不需要重启应用。
 
-::: info Triggering a restart
-As DevTools monitors classpath resources, the only way to trigger a restart is to update the classpath.
-Whether you’re using an IDE or one of the build plugins, the modified files have to be recompiled to trigger a restart.
-The way in which you cause the classpath to be updated depends on the tool that you are using:
+::: info 触发重启
+由于 DevTools 监控 classpath 资源，触发重启的唯一方式是更新 classpath。
+无论您使用 IDE 还是构建插件，修改后的文件都必须重新编译才能触发重启。
+更新 classpath 的方式取决于您使用的工具：
 
-- In Eclipse, saving a modified file causes the classpath to be updated and triggers a restart.
-- In IntelliJ IDEA, building the project (`Build -> Build Project`）具有相同的效果。
+- 在 Eclipse 中，保存修改的文件会导致 classpath 更新并触发重启。
+- 在 IntelliJ IDEA 中，构建项目（`Build -> Build Project`）具有相同的效果。
 - 如果使用构建插件，为 Maven 运行 `mvn compile` 或为 Gradle 运行 `gradle build` 将触发重启。
 :::
 
@@ -423,17 +423,17 @@ Spring WebFlux 应用程序不支持远程 devtools。
 
 ### 运行远程客户端应用 {#using.devtools.remote-applications.client}
 
-The remote client application is designed to be run from within your IDE.
-You need to run [`RemoteSpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/devtools/RemoteSpringApplication.html) with the same classpath as the remote project that you connect to.
-The application’s single required argument is the remote URL to which it connects.
+远程客户端应用程序设计为从 IDE 内部运行。
+您需要使用与连接的远程项目相同的 classpath 运行 [`RemoteSpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/devtools/RemoteSpringApplication.html)。
+应用程序唯一需要的参数是它连接的远程 URL。
 
-For example, if you are using Eclipse or Spring Tools and you have a project named `my-app` that you have deployed to Cloud Foundry, you would do the following:
+例如，如果您使用 Eclipse 或 Spring Tools，并且有一个名为 `my-app` 的项目已部署到 Cloud Foundry，您需要执行以下操作：
 
-- Select `Run Configurations...` from the `Run` menu.
-- Create a new `Java Application` “launch configuration”.
-- Browse for the `my-app` project.
-- Use [`RemoteSpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/devtools/RemoteSpringApplication.html) as the main class.
-- Add `https://myapp.cfapps.io` to the `Program arguments` (or whatever your remote URL is).
+- 从 `Run` 菜单选择 `Run Configurations...`。
+- 创建一个新的 `Java Application` “启动配置”。
+- 浏览 `my-app` 项目。
+- 使用 [`RemoteSpringApplication`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/devtools/RemoteSpringApplication.html) 作为主类。
+- 将 `https://myapp.cfapps.io` 添加到 `Program arguments`（或您的远程 URL）。
 
 运行中的远程客户端可能类似于以下列表：
 

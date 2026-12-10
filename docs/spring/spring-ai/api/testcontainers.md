@@ -1,8 +1,6 @@
 # Testcontainers {#testcontainers}
 
-Spring AI provides Spring Boot auto-configuration for establishing a connection to a model service
-or vector store running via Testcontainers. To enable it, add the following dependency
-to your project’s Maven `pom.xml` file:
+Spring AI 提供 Spring Boot 自动配置，用于建立与通过 Testcontainers 运行的模型服务或向量存储的连接。要启用它，请将以下依赖项添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -11,7 +9,7 @@ to your project’s Maven `pom.xml` file:
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件中。
 
 ```groovy
 dependencies {
@@ -19,24 +17,24 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+参考 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 章节将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-## Service Connections {#service-connections}
+## 服务连接 {#service-connections}
 
-The following service connection factories are provided in the `spring-ai-spring-boot-testcontainers` module:
+`spring-ai-spring-boot-testcontainers` 模块提供以下服务连接工厂：
 
 | Connection Details | Matched on |
 | --- | --- |
-| `AwsOpenSearchConnectionDetails` | Containers of type `LocalStackContainer` |
-| `ChromaConnectionDetails` | Containers of type `ChromaDBContainer` |
-| `McpSseClientConnectionDetails` | Containers of type `DockerMcpGatewayContainer` |
-| `MilvusServiceClientConnectionDetails` | Containers of type `MilvusContainer` |
-| `OllamaConnectionDetails` | Containers of type `OllamaContainer` |
-| `OpenSearchConnectionDetails` | Containers of type `OpenSearchContainer` |
-| `QdrantConnectionDetails` | Containers of type `QdrantContainer` |
-| `TypesenseConnectionDetails` | Containers of type `TypesenseContainer` |
-| `WeaviateConnectionDetails` | Containers of type `WeaviateContainer` |
+| `AwsOpenSearchConnectionDetails` | `LocalStackContainer` 类型的容器 |
+| `ChromaConnectionDetails` | `ChromaDBContainer` 类型的容器 |
+| `McpSseClientConnectionDetails` | `DockerMcpGatewayContainer` 类型的容器 |
+| `MilvusServiceClientConnectionDetails` | `MilvusContainer` 类型的容器 |
+| `OllamaConnectionDetails` | `OllamaContainer` 类型的容器 |
+| `OpenSearchConnectionDetails` | `OpenSearchContainer` 类型的容器 |
+| `QdrantConnectionDetails` | `QdrantContainer` 类型的容器 |
+| `TypesenseConnectionDetails` | `TypesenseContainer` 类型的容器 |
+| `WeaviateConnectionDetails` | `WeaviateContainer` 类型的容器 |
 
-More service connections are provided by the spring boot module `spring-boot-testcontainers`. Refer to the [Testcontainers Service Connections](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.service-connections) documentation page for the full list.
+Spring Boot 模块 `spring-boot-testcontainers` 提供了更多服务连接。请参阅 [Testcontainers Service Connections](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html#testing.testcontainers.service-connections) 文档页面获取完整列表。

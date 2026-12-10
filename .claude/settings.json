@@ -6,7 +6,10 @@
       "Bash(xxd)",
       "Bash(python3)",
       "Bash(git -C /Users/yuchenghu/Documents/WorkDir/iSharkFly/iSharkFly-Docs/Spring status --short)",
-      "Bash(xxd \"/Users/yuchenghu/Documents/WorkDir/iSharkFly/iSharkFly-Docs/Spring/docs/spring/spring-boot/reference/messaging/jms.md\")"
+      "Bash(xxd \"/Users/yuchenghu/Documents/WorkDir/iSharkFly/iSharkFly-Docs/Spring/docs/spring/spring-boot/reference/messaging/jms.md\")",
+      "Bash(grep -v \":0$\")",
+      "Bash(cd /Users/yuchenghu/Documents/WorkDir/iSharkFly/iSharkFly-Docs && ls -la && echo \"\" && echo \"=== 查找英文环境 ===\" && find . -maxdepth 3 -type d -name \"en\" -o -type d -name \"english\" -o -type d -name \"en-US\" 2>/dev/null | head -10)",
+      "Read(//Users/yuchenghu/Documents/WorkDir/iSharkFly/iSharkFly-Docs/**)"
     ]
   }
 }

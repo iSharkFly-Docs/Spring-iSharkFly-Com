@@ -1,28 +1,28 @@
-# System One Decision Models
+# System One Decision 模型
 
-Spring AI supports the System One protocol through the [Decision Models](/spring/spring-ai/api/decision) API.
-A decision model picks one result from a known set of possible results, such as yes or no, one of a few categories, or a level on a scale, and tells you how likely each result is.
+Spring AI 通过 [Decision 模型](/spring/spring-ai/api/decision) API 支持 System One 协议。
+Decision 模型从一组已知的可能结果中选择一个结果，例如是或否、几个类别之一或量表上的一个级别，并告诉您每个结果的可能性。
 
-System One is the `POST /v1/systemone` protocol of the decision models of [TypeSafe](https://www.typesafe.ai).
-[Laya](https://github.com/NandhaKishorM/laya), [llmman](https://llmmanorg.github.io/) and [Ollama](https://ollama.com) serve it too, so one implementation works with all four.
-`SystemOneDecisionModel` is built on the `SystemOneClient`, the client of the protocol that ships in the `spring-ai-systemone` module.
+System One 是 [TypeSafe](https://www.typesafe.ai) decision 模型的 `POST /v1/systemone` 协议。
+[Laya](https://github.com/NandhaKishorM/laya)、[llmman](https://llmmanorg.github.io/) 和 [Ollama](https://ollama.com) 也提供服务，因此一个实现可以与所有四个一起工作。
+`SystemOneDecisionModel` 构建在 `SystemOneClient` 之上，这是 `spring-ai-systemone` 模块中协议的客户端。
 
-## Prerequisites {#prerequisites}
+## 先决条件 {#prerequisites}
 
-1. A System One server, for example:
+1. System One 服务器，例如：
 
-   - TypeSafe: create an account and an API key at [typesafe.ai](https://www.typesafe.ai);
-   - Ollama 0.35 or later, with a decision model such as `d1-omni:600m`.
-     We recommend Ollama 0.40.4 or later;
-   - Laya, with `laya-serve`;
-   - llmman 0.1.497 or later, with `llmman serve`.
+   - TypeSafe：在 [typesafe.ai](https://www.typesafe.ai) 创建账户和 API 密钥；
+   - Ollama 0.35 或更高版本，带有 decision 模型如 `d1-omni:600m`。
+     我们建议使用 Ollama 0.40.4 或更高版本；
+   - Laya，使用 `laya-serve`；
+   - llmman 0.1.497 或更高版本，使用 `llmman serve`。
 
-2. The `spring-ai-starter-model-systemone` dependency, as described in [auto-configuration](#auto-configuration), or the `spring-ai-systemone` dependency for a [manual configuration](#manual-configuration).
+2. `spring-ai-starter-model-systemone` 依赖项，如[自动配置](#auto-configuration)中所述，或用于[手动配置](#manual-configuration)的 `spring-ai-systemone` 依赖项。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-Spring AI provides Spring Boot auto-configuration for the System One decision model.
-To enable it, add the following dependency to your Maven `pom.xml` or Gradle `build.gradle` build files:
+Spring AI 为 System One decision 模型提供 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到您的 Maven `pom.xml` 或 Gradle `build.gradle` 构建文件中：
 
 ::: code-group
 ```xml [Maven]
@@ -39,68 +39,68 @@ dependencies {
 ```
 :::
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-The auto-configuration creates a `SystemOneClient` and a `SystemOneDecisionModel` over it.
-Both are regular beans: inject the client to call `listModels()`, and define your own bean of either type to replace the auto-configured one.
+自动配置创建一个 `SystemOneClient` 和一个基于它的 `SystemOneDecisionModel`。
+两者都是常规 bean：注入客户端以调用 `listModels()`，并定义您自己的任一类型的 bean 以替换自动配置的 bean。
 
-If your application doesn’t use the decision model, turn off its auto-configuration with `spring.ai.model.decision=none`, as described in [decision-properties](#decision-properties).
+如果您的应用程序不使用 decision 模型，请使用 `spring.ai.model.decision=none` 关闭其自动配置，如 [decision-properties](#decision-properties) 中所述。
 
-### Connection Properties {#connection-properties}
+### 连接属性 {#connection-properties}
 
-The prefix `spring.ai.systemone` is the property prefix to configure the connection to the System One server.
+前缀 `spring.ai.systemone` 是用于配置与 System One 服务器连接的属性前缀。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.systemone.api-key | The API key. Required for the auto-configured client, which is not created without it. Not needed when you define your own `SystemOneClient` bean, or a `SystemOneDecisionModel` bean over a client of its own. | \- |
-| spring.ai.systemone.base-url | The API root. Point it at Laya, llmman or another server of the protocol. | `https://api.typesafe.ai` |
-| spring.ai.systemone.timeout | The read timeout of each attempt. Unset, the `spring.http.clients.read-timeout` of your application applies, or `10s` when the client builds its own transport. | \- |
-| spring.ai.systemone.retry.max-retries | Retries after the initial attempt. `0` disables retrying. | `2` |
-| spring.ai.systemone.retry.initial-backoff | The first wait, doubled on each further retry. | `500ms` |
-| spring.ai.systemone.retry.max-backoff | The upper bound on a single wait. | `5s` |
-| spring.ai.systemone.retry.timeout | No further attempt is started once this much time has passed since the first. | `30s` |
+| 属性 | 描述 | 默认值 |
+| spring.ai.systemone.api-key | API 密钥。自动配置的客户端需要，没有它不会创建。当您定义自己的 `SystemOneClient` bean 或基于自己客户端的 `SystemOneDecisionModel` bean 时不需要。 | \- |
+| spring.ai.systemone.base-url | API 根。将其指向 Laya、llmman 或协议的另一个服务器。 | `https://api.typesafe.ai` |
+| spring.ai.systemone.timeout | 每次尝试的读取超时。未设置时，应用程序的 `spring.http.clients.read-timeout` 适用，或当客户端构建自己的传输时为 `10s`。 | \- |
+| spring.ai.systemone.retry.max-retries | 初始尝试后的重试次数。`0` 禁用重试。 | `2` |
+| spring.ai.systemone.retry.initial-backoff | 第一次等待，每次进一步重试加倍。 | `500ms` |
+| spring.ai.systemone.retry.max-backoff | 单次等待的上限。 | `5s` |
+| spring.ai.systemone.retry.timeout | 一旦自第一次以来经过这么多时间，就不会开始进一步的尝试。 | `30s` |
 
-The client sends its requests through the `RestClient.Builder` of your application when there is one, so your `RestClientCustomizer` beans and the `spring.http.clients` settings, such as the connect timeout, redirects and the SSL bundle, apply.
-When you set `spring.ai.systemone.timeout`, the request factory of the client is built again from the `ClientHttpRequestFactoryBuilder` and the `spring.http.clients` settings of your application, with that read timeout.
-This replaces a request factory that a `RestClientCustomizer` installed, so in that case leave the property unset and set the timeout on your own factory.
-Retries cover connection failures, request timeouts, rate limits and server errors, and wait as long as the server asks on a rate limit.
-The `spring.ai.retry` properties of the other models do not apply to this client.
+客户端通过应用程序的 `RestClient.Builder` 发送请求（如果有的话），因此您的 `RestClientCustomizer` bean 和 `spring.http.clients` 设置，如连接超时、重定向和 SSL 包，都适用。
+当您设置 `spring.ai.systemone.timeout` 时，客户端的请求工厂将从应用程序的 `ClientHttpRequestFactoryBuilder` 和 `spring.http.clients` 设置重新构建，使用该读取超时。
+这将替换 `RestClientCustomizer` 安装的请求工厂，因此在这种情况下，请保持属性未设置，并在您自己的工厂上设置超时。
+重试涵盖连接失败、请求超时、速率限制和服务器错误，并在速率限制时等待服务器要求的时间。
+其他模型的 `spring.ai.retry` 属性不适用于此客户端。
 
-### Decision Properties {#decision-properties}
+### Decision 属性 {#decision-properties}
 
-::: info NOTE
-The `spring.ai.model.decision` property enables and disables the decision auto-configuration.
+::: info 注意
+`spring.ai.model.decision` 属性启用和禁用 decision 自动配置。
 
-To enable it, set `spring.ai.model.decision=systemone` (this is the default).
+要启用它，请设置 `spring.ai.model.decision=systemone`（这是默认值）。
 
-To disable it, set `spring.ai.model.decision=none`, or any value other than `systemone`.
+要禁用它，请设置 `spring.ai.model.decision=none`，或任何与 `systemone` 不匹配的值。
 :::
 
-The prefix `spring.ai.systemone.decision` is the property prefix to configure the System One decision model.
+前缀 `spring.ai.systemone.decision` 是用于配置 System One decision 模型的属性前缀。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.model.decision | Enables the System One decision model. | `systemone` |
-| spring.ai.systemone.decision.model | The model name or alias. Unset, the default model of the `SystemOneClient` applies: `jev-latest` for the auto-configured client, or the `defaultModel(...)` of a client bean you define. Ollama, Laya and llmman have no `jev-latest`, so set it when you point at one of them. | \- |
-| spring.ai.systemone.decision.provider | The provider name recorded in observations, such as `laya` or `llmman`. | `systemone` |
+| 属性 | 描述 | 默认值 |
+| spring.ai.model.decision | 启用 System One decision 模型。 | `systemone` |
+| spring.ai.systemone.decision.model | 模型名称或别名。未设置时，`SystemOneClient` 的默认模型适用：自动配置客户端的 `jev-latest`，或您定义的客户端 bean 的 `defaultModel(...)`。Ollama、Laya 和 llmman 没有 `jev-latest`，所以当您指向其中之一时设置它。 | \- |
+| spring.ai.systemone.decision.provider | 在观测中记录的提供商名称，如 `laya` 或 `llmman`。 | `systemone` |
 
-::: info NOTE
-When the Ollama or OpenAI starter is on the classpath too, each auto-configures its own decision model by default.
-Select one with `spring.ai.model.decision`, or qualify the injection point.
+::: info 注意
+当 Ollama 或 OpenAI starter 也在类路径上时，每个默认自动配置自己的 decision 模型。
+使用 `spring.ai.model.decision` 选择一个，或限定注入点。
 :::
 
-::: tip TIP
-You can change the model for one call, with the [decision-options](#decision-options) of the `DecisionPrompt`.
+::: tip 提示
+您可以使用 `DecisionPrompt` 的 [decision-options](#decision-options) 在一次调用中更改模型。
 :::
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-Without the starter, configure the `SystemOneDecisionModel` yourself.
-Add the `spring-ai-systemone` dependency to your Maven `pom.xml` or Gradle `build.gradle` build files:
+没有 starter 时，自己配置 `SystemOneDecisionModel`。
+将 `spring-ai-systemone` 依赖项添加到您的 Maven `pom.xml` 或 Gradle `build.gradle` 构建文件中：
 
 ::: code-group
 ```xml [Maven]
@@ -117,12 +117,12 @@ dependencies {
 ```
 :::
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-The `SystemOneClient` holds the connection settings: the base URL, the API key, the default model, the timeout of the transport it builds and the retry policy.
-The model takes the client and, optionally, the default options and the provider name for observations.
+`SystemOneClient` 保存连接设置：基础 URL、API 密钥、默认模型、它构建的传输的超时和重试策略。
+模型接受客户端，以及可选的默认选项和用于观测的提供商名称。
 
 ```java
 SystemOneClient client = SystemOneClient.builder()
@@ -138,36 +138,36 @@ DecisionResponse response = decisionModel.call("Where is my order? I ordered it 
                 "delivery", "product", "account", "other")));
 ```
 
-The API key is required.
-The base URL defaults to `https://api.typesafe.ai`, and the default model to `jev-latest`.
+API 密钥是必需的。
+基础 URL 默认为 `https://api.typesafe.ai`，默认模型为 `jev-latest`。
 
-| Builder method | Description | Default |
+| 构建器方法 | 描述 | 默认值 |
 | --- | --- | --- |
-| `options(SystemOneDecisionOptions)` | The default options. When they set no model, the default model of the client is used. | the default model of the client |
-| `provider(String)` | The provider name for observations, such as `ollama`, `laya` or `llmman` when the client points at one of them. | `systemone` |
-| `observationRegistry(ObservationRegistry)` | The registry that observes the calls. | `ObservationRegistry.NOOP` |
-| `observationConvention(DecisionModelObservationConvention)` | The convention that the observations follow. | the default convention |
+| `options(SystemOneDecisionOptions)` | 默认选项。当它们未设置模型时，使用客户端的默认模型。 | 客户端的默认模型 |
+| `provider(String)` | 用于观测的提供商名称，如当客户端指向其中之一时的 `ollama`、`laya` 或 `llmman`。 | `systemone` |
+| `observationRegistry(ObservationRegistry)` | 观测调用的注册表。 | `ObservationRegistry.NOOP` |
+| `observationConvention(DecisionModelObservationConvention)` | 观测遵循的约定。 | 默认约定 |
 
-## Backends {#backends}
+## 后端 {#backends}
 
-All backends use the same protocol.
-They differ in where the client points to, and in what the response leaves out.
+所有后端使用相同的协议。
+它们的区别在于客户端指向的位置，以及响应遗漏的内容。
 
-| Backend | Client | Model | Differences |
+| 后端 | 客户端 | 模型 | 差异 |
 | --- | --- | --- | --- |
-| TypeSafe Jev | `baseUrl` `https://api.typesafe.ai` (the default), and your API key | `jev-latest` (the default), or another `SystemOneModel` alias | The reference implementation. It reports a request id, which becomes the response id. |
-| Ollama 0.35+ | `baseUrl` `http://localhost:11434`, and any API key that is not empty, such as `ollama` | A model that you pulled, such as `d1-omni:600m`. Ollama has no `jev-latest`, so set `defaultModel(...)`. | No request id. It rejects a yes/no question without text. It can answer differently when the order of the fields changes. It loads the model on the first call, so give that call a long timeout. |
-| Laya 0.3.7+ | `baseUrl` of your `laya-serve`, such as `http://localhost:8002`, and its `LAYA_API_KEY` when set | The checkpoint names of Laya, such as `english`. Laya routes other names automatically. | No request id. Output tokens are always `0`. It serves one request at a time. |
-| llmman 0.1.497+ | `baseUrl` `http://127.0.0.1:17434` (the default of `llmman serve`), and one of its `LLMMAN_API_KEYS` when set, or else any API key that is not empty, such as `llmman` | A local GGUF model, such as `gemma4`. llmman has no `jev-latest`, so set `defaultModel(...)`. | No request id. Output tokens are always `0`. |
+| TypeSafe Jev | `baseUrl` `https://api.typesafe.ai`（默认），和您的 API 密钥 | `jev-latest`（默认），或另一个 `SystemOneModel` 别名 | 参考实现。它报告一个请求 ID，成为响应 ID。 |
+| Ollama 0.35+ | `baseUrl` `http://localhost:11434`，和任何不为空的 API 密钥，如 `ollama` | 您拉取的模型，如 `d1-omni:600m`。Ollama 没有 `jev-latest`，所以设置 `defaultModel(...)`。 | 没有请求 ID。它拒绝没有文本的是/否问题。当字段顺序改变时，它可能会给出不同的答案。它在第一次调用时加载模型，所以给那次调用一个长超时。 |
+| Laya 0.3.7+ | 您的 `laya-serve` 的 `baseUrl`，如 `http://localhost:8002`，以及设置时的 `LAYA_API_KEY` | Laya 的检查点名称，如 `english`。Laya 自动路由其他名称。 | 没有请求 ID。输出令牌始终为 `0`。它一次服务一个请求。 |
+| llmman 0.1.497+ | `baseUrl` `http://127.0.0.1:17434`（`llmman serve` 的默认值），以及设置时的 `LLMMAN_API_KEYS` 之一，否则任何不为空的 API 密钥，如 `llmman` | 本地 GGUF 模型，如 `gemma4`。llmman 没有 `jev-latest`，所以设置 `defaultModel(...)`。 | 没有请求 ID。输出令牌始终为 `0`。 |
 
-::: tip TIP
-For Ollama, the [`OllamaDecisionModel`](/spring/spring-ai/api/decision/ollama-decision) uses the same protocol, and adds Spring Boot auto-configuration and the pulling of models.
+::: tip 提示
+对于 Ollama，[`OllamaDecisionModel`](/spring/spring-ai/api/decision/ollama-decision) 使用相同的协议，并添加 Spring Boot 自动配置和模型拉取。
 :::
 
-The backends use different models, so their answers differ.
-When you move from one backend to another, check your thresholds again.
+后端使用不同的模型，所以它们的答案不同。
+当您从一个后端移动到另一个后端时，再次检查您的阈值。
 
-Set the provider name to tell the backends apart in observations:
+设置提供商名称以在观测中区分后端：
 
 ```java
 SystemOneClient ollama = SystemOneClient.builder()
@@ -183,10 +183,10 @@ SystemOneDecisionModel decisionModel = SystemOneDecisionModel.builder(ollama)
     .build();
 ```
 
-## Runtime Options {#decision-options}
+## 运行时选项 {#decision-options}
 
-`SystemOneDecisionOptions` holds the model name, which is the only setting that the protocol takes for each request.
-You can change it for one call by setting options on the prompt:
+`SystemOneDecisionOptions` 保存模型名称，这是协议为每个请求采用的唯一设置。
+您可以通过在提示上设置选项来为一次调用更改它：
 
 ```java
 DecisionResponse response = decisionModel.call(DecisionPrompt.builder()
@@ -215,93 +215,93 @@ String topic = response.getChoice("topic").getValue();
 int satisfaction = response.getScore("satisfaction").getNearestLevel();
 ```
 
-The portable `DecisionOptions` work too.
-The timeout, the retry policy and the headers are settings of the `SystemOneClient`, and they apply to every call.
+可移植的 `DecisionOptions` 也可以工作。
+超时、重试策略和头是 `SystemOneClient` 的设置，它们适用于每次调用。
 
-## Supported Features {#supported-features}
+## 支持的功能 {#supported-features}
 
-| Feature | Supported | Notes |
+| 功能 | 支持 | 说明 |
 | --- | --- | --- |
-| Text input | Yes |  |
-| Text with images | No | System One decides about text only, so an image in the input makes the call fail. |
-| Fields input | Yes | Use a `LinkedHashMap` to keep the fields in order. |
-| Conversation input | Yes | Tool calls and tool results are sent, reasoning is not. |
-| Probabilities | Yes | For all three kinds of questions. |
-| Confidence | Yes | For choice and score answers. A confidence of `0` can mean that the server reported none. |
-| Refusals | No |  |
-| Response id | Depends on the backend | Only TypeSafe Jev reports one. See [backends](#backends). |
+| 文本输入 | 是 |  |
+| 带图像的文本 | 否 | System One 仅对文本进行决策，因此输入中的图像会导致调用失败。 |
+| 字段输入 | 是 | 使用 `LinkedHashMap` 以保持字段的顺序。 |
+| 对话输入 | 是 | 工具调用和工具结果被发送，推理不发送。 |
+| 概率 | 是 | 适用于所有三种问题类型。 |
+| 置信度 | 是 | 适用于选择和评分答案。置信度为 `0` 可能意味着服务器没有报告。 |
+| 拒绝 | 否 |  |
+| 响应 ID | 取决于后端 | 只有 TypeSafe Jev 报告。参见[后端](#backends)。 |
 
-## Request Mapping {#request-mapping}
+## 请求映射 {#request-mapping}
 
-Each question becomes one entry of the `questions` of the request, under the name of the question.
+每个问题在请求的 `questions` 中成为一个条目，位于问题的名称下。
 
-| Spring AI question | System One question | Notes |
+| Spring AI 问题 | System One 问题 | 说明 |
 | --- | --- | --- |
-| `YesNoQuestion` | `noul` | When set, `whenYes` and `whenNo` are sent as the `true` and `false` criteria. |
-| `ChoiceQuestion` | `choice` | Each option becomes a criterion with the name of the option, and its description or `null`. |
-| `ScoreQuestion` | `score` | Each level becomes a criterion, from the lowest to the highest: its label, or a `{"label", "description"}` object when it has a description. |
+| `YesNoQuestion` | `noul` | 设置后，`whenYes` 和 `whenNo` 作为 `true` 和 `false` 标准发送。 |
+| `ChoiceQuestion` | `choice` | 每个选项成为带有选项名称的标准，及其描述或 `null`。 |
+| `ScoreQuestion` | `score` | 每个级别成为一个标准，从最低到最高：其标签，或当它有描述时的 `{"label", "description"}` 对象。 |
 
-The input becomes the `state` of the request:
+输入成为请求的 `state`：
 
-- for `DecisionInput.text(...)`, or an input made of text parts only: the text, as a string;
-- for `DecisionInput.fields(...)`: a JSON object, with the fields in the order of the map.
-  A field that holds content parts becomes their text;
-- for `DecisionInput.conversation(...)`: a `{"messages": [...]}` object, with one entry for each message that has something to send.
-  Each entry has the `role` of the message, its text as `content`, its tool calls as `tool_calls`, and its tool results as `tool_results`.
-  The arguments of a tool call are sent as a nested object when they are JSON.
+- 对于 `DecisionInput.text(...)`，或仅由文本部分组成的输入：文本，作为字符串；
+- 对于 `DecisionInput.fields(...)`：一个 JSON 对象，字段按映射的顺序排列。
+  包含内容部分的字段成为它们的文本；
+- 对于 `DecisionInput.conversation(...)`：一个 `{"messages": [...]}` 对象，每个有内容可发送的消息一个条目。
+  每个条目有消息的 `role`，其文本作为 `content`，其工具调用作为 `tool_calls`，其工具结果作为 `tool_results`。
+  当工具调用的参数是 JSON 时，作为嵌套对象发送。
 
-System One decides about text only.
-A `MediaPart` anywhere in the input makes the call fail.
-In a conversation, the reasoning parts and unknown parts of a message are not sent.
-A message with nothing left to send, such as a message with only reasoning, is left out.
+System One 仅对文本进行决策。
+输入中任何位置的 `MediaPart` 会导致调用失败。
+在对话中，消息的推理部分和未知部分不发送。
+没有任何内容可发送的消息，如仅有推理的消息，被省略。
 
-## Response Mapping {#response-mapping}
+## 响应映射 {#response-mapping}
 
-A `noul` answer becomes a `YesNoAnswer`.
-A `choice` answer becomes a `ChoiceAnswer`, with the probability of each option and the confidence.
-A `score` answer becomes a `ScoreAnswer`, with the probability of each level and the confidence.
+`noul` 答案成为 `YesNoAnswer`。
+`choice` 答案成为 `ChoiceAnswer`，带有每个选项的概率和置信度。
+`score` 答案成为 `ScoreAnswer`，带有每个级别的概率和置信度。
 
-Spring AI checks the answers against the prompt.
-An answer for a question that the prompt didn’t ask, or an answer of the wrong kind, makes the call fail.
-An answer of a kind that the client doesn’t know makes the call fail too.
+Spring AI 根据提示检查答案。
+对提示没有问的问题的答案，或错误类型的答案，会导致调用失败。
+客户端不知道的类型的答案也会导致调用失败。
 
-The client reports a confidence of `0` when the server sends none, so a confidence of `0` can mean that there is no confidence.
+当服务器不发送置信度时，客户端报告置信度为 `0`，所以置信度为 `0` 可能意味着没有置信度。
 
-The model that answered and the token usage come from the response body.
-When the server sends a request id in the `x-typesafe-request-id` header, Spring AI records it as the id of the response.
-You get it from `response.getMetadata().getId()` and from the `gen_ai.response.id` observation key.
-Ollama, Laya and llmman send no request id, so the id is `null`, and the observation has no such key.
+回答的模型和令牌使用情况来自响应体。
+当服务器在 `x-typesafe-request-id` 头中发送请求 ID 时，Spring AI 将其记录为响应的 ID。
+您可以从 `response.getMetadata().getId()` 和 `gen_ai.response.id` 观测键获取它。
+Ollama、Laya 和 llmman 不发送请求 ID，所以 ID 为 `null`，观测没有这样的键。
 
-Errors come as exceptions of the `SystemOneException` hierarchy, such as `SystemOneBadRequestException` or `SystemOneRateLimitException`, listed in [low-level-api](#low-level-api).
-They come after the retries of the `RetryTemplate` of the client, which retries connection failures, request timeouts, rate limits and server errors twice by default, and waits as long as the server asks on a rate limit.
-See `SystemOneRetryUtils` for the default policy, and for the predicate and the wrapper that a policy of your own should use.
+错误作为 `SystemOneException` 层次结构的异常出现，如 `SystemOneBadRequestException` 或 `SystemOneRateLimitException`，列在 [low-level-api](#low-level-api) 中。
+它们在客户端的 `RetryTemplate` 重试后出现，默认情况下重试连接失败、请求超时、速率限制和服务器错误两次，并在速率限制时等待服务器要求的时间。
+参见 `SystemOneRetryUtils` 了解默认策略，以及您自己的策略应该使用的谓词和包装器。
 
-## Low-level SystemOneClient {#low-level-api}
+## 低级 SystemOneClient {#low-level-api}
 
-`SystemOneClient` is the client of the `/v1/systemone` protocol that the decision model is built on.
-With the starter it is a regular bean, and `SystemOneDecisionModel` is the recommended way to use it.
-Reach for the client itself to list the models of a server, or to send a request of the protocol as it is.
+`SystemOneClient` 是 `/v1/systemone` 协议的客户端，decision 模型构建在其上。
+使用 starter 时它是一个常规 bean，`SystemOneDecisionModel` 是使用它的推荐方式。
+当需要列出服务器的模型或按原样发送协议请求时，使用客户端本身。
 
-### Builder {#builder}
+### 构建器 {#builder}
 
-| Builder method | Description | Default |
+| 构建器方法 | 描述 | 默认值 |
 | --- | --- | --- |
-| `apiKey(String)` | The API key, sent as a bearer token. Required, unless `systemOneApi` supplies the transport. | \- |
-| `apiKey(Supplier<String>)` | Consulted on every request, so a rotated key takes effect without rebuilding the client. | \- |
-| `baseUrl(String)` | The API root. | `https://api.typesafe.ai` |
-| `defaultModel(String)` | The model applied to a request that names none. | `jev-latest` |
-| `timeout(Duration)` | The read timeout of the transport the client builds. Not applied when you supply the transport. | `10s` |
-| `retryTemplate(RetryTemplate)` | How transient failures are retried. See `SystemOneRetryUtils` for the default policy and for the pieces of a policy of your own. | `SystemOneRetryUtils.defaultRetryTemplate()` |
-| `headers(HttpHeaders)` | Headers sent on every request. Calling it twice sends both sets. `Authorization`, `Content-Type` and `Accept` are set by the client after yours. | none |
-| `restClientBuilder(RestClient.Builder)` | The builder to derive the HTTP client from. It is cloned, not changed, so you keep control of interceptors and observability. | the client builds its own |
-| `systemOneApi(SystemOneApi)` | A fully assembled transport, in place of every other transport setting. | \- |
+| `apiKey(String)` | API 密钥，作为 bearer 令牌发送。必需，除非 `systemOneApi` 提供传输。 | \- |
+| `apiKey(Supplier<String>)` | 每次请求都会查询，所以轮换的密钥无需重建客户端即可生效。 | \- |
+| `baseUrl(String)` | API 根。 | `https://api.typesafe.ai` |
+| `defaultModel(String)` | 应用于未命名模型的请求的模型。 | `jev-latest` |
+| `timeout(Duration)` | 客户端构建的传输的读取超时。当您提供传输时不应用。 | `10s` |
+| `retryTemplate(RetryTemplate)` | 如何重试瞬态故障。参见 `SystemOneRetryUtils` 了解默认策略和您自己策略的部分。 | `SystemOneRetryUtils.defaultRetryTemplate()` |
+| `headers(HttpHeaders)` | 每次请求发送的头。调用两次发送两组。`Authorization`、`Content-Type` 和 `Accept` 由客户端在您的之后设置。 | 无 |
+| `restClientBuilder(RestClient.Builder)` | 从中派生 HTTP 客户端的构建器。它被克隆，而不是更改，所以您保留对拦截器和可观测性的控制。 | 客户端构建自己的 |
+| `systemOneApi(SystemOneApi)` | 完全组装的传输，代替所有其他传输设置。 | \- |
 
-The client is immutable and safe to share between threads.
+客户端是不可变的，可以在线程之间安全共享。
 
-### Sending a Request {#sending-a-request}
+### 发送请求 {#sending-a-request}
 
-The `systemOne` methods take the state as text, a map, a list or a `JsonContent`, with the questions as a map.
-A request built with `SystemOneRequest.builder()` can also name the model for one call:
+`systemOne` 方法将状态作为文本、映射、列表或 `JsonContent`，问题作为映射。
+使用 `SystemOneRequest.builder()` 构建的请求也可以为一次调用命名模型：
 
 ```java
 SystemOneResponse response = client.systemOne(SystemOneRequest.builder()
@@ -316,10 +316,10 @@ SystemOneResponse response = client.systemOne(SystemOneRequest.builder()
     .build());
 ```
 
-The server reads the state, the questions and the criteria in the order they are sent, and a different order can change an answer.
-`Map.of(...)` has no order, so build content with more than one key with `JsonContent.object(...)`, with the `question(...)` calls of the builder, or with a `LinkedHashMap`.
+服务器按发送的顺序读取状态、问题和标准，不同的顺序可以改变答案。
+`Map.of(...)` 没有顺序，所以使用 `JsonContent.object(...)`、构建器的 `question(...)` 调用或 `LinkedHashMap` 构建具有多个键的内容。
 
-### Reading the Answers {#reading-the-answers}
+### 读取答案 {#reading-the-answers}
 
 ```java
 double urgency = response.noulValue("is_urgent");
@@ -328,16 +328,16 @@ String department = response.choiceValue("department");
 ChoiceAnswer choice = response.choice("department");
 choice.confidence();
 choice.probabilityOf("billing");
-choice.optionsAbove(0.1); // the options above the threshold, the likeliest first
+choice.optionsAbove(0.1); // 阈值以上的选项，最可能的在前
 
 response.usage().inputTokens();
-response.requestId(); // quote it when you report a problem
+response.requestId(); // 报告问题时引用它
 ```
 
-Asking for an answer of another kind throws `SystemOneAnswerTypeException`, and asking for a name the response does not carry throws `SystemOneMissingAnswerException`.
-Both say which name you asked for and what the response has.
+请求另一种类型的答案会抛出 `SystemOneAnswerTypeException`，请求响应不携带的名称会抛出 `SystemOneMissingAnswerException`。
+两者都说明您请求的名称和响应有什么。
 
-### Listing the Models {#listing-the-models}
+### 列出模型 {#listing-the-models}
 
 ```java
 for (ModelMetadata model : client.listModels()) {
@@ -345,29 +345,29 @@ for (ModelMetadata model : client.listModels()) {
 }
 ```
 
-The aliases of the hosted service are in `SystemOneModel`.
-A response reports the model it resolved an alias to, so a request for `jev-latest` comes back with a pinned version.
+托管服务的别名在 `SystemOneModel` 中。
+响应报告它将别名解析到的模型，所以对 `jev-latest` 的请求返回带有固定版本。
 
-### Errors {#errors}
+### 错误 {#errors}
 
-Every failure of the client is a `SystemOneException`, thrown after the retries.
+客户端的每个失败都是 `SystemOneException`，在重试后抛出。
 
-| Exception | When |
+| 异常 | 何时 |
 | --- | --- |
-| `SystemOneApiException` | An HTTP error response. It carries the `status()`, the raw `body()`, the `requestId()` and the parsed `errorDetail()`. |
-| `SystemOneBadRequestException`, `SystemOneAuthenticationException`, `SystemOnePermissionDeniedException`, `SystemOneNotFoundException`, `SystemOneUnprocessableEntityException` | A 400, 401, 403, 404 or 422 response. |
-| `SystemOneRateLimitException` | A 429 response. `retryAfter()` carries the wait the server asks for, which the default retry policy honours. |
-| `SystemOneInternalServerException` | A 5xx response. `SystemOneOverloadedException` is the non-standard 529 of the hosted service. |
-| `SystemOneApiConnectionException` | No HTTP response at all. `SystemOneApiTimeoutException` when the attempt timed out. |
-| `SystemOneApiResponseValidationException` | A successful response that misses what the client needs, such as an empty body or no answers. |
-| `SystemOneAnswerTypeException`, `SystemOneMissingAnswerException` | Raised on the client when you read an answer of another kind, or one the response does not carry. |
+| `SystemOneApiException` | HTTP 错误响应。它携带 `status()`、原始 `body()`、`requestId()` 和解析的 `errorDetail()`。 |
+| `SystemOneBadRequestException`、`SystemOneAuthenticationException`、`SystemOnePermissionDeniedException`、`SystemOneNotFoundException`、`SystemOneUnprocessableEntityException` | 400、401、403、404 或 422 响应。 |
+| `SystemOneRateLimitException` | 429 响应。`retryAfter()` 携带服务器要求的等待时间，默认重试策略会遵守。 |
+| `SystemOneInternalServerException` | 5xx 响应。`SystemOneOverloadedException` 是托管服务的非标准 529。 |
+| `SystemOneApiConnectionException` | 根本没有 HTTP 响应。尝试超时时为 `SystemOneApiTimeoutException`。 |
+| `SystemOneApiResponseValidationException` | 成功响应缺少客户端需要的内容，如空体或无答案。 |
+| `SystemOneAnswerTypeException`、`SystemOneMissingAnswerException` | 当您读取另一种类型的答案或响应不携带的答案时在客户端引发。 |
 
-## Observability {#observability}
+## 可观测性 {#observability}
 
-Spring AI observes the calls as `decision` operations, with the configured provider name as the `gen_ai.system` key.
-See [Decision Model observability](/spring/spring-ai/observability/#_decision_model).
+Spring AI 将调用观测为 `decision` 操作，`gen_ai.system` 键为配置的提供商名称。
+参见 [Decision Model 可观测性](/spring/spring-ai/observability/#_decision_model)。
 
-## Example Code {#example-code}
+## 示例代码 {#example-code}
 
-The `SystemOneDecisionModelIT` test runs against the server that the `SYSTEMONE_BASE_URL`, `SYSTEMONE_API_KEY` and `SYSTEMONE_MODEL` environment variables point to.
-It shows the three kinds of questions, and the fields and conversation inputs.
+`SystemOneDecisionModelIT` 测试针对 `SYSTEMONE_BASE_URL`、`SYSTEMONE_API_KEY` 和 `SYSTEMONE_MODEL` 环境变量指向的服务器运行。
+它展示了三种问题类型，以及字段和对话输入。

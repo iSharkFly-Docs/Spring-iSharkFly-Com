@@ -1,67 +1,67 @@
-# MCP Utilities
+# MCP 工具类
 
-The MCP utilities provide foundational support for integrating Model Context Protocol with Spring AI applications.
-These utilities enable seamless communication between Spring AI’s tool system and MCP servers, supporting both synchronous and asynchronous operations.
-They are typically used for programmatic MCP Client and Server configuration and interaction.
-For a more streamlined configuration, consider using the boot starters.
+MCP 工具类为在 Spring AI 应用程序中集成 Model Context Protocol 提供基础支持。
+这些工具类实现了 Spring AI 工具系统与 MCP 服务器之间的无缝通信，支持同步和异步操作。
+它们通常用于编程式 MCP Client 和 Server 配置和交互。
+对于更简化的配置，请考虑使用 Boot Starter。
 
-## ToolCallback Utility {#toolcallback-utility}
+## ToolCallback 工具类 {#toolcallback-utility}
 
-### Tool Callback Adapter {#tool-callback-adapter}
+### Tool Callback 适配器 {#tool-callback-adapter}
 
-Adapts MCP tools to Spring AI’s tool interface with both synchronous and asynchronous execution support.
+将 MCP 工具适配到 Spring AI 的工具接口，支持同步和异步执行。
 
 ::: code-group
 ```java [Sync]
-McpSyncClient mcpClient = // obtain MCP client
-Tool mcpTool = // obtain MCP tool definition
+McpSyncClient mcpClient = // 获取 MCP 客户端
+Tool mcpTool = // 获取 MCP 工具定义
 ToolCallback callback = new SyncMcpToolCallback(mcpClient, mcpTool);
 
-// Use the tool through Spring AI's interfaces
+// 通过 Spring AI 的接口使用工具
 ToolDefinition definition = callback.getToolDefinition();
 String result = callback.call("{\"param\": \"value\"}");
 ```
 
 ```java [Async]
-McpAsyncClient mcpClient = // obtain MCP client
-Tool mcpTool = // obtain MCP tool definition
+McpAsyncClient mcpClient = // 获取 MCP 客户端
+Tool mcpTool = // 获取 MCP 工具定义
 ToolCallback callback = new AsyncMcpToolCallback(mcpClient, mcpTool);
 
-// Use the tool through Spring AI's interfaces
+// 通过 Spring AI 的接口使用工具
 ToolDefinition definition = callback.getToolDefinition();
 String result = callback.call("{\"param\": \"value\"}");
 ```
 :::
 
-### Tool Callback Providers {#tool-callback-providers}
+### Tool Callback 提供程序 {#tool-callback-providers}
 
-Discovers and provides MCP tools from MCP clients.
+从 MCP 客户端发现并提供 MCP 工具。
 
 **Sync**
 
 ```java
-McpSyncClient mcpClient = // obtain MCP client
+McpSyncClient mcpClient = // 获取 MCP 客户端
 ToolCallbackProvider provider = new SyncMcpToolCallbackProvider(mcpClient);
 
-// Get all available tools
+// 获取所有可用工具
 ToolCallback[] tools = provider.getToolCallbacks();
 ```
 
-For multiple clients:
+对于多个客户端：
 
 ```java
-List<McpSyncClient> clients = // obtain list of clients
+List<McpSyncClient> clients = // 获取客户端列表
 List<ToolCallback> callbacks = SyncMcpToolCallbackProvider.syncToolCallbacks(clients);
 ```
 
-For dynamic selection of a subset of clients
+用于动态选择客户端子集：
 
 ```java
 @Autowired
 private List<McpSyncClient> mcpSyncClients;
 
 public ToolCallbackProvider buildProvider(Set<String> allowedServerNames) {
-    // Filter by server.name().
+    // 按 server.name() 过滤。
     List<McpSyncClient> selected = mcpSyncClients.stream()
         .filter(c -> allowedServerNames.contains(c.getServerInfo().name()))
         .toList();
@@ -73,34 +73,34 @@ public ToolCallbackProvider buildProvider(Set<String> allowedServerNames) {
 **Async**
 
 ```java
-McpAsyncClient mcpClient = // obtain MCP client
+McpAsyncClient mcpClient = // 获取 MCP 客户端
 ToolCallbackProvider provider = new AsyncMcpToolCallbackProvider(mcpClient);
 
-// Get all available tools
+// 获取所有可用工具
 ToolCallback[] tools = provider.getToolCallbacks();
 ```
 
-For multiple clients:
+对于多个客户端：
 
 ```java
-List<McpAsyncClient> clients = // obtain list of clients
+List<McpAsyncClient> clients = // 获取客户端列表
 Flux<ToolCallback> callbacks = AsyncMcpToolCallbackProvider.asyncToolCallbacks(clients);
 ```
 
 ## McpToolUtils {#mcptoolutils}
 
-### ToolCallbacks to ToolSpecifications {#toolcallbacks-to-toolspecifications}
+### ToolCallbacks 转换为 ToolSpecifications {#toolcallbacks-to-toolspecifications}
 
-Converting Spring AI tool callbacks to MCP tool specifications:
+将 Spring AI 工具回调转换为 MCP 工具规范：
 
 **Sync**
 
 ```java
-List<ToolCallback> toolCallbacks = // obtain tool callbacks
+List<ToolCallback> toolCallbacks = // 获取工具回调
 List<SyncToolSpecifications> syncToolSpecs = McpToolUtils.toSyncToolSpecifications(toolCallbacks);
 ```
 
-then you can use the `McpServer.SyncSpecification` to register the tool specifications:
+然后您可以使用 `McpServer.SyncSpecification` 注册工具规范：
 
 ```java
 McpServer.SyncSpecification syncSpec = ...
@@ -110,34 +110,34 @@ syncSpec.tools(syncToolSpecs);
 **Async**
 
 ```java
-List<ToolCallback> toolCallbacks = // obtain tool callbacks
+List<ToolCallback> toolCallbacks = // 获取工具回调
 List<AsyncToolSpecification> asyncToolSpecifications = McpToolUtils.toAsyncToolSpecifications(toolCallbacks);
 ```
 
-then you can use the `McpServer.AsyncSpecification` to register the tool specifications:
+然后您可以使用 `McpServer.AsyncSpecification` 注册工具规范：
 
 ```java
 McpServer.AsyncSpecification asyncSpec = ...
 asyncSpec.tools(asyncToolSpecifications);
 ```
 
-### MCP Clients to ToolCallbacks {#mcp-clients-to-toolcallbacks}
+### MCP Clients 转换为 ToolCallbacks {#mcp-clients-to-toolcallbacks}
 
-Getting tool callbacks from MCP clients
+从 MCP 客户端获取工具回调：
 
 ::: code-group
 ```java [Sync]
-List<McpSyncClient> syncClients = // obtain sync clients
+List<McpSyncClient> syncClients = // 获取同步客户端
 List<ToolCallback> syncCallbacks = McpToolUtils.getToolCallbacksFromSyncClients(syncClients);
 ```
 
 ```java [Async]
-List<McpAsyncClient> asyncClients = // obtain async clients
+List<McpAsyncClient> asyncClients = // 获取异步客户端
 List<ToolCallback> asyncCallbacks = McpToolUtils.getToolCallbacksFromAsyncClients(asyncClients);
 ```
 :::
 
-## Native Image Support {#native-image-support}
+## 原生镜像支持 {#native-image-support}
 
-The `McpHints` class provides GraalVM native image hints for MCP schema classes.
-This class automatically registers all necessary reflection hints for MCP schema classes when building native images.
+`McpHints` 类为 MCP schema 类提供 GraalVM 原生镜像提示。
+此类在构建原生镜像时自动注册所有必要的 MCP schema 类反射提示。

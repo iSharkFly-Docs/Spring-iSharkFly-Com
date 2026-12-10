@@ -4,7 +4,7 @@ pipeline {
     options {
         ansiColor('xterm')
         disableConcurrentBuilds()
-        timeout(time: 30, unit: 'MINUTES')
+        timeout(time: 60, unit: 'MINUTES')
     }
 
     tools {
@@ -27,6 +27,8 @@ pipeline {
         // 不让 wrangler 发送使用统计、不弹交互提示
         WRANGLER_SEND_METRICS = 'false'
         CI = 'true'
+        // VitePress 构建页面较多，Node 默认约 4 GB 的堆内存不够用
+        NODE_OPTIONS = '--max-old-space-size=8192'
     }
 
     stages {

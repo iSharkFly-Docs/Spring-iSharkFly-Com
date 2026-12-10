@@ -1,36 +1,36 @@
-# Output Converters {#StructuredOutputConverter}
+# Output Converter 输出转换器 {#StructuredOutputConverter}
 
-The [high-level `.entity(...)` API](/spring/spring-ai/api/structured-output) is built on top of the `StructuredOutputConverter` abstraction.
-Most applications never touch it directly.
-Reach for this lower-level API when you need to:
+[高级 `.entity(...)` API](/spring/spring-ai/api/structured-output) 是在 `StructuredOutputConverter` 抽象之上构建的。
+大多数应用程序从不直接使用它。
+当您需要以下功能时，请使用这个低级 API：
 
-- parse output the built-in converters reject (for example, JSON wrapped in markdown code fences);
-- produce a non-JSON format such as YAML or CSV;
-- use a converter directly against the low-level [`ChatModel`](/spring/spring-ai/api/chatmodel) API.
+- 解析内置转换器拒绝的输出（例如，包裹在 markdown 代码块中的 JSON）；
+- 生成非 JSON 格式，如 YAML 或 CSV；
+- 直接对低级 [`ChatModel`](/spring/spring-ai/api/chatmodel) API 使用转换器。
 
-Spring AI `Structured Output Converters` convert the LLM output into a structured format.
-As shown in the following diagram, this approach operates around the LLM text completion endpoint:
+Spring AI `Structured Output Converter` 将 LLM 输出转换为结构化格式。
+如下图所示，这种方法围绕 LLM 文本补全端点运行：
 
-![Structured Output Converter Architecture](/spring/spring-ai/images/structured-output-architecture.jpg)
+![结构化输出转换器架构](/spring/spring-ai/images/structured-output-architecture.jpg)
 
-The structured output converter plays a role before and after the LLM call.
-Before the call, the converter appends format instructions to the prompt, guiding the model to generate the desired output structure.
-After the call, the converter parses the model’s text output and maps it into instances of the structured type.
+结构化输出转换器在 LLM 调用前后都起作用。
+在调用之前，转换器将格式指令附加到提示词中，引导模型生成所需的输出结构。
+在调用之后，转换器解析模型的文本输出并将其映射到结构化类型的实例。
 
-::: tip TIP
-The `StructuredOutputConverter` is a best effort to convert the model output into a structured output.
-The AI Model is not guaranteed to return the structured output as requested.
-Consider combining it with [schema validation](/spring/spring-ai/api/structured-output/validation) to ensure the model output is as expected.
+::: tip 提示
+`StructuredOutputConverter` 是将模型输出转换为结构化输出的尽力而为的方法。
+AI 模型不能保证按请求返回结构化输出。
+考虑将其与[模式验证](/spring/spring-ai/api/structured-output/validation)结合使用，以确保模型输出符合预期。
 :::
 
-::: tip TIP
-The `StructuredOutputConverter` is not used for LLM [Tool Calling](/spring/spring-ai/api/tools), as this feature inherently provides structured outputs by default.
+::: tip 提示
+`StructuredOutputConverter` 不用于 LLM [Tool Calling 工具调用](/spring/spring-ai/api/tools)，因为此功能本身默认提供结构化输出。
 :::
 
 ## Structured Output API {#structured-output-api}
 
-The `StructuredOutputConverter` interface allows you to obtain structured output, such as mapping the output to a Java class or an array of values from the text-based AI Model output.
-The interface definition is:
+`StructuredOutputConverter` 接口允许您获取结构化输出，例如将输出映射到 Java 类或从基于文本的 AI 模型输出中获取值数组。
+接口定义为：
 
 ```java
 public interface StructuredOutputConverter<T> extends Converter<String, T>, FormatProvider {
@@ -46,7 +46,7 @@ public interface StructuredOutputConverter<T> extends Converter<String, T>, Form
 }
 ```
 
-It combines the Spring [Converter&lt;String, T&gt;](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/convert/converter/Converter.html) interface and the `FormatProvider` interface:
+它结合了 Spring [Converter&lt;String, T&gt;](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/convert/converter/Converter.html) 接口和 `FormatProvider` 接口：
 
 ```java
 public interface FormatProvider {
@@ -54,12 +54,12 @@ public interface FormatProvider {
 }
 ```
 
-The following diagram shows the data flow when using the structured output API.
+下图显示了使用结构化输出 API 时的数据流。
 
-![Structured Output API](/spring/spring-ai/images/structured-output-api.jpg)
+![结构化输出 API](/spring/spring-ai/images/structured-output-api.jpg)
 
-The `FormatProvider` supplies specific formatting guidelines to the AI Model, enabling it to produce text outputs that can be converted into the designated target type `T` using the `Converter`.
-Here is an example of such formatting instructions:
+`FormatProvider` 向 AI 模型提供特定的格式化指南，使其能够生成可以使用 `Converter` 转换为指定目标类型 `T` 的文本输出。
+以下是此类格式化指令的示例：
 
 ```
   Your response should be in JSON format.
@@ -67,58 +67,58 @@ Here is an example of such formatting instructions:
   Do not include any explanations, only provide a RFC8259 compliant JSON response following this format without deviation.
 ```
 
-The format instructions are most often appended to the end of the user input using the [PromptTemplate](/spring/spring-ai/api/prompt#_prompttemplate) like this:
+格式指令通常使用 [PromptTemplate](/spring/spring-ai/api/prompt#_prompttemplate) 附加到用户输入的末尾，如下所示：
 
 ```java
     StructuredOutputConverter outputConverter = ...
     String userInputTemplate = """
         ... user text input ....
         {format}
-        """; // user input with a "format" placeholder.
+        """; // 带有 "format" 占位符的用户输入。
     Prompt prompt = new Prompt(
             PromptTemplate.builder()
                     .template(this.userInputTemplate)
-                    .variables(Map.of(..., "format", this.outputConverter.getFormat())) // replace the "format" placeholder with the converter's format.
+                    .variables(Map.of(..., "format", this.outputConverter.getFormat())) // 用转换器的格式替换 "format" 占位符。
                     .build().createMessage()
     );
 ```
 
-The `Converter<String, T>` is responsible for transforming output text from the model into instances of the specified type `T`.
+`Converter<String, T>` 负责将模型的输出文本转换为指定类型 `T` 的实例。
 
-### The Role of `getJsonSchema()` {#_getjsonschema}
+### `getJsonSchema()` 的作用 {#_getjsonschema}
 
-Added in 2.0 as a default method on `StructuredOutputConverter`, `getJsonSchema()` is the bridge that lets a converter participate in [`useProviderStructuredOutput()`](/spring/spring-ai/api/structured-output/native) and [`validateSchema()`](/spring/spring-ai/api/structured-output/validation).
-Implement it to return your schema (typically by delegating to a `BeanOutputConverter`) and both switches work; leave it at the default and both switches become no-ops for that converter.
+`getJsonSchema()` 在 2.0 中作为 `StructuredOutputConverter` 上的默认方法添加，是让转换器参与 [`useProviderStructuredOutput()`](/spring/spring-ai/api/structured-output/native) 和 [`validateSchema()`](/spring/spring-ai/api/structured-output/validation) 的桥梁。
+实现它以返回您的模式（通常通过委托给 `BeanOutputConverter`），两个开关都可以工作；保持默认值，两个开关对该转换器都变成空操作。
 
-### Available Converters {#available-converters}
+### 可用的转换器 {#available-converters}
 
-Spring AI provides `AbstractConversionServiceOutputConverter`, `AbstractMessageOutputConverter`, `BeanOutputConverter`, `MapOutputConverter` and `ListOutputConverter` implementations:
+Spring AI 提供 `AbstractConversionServiceOutputConverter`、`AbstractMessageOutputConverter`、`BeanOutputConverter`、`MapOutputConverter` 和 `ListOutputConverter` 实现：
 
-![Structured Output Class Hierarchy](/spring/spring-ai/images/structured-output-hierarchy4.jpg)
+![结构化输出类层次结构](/spring/spring-ai/images/structured-output-hierarchy4.jpg)
 
-- `AbstractConversionServiceOutputConverter<T>` - Offers a pre-configured [GenericConversionService](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/convert/support/GenericConversionService.html) for transforming LLM output into the desired format. No default `FormatProvider` implementation is provided.
-- `AbstractMessageOutputConverter<T>` - Supplies a pre-configured [MessageConverter](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/jms/support/converter/MessageConverter.html) for converting LLM output into the desired format. No default `FormatProvider` implementation is provided.
-- `BeanOutputConverter<T>` - Configured with a designated Java class (e.g., Bean) or a [ParameterizedTypeReference](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/ParameterizedTypeReference.html), this converter employs a `FormatProvider` implementation that directs the AI Model to produce a JSON response compliant with a `DRAFT_2020_12` JSON Schema derived from the specified Java class. Subsequently, it utilizes a `JsonMapper` to deserialize the JSON output into a Java object instance of the target class.
-- `MapOutputConverter` - Extends the functionality of `AbstractMessageOutputConverter` with a `FormatProvider` implementation that guides the AI Model to generate an RFC8259 compliant JSON response. Additionally, it incorporates a converter implementation that utilizes the provided `MessageConverter` to translate the JSON payload into a `java.util.Map<String, Object>` instance.
-- `ListOutputConverter` - Extends the `AbstractConversionServiceOutputConverter` and includes a `FormatProvider` implementation tailored for comma-delimited list output. The converter implementation employs the provided `ConversionService` to transform the model text output into a `java.util.List`.
+- `AbstractConversionServiceOutputConverter<T>` - 提供预配置的 [GenericConversionService](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/convert/support/GenericConversionService.html) 用于将 LLM 输出转换为所需格式。不提供默认的 `FormatProvider` 实现。
+- `AbstractMessageOutputConverter<T>` - 提供预配置的 [MessageConverter](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/jms/support/converter/MessageConverter.html) 用于将 LLM 输出转换为所需格式。不提供默认的 `FormatProvider` 实现。
+- `BeanOutputConverter<T>` - 配置指定的 Java 类（例如 Bean）或 [ParameterizedTypeReference](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/core/ParameterizedTypeReference.html)，此转换器采用 `FormatProvider` 实现，指导 AI 模型生成符合从指定 Java 类派生的 `DRAFT_2020_12` JSON Schema 的 JSON 响应。随后，它使用 `JsonMapper` 将 JSON 输出反序列化为目标类的 Java 对象实例。
+- `MapOutputConverter` - 扩展 `AbstractMessageOutputConverter` 的功能，带有引导 AI 模型生成 RFC8259 兼容 JSON 响应的 `FormatProvider` 实现。此外，它包含一个转换器实现，使用提供的 `MessageConverter` 将 JSON 有效负载转换为 `java.util.Map<String, Object>` 实例。
+- `ListOutputConverter` - 扩展 `AbstractConversionServiceOutputConverter` 并包含一个针对逗号分隔列表输出定制的 `FormatProvider` 实现。转换器实现使用提供的 `ConversionService` 将模型文本输出转换为 `java.util.List`。
 
-## Using Converters {#using-converters}
+## 使用转换器 {#using-converters}
 
-The following sections show how to use the available converters to generate structured outputs.
-Each is shown both with the high-level `ChatClient` API and the low-level `ChatModel` API.
+以下部分展示如何使用可用的转换器生成结构化输出。
+每个都显示了高级 `ChatClient` API 和低级 `ChatModel` API 两种方式。
 
 ### Bean Output Converter {#bean-output-converter}
 
-The following example shows how to use `BeanOutputConverter` to generate the filmography for an actor.
+以下示例展示如何使用 `BeanOutputConverter` 生成演员的电影作品列表。
 
-The target record representing the actor’s filmography:
+表示演员电影作品的目标记录：
 
 ```java
 record ActorsFilms(String actor, List<String> movies) {
 }
 ```
 
-Here is how to apply the `BeanOutputConverter` using the high-level, fluent `ChatClient` API:
+以下是如何使用高级、流畅的 `ChatClient` API 应用 `BeanOutputConverter`：
 
 ```java
 ActorsFilms actorsFilms = ChatClient.create(chatModel).prompt()
@@ -128,7 +128,7 @@ ActorsFilms actorsFilms = ChatClient.create(chatModel).prompt()
         .entity(ActorsFilms.class);
 ```
 
-or using the low-level `ChatModel` API directly:
+或直接使用低级 `ChatModel` API：
 
 ```java
 BeanOutputConverter<ActorsFilms> beanOutputConverter =
@@ -149,24 +149,24 @@ Generation generation = chatModel.call(
 ActorsFilms actorsFilms = this.beanOutputConverter.convert(this.generation.getOutput().getText());
 ```
 
-#### Property Ordering in Generated Schema {#property-ordering-in-generated-schema}
+#### 生成模式中的属性排序 {#property-ordering-in-generated-schema}
 
-The `BeanOutputConverter` supports custom property ordering in the generated JSON schema through the `@JsonPropertyOrder` annotation.
-This annotation allows you to specify the exact sequence in which properties should appear in the schema, regardless of their declaration order in the class or record.
+`BeanOutputConverter` 通过 `@JsonPropertyOrder` 注解支持生成的 JSON 模式中的自定义属性排序。
+此注解允许您指定属性在模式中出现的确切顺序，无论它们在类或记录中的声明顺序如何。
 
-For example, to ensure specific ordering of properties in the `ActorsFilms` record:
+例如，确保 `ActorsFilms` 记录中属性的特定排序：
 
 ```java
 @JsonPropertyOrder({"actor", "movies"})
 record ActorsFilms(String actor, List<String> movies) {}
 ```
 
-This annotation works with both records and regular Java classes.
+此注解适用于记录和常规 Java 类。
 
-#### Generic Bean Types {#generic-bean-types}
+#### 泛型 Bean 类型 {#generic-bean-types}
 
-Use the `ParameterizedTypeReference` constructor to specify a more complex target class structure.
-For example, to represent a list of actors and their filmographies:
+使用 `ParameterizedTypeReference` 构造函数指定更复杂的目标类结构。
+例如，表示演员及其电影作品的列表：
 
 ```java
 List<ActorsFilms> actorsFilms = ChatClient.create(chatModel).prompt()
@@ -175,7 +175,7 @@ List<ActorsFilms> actorsFilms = ChatClient.create(chatModel).prompt()
         .entity(new ParameterizedTypeReference<List<ActorsFilms>>() {});
 ```
 
-or using the low-level `ChatModel` API directly:
+或直接使用低级 `ChatModel` API：
 
 ```java
 BeanOutputConverter<List<ActorsFilms>> outputConverter = new BeanOutputConverter<>(
@@ -196,7 +196,7 @@ List<ActorsFilms> actorsFilms = this.outputConverter.convert(this.generation.get
 
 ### Map Output Converter {#map-output-converter}
 
-The following snippet shows how to use `MapOutputConverter` to convert the model output to a list of numbers in a map.
+以下代码片段展示如何使用 `MapOutputConverter` 将模型输出转换为 map 中的数字列表。
 
 ```java
 Map<String, Object> result = ChatClient.create(chatModel).prompt()
@@ -206,7 +206,7 @@ Map<String, Object> result = ChatClient.create(chatModel).prompt()
         .entity(new ParameterizedTypeReference<Map<String, Object>>() {});
 ```
 
-or using the low-level `ChatModel` API directly:
+或直接使用低级 `ChatModel` API：
 
 ```java
 MapOutputConverter mapOutputConverter = new MapOutputConverter();
@@ -227,7 +227,7 @@ Map<String, Object> result = this.mapOutputConverter.convert(this.generation.get
 
 ### List Output Converter {#list-output-converter}
 
-The following snippet shows how to use `ListOutputConverter` to convert the model output into a list of ice cream flavors.
+以下代码片段展示如何使用 `ListOutputConverter` 将模型输出转换为冰淇淋口味列表。
 
 ```java
 List<String> flavors = ChatClient.create(chatModel).prompt()
@@ -237,7 +237,7 @@ List<String> flavors = ChatClient.create(chatModel).prompt()
                 .entity(new ListOutputConverter(new DefaultConversionService()));
 ```
 
-or using the low-level `ChatModel` API directly:
+或直接使用低级 `ChatModel` API：
 
 ```java
 ListOutputConverter listOutputConverter = new ListOutputConverter(new DefaultConversionService());
@@ -255,10 +255,10 @@ Generation generation = this.chatModel.call(this.prompt).getResult();
 List<String> list = this.listOutputConverter.convert(this.generation.getOutput().getText());
 ```
 
-## Custom Converters {#custom-converters}
+## 自定义转换器 {#custom-converters}
 
-The built-in `BeanOutputConverter` is strict: it expects the model’s response to be parseable JSON, full stop.
-But models often wrap their JSON in markdown code fences:
+内置的 `BeanOutputConverter` 是严格的：它期望模型的响应是可解析的 JSON，仅此而已。
+但模型经常将其 JSON 包裹在 markdown 代码块中：
 
 ````text
 Here's the filmography:
@@ -267,8 +267,8 @@ Here's the filmography:
 ```
 ````
 
-`BeanOutputConverter` will throw on the first `H` of "Here’s".
-The common fix is a custom converter that strips fences and extracts the JSON before delegating to the default parser:
+`BeanOutputConverter` 将在 "Here's" 的第一个 `H` 处抛出异常。
+常见的修复方法是自定义转换器，在委托给默认解析器之前剥离代码块并提取 JSON：
 
 ```java
 public class LenientJsonOutputConverter<T> implements StructuredOutputConverter<T> {
@@ -293,7 +293,7 @@ public class LenientJsonOutputConverter<T> implements StructuredOutputConverter<
 }
 ```
 
-Pass it to `.entity(...)` instead of a `Class`:
+将其传递给 `.entity(...)` 而不是 `Class`：
 
 ```java
 ActorsFilms films = chatClient.prompt()
@@ -302,10 +302,10 @@ ActorsFilms films = chatClient.prompt()
     .entity(new LenientJsonOutputConverter<>(ActorsFilms.class));
 ```
 
-Because this converter delegates `getJsonSchema()` to the underlying `BeanOutputConverter`, both reliability switches still work — [`validateSchema()`](/spring/spring-ai/api/structured-output/validation) and [`useProviderStructuredOutput()`](/spring/spring-ai/api/structured-output/native) operate against the same schema the default converter would use.
-See [The Role of `getJsonSchema()`](#_getjsonschema).
+因为此转换器将 `getJsonSchema()` 委托给底层的 `BeanOutputConverter`，所以两个可靠性开关仍然有效——[`validateSchema()`](/spring/spring-ai/api/structured-output/validation) 和 [`useProviderStructuredOutput()`](/spring/spring-ai/api/structured-output/native) 对默认转换器将使用的相同模式进行操作。
+参见 [`getJsonSchema()` 的作用](#_getjsonschema)。
 
-### Non-JSON Formats {#non-json-formats}
+### 非 JSON 格式 {#non-json-formats}
 
-For formats outside JSON’s reach — YAML for config generators, CSV for data extraction — implement `StructuredOutputConverter` from scratch: write your own `getFormat()` prompt and your own `convert(...)` parser.
-Leave `getJsonSchema()` at its default, and both reliability switches sit out — the prompt-based path runs as it does for the built-ins.
+对于 JSON 范围之外的格式——用于配置生成器的 YAML、用于数据提取的 CSV——从头实现 `StructuredOutputConverter`：编写自己的 `getFormat()` 提示词和自己的 `convert(...)` 解析器。
+将 `getJsonSchema()` 保持为默认值，两个可靠性开关都不参与——基于提示词的路径像内置转换器一样运行。

@@ -1,32 +1,32 @@
 # MongoDB Atlas
 
-This section walks you through setting up MongoDB Atlas as a vector store to use with Spring AI.
+本节将引导您设置 MongoDB Atlas 作为向量存储与 Spring AI 一起使用。
 
-## What is MongoDB Atlas? {#what-is-mongodb-atlas}
+## 什么是 MongoDB Atlas？ {#what-is-mongodb-atlas}
 
-[MongoDB Atlas](https://www.mongodb.com/products/platform/atlas-database) is the fully-managed cloud database from MongoDB available in AWS, Azure, and GCP.
-Atlas supports native Vector Search and full text search on your MongoDB document data.
+[MongoDB Atlas](https://www.mongodb.com/products/platform/atlas-database) 是 MongoDB 的完全托管云数据库，可在 AWS、Azure 和 GCP 上使用。
+Atlas 支持对您的 MongoDB 文档数据进行原生向量搜索和全文搜索。
 
-[MongoDB Atlas Vector Search](https://www.mongodb.com/products/platform/atlas-vector-search) allows you to store your embeddings in MongoDB documents, create vector search indexes, and perform KNN searches with an approximate nearest neighbor algorithm (Hierarchical Navigable Small Worlds).
-You can use the `$vectorSearch` aggregation operator in a MongoDB aggregation stage to perform a search on your vector embeddings.
+[MongoDB Atlas Vector Search](https://www.mongodb.com/products/platform/atlas-vector-search) 允许您在 MongoDB 文档中存储嵌入向量、创建向量搜索索引，并使用近似最近邻算法（Hierarchical Navigable Small Worlds）执行 KNN 搜索。
+您可以在 MongoDB 聚合阶段使用 `$vectorSearch` 聚合运算符对向量嵌入执行搜索。
 
-## Prerequisites {#prerequisites}
+## 先决条件 {#prerequisites}
 
-- An Atlas cluster running MongoDB version 6.0.11, 7.0.2, or later. To get started with MongoDB Atlas, you can follow the instructions [here](https://www.mongodb.com/docs/atlas/getting-started/). Ensure that your IP address is included in your Atlas project’s [access list](https://www.mongodb.com/docs/atlas/security/ip-access-list/#std-label-access-list).
-- A running MongoDB Atlas instance with Vector Search enabled
-- Collection with vector search index configured
-- Collection schema with id (string), content (string), metadata (document), and embedding (vector) fields
-- Proper access permissions for index and collection operations
+- 运行 MongoDB 6.0.11、7.0.2 或更高版本的 Atlas 集群。要开始使用 MongoDB Atlas，您可以按照[这里](https://www.mongodb.com/docs/atlas/getting-started/)的说明操作。确保您的 IP 地址包含在 Atlas 项目的[访问列表](https://www.mongodb.com/docs/atlas/security/ip-access-list/#std-label-access-list)中。
+- 一个启用了 Vector Search 的正在运行的 MongoDB Atlas 实例
+- 配置了向量搜索索引的集合
+- 包含 id（字符串）、content（字符串）、metadata（文档）和 embedding（向量）字段的集合模式
+- 索引和集合操作的适当访问权限
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的 artifact 名称发生了重大变化。
+请参阅[升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html)了解更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the MongoDB Atlas Vector Store.
-To enable it, add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 MongoDB Atlas Vector Store 提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到您项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -35,7 +35,7 @@ To enable it, add the following dependency to your project’s Maven `pom.xml` f
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file:
+或添加到您的 Gradle `build.gradle` 构建文件中：
 
 ```groovy
 dependencies {
@@ -43,26 +43,26 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-::: tip TIP
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add Maven Central and/or Snapshot Repositories to your build file.
+::: tip 提示
+请参阅[Artifact 仓库](/spring/spring-ai/getting-started#artifact-repositories)部分将 Maven Central 和/或 Snapshot 仓库添加到您的构建文件中。
 :::
 
-The vector store implementation can initialize the requisite schema for you, but you must opt-in by setting `spring.ai.vectorstore.mongodb.initialize-schema=true` in the `application.properties` file.
-Alternatively you can opt-out the initialization and create the index manually using the MongoDB Atlas UI, Atlas Administration API, or Atlas CLI, which can be useful if the index needs advanced mapping or additional configuration.
+向量存储实现可以为您初始化所需的模式，但您必须通过在 `application.properties` 文件中设置 `spring.ai.vectorstore.mongodb.initialize-schema=true` 来选择启用。
+或者，您可以选择不进行初始化并使用 MongoDB Atlas UI、Atlas Administration API 或 Atlas CLI 手动创建索引，如果索引需要高级映射或其他配置，这可能很有用。
 
-::: info NOTE
-this is a breaking change! In earlier versions of Spring AI, this schema initialization happened by default.
+::: info 注意
+这是一个重大变更！在早期版本的 Spring AI 中，此模式初始化默认发生。
 :::
 
-Please have a look at the list of [configuration parameters](#mongodbvector-properties) for the vector store to learn about the default values and configuration options.
+请查看向量存储的[配置参数](#mongodbvector-properties)列表，了解默认值和配置选项。
 
-Additionally, you will need a configured `EmbeddingModel` bean. Refer to the [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) section for more information.
+此外，您还需要一个配置好的 `EmbeddingModel` bean。请参阅 [EmbeddingModel](/spring/spring-ai/api/embeddings#available-implementations) 部分了解更多信息。
 
-Now you can auto-wire the `MongoDBAtlasVectorStore` as a vector store in your application:
+现在您可以在应用程序中自动装配 `MongoDBAtlasVectorStore` 作为向量存储：
 
 ```java
 @Autowired VectorStore vectorStore;
@@ -81,10 +81,10 @@ vectorStore.add(documents);
 List<Document> results = vectorStore.similaritySearch(SearchRequest.builder().query("Spring").topK(5).build());
 ```
 
-### Configuration Properties {#mongodbvector-properties}
+### 配置属性 {#mongodbvector-properties}
 
-To connect to MongoDB Atlas and use the `MongoDBAtlasVectorStore`, you need to provide access details for your instance.
-A simple configuration can be provided via Spring Boot’s `application.yml`:
+要连接到 MongoDB Atlas 并使用 `MongoDBAtlasVectorStore`，您需要提供实例的访问详情。
+可以通过 Spring Boot 的 `application.yml` 提供简单配置：
 
 ```yaml
 spring:
@@ -102,19 +102,19 @@ spring:
         metadata-fields-to-filter: author,year
 ```
 
-Properties starting with `spring.ai.vectorstore.mongodb.*` are used to configure the `MongoDBAtlasVectorStore`:
+以 `spring.ai.vectorstore.mongodb.*` 开头的属性用于配置 `MongoDBAtlasVectorStore`：
 
-| Property | Description | Default Value |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| `spring.ai.vectorstore.mongodb.initialize-schema` | Whether to initialize the required schema | `false` |
-| `spring.ai.vectorstore.mongodb.collection-name` | The name of the collection to store the vectors | `vector_store` |
-| `spring.ai.vectorstore.mongodb.index-name` | The name of the vector search index | `vector_index` |
-| `spring.ai.vectorstore.mongodb.path-name` | The path where vectors are stored | `embedding` |
-| `spring.ai.vectorstore.mongodb.metadata-fields-to-filter` | Comma-separated list of metadata fields that can be used for filtering | empty list |
+| `spring.ai.vectorstore.mongodb.initialize-schema` | 是否初始化所需的模式 | `false` |
+| `spring.ai.vectorstore.mongodb.collection-name` | 存储向量的集合名称 | `vector_store` |
+| `spring.ai.vectorstore.mongodb.index-name` | 向量搜索索引的名称 | `vector_index` |
+| `spring.ai.vectorstore.mongodb.path-name` | 存储向量的路径 | `embedding` |
+| `spring.ai.vectorstore.mongodb.metadata-fields-to-filter` | 可用于过滤的元数据字段的逗号分隔列表 | 空列表 |
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-Instead of using the Spring Boot auto-configuration, you can manually configure the MongoDB Atlas vector store. For this you need to add the `spring-ai-mongodb-atlas-store` to your project:
+您可以手动配置 MongoDB Atlas 向量存储，而不是使用 Spring Boot 自动配置。为此，您需要将 `spring-ai-mongodb-atlas-store` 添加到您的项目中：
 
 ```xml
 <dependency>
@@ -123,7 +123,7 @@ Instead of using the Spring Boot auto-configuration, you can manually configure 
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file:
+或添加到您的 Gradle `build.gradle` 构建文件中：
 
 ```groovy
 dependencies {
@@ -131,7 +131,7 @@ dependencies {
 }
 ```
 
-Create a `MongoTemplate` bean:
+创建一个 `MongoTemplate` bean：
 
 ```java
 @Bean
@@ -140,7 +140,7 @@ public MongoTemplate mongoTemplate() {
 }
 ```
 
-Then create the `MongoDBAtlasVectorStore` bean using the builder pattern:
+然后使用 builder 模式创建 `MongoDBAtlasVectorStore` bean：
 
 ```java
 @Bean
@@ -163,28 +163,28 @@ public EmbeddingModel embeddingModel() {
 }
 ```
 
-## Upsert support {#upsert-support}
+## Upsert 支持 {#upsert-support}
 
-`MongoDBAtlasVectorStore` implements `upsert(List<EmbeddedDocument>)`, so you can write documents together with embeddings you computed elsewhere instead of having the store embed them.
-Writing the same id again replaces the whole document, so the content, the metadata and the embedding are replaced and metadata keys you leave out are removed.
-The vector size is read from the vector field of the search index, so the embedding model is not called.
-Atlas stores a vector of the wrong size without complaint, but the search index then skips it, so the document can no longer be found.
-For that reason the store checks the size of every embedding before it writes, and refuses to write at all while it does not know the size because the index cannot be read.
-Once the size is known it is kept, so a later failure to read the index does not stop writes.
-Atlas updates the search index shortly after a write, so a document can take a moment to show up in a search.
-See [Writing User-Supplied Embeddings](/spring/spring-ai/api/vectordbs#writing-precomputed-embeddings) for details.
+`MongoDBAtlasVectorStore` 实现了 `upsert(List<EmbeddedDocument>)`，因此您可以将文档与在其他地方计算的嵌入向量一起写入，而不是让存储嵌入它们。
+使用相同的 id 再次写入会替换整个文档，因此内容、元数据和嵌入向量都会被替换，您遗漏的元数据键会被删除。
+向量大小从搜索索引的向量字段读取，因此不会调用嵌入模型。
+Atlas 存储错误大小的向量不会报错，但搜索索引会跳过它，因此文档将无法被找到。
+因此，存储在写入前检查每个嵌入向量的大小，当无法读取索引导致不知道大小时拒绝写入。
+一旦知道大小，就会保留，因此后来无法读取索引不会阻止写入。
+Atlas 在写入后不久更新搜索索引，因此文档可能需要一段时间才能出现在搜索中。
+请参阅[写入用户提供的嵌入向量](/spring/spring-ai/api/vectordbs#writing-precomputed-embeddings)了解详情。
 
-By default each document is saved on its own.
-To reduce the number of database requests for larger batches, set `bulkUpsertBatchSize` on the builder, which writes ordered bulk replacements of at most that many documents.
-Documents are still written in the order given, so the last entry wins when an id repeats, and a failed write leaves the earlier documents in place and skips the later ones.
-An individual write error, such as a duplicate key, is then reported as a `BulkOperationException` rather than a `DuplicateKeyException`.
-A bulk write uses the write concern of the `MongoTemplate` but does not go through a custom `WriteConcernResolver`, so leave this option unset if you rely on one.
+默认情况下，每个文档单独保存。
+要减少较大批次的数据库请求数，请在构建器上设置 `bulkUpsertBatchSize`，这会写入最多该数量文档的有序批量替换。
+文档仍按给定顺序写入，因此当 id 重复时最后一个条目获胜，失败的写入会使之前的文档保留并跳过之后的文档。
+然后，单个写入错误（如重复键）会作为 `BulkOperationException` 而不是 `DuplicateKeyException` 报告。
+批量写入使用 `MongoTemplate` 的写入关注，但不经过自定义 `WriteConcernResolver`，因此如果您依赖于此，请保持此选项未设置。
 
-## Metadata Filtering {#metadata-filtering}
+## 元数据过滤 {#metadata-filtering}
 
-You can leverage the generic, portable [metadata filters](/spring/spring-ai/api/vectordbs#metadata-filters) with MongoDB Atlas as well.
+您也可以利用通用、可移植的[元数据过滤器](/spring/spring-ai/api/vectordbs#metadata-filters)与 MongoDB Atlas 一起使用。
 
-For example, you can use either the text expression language:
+例如，您可以使用文本表达式语言：
 
 ```java
 vectorStore.similaritySearch(SearchRequest.builder()
@@ -194,7 +194,7 @@ vectorStore.similaritySearch(SearchRequest.builder()
         .filterExpression("author in ['john', 'jill'] && article_type == 'blog'").build());
 ```
 
-or programmatically using the `Filter.Expression` DSL:
+或使用 `Filter.Expression` DSL 以编程方式：
 
 ```java
 FilterExpressionBuilder b = new FilterExpressionBuilder();
@@ -208,17 +208,17 @@ vectorStore.similaritySearch(SearchRequest.builder()
                 b.eq("article_type", "blog")).build()).build());
 ```
 
-::: info NOTE
-Those (portable) filter expressions get automatically converted into the proprietary MongoDB Atlas filter expressions.
+::: info 注意
+这些（可移植的）过滤器表达式会自动转换为专有的 MongoDB Atlas 过滤器表达式。
 :::
 
-For example, this portable filter expression:
+例如，这个可移植的过滤器表达式：
 
 ```sql
 author in ['john', 'jill'] && article_type == 'blog'
 ```
 
-is converted into the proprietary MongoDB Atlas filter format:
+转换为专有的 MongoDB Atlas 过滤器格式：
 
 ```json
 {
@@ -236,16 +236,16 @@ is converted into the proprietary MongoDB Atlas filter format:
 }
 ```
 
-## Tutorials and Code Examples {#tutorials-and-code-examples}
+## 教程和代码示例 {#tutorials-and-code-examples}
 
-To get started with Spring AI and MongoDB:
+要开始使用 Spring AI 和 MongoDB：
 
-- See the [Getting Started guide for Spring AI Integration](https://www.mongodb.com/docs/atlas/atlas-vector-search/ai-integrations/spring-ai/#std-label-spring-ai).
-- For a comprehensive code example demonstrating Retrieval Augmented Generation (RAG) with Spring AI and MongoDB, refer to this [detailed tutorial](https://www.mongodb.com/developer/languages/java/retrieval-augmented-generation-spring-ai/).
+- 请参阅 [Spring AI 集成入门指南](https://www.mongodb.com/docs/atlas/atlas-vector-search/ai-integrations/spring-ai/#std-label-spring-ai)。
+- 有关演示使用 Spring AI 和 MongoDB 进行检索增强生成（RAG）的完整代码示例，请参阅这个[详细教程](https://www.mongodb.com/developer/languages/java/retrieval-augmented-generation-spring-ai/)。
 
-## Accessing the Native Client {#accessing-the-native-client}
+## 访问原生客户端 {#accessing-the-native-client}
 
-The MongoDB Atlas Vector Store implementation provides access to the underlying native MongoDB client (`MongoClient`) through the `getNativeClient()` method:
+MongoDB Atlas Vector Store 实现通过 `getNativeClient()` 方法提供对底层原生 MongoDB 客户端（`MongoClient`）的访问：
 
 ```java
 MongoDBAtlasVectorStore vectorStore = context.getBean(MongoDBAtlasVectorStore.class);
@@ -257,4 +257,4 @@ if (nativeClient.isPresent()) {
 }
 ```
 
-The native client gives you access to MongoDB-specific features and operations that might not be exposed through the `VectorStore` interface.
+原生客户端使您可以访问可能未通过 `VectorStore` 接口公开的 MongoDB 特定功能和操作。

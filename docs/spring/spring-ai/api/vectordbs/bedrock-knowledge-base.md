@@ -1,23 +1,23 @@
 # Amazon Bedrock Knowledge Base
 
-This section walks you through setting up the Amazon Bedrock Knowledge Base `VectorStore` to perform similarity searches against a pre-configured Knowledge Base.
+本节将引导您设置 Amazon Bedrock Knowledge Base `VectorStore` 以针对预配置的 Knowledge Base 执行相似性搜索。
 
-[Amazon Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html) is a fully managed RAG (Retrieval-Augmented Generation) capability that allows you to connect foundation models to your data sources. Unlike other vector stores, Bedrock Knowledge Base handles document ingestion, chunking, and embedding internally.
+[Amazon Bedrock Knowledge Bases](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html) 是一个完全托管的 RAG（检索增强生成）功能，允许您将基础模型连接到您的数据源。与其他向量存储不同，Bedrock Knowledge Base 在内部处理文档摄取、分块和嵌入。
 
-## Prerequisites {#prerequisites}
+## 先决条件 {#prerequisites}
 
-1. AWS Account with Bedrock access enabled
-2. A configured Bedrock Knowledge Base with at least one data source synced
-3. AWS credentials configured (via environment variables, AWS config file, or IAM role)
+1. 启用了 Bedrock 访问权限的 AWS 账户
+2. 已配置的 Bedrock Knowledge Base，至少同步了一个数据源
+3. 已配置的 AWS 凭证（通过环境变量、AWS 配置文件或 IAM 角色）
 
-::: info NOTE
-This vector store is read-only. Documents are managed through the Knowledge Base’s data source sync process, not through the `add()` or `delete()` methods.
+::: info 注意
+此向量存储是只读的。文档通过 Knowledge Base 的数据源同步过程管理，而不是通过 `add()` 或 `delete()` 方法。
 :::
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-Spring AI provides Spring Boot auto-configuration for the Bedrock Knowledge Base Vector Store.
-To enable it, add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 Bedrock Knowledge Base Vector Store 提供了 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到您项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -26,7 +26,7 @@ To enable it, add the following dependency to your project’s Maven `pom.xml` f
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file:
+或添加到您的 Gradle `build.gradle` 构建文件中：
 
 ```groovy
 dependencies {
@@ -34,28 +34,28 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-::: info NOTE
-Unlike other vector stores, Bedrock Knowledge Base does not require an `EmbeddingModel` bean. The Knowledge Base handles embeddings internally during data source synchronization.
+::: info 注意
+与其他向量存储不同，Bedrock Knowledge Base 不需要 `EmbeddingModel` bean。Knowledge Base 在数据源同步期间内部处理嵌入。
 :::
 
-To connect to your Knowledge Base, provide the Knowledge Base ID via Spring Boot’s `application.properties`:
+要连接到您的 Knowledge Base，请通过 Spring Boot 的 `application.properties` 提供 Knowledge Base ID：
 
 ```properties
 spring.ai.vectorstore.bedrock-knowledge-base.knowledge-base-id=YOUR_KNOWLEDGE_BASE_ID
 spring.ai.vectorstore.bedrock-knowledge-base.region=us-east-1
 ```
 
-Or via environment variables:
+或通过环境变量：
 
 ```bash
 export SPRING_AI_VECTORSTORE_BEDROCK_KNOWLEDGE_BASE_KNOWLEDGE_BASE_ID=YOUR_KNOWLEDGE_BASE_ID
 ```
 
-Now you can auto-wire the Vector Store in your application:
+现在您可以在应用程序中自动装配 Vector Store：
 
 ```java
 @Autowired VectorStore vectorStore;
@@ -70,52 +70,52 @@ List<Document> results = vectorStore.similaritySearch(
         .build());
 ```
 
-### Configuration Properties {#configuration-properties}
+### 配置属性 {#configuration-properties}
 
-You can use the following properties in your Spring Boot configuration to customize the Bedrock Knowledge Base vector store.
+您可以在 Spring Boot 配置中使用以下属性来自定义 Bedrock Knowledge Base Vector Store。
 
-| Property | Description | Default value |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| `spring.ai.vectorstore.bedrock-knowledge-base.knowledge-base-id` | The ID of the Bedrock Knowledge Base to query | \- |
-| `spring.ai.vectorstore.bedrock-knowledge-base.region` | AWS region for the Bedrock service | SDK default |
-| `spring.ai.vectorstore.bedrock-knowledge-base.top-k` | Number of results to return | 5 |
-| `spring.ai.vectorstore.bedrock-knowledge-base.similarity-threshold` | Minimum similarity score (0.0 to 1.0) | 0.0 |
-| `spring.ai.vectorstore.bedrock-knowledge-base.search-type` | Search type: SEMANTIC or HYBRID | null (KB default) |
-| `spring.ai.vectorstore.bedrock-knowledge-base.reranking-model-arn` | ARN of Bedrock reranking model | null (disabled) |
+| `spring.ai.vectorstore.bedrock-knowledge-base.knowledge-base-id` | 要查询的 Bedrock Knowledge Base 的 ID | \- |
+| `spring.ai.vectorstore.bedrock-knowledge-base.region` | Bedrock 服务的 AWS 区域 | SDK 默认值 |
+| `spring.ai.vectorstore.bedrock-knowledge-base.top-k` | 返回的结果数量 | 5 |
+| `spring.ai.vectorstore.bedrock-knowledge-base.similarity-threshold` | 最小相似度分数（0.0 到 1.0） | 0.0 |
+| `spring.ai.vectorstore.bedrock-knowledge-base.search-type` | 搜索类型：SEMANTIC 或 HYBRID | null（KB 默认值） |
+| `spring.ai.vectorstore.bedrock-knowledge-base.reranking-model-arn` | Bedrock 重排序模型的 ARN | null（禁用） |
 
-## Search Types {#search-types}
+## 搜索类型 {#search-types}
 
-Bedrock Knowledge Base supports two search types:
+Bedrock Knowledge Base 支持两种搜索类型：
 
-- `SEMANTIC` - Vector similarity search only (default)
-- `HYBRID` - Combines semantic search with keyword search
+- `SEMANTIC` - 仅向量相似性搜索（默认）
+- `HYBRID` - 结合语义搜索和关键词搜索
 
-::: info NOTE
-HYBRID search is only available with OpenSearch-based vector stores. S3 Vectors, Aurora PostgreSQL, and other vector store types only support SEMANTIC search.
+::: info 注意
+HYBRID 搜索仅适用于基于 OpenSearch 的向量存储。S3 Vectors、Aurora PostgreSQL 和其他向量存储类型仅支持 SEMANTIC 搜索。
 :::
 
 ```properties
 spring.ai.vectorstore.bedrock-knowledge-base.search-type=HYBRID
 ```
 
-## Reranking {#reranking}
+## 重排序 {#reranking}
 
-You can improve search relevance by enabling a Bedrock reranking model:
+您可以通过启用 Bedrock 重排序模型来提高搜索相关性：
 
 ```properties
 spring.ai.vectorstore.bedrock-knowledge-base.reranking-model-arn=arn:aws:bedrock:us-west-2::foundation-model/amazon.rerank-v1:0
 ```
 
-Available reranking models:
+可用的重排序模型：
 
-- Amazon Rerank 1.0 - Available in us-west-2, ap-northeast-1, ca-central-1, eu-central-1
-- Cohere Rerank 3.5 - Requires AWS Marketplace subscription
+- Amazon Rerank 1.0 - 在 us-west-2、ap-northeast-1、ca-central-1、eu-central-1 可用
+- Cohere Rerank 3.5 - 需要 AWS Marketplace 订阅
 
-## Metadata Filtering {#metadata-filtering}
+## 元数据过滤 {#metadata-filtering}
 
-You can leverage the generic, portable [metadata filters](https://docs.spring.io/spring-ai/reference/api/vectordbs.html#_metadata_filters) with the Bedrock Knowledge Base store.
+您可以利用通用、可移植的[元数据过滤器](https://docs.spring.io/spring-ai/reference/api/vectordbs.html#_metadata_filters)与 Bedrock Knowledge Base 存储一起使用。
 
-For example, you can use the text expression language:
+例如，您可以使用文本表达式语言：
 
 ```java
 vectorStore.similaritySearch(
@@ -127,7 +127,7 @@ vectorStore.similaritySearch(
         .build());
 ```
 
-or programmatically using the `Filter.Expression` DSL:
+或使用 `Filter.Expression` DSL 以编程方式：
 
 ```java
 FilterExpressionBuilder b = new FilterExpressionBuilder();
@@ -142,31 +142,31 @@ vectorStore.similaritySearch(
         .build());
 ```
 
-### Supported Filter Operators {#supported-filter-operators}
+### 支持的过滤器运算符 {#supported-filter-operators}
 
-| Spring AI | Bedrock | Description |
+| Spring AI | Bedrock | 描述 |
 | --- | --- | --- |
-| EQ | equals | Equal to |
-| NE | notEquals | Not equal to |
-| GT | greaterThan | Greater than |
-| GTE | greaterThanOrEquals | Greater than or equal |
-| LT | lessThan | Less than |
-| LTE | lessThanOrEquals | Less than or equal |
-| IN | in | Value in list |
-| NIN | notIn | Value not in list |
-| AND | andAll | Logical AND |
-| OR | orAll | Logical OR |
-| NOT | (negation) | Logical NOT |
+| EQ | equals | 等于 |
+| NE | notEquals | 不等于 |
+| GT | greaterThan | 大于 |
+| GTE | greaterThanOrEquals | 大于或等于 |
+| LT | lessThan | 小于 |
+| LTE | lessThanOrEquals | 小于或等于 |
+| IN | in | 值在列表中 |
+| NIN | notIn | 值不在列表中 |
+| AND | andAll | 逻辑与 |
+| OR | orAll | 逻辑或 |
+| NOT | (negation) | 逻辑非 |
 
-::: info NOTE
-Metadata filtering requires documents in your Knowledge Base to have metadata attributes. For S3 data sources, create `.metadata.json` files alongside your documents.
+::: info 注意
+元数据过滤要求 Knowledge Base 中的文档具有元数据属性。对于 S3 数据源，请在文档旁边创建 `.metadata.json` 文件。
 :::
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-If you prefer to configure the vector store manually, you can do so by creating the beans directly.
+如果您更喜欢手动配置向量存储，可以通过直接创建 bean 来完成。
 
-Add this dependency to your project:
+将此依赖项添加到您的项目中：
 
 ```xml
 <dependency>
@@ -175,11 +175,11 @@ Add this dependency to your project:
 </dependency>
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-### Sample Code {#sample-code}
+### 示例代码 {#sample-code}
 
 ```java
 @Bean
@@ -199,7 +199,7 @@ public VectorStore vectorStore(BedrockAgentRuntimeClient client) {
 }
 ```
 
-Then use the vector store:
+然后使用向量存储：
 
 ```java
 List<Document> results = vectorStore.similaritySearch(
@@ -215,9 +215,9 @@ for (Document doc : results) {
 }
 ```
 
-## Accessing the Native Client {#accessing-the-native-client}
+## 访问原生客户端 {#accessing-the-native-client}
 
-The Bedrock Knowledge Base Vector Store provides access to the underlying native client through the `getNativeClient()` method:
+Bedrock Knowledge Base Vector Store 通过 `getNativeClient()` 方法提供对底层原生客户端的访问：
 
 ```java
 BedrockKnowledgeBaseVectorStore vectorStore = context.getBean(BedrockKnowledgeBaseVectorStore.class);
@@ -229,21 +229,21 @@ if (nativeClient.isPresent()) {
 }
 ```
 
-## Limitations {#limitations}
+## 限制 {#limitations}
 
-- **Read-only**: The `add()` and `delete()` methods throw `UnsupportedOperationException`. Documents are managed through the Knowledge Base’s data source sync process.
-- **HYBRID search**: Only available with OpenSearch-based vector stores.
-- **Reranking availability**: Model availability varies by AWS region.
+- **只读**：`add()` 和 `delete()` 方法抛出 `UnsupportedOperationException`。文档通过 Knowledge Base 的数据源同步过程管理。
+- **HYBRID 搜索**：仅适用于基于 OpenSearch 的向量存储。
+- **重排序可用性**：模型可用性因 AWS 区域而异。
 
-## Supported Data Sources {#supported-data-sources}
+## 支持的数据源 {#supported-data-sources}
 
-Bedrock Knowledge Base supports multiple data source types. The source location is included in document metadata:
+Bedrock Knowledge Base 支持多种数据源类型。源位置包含在文档元数据中：
 
-| Data Source | Metadata Field | Example |
+| 数据源 | 元数据字段 | 示例 |
 | --- | --- | --- |
 | S3 | `source` | `s3://bucket/path/document.pdf` |
 | Confluence | `source` | `https://confluence.example.com/page/123` |
 | SharePoint | `source` | `https://sharepoint.example.com/doc/456` |
 | Salesforce | `source` | `https://salesforce.example.com/record/789` |
 | Web Crawler | `source` | `https://example.com/page` |
-| Custom | `source` | Custom document ID |
+| Custom | `source` | 自定义文档 ID |

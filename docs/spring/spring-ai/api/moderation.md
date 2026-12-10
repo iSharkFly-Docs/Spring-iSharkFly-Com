@@ -1,6 +1,6 @@
-# Moderation Models {#moderation-models}
+# 审核模型 {#moderation-models}
 
-Spring AI supports the Moderation API to identify potential violations or check text safety.
+Spring AI 支持 Moderation API 来识别潜在违规或检查文本安全性。
 
 - [OpenAI Moderation](/spring/spring-ai/api/moderation/openai-moderation)
 - [Mistral AI Moderation](/spring/spring-ai/api/moderation/mistral-ai-moderation)

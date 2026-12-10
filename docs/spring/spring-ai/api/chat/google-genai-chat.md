@@ -1,47 +1,47 @@
 # Google GenAI Chat
 
-The [Google GenAI API](https://ai.google.dev/gemini-api/docs) allows developers to build generative AI applications using Google’s Gemini models through either the Gemini Developer API or Vertex AI.
-The Google GenAI API supports multimodal prompts as input and outputs text or code.
-A multimodal model is capable of processing information from multiple modalities, including images, videos, and text. For example, you can send the model a photo of a plate of cookies and ask it to give you a recipe for those cookies.
+[Google GenAI API](https://ai.google.dev/gemini-api/docs) 允许开发者通过 Gemini Developer API 或 Vertex AI 使用 Google 的 Gemini 模型构建生成式 AI 应用程序。
+Google GenAI API 支持多模态提示作为输入，并输出文本或代码。
+多模态模型能够处理来自多种模态的信息，包括图像、视频和文本。例如，您可以向模型发送一张饼干盘的照片，并要求它为您提供这些饼干的配方。
 
-Gemini is a family of generative AI models developed by Google DeepMind that is designed for multimodal use cases. The Gemini API gives you access to [various models](https://ai.google.dev/gemini-api/docs/models) like Gemini Flash-Lite, Gemini Flash or Gemini Pro.
+Gemini 是由 Google DeepMind 开发的一系列生成式 AI 模型，专为多模态用例设计。Gemini API 让您可以访问[各种模型](https://ai.google.dev/gemini-api/docs/models)，如 Gemini Flash-Lite、Gemini Flash 或 Gemini Pro。
 
-This implementation provides two authentication modes:
+此实现提供两种认证模式：
 
-- **Gemini Developer API**: Use an API key for quick prototyping and development
-- **Vertex AI**: Use Google Cloud credentials for production deployments with enterprise features
+- **Gemini Developer API**：使用 API 密钥进行快速原型开发和开发
+- **Vertex AI**：使用 Google Cloud 凭证进行具有企业功能的生产部署
 
-[Gemini API Reference](https://ai.google.dev/api)
+[Gemini API 参考](https://ai.google.dev/api)
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-Choose one of the following authentication methods:
+选择以下认证方法之一：
 
-### Option 1: Gemini Developer API (API Key) {#option-1-gemini-developer-api-api-key}
+### 选项 1：Gemini Developer API（API 密钥） {#option-1-gemini-developer-api-api-key}
 
-- Obtain an API key from the [Google AI Studio](https://aistudio.google.com/app/apikey)
-- Set the API key as an environment variable or in your application properties
+- 从 [Google AI Studio](https://aistudio.google.com/app/apikey) 获取 API 密钥
+- 将 API 密钥设置为环境变量或在应用程序属性中设置
 
-### Option 2: Vertex AI (Google Cloud) {#option-2-vertex-ai-google-cloud}
+### 选项 2：Vertex AI（Google Cloud） {#option-2-vertex-ai-google-cloud}
 
-- Install the [gcloud](https://cloud.google.com/sdk/docs/install) CLI, appropriate for your OS.
-- Authenticate by running the following command.
-  Replace `PROJECT_ID` with your Google Cloud project ID and `ACCOUNT` with your Google Cloud username.
+- 安装适合您操作系统的 [gcloud](https://cloud.google.com/sdk/docs/install) CLI。
+- 通过运行以下命令进行认证。
+  将 `PROJECT_ID` 替换为您的 Google Cloud 项目 ID，将 `ACCOUNT` 替换为您的 Google Cloud 用户名。
 
 ```
 gcloud config set project <PROJECT_ID> &&
 gcloud auth application-default login <ACCOUNT>
 ```
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的 artifact 名称已有重大变更。
+请参阅[升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html)了解更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the Google GenAI Chat Client.
-To enable it add the following dependency to your project’s Maven `pom.xml` or Gradle `build.gradle` build files:
+Spring AI 为 Google GenAI Chat 客户端提供 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到项目的 Maven `pom.xml` 或 Gradle `build.gradle` 构建文件中：
 
 ::: code-group
 ```xml [Maven]
@@ -58,77 +58,77 @@ dependencies {
 ```
 :::
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-### Chat Properties {#chat-properties}
+### Chat 属性 {#chat-properties}
 
-::: info NOTE
-Enabling and disabling of the chat auto-configurations are now configured via top level properties with the prefix `spring.ai.model.chat`.
+::: info 注意
+Chat 自动配置的启用和禁用现在通过前缀为 `spring.ai.model.chat` 的顶级属性进行配置。
 
-To enable, spring.ai.model.chat=google-genai (It is enabled by default)
+要启用，spring.ai.model.chat=google-genai（默认启用）
 
-To disable, spring.ai.model.chat=none (or any value which doesn’t match google-genai)
+要禁用，spring.ai.model.chat=none（或任何不匹配 google-genai 的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-#### Connection Properties {#connection-properties}
+#### 连接属性 {#connection-properties}
 
-The prefix `spring.ai.google.genai` is used as the property prefix that lets you connect to Google GenAI.
+前缀 `spring.ai.google.genai` 用作让您连接到 Google GenAI 的属性前缀。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.model.chat | Enable Chat Model client | google-genai |
-| spring.ai.google.genai.api-key | API key for Gemini Developer API. When provided, the client uses the Gemini Developer API instead of Vertex AI. | \- |
-| spring.ai.google.genai.project-id | Google Cloud Platform project ID (required for Vertex AI mode) | \- |
-| spring.ai.google.genai.location | Google Cloud region (required for Vertex AI mode) | \- |
-| spring.ai.google.genai.credentials-uri | URI to Google Cloud credentials. When provided it is used to create a `GoogleCredentials` instance for authentication. | \- |
+| spring.ai.model.chat | 启用 Chat Model 客户端 | google-genai |
+| spring.ai.google.genai.api-key | Gemini Developer API 的 API 密钥。提供时，客户端使用 Gemini Developer API 而不是 Vertex AI。 | \- |
+| spring.ai.google.genai.project-id | Google Cloud Platform 项目 ID（Vertex AI 模式必需） | \- |
+| spring.ai.google.genai.location | Google Cloud 区域（Vertex AI 模式必需） | \- |
+| spring.ai.google.genai.credentials-uri | Google Cloud 凭证的 URI。提供时，它用于创建用于认证的 `GoogleCredentials` 实例。 | \- |
 
-#### Chat Model Properties {#chat-model-properties}
+#### Chat Model 属性 {#chat-model-properties}
 
-The prefix `spring.ai.google.genai.chat` is the property prefix that lets you configure the chat model implementation for Google GenAI Chat.
+前缀 `spring.ai.google.genai.chat` 是让您配置 Google GenAI Chat 的 chat model 实现的属性前缀。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.google.genai.chat.model | Supported [Google GenAI Chat models](https://ai.google.dev/gemini-api/docs/models) to use, includes `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-2.5-pro`, `gemini-3.1-pro-preview`, `gemini-3.1-flash-lite` and `gemini-3.5-flash`. | gemini-2.5-flash |
-| spring.ai.google.genai.chat.response-mime-type | Output response mimetype of the generated candidate text. | `text/plain`: (default) Text output or `application/json`: JSON response. |
-| spring.ai.google.genai.chat.google-search-retrieval | Use Google search Grounding feature | `true` or `false`, default `false`. |
-| spring.ai.google.genai.chat.include-server-side-tool-invocations | When true, the API response includes server-side tool calls and responses (e.g., Google Search invocations) in the response metadata, allowing observation of the server’s tool usage. Only supported with Gemini Developer API (MLDev), not Vertex AI. See [server-side-tool-invocations](#server-side-tool-invocations). | `false` |
-| spring.ai.google.genai.chat.temperature | Controls the randomness of the output. Values can range over [0.0,1.0], inclusive. A value closer to 1.0 will produce responses that are more varied, while a value closer to 0.0 will typically result in less surprising responses from the generative. | \- |
-| spring.ai.google.genai.chat.top-k | The maximum number of tokens to consider when sampling. The generative uses combined Top-k and nucleus sampling. Top-k sampling considers the set of topK most probable tokens. | \- |
-| spring.ai.google.genai.chat.top-p | The maximum cumulative probability of tokens to consider when sampling. The generative uses combined Top-k and nucleus sampling. Nucleus sampling considers the smallest set of tokens whose probability sum is at least topP. | \- |
-| spring.ai.google.genai.chat.candidate-count | The number of generated response messages to return. This value must be between [1, 8], inclusive. Defaults to 1. | 1 |
-| spring.ai.google.genai.chat.max-output-tokens | The maximum number of tokens to generate. | \- |
-| spring.ai.google.genai.chat.frequency-penalty | Frequency penalties for reducing repetition. | \- |
-| spring.ai.google.genai.chat.presence-penalty | Presence penalties for reducing repetition. | \- |
-| spring.ai.google.genai.chat.thinking-budget | Thinking budget for the thinking process. See [thinking-config](#thinking-config). | \- |
-| spring.ai.google.genai.chat.thinking-level | The level of thinking tokens the model should generate. Valid values: `LOW`, `HIGH`, `THINKING_LEVEL_UNSPECIFIED`. See [thinking-config](#thinking-config). | \- |
-| spring.ai.google.genai.chat.include-thoughts | Enable thought signatures for function calling. **Required** for Gemini 3 Pro to avoid validation errors during the tool-call loop. See [thought-signatures](#thought-signatures). | false |
-| spring.ai.google.genai.chat.tool-callbacks | Tool Callbacks to register with the ChatModel. | \- |
-| spring.ai.google.genai.chat.safety-settings | List of safety settings to control safety filters, as defined by [Google GenAI Safety Settings](https://ai.google.dev/gemini-api/docs/safety-settings). Each safety setting can have a method, threshold, and category. | \- |
-| spring.ai.google.genai.chat.cached-content-name | The name of cached content to use for this request. When set along with `use-cached-content=true`, the cached content will be used as context. See [cached-content](#cached-content). | \- |
-| spring.ai.google.genai.chat.use-cached-content | Whether to use cached content if available. When true and `cached-content-name` is set, the system will use the cached content. | false |
-| spring.ai.google.genai.chat.auto-cache-threshold | Automatically cache prompts that exceed this token threshold. When set, prompts larger than this value will be automatically cached for reuse. Set to null to disable auto-caching. | \- |
-| spring.ai.google.genai.chat.auto-cache-ttl | Time-to-live (Duration) for auto-cached content in ISO-8601 format (e.g., `PT1H` for 1 hour). Used when auto-caching is enabled. | PT1H |
-| spring.ai.google.genai.chat.enable-cached-content | Enable the `GoogleGenAiCachedContentService` bean for managing cached content. | true |
-| spring.ai.google.genai.chat.service-tier | The service tier to use for the request. Valid values: `STANDARD`, `PRIORITY`, `FLEX`. | \- |
-| spring.ai.google.genai.chat.tool-choice.mode | Controls how the model selects functions when tools are provided. Valid values: `AUTO` (model decides), `ANY` (always calls a function), `VALIDATED` (function call or natural language), `NONE` (no function calls). See [tool-choice](#tool-choice). | \- |
-| spring.ai.google.genai.chat.tool-choice.allowed-function-names | Comma-separated list of function names the model may call. Only applied when `tool-choice.mode` is `ANY` or `VALIDATED`; ignored for other modes. | \- |
+| spring.ai.google.genai.chat.model | 支持使用的 [Google GenAI Chat 模型](https://ai.google.dev/gemini-api/docs/models)，包括 `gemini-2.5-flash`、`gemini-2.5-flash-lite`、`gemini-2.5-pro`、`gemini-3.1-pro-preview`、`gemini-3.1-flash-lite` 和 `gemini-3.5-flash`。 | gemini-2.5-flash |
+| spring.ai.google.genai.chat.response-mime-type | 生成的候选文本的输出响应 MIME 类型。 | `text/plain`：（默认）文本输出或 `application/json`：JSON 响应。 |
+| spring.ai.google.genai.chat.google-search-retrieval | 使用 Google 搜索 Grounding 功能 | `true` 或 `false`，默认 `false`。 |
+| spring.ai.google.genai.chat.include-server-side-tool-invocations | 当为 true 时，API 响应在响应元数据中包含服务器端工具调用和响应（例如 Google Search 调用），允许观察服务器的工具使用情况。仅支持 Gemini Developer API（MLDev），不支持 Vertex AI。参见[服务器端工具调用](#server-side-tool-invocations)。 | `false` |
+| spring.ai.google.genai.chat.temperature | 控制输出的随机性。值的范围可以在 [0.0,1.0] 之间，包含边界。接近 1.0 的值将产生更多样化的响应，而接近 0.0 的值通常会产生较少意外的响应。 | \- |
+| spring.ai.google.genai.chat.top-k | 采样时考虑的最大 Token 数。生成模型使用组合的 Top-k 和 nucleus 采样。Top-k 采样考虑 topK 个最可能的 Token 集合。 | \- |
+| spring.ai.google.genai.chat.top-p | 采样时考虑的 Token 的最大累积概率。生成模型使用组合的 Top-k 和 nucleus 采样。Nucleus 采样考虑概率总和至少为 topP 的最小 Token 集合。 | \- |
+| spring.ai.google.genai.chat.candidate-count | 要返回的生成响应消息数量。此值必须在 [1, 8] 之间，包含边界。默认为 1。 | 1 |
+| spring.ai.google.genai.chat.max-output-tokens | 要生成的最大 Token 数。 | \- |
+| spring.ai.google.genai.chat.frequency-penalty | 用于减少重复的频率惩罚。 | \- |
+| spring.ai.google.genai.chat.presence-penalty | 用于减少重复的存在惩罚。 | \- |
+| spring.ai.google.genai.chat.thinking-budget | 思考过程的思考预算。参见[思考配置](#thinking-config)。 | \- |
+| spring.ai.google.genai.chat.thinking-level | 模型应生成的思考 Token 级别。有效值：`LOW`、`HIGH`、`THINKING_LEVEL_UNSPECIFIED`。参见[思考配置](#thinking-config)。 | \- |
+| spring.ai.google.genai.chat.include-thoughts | 为函数调用启用思考签名。对于 Gemini 3 Pro **必需**，以避免工具调用循环期间的验证错误。参见[思考签名](#thought-signatures)。 | false |
+| spring.ai.google.genai.chat.tool-callbacks | 要向 ChatModel 注册的 Tool Callbacks。 | \- |
+| spring.ai.google.genai.chat.safety-settings | 用于控制安全过滤器的安全设置列表，如 [Google GenAI 安全设置](https://ai.google.dev/gemini-api/docs/safety-settings)所定义。每个安全设置可以有方法、阈值和类别。 | \- |
+| spring.ai.google.genai.chat.cached-content-name | 用于此请求的缓存内容名称。当与 `use-cached-content=true` 一起设置时，将使用缓存内容作为上下文。参见[缓存内容](#cached-content)。 | \- |
+| spring.ai.google.genai.chat.use-cached-content | 是否在可用时使用缓存内容。当为 true 且设置了 `cached-content-name` 时，系统将使用缓存内容。 | false |
+| spring.ai.google.genai.chat.auto-cache-threshold | 自动缓存超过此 Token 阈值的提示。设置后，大于此值的提示将自动缓存以供重用。设置为 null 以禁用自动缓存。 | \- |
+| spring.ai.google.genai.chat.auto-cache-ttl | 自动缓存内容的生存时间（Duration），采用 ISO-8601 格式（例如 `PT1H` 表示 1 小时）。在启用自动缓存时使用。 | PT1H |
+| spring.ai.google.genai.chat.enable-cached-content | 启用 `GoogleGenAiCachedContentService` bean 以管理缓存内容。 | true |
+| spring.ai.google.genai.chat.service-tier | 用于请求的服务层级。有效值：`STANDARD`、`PRIORITY`、`FLEX`。 | \- |
+| spring.ai.google.genai.chat.tool-choice.mode | 控制提供工具时模型如何选择函数。有效值：`AUTO`（模型决定）、`ANY`（始终调用函数）、`VALIDATED`（函数调用或自然语言）、`NONE`（无函数调用）。参见[工具选择](#tool-choice)。 | \- |
+| spring.ai.google.genai.chat.tool-choice.allowed-function-names | 模型可以调用的函数名称的逗号分隔列表。仅在 `tool-choice.mode` 为 `ANY` 或 `VALIDATED` 时应用；对于其他模式忽略。 | \- |
 
-::: tip TIP
-All properties prefixed with `spring.ai.google.genai.chat` can be overridden at runtime by adding a request specific [chat-options](#chat-options) to the `Prompt` call.
+::: tip 提示
+所有以 `spring.ai.google.genai.chat` 为前缀的属性都可以在运行时通过向 `Prompt` 调用添加请求特定的 [chat-options](#chat-options) 来覆盖。
 :::
 
-## Runtime options {#chat-options}
+## 运行时选项 {#chat-options}
 
-The [GoogleGenAiChatOptions.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-google-genai/src/main/java/org/springframework/ai/google/genai/GoogleGenAiChatOptions.java) provides model configurations, such as the temperature, the topK, etc.
+[GoogleGenAiChatOptions.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-google-genai/src/main/java/org/springframework/ai/google/genai/GoogleGenAiChatOptions.java) 提供模型配置，如 temperature、topK 等。
 
-On start-up, the default options can be configured with the `GoogleGenAiChatModel(client, options)` constructor or the `spring.ai.google.genai.chat.*` properties.
+在启动时，可以使用 `GoogleGenAiChatModel(client, options)` 构造函数或 `spring.ai.google.genai.chat.*` 属性配置默认选项。
 
-At runtime, you can override the default options by adding new, request specific, options to the `Prompt` call.
-For example, to override the default temperature for a specific request:
+在运行时，您可以通过向 `Prompt` 调用添加新的、请求特定的选项来覆盖默认选项。
+例如，要覆盖特定请求的默认 temperature：
 
 ```java
 ChatResponse response = chatModel.call(
@@ -140,35 +140,35 @@ ChatResponse response = chatModel.call(
     ));
 ```
 
-::: tip TIP
-In addition to the model specific `GoogleGenAiChatOptions` you can use a portable [ChatOptions](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java) instance, created with the [ChatOptions#builder()](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java).
+::: tip 提示
+除了模型特定的 `GoogleGenAiChatOptions`，您还可以使用可移植的 [ChatOptions](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/ChatOptions.java) 实例，使用 [ChatOptions#builder()](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/prompt/DefaultChatOptionsBuilder.java) 创建。
 :::
 
-## Tool Calling {#tool-calling}
+## 工具调用 {#tool-calling}
 
-`GoogleGenAiChatModel` supports tool calling. The model can request tool execution but does not run tools itself — Spring AI handles execution.
+`GoogleGenAiChatModel` 支持工具调用。模型可以请求工具执行，但不会自己运行工具 — Spring AI 处理执行。
 
-For most applications, use `ChatClient` with the auto-registered `ToolCallingAdvisor` — see [Tool Calling](/spring/spring-ai/api/tools). For low-level control where you drive the loop yourself, see [ChatModel Tool Calling](/spring/spring-ai/api/tools/chatmodel-tool-calling).
+对于大多数应用程序，使用带有自动注册的 `ToolCallingAdvisor` 的 `ChatClient` — 参见[工具调用](/spring/spring-ai/api/tools)。对于您自己驱动循环的低级控制，参见 [ChatModel 工具调用](/spring/spring-ai/api/tools/chatmodel-tool-calling)。
 
-See [Server-Side Tool Invocations](/spring/spring-ai/api/chat/google-genai-chat#server-side-tool-invocations) below for Google’s built-in tools (Search, Maps, URL Context) and how to combine them with client-side function calling.
+参见下面的[服务器端工具调用](/spring/spring-ai/api/chat/google-genai-chat#server-side-tool-invocations)了解 Google 的内置工具（Search、Maps、URL Context）以及如何将它们与客户端函数调用结合使用。
 
-### Tool Choice {#tool-choice}
+### 工具选择 {#tool-choice}
 
-`GoogleGenAiChatOptions.ToolChoice` configures how the model selects functions when tools are provided.
-It maps to Google GenAI’s [FunctionCallingConfig](https://ai.google.dev/api/generate-content#v1beta.FunctionCallingConfig).
+`GoogleGenAiChatOptions.ToolChoice` 配置提供工具时模型如何选择函数。
+它映射到 Google GenAI 的 [FunctionCallingConfig](https://ai.google.dev/api/generate-content#v1beta.FunctionCallingConfig)。
 
-| Mode | Behavior |
+| 模式 | 行为 |
 | --- | --- |
-| `AUTO` | The model decides whether to call a function or return a natural language response (default behavior). |
-| `ANY` | The model always predicts a function call. When `allowedFunctionNames` is set, calls are limited to those functions. |
-| `VALIDATED` | The model may call a function or return a natural language response. When `allowedFunctionNames` is set, calls are limited to those functions. |
-| `NONE` | The model does not call any functions and returns a natural language response. |
+| `AUTO` | 模型决定是调用函数还是返回自然语言响应（默认行为）。 |
+| `ANY` | 模型始终预测函数调用。当设置 `allowedFunctionNames` 时，调用限于这些函数。 |
+| `VALIDATED` | 模型可以调用函数或返回自然语言响应。当设置 `allowedFunctionNames` 时，调用限于这些函数。 |
+| `NONE` | 模型不调用任何函数，返回自然语言响应。 |
 
-::: info NOTE
-`allowedFunctionNames` is only applied when mode is `ANY` or `VALIDATED`, and is silently ignored for `AUTO` and `NONE`.
+::: info 注意
+`allowedFunctionNames` 仅在模式为 `ANY` 或 `VALIDATED` 时应用，对于 `AUTO` 和 `NONE` 会被静默忽略。
 :::
 
-#### Programmatic Configuration {#programmatic-configuration}
+#### 程序化配置 {#programmatic-configuration}
 
 ```java
 ChatResponse response = chatModel.call(
@@ -182,7 +182,7 @@ ChatResponse response = chatModel.call(
     ));
 ```
 
-To apply a mode without restricting to specific functions:
+要应用模式而不限制特定函数：
 
 ```java
 GoogleGenAiChatOptions.builder()
@@ -191,17 +191,17 @@ GoogleGenAiChatOptions.builder()
     .build();
 ```
 
-#### Property-Based Configuration {#property-based-configuration}
+#### 基于属性的配置 {#property-based-configuration}
 
 ```application.properties
-# Force the model to always call a function
+# 强制模型始终调用函数
 spring.ai.google.genai.chat.tool-choice.mode=ANY
 
-# Optionally restrict to specific functions (only applies when mode is ANY or VALIDATED)
+# 可选地限制特定函数（仅在模式为 ANY 或 VALIDATED 时应用）
 spring.ai.google.genai.chat.tool-choice.allowed-function-names=get_weather,get_forecast
 ```
 
-Or in YAML:
+或在 YAML 中：
 
 ```yaml
 spring:
@@ -216,24 +216,24 @@ spring:
               - get_forecast
 ```
 
-## Server-Side Tool Invocations {#server-side-tool-invocations}
+## 服务器端工具调用 {#server-side-tool-invocations}
 
-When Google Search or other server-side tools are enabled via `googleSearchRetrieval(true)`, the model executes these tools on the server. By default, these invocations are invisible to the client — you only see the final text response. Setting `includeServerSideToolInvocations(true)` makes the API include the server’s tool calls and responses in the response content, allowing you to observe what the model searched for and what results it received.
+当通过 `googleSearchRetrieval(true)` 启用 Google Search 或其他服务器端工具时，模型在服务器上执行这些工具。默认情况下，这些调用对客户端不可见 — 您只看到最终的文本响应。设置 `includeServerSideToolInvocations(true)` 使 API 在响应内容中包含服务器的工具调用和响应，允许您观察模型搜索了什么以及收到了什么结果。
 
-::: warning IMPORTANT
-This feature is only supported with the **Gemini Developer API** (MLDev / API key authentication). It is **not supported** on Vertex AI.
+::: warning 警告
+此功能仅支持 **Gemini Developer API**（MLDev / API 密钥认证）。**不支持** Vertex AI。
 :::
 
-### Configuration {#configuration}
+### 配置 {#configuration}
 
-Enable via application properties:
+通过应用程序属性启用：
 
 ```application.properties
 spring.ai.google.genai.chat.google-search-retrieval=true
 spring.ai.google.genai.chat.include-server-side-tool-invocations=true
 ```
 
-Or programmatically at runtime:
+或在运行时程序化地：
 
 ```java
 ChatResponse response = chatModel.call(
@@ -247,9 +247,9 @@ ChatResponse response = chatModel.call(
     ));
 ```
 
-### Accessing Server-Side Tool Invocation Metadata {#accessing-server-side-tool-invocation-metadata}
+### 访问服务器端工具调用元数据 {#accessing-server-side-tool-invocation-metadata}
 
-When enabled, server-side tool invocations are available in the response message metadata under the `serverSideToolInvocations` key:
+启用后，服务器端工具调用可在响应消息元数据中的 `serverSideToolInvocations` 键下获取：
 
 ```java
 ChatResponse response = chatModel.call(prompt);
@@ -262,34 +262,34 @@ List<Map<String, Object>> invocations =
 
 if (invocations != null) {
     for (Map<String, Object> invocation : invocations) {
-        String type = (String) invocation.get("type");       // "toolCall" or "toolResponse"
-        String id = (String) invocation.get("id");            // Unique invocation ID
-        String toolType = (String) invocation.get("toolType"); // e.g., "GOOGLE_SEARCH_WEB"
+        String type = (String) invocation.get("type");       // "toolCall" 或 "toolResponse"
+        String id = (String) invocation.get("id");            // 唯一调用 ID
+        String toolType = (String) invocation.get("toolType"); // 例如 "GOOGLE_SEARCH_WEB"
 
         if ("toolCall".equals(type)) {
             Map<String, Object> args = (Map<String, Object>) invocation.get("args");
-            // Inspect what the model searched for
+            // 检查模型搜索了什么
         } else if ("toolResponse".equals(type)) {
             Map<String, Object> responseData = (Map<String, Object>) invocation.get("response");
-            // Inspect what search results the model received
+            // 检查模型收到了什么搜索结果
         }
     }
 }
 ```
 
-Each entry in the list contains:
+列表中的每个条目包含：
 
-| Field | Description |
+| 字段 | 描述 |
 | --- | --- |
-| `type` | Either `"toolCall"` (the model’s invocation request) or `"toolResponse"` (the server’s result) |
-| `id` | Unique identifier linking a `toolCall` to its corresponding `toolResponse` |
-| `toolType` | The type of server-side tool (e.g., `GOOGLE_SEARCH_WEB`, `GOOGLE_SEARCH_IMAGE`, `URL_CONTEXT`, `GOOGLE_MAPS`) |
-| `args` | (toolCall only) The arguments passed to the tool |
-| `response` | (toolResponse only) The results returned by the tool |
+| `type` | `"toolCall"`（模型的调用请求）或 `"toolResponse"`（服务器的结果） |
+| `id` | 将 `toolCall` 链接到其对应 `toolResponse` 的唯一标识符 |
+| `toolType` | 服务器端工具的类型（例如 `GOOGLE_SEARCH_WEB`、`GOOGLE_SEARCH_IMAGE`、`URL_CONTEXT`、`GOOGLE_MAPS`） |
+| `args` | （仅 toolCall）传递给工具的参数 |
+| `response` | （仅 toolResponse）工具返回的结果 |
 
-### Combined with Client-Side Tool Calling {#combined-with-client-side-tool-calling}
+### 与客户端工具调用结合 {#combined-with-client-side-tool-calling}
 
-Server-side tool invocations work alongside client-side tool calling. You can enable both Google Search (server-side) and custom tools (client-side) in the same request:
+服务器端工具调用与客户端工具调用协同工作。您可以在同一请求中同时启用 Google Search（服务器端）和自定义工具（客户端）：
 
 ```java
 ChatResponse response = chatModel.call(
@@ -307,43 +307,43 @@ ChatResponse response = chatModel.call(
             .build()
     ));
 
-// The response contains:
-// - Weather data from the client-side function call (executed locally)
-// - Google Search invocations visible in metadata (executed server-side)
+// 响应包含：
+// - 来自客户端函数调用的天气数据（本地执行）
+// - 在元数据中可见的 Google Search 调用（服务器端执行）
 ```
 
-::: info NOTE
-Server-side tool invocations are observational only — the client does not execute them. They are surfaced in metadata separately from client-side function calls to avoid interfering with the tool execution loop.
+::: info 注意
+服务器端工具调用仅供观察 — 客户端不执行它们。它们在元数据中与客户端函数调用分开呈现，以避免干扰工具执行循环。
 :::
 
-The server-side tool call and response parts are also kept in the message parts, in order, as ``UnknownPart`s of provider `google`` and kind `toolCall` or `toolResponse`, holding the Gemini part as raw JSON.
-They are never tool calls, so `ToolCallingAdvisor` does not try to execute them.
-When the assistant message is sent back to Gemini, for example in the next round of a tool-call loop, they are replayed verbatim together with their thought signatures.
+服务器端工具调用和响应部分也按顺序保留在消息部分中，作为 provider 为 `google`、kind 为 `toolCall` 或 `toolResponse` 的 `UnknownPart`，以原始 JSON 形式持有 Gemini 部分。
+它们永远不是工具调用，因此 `ToolCallingAdvisor` 不会尝试执行它们。
+当助手消息被发送回 Gemini 时，例如在工具调用循环的下一轮中，它们连同思考签名一起原样重放。
 
-## Thinking Configuration {#thinking-config}
+## 思考配置 {#thinking-config}
 
-Gemini models support a "thinking" capability that allows the model to perform deeper reasoning before generating responses. This is controlled through the `ThinkingConfig` which includes three related options: `thinkingBudget`, `thinkingLevel`, and `includeThoughts`.
+Gemini 模型支持"思考"能力，允许模型在生成响应之前进行更深入的推理。这通过 `ThinkingConfig` 控制，包括三个相关选项：`thinkingBudget`、`thinkingLevel` 和 `includeThoughts`。
 
-### Thinking Level {#thinking-level}
+### 思考级别 {#thinking-level}
 
-The `thinkingLevel` option controls the depth of reasoning tokens the model generates. This is available for models that support thinking (e.g., Gemini 3 Pro Preview).
+`thinkingLevel` 选项控制模型生成的推理 Token 的深度。这适用于支持思考的模型（例如 Gemini 3 Pro Preview）。
 
-| Value | Description |
+| 值 | 描述 |
 | --- | --- |
-| `THINKING_LEVEL_UNSPECIFIED` | The model uses its default behavior. |
-| `MINIMAL` | Matches the "no thinking" setting for most queries. Minimizes latency. |
-| `LOW` | Low thinking. Minimal reasoning tokens. |
-| `MEDIUM` | Balanced thinking for most tasks. |
-| `HIGH` | Extensive thinking. Use for complex problems requiring deep analysis and step-by-step reasoning. |
+| `THINKING_LEVEL_UNSPECIFIED` | 模型使用其默认行为。 |
+| `MINIMAL` | 匹配大多数查询的"无思考"设置。最小化延迟。 |
+| `LOW` | 低思考。最少的推理 Token。 |
+| `MEDIUM` | 大多数任务的平衡思考。 |
+| `HIGH` | 广泛思考。用于需要深入分析和逐步推理的复杂问题。 |
 
-#### Configuration via Properties {#configuration-via-properties}
+#### 通过属性配置 {#configuration-via-properties}
 
 ```application.properties
 spring.ai.google.genai.chat.model=gemini-3.1-pro-preview
 spring.ai.google.genai.chat.thinking-level=HIGH
 ```
 
-#### Programmatic Configuration {#programmatic-configuration-2}
+#### 程序化配置 {#programmatic-configuration-2}
 
 ```java
 import org.springframework.ai.google.genai.common.GoogleGenAiThinkingLevel;
@@ -358,13 +358,13 @@ ChatResponse response = chatModel.call(
     ));
 ```
 
-### Thinking Budget {#thinking-budget}
+### 思考预算 {#thinking-budget}
 
-The `thinkingBudget` option sets a token budget for the thinking process:
+`thinkingBudget` 选项为思考过程设置 Token 预算：
 
-- **Positive value**: Maximum number of tokens for thinking (e.g., `8192`)
-- **Zero (`0`)**: Disables thinking entirely
-- **Not set**: Model decides automatically based on query complexity
+- **正值**：思考的最大 Token 数（例如 `8192`）
+- **零（`0`）**：完全禁用思考
+- **未设置**：模型根据查询复杂性自动决定
 
 ```java
 ChatResponse response = chatModel.call(
@@ -377,19 +377,19 @@ ChatResponse response = chatModel.call(
     ));
 ```
 
-### Option Compatibility {#option-compatibility}
+### 选项兼容性 {#option-compatibility}
 
-::: warning IMPORTANT
-**`thinkingLevel` and `thinkingBudget` are mutually exclusive.** You cannot use both in the same request - doing so will result in an API error.
+::: warning 警告
+**`thinkingLevel` 和 `thinkingBudget` 是互斥的。** 您不能在同一请求中同时使用两者 - 这样做会导致 API 错误。
 
-- Use `thinkingLevel` for **Gemini 3.x** models. Gemini 3 Pro only supports `LOW` and `HIGH`; Gemini 3 Flash models support all levels (`MINIMAL`, `LOW`, `MEDIUM`, `HIGH`).
-- Use `thinkingBudget` (token count) for **Gemini 2.5** series models.
+- 对于 **Gemini 3.x** 模型使用 `thinkingLevel`。Gemini 3 Pro 仅支持 `LOW` 和 `HIGH`；Gemini 3 Flash 模型支持所有级别（`MINIMAL`、`LOW`、`MEDIUM`、`HIGH`）。
+- 对于 **Gemini 2.5** 系列模型使用 `thinkingBudget`（Token 计数）。
 :::
 
-You can combine `includeThoughts` with either `thinkingLevel` or `thinkingBudget` (but not both):
+您可以将 `includeThoughts` 与 `thinkingLevel` 或 `thinkingBudget` 结合使用（但不能同时使用两者）：
 
 ```java
-// For Gemini 3.x (e.g. Pro): use thinkingLevel + includeThoughts
+// 对于 Gemini 3.x（例如 Pro）：使用 thinkingLevel + includeThoughts
 ChatResponse response = chatModel.call(
     new Prompt(
         "Analyze this complex scenario.",
@@ -400,7 +400,7 @@ ChatResponse response = chatModel.call(
             .build()
     ));
 
-// For Gemini 2.5: use thinkingBudget + includeThoughts
+// 对于 Gemini 2.5：使用 thinkingBudget + includeThoughts
 ChatResponse response = chatModel.call(
     new Prompt(
         "Analyze this complex scenario.",
@@ -412,58 +412,58 @@ ChatResponse response = chatModel.call(
     ));
 ```
 
-### Model Support {#model-support}
+### 模型支持 {#model-support}
 
-The thinking configuration options are model-specific:
+思考配置选项是特定于模型的：
 
-| Model | Model ID | thinkingLevel | thinkingBudget | Notes |
+| 模型 | 模型 ID | thinkingLevel | thinkingBudget | 备注 |
 | --- | --- | --- | --- | --- |
-| Gemini 3 Pro Preview | `gemini-3.1-pro-preview` | ✅ Only `LOW` and `HIGH` | ⚠️ Backwards compatible only | Use `thinkingLevel`. Cannot disable thinking. Requires **global** endpoint. |
-| Gemini 3.5 Flash | `gemini-3.5-flash` | ✅ All levels | ❌ Not supported | Use `thinkingLevel` with any level including `MINIMAL` and `MEDIUM`. |
-| Gemini 3.1 Flash-Lite | `gemini-3.1-flash-lite` | ✅ All levels | ❌ Not supported | Use `thinkingLevel` with any level including `MINIMAL` and `MEDIUM`. |
-| Gemini 2.5 Pro | `gemini-2.5-pro` | ❌ Not supported | ✅ Supported | Use `thinkingBudget`. Set to 0 to disable, -1 for dynamic. |
-| Gemini 2.5 Flash | `gemini-2.5-flash` | ❌ Not supported | ✅ Supported | Use `thinkingBudget`. Set to 0 to disable, -1 for dynamic. |
-| Gemini 2.5 Flash-Lite | `gemini-2.5-flash-lite` | ❌ Not supported | ✅ Supported | Thinking disabled by default. Set `thinkingBudget` to enable. |
-| Gemini 2.0 Flash | `gemini-2.0-flash-001` | ❌ Not supported | ❌ Not supported | Thinking not available. |
+| Gemini 3 Pro Preview | `gemini-3.1-pro-preview` | ✅ 仅 `LOW` 和 `HIGH` | ⚠️ 仅向后兼容 | 使用 `thinkingLevel`。无法禁用思考。需要**全球**端点。 |
+| Gemini 3.5 Flash | `gemini-3.5-flash` | ✅ 所有级别 | ❌ 不支持 | 使用 `thinkingLevel`，包括 `MINIMAL` 和 `MEDIUM` 的任何级别。 |
+| Gemini 3.1 Flash-Lite | `gemini-3.1-flash-lite` | ✅ 所有级别 | ❌ 不支持 | 使用 `thinkingLevel`，包括 `MINIMAL` 和 `MEDIUM` 的任何级别。 |
+| Gemini 2.5 Pro | `gemini-2.5-pro` | ❌ 不支持 | ✅ 支持 | 使用 `thinkingBudget`。设置为 0 禁用，-1 为动态。 |
+| Gemini 2.5 Flash | `gemini-2.5-flash` | ❌ 不支持 | ✅ 支持 | 使用 `thinkingBudget`。设置为 0 禁用，-1 为动态。 |
+| Gemini 2.5 Flash-Lite | `gemini-2.5-flash-lite` | ❌ 不支持 | ✅ 支持 | 默认禁用思考。设置 `thinkingBudget` 以启用。 |
+| Gemini 2.0 Flash | `gemini-2.0-flash-001` | ❌ 不支持 | ❌ 不支持 | 思考不可用。 |
 
-::: warning IMPORTANT
-- Using `thinkingLevel` with unsupported models (e.g., Gemini 2.5 or earlier) will result in an API error.
-- Using `MINIMAL` or `MEDIUM` with Gemini 3 Pro models will result in an `IllegalArgumentException`.
-- Gemini 3 Pro Preview is only available on **global** endpoints. Set `spring.ai.google.genai.location=global` or `GOOGLE_CLOUD_LOCATION=global`.
-- Check the [Google GenAI Thinking documentation](https://ai.google.dev/gemini-api/docs/thinking) for the latest model capabilities.
+::: warning 警告
+- 在不支持的模型（例如 Gemini 2.5 或更早版本）上使用 `thinkingLevel` 将导致 API 错误。
+- 在 Gemini 3 Pro 模型上使用 `MINIMAL` 或 `MEDIUM` 将导致 `IllegalArgumentException`。
+- Gemini 3 Pro Preview 仅在**全球**端点上可用。设置 `spring.ai.google.genai.location=global` 或 `GOOGLE_CLOUD_LOCATION=global`。
+- 查看 [Google GenAI 思考文档](https://ai.google.dev/gemini-api/docs/thinking)了解最新的模型能力。
 :::
 
-::: info NOTE
-Enabling thinking features increases token usage and API costs. Use appropriately based on the complexity of your queries.
+::: info 注意
+启用思考功能会增加 Token 使用量和 API 成本。请根据查询的复杂性适当使用。
 :::
 
-## Thought Signatures {#thought-signatures}
+## 思考签名 {#thought-signatures}
 
-Gemini 3 Pro introduces thought signatures, which are opaque byte arrays that preserve the model’s reasoning context during function calling. When `includeThoughts` is enabled, the model returns thought signatures that must be passed back within the **same turn** during the tool-call loop.
+Gemini 3 Pro 引入了思考签名，这是在函数调用期间保留模型推理上下文的不透明字节数组。当启用 `includeThoughts` 时，模型返回的思考签名必须在**同一轮**的工具调用循环中传回。
 
-### When Thought Signatures Matter {#when-thought-signatures-matter}
+### 思考签名何时重要 {#when-thought-signatures-matter}
 
-**IMPORTANT**: Thought signature validation only applies to the **current turn** - specifically during the tool-call loop when the model makes function calls (both parallel and sequential). The API does **not** validate thought signatures for previous turns in conversation history.
+**重要**：思考签名验证仅适用于**当前轮** - 特别是在模型进行函数调用（包括并行和顺序）的工具调用循环期间。API **不会**验证对话历史中先前轮次的思考签名。
 
-Per [Google’s documentation](https://ai.google.dev/gemini-api/docs/thought-signatures):
+根据 [Google 的文档](https://ai.google.dev/gemini-api/docs/thought-signatures)：
 
-- Validation is enforced for function calls within the current turn only
-- Previous turn signatures do not need to be preserved
-- Missing signatures in the current turn’s function calls result in HTTP 400 errors for Gemini 3 Pro
-- For parallel function calls, only the first `functionCall` part carries the signature
+- 验证仅对当前轮内的函数调用强制执行
+- 先前轮次的签名不需要保留
+- 在当前轮的函数调用中缺少签名会导致 Gemini 3 Pro 的 HTTP 400 错误
+- 对于并行函数调用，只有第一个 `functionCall` 部分携带签名
 
-For Gemini 2.5 Pro and earlier models, thought signatures are optional and the API is lenient.
+对于 Gemini 2.5 Pro 和更早的模型，思考签名是可选的，API 比较宽松。
 
-### Configuration {#configuration-2}
+### 配置 {#configuration-2}
 
-Enable thought signatures using configuration properties:
+使用配置属性启用思考签名：
 
 ```application.properties
 spring.ai.google.genai.chat.model=gemini-3.1-pro-preview
 spring.ai.google.genai.chat.include-thoughts=true
 ```
 
-Or programmatically at runtime:
+或在运行时程序化地：
 
 ```java
 ChatResponse response = chatModel.call(
@@ -477,13 +477,13 @@ ChatResponse response = chatModel.call(
     ));
 ```
 
-### Automatic Handling via ChatClient (Recommended) {#automatic-handling-via-chatclient-recommended}
+### 通过 ChatClient 自动处理（推荐） {#automatic-handling-via-chatclient-recommended}
 
-When using `ChatClient` with `ToolCallingAdvisor` (the recommended approach), Spring AI automatically handles thought signatures:
+当使用带有 `ToolCallingAdvisor` 的 `ChatClient`（推荐方法）时，Spring AI 自动处理思考签名：
 
-1. **Extracts** thought signatures from model responses
-2. **Attaches** them to the correct `functionCall` parts when sending back function responses
-3. **Propagates** them correctly during function calls within a single turn (both parallel and sequential)
+1. **提取**模型响应中的思考签名
+2. 在发送函数响应时将它们**附加**到正确的 `functionCall` 部分
+3. 在单轮内的函数调用期间正确**传播**（包括并行和顺序）
 
 ```java
 @Bean
@@ -494,7 +494,7 @@ ToolCallback weatherFunction() {
         .build();
 }
 
-// Enable includeThoughts for Gemini 3 Pro with function calling
+// 为带有函数调用的 Gemini 3 Pro 启用 includeThoughts
 String response = ChatClient.create(this.chatModel)
         .prompt("What's the weather like in Boston?")
         .options(GoogleGenAiChatOptions.builder()
@@ -506,58 +506,58 @@ String response = ChatClient.create(this.chatModel)
         .content();
 ```
 
-### User-Controlled Tool Execution with Thought Signatures {#user-controlled-tool-execution-with-thought-signatures}
+### 用户控制的工具执行与思考签名 {#user-controlled-tool-execution-with-thought-signatures}
 
-When using a manual tool execution loop, you must preserve thought signatures by keeping the original `AssistantMessage` in the conversation history.
-Each thought signature travels as the `OpaquePayload` of the message part that carried it (see [message-parts](#message-parts)), and Spring AI restores it on exactly that Gemini part when converting messages.
+当使用手动工具执行循环时，您必须通过在对话历史中保留原始 `AssistantMessage` 来保存思考签名。
+每个思考签名作为携带它的消息部分的 `OpaquePayload` 传递（参见[消息部分](#message-parts)），Spring AI 在转换消息时将其恢复到确切的 Gemini 部分上。
 
-**Requirements for manual tool execution with thought signatures:**
+**手动工具执行与思考签名的要求：**
 
-1. If you need to inspect the signatures, read them from the parts:
+1. 如果您需要检查签名，请从部分中读取它们：
 
    ```java
    AssistantMessage assistantMessage = response.getResult().getOutput();
    for (MessagePart part : assistantMessage.getParts()) {
        OpaquePayload payload = part.payload();
        if (payload != null && GoogleGenAiChatModel.GOOGLE_PROVIDER.equals(payload.provider())) {
-           // kind is GoogleGenAiChatModel.PAYLOAD_THOUGHT_SIGNATURE,
-           // data is the Base64 encoded signature
+           // kind 是 GoogleGenAiChatModel.PAYLOAD_THOUGHT_SIGNATURE，
+           // data 是 Base64 编码的签名
        }
    }
    ```
 
-2. When sending back function responses, include the original `AssistantMessage`, with its parts intact, in your message history.
-   Spring AI will automatically attach the thought signatures to the correct parts.
+2. 在发送函数响应时，在消息历史中包含原始的 `AssistantMessage`，保持其部分完整。
+   Spring AI 将自动将思考签名附加到正确的部分。
 
-3. For Gemini 3 Pro, failing to preserve thought signatures during the current turn will result in HTTP 400 errors from the API.
+3. 对于 Gemini 3 Pro，在当前轮次中未能保留思考签名将导致 API 返回 HTTP 400 错误。
 
-::: info NOTE
-The message metadata still carries all signatures of a response as a `thoughtSignatures` list of byte arrays, for chat memories that keep message metadata but not message parts.
-When no part of an assistant message carries a Google payload, the signatures of that list are attached to its function calls in order, which is how messages written by earlier versions keep replaying.
+::: info 注意
+消息元数据仍然将响应的所有签名作为字节数组的 `thoughtSignatures` 列表携带，用于保留消息元数据但不保留消息部分的聊天记忆。
+当助手消息的任何部分都不携带 Google payload 时，该列表的签名会按顺序附加到其函数调用上，这就是早期版本编写的消息如何继续重放。
 :::
 
-::: warning IMPORTANT
-Only the current turn’s function calls require thought signatures. When starting a new conversation turn (after completing a function calling round), you do not need to preserve the previous turn’s signatures.
+::: warning 警告
+只有当前轮的函数调用需要思考签名。当开始新的对话轮次（完成函数调用轮后）时，您不需要保留前一轮的签名。
 :::
 
-::: info NOTE
-Enabling `includeThoughts` increases token usage as thought processes are included in responses. This impacts API costs but provides better reasoning transparency.
+::: info 注意
+启用 `includeThoughts` 会增加 Token 使用量，因为思考过程包含在响应中。这会影响 API 成本，但提供更好的推理透明度。
 :::
 
-## Message Parts {#message-parts}
+## 消息部分 {#message-parts}
 
-A response candidate is a single `Generation` whose `AssistantMessage` holds the Gemini parts, in their order, as [message parts](/spring/spring-ai/api/chatmodel#message-parts):
+响应候选是单个 `Generation`，其 `AssistantMessage` 按顺序持有 Gemini 部分作为[消息部分](/spring/spring-ai/api/chatmodel#message-parts)：
 
-| Gemini part | Message part |
+| Gemini 部分 | 消息部分 |
 | --- | --- |
-| thought text (`thought: true`) | `ReasoningPart` |
-| text | `TextPart` |
-| `functionCall` | `ToolCallPart`, with the function call id as the `ToolCall` id |
+| 思考文本（`thought: true`） | `ReasoningPart` |
+| 文本 | `TextPart` |
+| `functionCall` | `ToolCallPart`，以函数调用 id 作为 `ToolCall` id |
 | `inlineData` | `MediaPart` |
-| anything else: server-side `toolCall` and `toolResponse`, `executableCode`, `codeExecutionResult`, `fileData` | `UnknownPart` of provider `google`, holding the Gemini part as raw JSON |
+| 其他任何内容：服务器端 `toolCall` 和 `toolResponse`、`executableCode`、`codeExecutionResult`、`fileData` | provider 为 `google` 的 `UnknownPart`，以原始 JSON 形式持有 Gemini 部分 |
 
-A thought signature is the `OpaquePayload` of the part that carried it.
-`getText()` returns the answer text only, and thought summaries are available through `getReasoning()`:
+思考签名是携带它的部分的 `OpaquePayload`。
+`getText()` 仅返回答案文本，思考摘要可通过 `getReasoning()` 获取：
 
 ```java
 AssistantMessage message = chatModel.call(prompt).getResult().getOutput();
@@ -566,24 +566,24 @@ String answer = message.getText();
 List<String> thoughts = message.getReasoning().stream().map(ReasoningPart::text).toList();
 ```
 
-When the message is sent back to Gemini, every part is replayed as it was received: thoughts as thought parts, each signature on its own part, unknown parts verbatim.
-Reasoning and unknown parts produced by another provider are skipped.
+当消息被发送回 Gemini 时，每个部分都按接收时的原样重放：思考作为思考部分，每个签名在其自己的部分上，未知部分原样。
+由其他提供者生成的推理和未知部分会被跳过。
 
-When streaming, every chunk carries the response id and its parts are stamped with a synthesized content block index, so that `MessageAggregator` concatenates consecutive text or thought deltas and keeps the signature Gemini sends on the last delta of a part.
+在流式传输时，每个块都携带响应 id，其部分带有合成的内容块索引，以便 `MessageAggregator` 连接连续的文本或思考增量，并保留 Gemini 在部分的最后一个增量上发送的签名。
 
-## Multimodal {#multimodal}
+## 多模态 {#multimodal}
 
-Multimodality refers to a model’s ability to simultaneously understand and process information from various (input) sources, including `text`, `pdf`, `images`, `audio`, and other data formats.
+多模态是指模型同时理解和处理来自各种（输入）来源的信息的能力，包括`文本`、`pdf`、`图像`、`音频`和其他数据格式。
 
-### Image, Audio, Video {#image-audio-video}
+### 图像、音频、视频 {#image-audio-video}
 
-Google’s Gemini AI models support this capability by comprehending and integrating text, code, audio, images, and video.
-For more details, refer to the blog post [Introducing Gemini](https://blog.google/technology/ai/google-gemini-ai/#introducing-gemini).
+Google 的 Gemini AI 模型通过理解和整合文本、代码、音频、图像和视频来支持此功能。
+有关更多详细信息，请参阅博客文章 [Introducing Gemini](https://blog.google/technology/ai/google-gemini-ai/#introducing-gemini)。
 
-Spring AI’s `Message` interface supports multimodal AI models by introducing the Media type.
-This type contains data and information about media attachments in messages, using Spring’s `org.springframework.util.MimeType` and a `java.lang.Object` for the raw media data.
+Spring AI 的 `Message` 接口通过引入 Media 类型来支持多模态 AI 模型。
+此类型使用 Spring 的 `org.springframework.util.MimeType` 和 `java.lang.Object` 来存储原始媒体数据，包含消息中媒体附件的数据和信息。
 
-Below is a simple code example extracted from [GoogleGenAiChatModelIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-google-genai/src/test/java/org/springframework/ai/google/genai/GoogleGenAiChatModelIT.java), demonstrating the combination of user text with an image.
+以下是从 [GoogleGenAiChatModelIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-google-genai/src/test/java/org/springframework/ai/google/genai/GoogleGenAiChatModelIT.java) 提取的简单代码示例，演示了用户文本与图像的组合。
 
 ```java
 byte[] data = new ClassPathResource("/vertex-test.png").getContentAsByteArray();
@@ -596,13 +596,13 @@ var userMessage = UserMessage.builder()
 ChatResponse response = chatModel.call(new Prompt(List.of(this.userMessage)));
 ```
 
-The parts of a `UserMessage` are sent to Gemini in their order, so text and media can interleave when the message is built from parts, for example `UserMessage.builder().part(TextPart.of("Look at ")).part(MediaPart.of(image)).part(TextPart.of("this.")).build()`.
-A message built with `text(...)` and `media(...)` keeps the order text then media.
+`UserMessage` 的部分按顺序发送到 Gemini，因此当消息从部分构建时，文本和媒体可以交错，例如 `UserMessage.builder().part(TextPart.of("Look at ")).part(MediaPart.of(image)).part(TextPart.of("this.")).build()`。
+使用 `text(...)` 和 `media(...)` 构建的消息保持先文本后媒体的顺序。
 
 ### PDF {#pdf}
 
-Google GenAI provides support for PDF input types.
-Use the `application/pdf` media type to attach a PDF file to the message:
+Google GenAI 提供对 PDF 输入类型的支持。
+使用 `application/pdf` 媒体类型将 PDF 文件附加到消息：
 
 ```java
 var pdfData = new ClassPathResource("/spring-ai-reference-overview.pdf");
@@ -615,33 +615,33 @@ var userMessage = UserMessage.builder()
 var response = this.chatModel.call(new Prompt(List.of(userMessage)));
 ```
 
-## Cached Content {#cached-content}
+## 缓存内容 {#cached-content}
 
-Google GenAI’s [Context Caching](https://ai.google.dev/gemini-api/docs/caching) allows you to cache large amounts of content (such as long documents, code repositories, or media) and reuse it across multiple requests. This significantly reduces API costs and improves response latency for repeated queries on the same content.
+Google GenAI 的[上下文缓存](https://ai.google.dev/gemini-api/docs/caching)允许您缓存大量内容（如长文档、代码仓库或媒体）并在多个请求中重用。这显著降低了 API 成本并改善了对相同内容的重复查询的响应延迟。
 
-### Benefits {#benefits}
+### 优势 {#benefits}
 
-- **Cost Reduction**: Cached tokens are billed at a much lower rate than regular input tokens (typically 75-90% cheaper)
-- **Improved Performance**: Reusing cached content reduces processing time for large contexts
-- **Consistency**: Same cached context ensures consistent responses across multiple requests
+- **成本降低**：缓存的 Token 以比常规输入 Token 低得多的费率计费（通常便宜 75-90%）
+- **性能改进**：重用缓存内容减少了大型上下文的处理时间
+- **一致性**：相同的缓存上下文确保多个请求间的响应一致性
 
-### Cache Requirements {#cache-requirements}
+### 缓存要求 {#cache-requirements}
 
-- Minimum cache size: 32,768 tokens (approximately 25,000 words)
-- Maximum cache duration: 1 hour by default (configurable via TTL)
-- Cached content must include either system instructions or conversation history
+- 最小缓存大小：32,768 个 Token（大约 25,000 个单词）
+- 最大缓存持续时间：默认 1 小时（可通过 TTL 配置）
+- 缓存内容必须包含系统指令或对话历史
 
-### Using Cached Content Service {#using-cached-content-service}
+### 使用缓存内容服务 {#using-cached-content-service}
 
-Spring AI provides `GoogleGenAiCachedContentService` for programmatic cache management. The service is automatically configured when using the Spring Boot auto-configuration.
+Spring AI 提供 `GoogleGenAiCachedContentService` 用于程序化缓存管理。使用 Spring Boot 自动配置时，该服务会自动配置。
 
-#### Creating Cached Content {#creating-cached-content}
+#### 创建缓存内容 {#creating-cached-content}
 
 ```java
 @Autowired
 private GoogleGenAiCachedContentService cachedContentService;
 
-// Create cached content with a large document
+// 使用大型文档创建缓存内容
 String largeDocument = "... your large context here (>32k tokens) ...";
 
 CachedContentRequest request = CachedContentRequest.builder()
@@ -657,12 +657,12 @@ CachedContentRequest request = CachedContentRequest.builder()
     .build();
 
 GoogleGenAiCachedContent cachedContent = cachedContentService.create(request);
-String cacheName = cachedContent.getName(); // Save this for reuse
+String cacheName = cachedContent.getName(); // 保存此值以供重用
 ```
 
-#### Using Cached Content in Chat Requests {#using-cached-content-in-chat-requests}
+#### 在 Chat 请求中使用缓存内容 {#using-cached-content-in-chat-requests}
 
-Once you’ve created cached content, reference it in your chat requests:
+创建缓存内容后，在聊天请求中引用它：
 
 ```java
 ChatResponse response = chatModel.call(
@@ -670,48 +670,48 @@ ChatResponse response = chatModel.call(
         "Summarize the key points from the document",
         GoogleGenAiChatOptions.builder()
             .useCachedContent(true)
-            .cachedContentName(cacheName) // Use the cached content name
+            .cachedContentName(cacheName) // 使用缓存内容名称
             .build()
     ));
 ```
 
-Or via configuration properties:
+或通过配置属性：
 
 ```application.properties
 spring.ai.google.genai.chat.use-cached-content=true
 spring.ai.google.genai.chat.cached-content-name=cachedContent/your-cache-name
 ```
 
-#### Managing Cached Content {#managing-cached-content}
+#### 管理缓存内容 {#managing-cached-content}
 
-The `GoogleGenAiCachedContentService` provides comprehensive cache management:
+`GoogleGenAiCachedContentService` 提供全面的缓存管理：
 
 ```java
-// Retrieve cached content
+// 检索缓存内容
 GoogleGenAiCachedContent content = cachedContentService.get(cacheName);
 
-// Update cache TTL
+// 更新缓存 TTL
 CachedContentUpdateRequest updateRequest = CachedContentUpdateRequest.builder()
     .ttl(Duration.ofHours(2))
     .build();
 GoogleGenAiCachedContent updated = cachedContentService.update(cacheName, updateRequest);
 
-// List all cached content
+// 列出所有缓存内容
 List<GoogleGenAiCachedContent> allCaches = cachedContentService.listAll();
 
-// Delete cached content
+// 删除缓存内容
 boolean deleted = cachedContentService.delete(cacheName);
 
-// Extend cache TTL
+// 延长缓存 TTL
 GoogleGenAiCachedContent extended = cachedContentService.extendTtl(cacheName, Duration.ofMinutes(30));
 
-// Cleanup expired caches
+// 清理过期缓存
 int removedCount = cachedContentService.cleanupExpired();
 ```
 
-#### Asynchronous Operations {#asynchronous-operations}
+#### 异步操作 {#asynchronous-operations}
 
-All operations have asynchronous variants:
+所有操作都有异步变体：
 
 ```java
 CompletableFuture<GoogleGenAiCachedContent> futureCache =
@@ -724,18 +724,18 @@ CompletableFuture<Boolean> futureDelete =
     cachedContentService.deleteAsync(cacheName);
 ```
 
-### Auto-Caching {#auto-caching}
+### 自动缓存 {#auto-caching}
 
-Spring AI can automatically cache large prompts when they exceed a specified token threshold:
+Spring AI 可以在提示超过指定的 Token 阈值时自动缓存大型提示：
 
 ```application.properties
-# Automatically cache prompts larger than 100,000 tokens
+# 自动缓存大于 100,000 个 Token 的提示
 spring.ai.google.genai.chat.auto-cache-threshold=100000
-# Set auto-cache TTL to 1 hour
+# 设置自动缓存 TTL 为 1 小时
 spring.ai.google.genai.chat.auto-cache-ttl=PT1H
 ```
 
-Or programmatically:
+或程序化地：
 
 ```java
 ChatResponse response = chatModel.call(
@@ -748,62 +748,62 @@ ChatResponse response = chatModel.call(
     ));
 ```
 
-::: info NOTE
-Auto-caching is useful for one-time large contexts. For repeated use of the same context, manually creating and referencing cached content is more efficient.
+::: info 注意
+自动缓存对于一次性大型上下文很有用。对于重复使用相同上下文，手动创建和引用缓存内容更高效。
 :::
 
-### Monitoring Cache Usage {#monitoring-cache-usage}
+### 监控缓存使用情况 {#monitoring-cache-usage}
 
-Cached content includes usage metadata accessible via the service:
+缓存内容包含可通过服务访问的使用元数据：
 
 ```java
 GoogleGenAiCachedContent content = cachedContentService.get(cacheName);
 
-// Check if cache is expired
+// 检查缓存是否过期
 boolean expired = content.isExpired();
 
-// Get remaining TTL
+// 获取剩余 TTL
 Duration remaining = content.getRemainingTtl();
 
-// Get usage metadata
+// 获取使用元数据
 CachedContentUsageMetadata metadata = content.getUsageMetadata();
 if (metadata != null) {
     System.out.println("Total tokens: " + metadata.totalTokenCount().orElse(0));
 }
 ```
 
-### Best Practices {#best-practices}
+### 最佳实践 {#best-practices}
 
-1. **Cache Lifetime**: Set appropriate TTL based on your use case. Shorter TTLs for frequently changing content, longer for static content.
-2. **Cache Naming**: Use descriptive display names to identify cached content easily.
-3. **Cleanup**: Periodically clean up expired caches to maintain organization.
-4. **Token Threshold**: Only cache content that exceeds the minimum threshold (32,768 tokens).
-5. **Cost Optimization**: Reuse cached content across multiple requests to maximize cost savings.
+1. **缓存生命周期**：根据您的用例设置适当的 TTL。对于频繁更改的内容使用较短的 TTL，对于静态内容使用较长的 TTL。
+2. **缓存命名**：使用描述性的显示名称以便于识别缓存内容。
+3. **清理**：定期清理过期的缓存以保持组织性。
+4. **Token 阈值**：仅缓存超过最小阈值（32,768 个 Token）的内容。
+5. **成本优化**：在多个请求间重用缓存内容以最大化成本节省。
 
-### Configuration Example {#configuration-example}
+### 配置示例 {#configuration-example}
 
-Complete configuration example:
+完整的配置示例：
 
 ```application.properties
-# Enable cached content service (enabled by default)
+# 启用缓存内容服务（默认启用）
 spring.ai.google.genai.chat.enable-cached-content=true
 
-# Use a specific cached content
+# 使用特定的缓存内容
 spring.ai.google.genai.chat.use-cached-content=true
 spring.ai.google.genai.chat.cached-content-name=cachedContent/my-cache-123
 
-# Auto-caching configuration
+# 自动缓存配置
 spring.ai.google.genai.chat.auto-cache-threshold=50000
 spring.ai.google.genai.chat.auto-cache-ttl=PT30M
 ```
 
-## Sample Controller {#sample-controller}
+## 示例控制器 {#sample-controller}
 
-[Create](https://start.spring.io/) a new Spring Boot project and add the `spring-ai-starter-model-google-genai` to your pom (or gradle) dependencies.
+[创建](https://start.spring.io/)一个新的 Spring Boot 项目并将 `spring-ai-starter-model-google-genai` 添加到您的 pom（或 gradle）依赖项中。
 
-Add a `application.properties` file, under the `src/main/resources` directory, to enable and configure the Google GenAI chat model:
+在 `src/main/resources` 目录下添加 `application.properties` 文件，以启用和配置 Google GenAI chat model：
 
-### Using Gemini Developer API (API Key) {#using-gemini-developer-api-api-key}
+### 使用 Gemini Developer API（API 密钥） {#using-gemini-developer-api-api-key}
 
 ```application.properties
 spring.ai.google.genai.api-key=YOUR_API_KEY
@@ -811,7 +811,7 @@ spring.ai.google.genai.chat.model=gemini-2.5-flash
 spring.ai.google.genai.chat.temperature=0.5
 ```
 
-### Using Vertex AI {#using-vertex-ai}
+### 使用 Vertex AI {#using-vertex-ai}
 
 ```application.properties
 spring.ai.google.genai.project-id=PROJECT_ID
@@ -820,17 +820,17 @@ spring.ai.google.genai.chat.model=gemini-2.5-flash
 spring.ai.google.genai.chat.temperature=0.5
 ```
 
-::: tip TIP
-Replace the `project-id` with your Google Cloud Project ID and `location` is Google Cloud Region
-like `us-central1`, `europe-west1`, etc…​
+::: tip 提示
+将 `project-id` 替换为您的 Google Cloud 项目 ID，`location` 是 Google Cloud 区域，
+如 `us-central1`、`europe-west1` 等…​
 :::
 
-::: info NOTE
-Each model has its own set of supported regions, you can find the list of supported regions in the model page.
+::: info 注意
+每个模型都有自己支持的区域集，您可以在模型页面上找到支持的区域列表。
 :::
 
-This will create a `GoogleGenAiChatModel` implementation that you can inject into your class.
-Here is an example of a simple `@Controller` class that uses the chat model for text generations.
+这将创建一个 `GoogleGenAiChatModel` 实现，您可以将其注入到您的类中。
+这是一个使用 chat model 进行文本生成的简单 `@Controller` 类示例。
 
 ```java
 @RestController
@@ -856,11 +856,11 @@ public class ChatController {
 }
 ```
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-The [GoogleGenAiChatModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-google-genai/src/main/java/org/springframework/ai/google/genai/GoogleGenAiChatModel.java) implements the `ChatModel` and uses the `com.google.genai.Client` to connect to the Google GenAI service.
+[GoogleGenAiChatModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-google-genai/src/main/java/org/springframework/ai/google/genai/GoogleGenAiChatModel.java) 实现了 `ChatModel` 并使用 `com.google.genai.Client` 连接到 Google GenAI 服务。
 
-Add the `spring-ai-google-genai` dependency to your project’s Maven `pom.xml` file:
+将 `spring-ai-google-genai` 依赖项添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -869,7 +869,7 @@ Add the `spring-ai-google-genai` dependency to your project’s Maven `pom.xml` 
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到您的 Gradle `build.gradle` 构建文件中。
 
 ```groovy
 dependencies {
@@ -877,13 +877,13 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-Next, create a `GoogleGenAiChatModel` and use it for text generations:
+接下来，创建一个 `GoogleGenAiChatModel` 并将其用于文本生成：
 
-### Using API Key {#using-api-key}
+### 使用 API 密钥 {#using-api-key}
 
 ```java
 Client genAiClient = Client.builder()
@@ -900,7 +900,7 @@ ChatResponse response = this.chatModel.call(
     new Prompt("Generate the names of 5 famous pirates."));
 ```
 
-### Using Vertex AI {#using-vertex-ai-2}
+### 使用 Vertex AI {#using-vertex-ai-2}
 
 ```java
 Client genAiClient = Client.builder()
@@ -919,22 +919,22 @@ ChatResponse response = this.chatModel.call(
     new Prompt("Generate the names of 5 famous pirates."));
 ```
 
-The `GoogleGenAiChatOptions` provides the configuration information for the chat requests.
-The `GoogleGenAiChatOptions.Builder` is fluent options builder.
+`GoogleGenAiChatOptions` 提供 chat 请求的配置信息。
+`GoogleGenAiChatOptions.Builder` 是流式选项构建器。
 
-## Migration from Vertex AI Gemini {#migration-from-vertex-ai-gemini}
+## 从 Vertex AI Gemini 迁移 {#migration-from-vertex-ai-gemini}
 
-If you were previously using the Vertex AI Gemini implementation (`spring-ai-vertex-ai-gemini`), which has been removed, migrate to Google GenAI:
+如果您之前使用的是 Vertex AI Gemini 实现（`spring-ai-vertex-ai-gemini`），该实现已被移除，请迁移到 Google GenAI：
 
-Key Differences:
+主要区别：
 
-1. **SDK**: Google GenAI uses the new `com.google.genai.Client` instead of `com.google.cloud.vertexai.VertexAI`
-2. **Authentication**: Supports both API key and Google Cloud credentials (Vertex AI mode)
-3. **Package Names**: Classes are in `org.springframework.ai.google.genai` instead of `org.springframework.ai.vertexai.gemini`
-4. **Property Prefix**: Uses `spring.ai.google.genai` instead of `spring.ai.vertex.ai.gemini`
+1. **SDK**：Google GenAI 使用新的 `com.google.genai.Client` 而不是 `com.google.cloud.vertexai.VertexAI`
+2. **认证**：支持 API 密钥和 Google Cloud 凭证（Vertex AI 模式）
+3. **包名称**：类位于 `org.springframework.ai.google.genai` 而不是 `org.springframework.ai.vertexai.gemini`
+4. **属性前缀**：使用 `spring.ai.google.genai` 而不是 `spring.ai.vertex.ai.gemini`
 
-Google GenAI supports both quick prototyping with API keys and production deployments using Vertex AI through Google Cloud credentials.
+Google GenAI 支持使用 API 密钥进行快速原型开发以及通过 Google Cloud 凭证进行的 Vertex AI 生产部署。
 
-## Low-level Java Client {#low-level-api}
+## 底层 Java 客户端 {#low-level-api}
 
-The Google GenAI implementation is built on the new Google GenAI Java SDK, which provides a modern, streamlined API for accessing Gemini models.
+Google GenAI 实现构建在新的 Google GenAI Java SDK 之上，该 SDK 提供了用于访问 Gemini 模型的现代、精简的 API。

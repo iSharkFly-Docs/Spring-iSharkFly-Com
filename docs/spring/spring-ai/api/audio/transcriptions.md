@@ -1,31 +1,31 @@
 # Transcription API {#Transcription}
 
-Spring AI provides a unified API for Speech-to-Text transcription through the `TranscriptionModel` interface. This allows you to write portable code that works across different transcription providers.
+Spring AI 通过 `TranscriptionModel` 接口为语音到文本转录提供统一的 API。这允许您编写可在不同转录提供商之间工作的可移植代码。
 
-## Supported Providers {#supported-providers}
+## 支持的提供商 {#supported-providers}
 
-- [OpenAI’s Whisper API](/spring/spring-ai/api/audio/transcriptions/openai-transcriptions)
+- [OpenAI's Whisper API](/spring/spring-ai/api/audio/transcriptions/openai-transcriptions)
 - [Google GenAI Transcription API](/spring/spring-ai/api/audio/transcriptions/google-genai-transcriptions)
-- [Qxotic jinfer Transcriptions (local](/spring/spring-ai/api/audio/transcriptions/jinfer-transcriptions)
+- [Qxotic jinfer Transcriptions（本地）](/spring/spring-ai/api/audio/transcriptions/jinfer-transcriptions)
 
-## Common Interface {#common-interface}
+## 通用接口 {#common-interface}
 
-All transcription providers implement the following shared interface:
+所有转录提供商都实现以下共享接口：
 
 ### TranscriptionModel {#transcriptionmodel}
 
-The `TranscriptionModel` interface provides methods for converting audio to text:
+`TranscriptionModel` 接口提供将音频转换为文本的方法：
 
 ```java
 public interface TranscriptionModel extends Model<AudioTranscriptionPrompt, AudioTranscriptionResponse> {
 
     /**
-     * Transcribes the audio from the given prompt.
+     * 转录给定提示中的音频。
      */
     AudioTranscriptionResponse call(AudioTranscriptionPrompt transcriptionPrompt);
 
     /**
-     * A convenience method for transcribing an audio resource.
+     * 转录音频资源的便捷方法。
      */
     default String transcribe(Resource resource) {
         AudioTranscriptionPrompt prompt = new AudioTranscriptionPrompt(resource);
@@ -33,7 +33,7 @@ public interface TranscriptionModel extends Model<AudioTranscriptionPrompt, Audi
     }
 
     /**
-     * A convenience method for transcribing an audio resource with options.
+     * 使用选项转录音频资源的便捷方法。
      */
     default String transcribe(Resource resource, AudioTranscriptionOptions options) {
         AudioTranscriptionPrompt prompt = new AudioTranscriptionPrompt(resource, options);
@@ -44,7 +44,7 @@ public interface TranscriptionModel extends Model<AudioTranscriptionPrompt, Audi
 
 ### AudioTranscriptionPrompt {#audiotranscriptionprompt}
 
-The `AudioTranscriptionPrompt` class encapsulates the input audio and options:
+`AudioTranscriptionPrompt` 类封装输入音频和选项：
 
 ```java
 Resource audioFile = new FileSystemResource("/path/to/audio.mp3");
@@ -56,7 +56,7 @@ AudioTranscriptionPrompt prompt = new AudioTranscriptionPrompt(
 
 ### AudioTranscriptionResponse {#audiotranscriptionresponse}
 
-The `AudioTranscriptionResponse` class contains the transcribed text and metadata:
+`AudioTranscriptionResponse` 类包含转录的文本和元数据：
 
 ```java
 AudioTranscriptionResponse response = model.call(prompt);
@@ -64,13 +64,13 @@ String transcribedText = response.getResult().getOutput();
 AudioTranscriptionResponseMetadata metadata = response.getMetadata();
 ```
 
-## Writing Provider-Agnostic Code {#writing-provider-agnostic-code}
+## 编写与提供商无关的代码 {#writing-provider-agnostic-code}
 
-One of the key benefits of the shared transcription interface is the ability to write code that works with any transcription provider without modification. The actual provider (OpenAI for example) is determined by your Spring Boot configuration, allowing you to switch providers without changing application code.
+共享转录接口的主要好处之一是能够编写无需修改即可与任何转录提供商一起工作的代码。实际的提供商（例如 OpenAI）由您的 Spring Boot 配置决定，允许您在不更改应用程序代码的情况下切换提供商。
 
-### Basic Service Example {#basic-service-example}
+### 基本服务示例 {#basic-service-example}
 
-The shared interface allows you to write code that works with any transcription provider:
+共享接口允许您编写可与任何转录提供商一起工作的代码：
 
 ```java
 @Service
@@ -94,10 +94,10 @@ public class TranscriptionService {
 }
 ```
 
-This service works seamlessly with OpenAI or any other transcription provider, with the actual implementation determined by your Spring Boot configuration.
+此服务可以与 OpenAI 或任何其他转录提供商无缝协作，实际实现由您的 Spring Boot 配置决定。
 
-## Provider-Specific Features {#provider-specific-features}
+## 特定于提供商的功能 {#provider-specific-features}
 
-While the shared interface provides portability, each provider also offers specific features through provider-specific options classes (e.g., `OpenAiAudioTranscriptionOptions`). These classes implement the `AudioTranscriptionOptions` interface while adding provider-specific capabilities.
+虽然共享接口提供了可移植性，但每个提供商还通过特定于提供商的选项类（例如 `OpenAiAudioTranscriptionOptions`）提供特定功能。这些类实现了 `AudioTranscriptionOptions` 接口，同时添加了特定于提供商的功能。
 
-For detailed information about provider-specific features, see the individual provider documentation pages.
+有关特定于提供商功能的详细信息，请参阅各个提供商的文档页面。

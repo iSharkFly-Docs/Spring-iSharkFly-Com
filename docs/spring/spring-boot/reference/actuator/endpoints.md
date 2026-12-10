@@ -339,32 +339,32 @@ management:
 ```
 :::
 
-::: info NOTE
-The `management.endpoint.<name>` prefix uniquely identifies the endpoint that is being configured.
+::: info 注意
+`management.endpoint.<name>` 前缀唯一标识正在配置的端点。
 :::
 
-## Sanitize Sensitive Values {#actuator.endpoints.sanitization}
+## 敏感值脱敏处理 {#actuator.endpoints.sanitization}
 
-Information returned by the `/env`, `/configprops` and `/quartz` endpoints can be sensitive, so by default values are always fully sanitized (replaced by `******`).
+`/env`、`/configprops` 和 `/quartz` 端点返回的信息可能包含敏感内容，因此默认情况下值总是被完全脱敏（替换为 `******`）。
 
-Values can only be viewed in an unsanitized form when:
+只有在以下情况下才能以未脱敏的形式查看值：
 
-- The `show-values` property has been set to something other than `never`
-- No custom [`SanitizingFunction`](/spring/spring-boot/how-to/actuator#howto.actuator.customizing-sanitization) beans apply
+- `show-values` 属性已设置为 `never` 以外的值
+- 没有应用自定义的 [`SanitizingFunction`](/spring/spring-boot/how-to/actuator#howto.actuator.customizing-sanitization) Bean
 
-The `show-values` property can be configured for sanitizable endpoints to one of the following values:
+可以为可脱敏的端点将 `show-values` 属性配置为以下值之一：
 
-- `never`  - values are always fully sanitized (replaced by `******`)
-- `always` - values are shown to all users (as long as no [`SanitizingFunction`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/endpoint/SanitizingFunction.html) bean applies)
-- `when-authorized` - values are shown only to authorized users (as long as no [`SanitizingFunction`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/endpoint/SanitizingFunction.html) bean applies)
+- `never` - 值总是被完全脱敏（替换为 `******`）
+- `always` - 向所有用户显示值（只要没有应用 [`SanitizingFunction`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/endpoint/SanitizingFunction.html) Bean）
+- `when-authorized` - 仅向授权用户显示值（只要没有应用 [`SanitizingFunction`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/endpoint/SanitizingFunction.html) Bean）
 
-For HTTP endpoints, a user is considered to be authorized if they have authenticated and have the roles configured by the endpoint’s roles property.
-By default, any authenticated user is authorized.
+对于 HTTP 端点，如果用户已通过身份验证并拥有端点 roles 属性配置的角色，则该用户被视为已授权。
+默认情况下，任何经过身份验证的用户都被视为已授权。
 
-For JMX endpoints, all users are always authorized.
+对于 JMX 端点，所有用户始终被视为已授权。
 
-The following example allows all users with the `admin` role to view values from the `/env` endpoint in their original form.
-Unauthorized users, or users without the `admin` role, will see only sanitized values.
+以下示例允许所有拥有 `admin` 角色的用户以原始形式查看 `/env` 端点的值。
+未授权的用户或没有 `admin` 角色的用户将只能看到脱敏后的值。
 
 ::: code-group
 ```properties [Properties]
@@ -895,12 +895,12 @@ class MyReactiveHealthIndicator : ReactiveHealthIndicator {
 此外，任何未显式处理的 [`HealthIndicator`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/contributor/HealthIndicator.html) 都会自动包装。
 :::
 
-### Health Groups {#actuator.endpoints.health.groups}
+### 健康组 {#actuator.endpoints.health.groups}
 
-It is sometimes useful to organize health indicators into groups that you can use for different purposes.
+有时将健康指示器组织成组以用于不同目的很有用。
 
-To create a health indicator group, you can use the `management.endpoint.health.group.<name>` property and specify a list of health indicator IDs to `include` or `exclude`.
-For example, to create a group that includes only database indicators you can define the following:
+要创建健康指示器组，你可以使用 `management.endpoint.health.group.<name>` 属性并指定要 `include` 或 `exclude` 的健康指示器 ID 列表。
+例如，要创建一个仅包含数据库指示器的组，你可以定义以下内容：
 
 ::: code-group
 ```properties [Properties]
@@ -917,9 +917,9 @@ management:
 ```
 :::
 
-You can then check the result by hitting `http://localhost:8080/actuator/health/custom`.
+然后你可以通过访问 `http://localhost:8080/actuator/health/custom` 来检查结果。
 
-Similarly, to create a group that excludes the database indicators from the group and includes all the other indicators, you can define the following:
+类似地，要创建一个从组中排除数据库指示器并包含所有其他指示器的组，你可以定义以下内容：
 
 ::: code-group
 ```properties [Properties]
@@ -936,12 +936,12 @@ management:
 ```
 :::
 
-By default, startup will fail if a health group includes or excludes a health indicator that does not exist.
-To disable this behavior set `management.endpoint.health.validate-group-membership` to `false`.
+默认情况下，如果健康组包含或排除不存在的健康指示器，启动将失败。
+要禁用此行为，请将 `management.endpoint.health.validate-group-membership` 设置为 `false`。
 
-By default, groups inherit the same [`StatusAggregator`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/actuate/endpoint/StatusAggregator.html) and [`HttpCodeStatusMapper`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/actuate/endpoint/HttpCodeStatusMapper.html) settings as the system health.
-However, you can also define these on a per-group basis.
-You can also override the `show-details` and `roles` properties if required:
+默认情况下，组继承与系统健康相同的 [`StatusAggregator`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/actuate/endpoint/StatusAggregator.html) 和 [`HttpCodeStatusMapper`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/actuate/endpoint/HttpCodeStatusMapper.html) 设置。
+但是，你也可以在每个组的基础上定义这些设置。
+如果需要，你还可以覆盖 `show-details` 和 `roles` 属性：
 
 ::: code-group
 ```properties [Properties]
@@ -968,53 +968,53 @@ management:
 ```
 :::
 
-::: tip TIP
-You can use `@Qualifier("groupname")` if you need to register custom [`StatusAggregator`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/actuate/endpoint/StatusAggregator.html) or [`HttpCodeStatusMapper`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/actuate/endpoint/HttpCodeStatusMapper.html) beans for use with the group.
+::: tip 提示
+如果你需要注册自定义的 [`StatusAggregator`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/actuate/endpoint/StatusAggregator.html) 或 [`HttpCodeStatusMapper`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/actuate/endpoint/HttpCodeStatusMapper.html) Bean 以供组使用，可以使用 `@Qualifier("groupname")`。
 :::
 
-A health group can also include/exclude a [`CompositeHealthContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/contributor/CompositeHealthContributor.html).
-You can also include/exclude only a certain component of a [`CompositeHealthContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/contributor/CompositeHealthContributor.html).
-This can be done using the fully qualified name of the component as follows:
+健康组还可以包含/排除 [`CompositeHealthContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/contributor/CompositeHealthContributor.html)。
+你也可以只包含/排除 [`CompositeHealthContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/contributor/CompositeHealthContributor.html) 的某个特定组件。
+这可以通过使用组件的完全限定名称来完成，如下所示：
 
 ```properties
 management.endpoint.health.group.custom.include="test/primary"
 management.endpoint.health.group.custom.exclude="test/primary/b"
 ```
 
-In the example above, the `custom` group will include the [`HealthContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/contributor/HealthContributor.html) with the name `primary` which is a component of the composite `test`.
-Here, `primary` itself is a composite and the [`HealthContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/contributor/HealthContributor.html) with the name `b` will be excluded from the `custom` group.
+在上面的示例中，`custom` 组将包含名为 `primary` 的 [`HealthContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/contributor/HealthContributor.html)，它是组合 `test` 的一个组件。
+这里，`primary` 本身也是一个组合，名为 `b` 的 [`HealthContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/contributor/HealthContributor.html) 将从 `custom` 组中排除。
 
-Health groups can be made available at an additional path on either the main or management port.
-This is useful in cloud environments such as Kubernetes, where it is quite common to use a separate management port for the actuator endpoints for security purposes.
-Having a separate port could lead to unreliable health checks because the main application might not work properly even if the health check is successful.
-The health group can be configured with an additional path as follows:
+健康组可以在主端口或管理端口上的附加路径上提供。
+这在 Kubernetes 等云环境中很有用，在这些环境中，出于安全目的，为 actuator 端点使用单独的管理端口是很常见的。
+使用单独的端口可能导致不可靠的健康检查，因为即使健康检查成功，主应用程序也可能无法正常工作。
+可以为健康组配置附加路径，如下所示：
 
 ```properties
 management.endpoint.health.group.live.additional-path="server:/healthz"
 ```
 
-This would make the `live` health group available on the main server port at `/healthz`.
-The prefix is mandatory and must be either `server:` (represents the main server port) or `management:` (represents the management port, if configured.)
-The path must be a single path segment.
+这将使 `live` 健康组在主服务器端口的 `/healthz` 上可用。
+前缀是必需的，必须是 `server:`（代表主服务器端口）或 `management:`（代表管理端口，如果已配置）。
+路径必须是单个路径段。
 
-### DataSource Health {#actuator.endpoints.health.datasource}
+### DataSource 健康检查 {#actuator.endpoints.health.datasource}
 
-The [`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) health indicator shows the health of both standard data sources and routing data source beans.
-The health of a routing data source includes the health of each of its target data sources.
-In the health endpoint’s response, each of a routing data source’s targets is named by using its routing key.
-If you prefer not to include routing data sources in the indicator’s output, set `management.health.db.ignore-routing-data-sources` to `true`.
+[`DataSource`](https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/javax/sql/DataSource.html) 健康指示器显示标准数据源和路由数据源 Bean 的健康状态。
+路由数据源的健康状态包括其每个目标数据源的健康状态。
+在健康端点的响应中，路由数据源的每个目标都使用其路由键命名。
+如果你不想在指示器的输出中包含路由数据源，请将 `management.health.db.ignore-routing-data-sources` 设置为 `true`。
 
-## Kubernetes Probes {#actuator.endpoints.kubernetes-probes}
+## Kubernetes 探针 {#actuator.endpoints.kubernetes-probes}
 
-Applications deployed on Kubernetes can provide information about their internal state with [Container Probes](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes).
-Depending on [your Kubernetes configuration](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/), the kubelet calls those probes and reacts to the result.
+部署在 Kubernetes 上的应用程序可以通过[容器探针](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes)提供有关其内部状态的信息。
+根据[你的 Kubernetes 配置](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)，kubelet 会调用这些探针并对结果做出反应。
 
-By default, Spring Boot manages your [Application Availability](/spring/spring-boot/reference/features/spring-application#features.spring-application.application-availability) state.
-If deployed in a Kubernetes environment, actuator gathers the “Liveness” and “Readiness” information from the [`ApplicationAvailability`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/availability/ApplicationAvailability.html) interface and uses that information in dedicated [health indicators](/spring/spring-boot/reference/actuator/endpoints#actuator.endpoints.health.auto-configured-health-indicators): [`LivenessStateHealthIndicator`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/application/LivenessStateHealthIndicator.html) and [`ReadinessStateHealthIndicator`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/application/ReadinessStateHealthIndicator.html).
-These indicators are shown on the global health endpoint (`"/actuator/health"`).
-They are also exposed as separate HTTP Probes by using [health groups](/spring/spring-boot/reference/actuator/endpoints#actuator.endpoints.health.groups): `"/actuator/health/liveness"` and `"/actuator/health/readiness"`.
+默认情况下，Spring Boot 管理你的[应用程序可用性](/spring/spring-boot/reference/features/spring-application#features.spring-application.application-availability)状态。
+如果部署在 Kubernetes 环境中，actuator 会从 [`ApplicationAvailability`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/availability/ApplicationAvailability.html) 接口收集”Liveness”和”Readiness”信息，并在专用的[健康指示器](/spring/spring-boot/reference/actuator/endpoints#actuator.endpoints.health.auto-configured-health-indicators)中使用该信息：[`LivenessStateHealthIndicator`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/application/LivenessStateHealthIndicator.html) 和 [`ReadinessStateHealthIndicator`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/health/application/ReadinessStateHealthIndicator.html)。
+这些指示器显示在全局健康端点（`”/actuator/health”`）上。
+它们还通过使用[健康组](/spring/spring-boot/reference/actuator/endpoints#actuator.endpoints.health.groups)作为单独的 HTTP 探针公开：`”/actuator/health/liveness”` 和 `”/actuator/health/readiness”`。
 
-You can then configure your Kubernetes infrastructure with the following endpoint information:
+然后你可以使用以下端点信息配置你的 Kubernetes 基础设施：
 
 ```yaml
 livenessProbe:
@@ -1032,39 +1032,39 @@ readinessProbe:
   periodSeconds: ...
 ```
 
-::: info NOTE
-`<actuator-port>` should be set to the port that the actuator endpoints are available on.
-It could be the main web server port or a separate management port if the `"management.server.port"` property has been set.
+::: info 注意
+`<actuator-port>` 应设置为 actuator 端点可用的端口。
+它可以是主 Web 服务器端口，或者如果已设置 `"management.server.port"` 属性，则为单独的管理端口。
 :::
 
-These health groups are automatically enabled.
-You can disable them by using the `management.endpoint.health.probes.enabled` configuration property.
+这些健康组会自动启用。
+你可以使用 `management.endpoint.health.probes.enabled` 配置属性来禁用它们。
 
-::: info NOTE
-If an application takes longer to start than the configured liveness period, Kubernetes [mentions the `"startupProbe"` as a possible solution](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#when-should-you-use-a-startup-probe).
-Generally speaking, the `"startupProbe"` is not necessarily needed here as the `"readinessProbe"` fails until all startup tasks are done.
-This means your application will not receive traffic until it is ready.
-However, if your application takes a long time to start, consider [configuring a `"startupProbe"`](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#define-startup-probes) that uses the liveness HTTP probe to make sure that Kubernetes won’t kill your application while it is in the process of starting.
-See the section that describes [how probes behave during the application lifecycle](/spring/spring-boot/reference/actuator/endpoints#actuator.endpoints.kubernetes-probes.lifecycle).
+::: info 注意
+如果应用程序启动时间超过配置的 liveness 周期，Kubernetes [建议使用 `"startupProbe"` 作为可能的解决方案](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#when-should-you-use-a-startup-probe)。
+一般来说，这里不一定需要 `"startupProbe"`，因为 `"readinessProbe"` 在所有启动任务完成之前都会失败。
+这意味着你的应用程序在准备就绪之前不会接收流量。
+但是，如果你的应用程序启动时间很长，请考虑[配置一个 `"startupProbe"`](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#define-startup-probes)，使用 liveness HTTP 探针来确保 Kubernetes 不会在应用程序启动过程中将其终止。
+有关[探针在应用程序生命周期中的行为方式](/spring/spring-boot/reference/actuator/endpoints#actuator.endpoints.kubernetes-probes.lifecycle)，请参阅相关部分。
 :::
 
-If your Actuator endpoints are deployed on a separate management context, the endpoints do not use the same web infrastructure (port, connection pools, framework components) as the main application.
-In this case, a probe check could be successful even if the main application does not work properly (for example, it cannot accept new connections).
-For this reason, it is a good idea to make the `liveness` and `readiness` health groups available on the main server port.
-This can be done by setting the following property:
+如果你的 Actuator 端点部署在单独的管理上下文中，这些端点不会使用与主应用程序相同的 Web 基础设施（端口、连接池、框架组件）。
+在这种情况下，即使主应用程序无法正常工作（例如，它无法接受新连接），探针检查也可能成功。
+因此，最好将 `liveness` 和 `readiness` 健康组在主服务器端口上可用。
+这可以通过设置以下属性来完成：
 
 ```properties
 management.endpoint.health.probes.add-additional-paths=true
 ```
 
-This would make the `liveness` group available at `/livez` and the `readiness` group available at `/readyz` on the main server port.
-Paths can be customized using the `additional-path` property on each group, see [health groups](/spring/spring-boot/reference/actuator/endpoints#actuator.endpoints.health.groups) for details.
+这将使 `liveness` 组在主服务器端口的 `/livez` 可用，`readiness` 组在 `/readyz` 可用。
+可以使用每个组的 `additional-path` 属性自定义路径，详情请参阅[健康组](/spring/spring-boot/reference/actuator/endpoints#actuator.endpoints.health.groups)。
 
-### Checking External State With Kubernetes Probes {#actuator.endpoints.kubernetes-probes.external-state}
+### 使用 Kubernetes 探针检查外部状态 {#actuator.endpoints.kubernetes-probes.external-state}
 
-Actuator configures the “liveness” and “readiness” probes as Health Groups.
-This means that all the [health groups features](/spring/spring-boot/reference/actuator/endpoints#actuator.endpoints.health.groups) are available for them.
-You can, for example, configure additional Health Indicators:
+Actuator 将”liveness”和”readiness”探针配置为健康组。
+这意味着所有[健康组功能](/spring/spring-boot/reference/actuator/endpoints#actuator.endpoints.health.groups)都可用于它们。
+例如，你可以配置额外的健康指示器：
 
 ::: code-group
 ```properties [Properties]
@@ -1081,96 +1081,96 @@ management:
 ```
 :::
 
-By default, Spring Boot does not add other health indicators to these groups.
+默认情况下，Spring Boot 不会将其他健康指示器添加到这些组中。
 
-The “liveness” probe should not depend on health checks for external systems.
-If the [liveness state of an application](/spring/spring-boot/reference/features/spring-application#features.spring-application.application-availability.liveness) is broken, Kubernetes tries to solve that problem by restarting the application instance.
-This means that if an external system (such as a database, a Web API, or an external cache) fails, Kubernetes might restart all application instances and create cascading failures.
+“liveness”探针不应该依赖外部系统的健康检查。
+如果[应用程序的 liveness 状态](/spring/spring-boot/reference/features/spring-application#features.spring-application.application-availability.liveness)出现问题，Kubernetes 会尝试通过重启应用程序实例来解决该问题。
+这意味着如果外部系统（例如数据库、Web API 或外部缓存）发生故障，Kubernetes 可能会重启所有应用程序实例并导致级联故障。
 
-As for the “readiness” probe, the choice of checking external systems must be made carefully by the application developers.
-For this reason, Spring Boot does not include any additional health checks in the readiness probe.
-If the [readiness state of an application instance](/spring/spring-boot/reference/features/spring-application#features.spring-application.application-availability.readiness) is unready, Kubernetes does not route traffic to that instance.
-Some external systems might not be shared by application instances, in which case they could be included in a readiness probe.
-Other external systems might not be essential to the application (the application could have circuit breakers and fallbacks), in which case they definitely should not be included.
-Unfortunately, an external system that is shared by all application instances is common, and you have to make a judgement call: Include it in the readiness probe and expect that the application is taken out of service when the external service is down or leave it out and deal with failures higher up the stack, perhaps by using a circuit breaker in the caller.
+对于”readiness”探针，检查外部系统的选择必须由应用程序开发人员仔细考虑。
+因此，Spring Boot 不会在 readiness 探针中包含任何额外的健康检查。
+如果[应用程序实例的 readiness 状态](/spring/spring-boot/reference/features/spring-application#features.spring-application.application-availability.readiness)为未就绪，Kubernetes 不会将流量路由到该实例。
+某些外部系统可能不被应用程序实例共享，在这种情况下它们可以包含在 readiness 探针中。
+其他外部系统可能对应用程序不是必需的（应用程序可能有熔断器和降级方案），在这种情况下它们绝对不应该被包含。
+不幸的是，被所有应用程序实例共享的外部系统是很常见的，你必须做出判断：将其包含在 readiness 探针中并预期在外部服务宕机时应用程序将停止服务，或者将其排除并在更高层处理故障，也许通过在调用方使用熔断器。
 
-::: info NOTE
-If all instances of an application are unready, a Kubernetes Service with `type=ClusterIP` or `NodePort` does not accept any incoming connections.
-There is no HTTP error response (503 and so on), since there is no connection.
-A service with `type=LoadBalancer` might or might not accept connections, depending on the provider.
-A service that has an explicit [ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) also responds in a way that depends on the implementation — the ingress service itself has to decide how to handle the “connection refused” from downstream.
-HTTP 503 is quite likely in the case of both load balancer and ingress.
+::: info 注意
+如果应用程序的所有实例都未就绪，`type=ClusterIP` 或 `NodePort` 的 Kubernetes Service 不会接受任何传入连接。
+不会有 HTTP 错误响应（503 等），因为没有连接。
+`type=LoadBalancer` 的服务可能会也可能不会接受连接，这取决于提供商。
+具有显式 [ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) 的服务也会以取决于实现的方式响应——ingress 服务本身必须决定如何处理来自下游的连接被拒绝。
+在负载均衡器和 ingress 的情况下，HTTP 503 是很可能的。
 :::
 
-Also, if an application uses Kubernetes [autoscaling](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/), it may react differently to applications being taken out of the load-balancer, depending on its autoscaler configuration.
+此外，如果应用程序使用 Kubernetes [自动伸缩](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/)，它可能会对从负载均衡器中移除的应用程序做出不同的反应，这取决于其自动伸缩器配置。
 
-### Application Lifecycle and Probe States {#actuator.endpoints.kubernetes-probes.lifecycle}
+### 应用程序生命周期和探针状态 {#actuator.endpoints.kubernetes-probes.lifecycle}
 
-An important aspect of the Kubernetes Probes support is its consistency with the application lifecycle.
-There is a significant difference between the [`AvailabilityState`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/availability/AvailabilityState.html) (which is the in-memory, internal state of the application)
-and the actual probe (which exposes that state).
-Depending on the phase of application lifecycle, the probe might not be available.
+Kubernetes 探针支持的一个重要方面是它与应用程序生命周期的一致性。
+[`AvailabilityState`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/availability/AvailabilityState.html)（即应用程序的内存中内部状态）
+与实际探针（暴露该状态）之间存在显著差异。
+根据应用程序生命周期的阶段，探针可能不可用。
 
-Spring Boot publishes [application events during startup and shutdown](/spring/spring-boot/reference/features/spring-application#features.spring-application.application-events-and-listeners),
-and probes can listen to such events and expose the [`AvailabilityState`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/availability/AvailabilityState.html) information.
+Spring Boot 在[启动和关闭期间发布应用程序事件](/spring/spring-boot/reference/features/spring-application#features.spring-application.application-events-and-listeners)，
+探针可以监听这些事件并暴露 [`AvailabilityState`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/availability/AvailabilityState.html) 信息。
 
-The following tables show the [`AvailabilityState`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/availability/AvailabilityState.html) and the state of HTTP connectors at different stages.
+下表显示了不同阶段的 [`AvailabilityState`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/availability/AvailabilityState.html) 和 HTTP 连接器的状态。
 
-When a Spring Boot application starts:
+当 Spring Boot 应用程序启动时：
 
-| Startup phase | LivenessState | ReadinessState | HTTP server | Notes |
+| 启动阶段 | LivenessState | ReadinessState | HTTP 服务器 | 备注 |
 | --- | --- | --- | --- | --- |
-| Starting | `BROKEN` | `REFUSING_TRAFFIC` | Not started | Kubernetes checks the "liveness" Probe and restarts the application if it takes too long. |
-| Started | `CORRECT` | `REFUSING_TRAFFIC` | Refuses requests | The application context is refreshed. The application performs startup tasks and does not receive traffic yet. |
-| Ready | `CORRECT` | `ACCEPTING_TRAFFIC` | Accepts requests | Startup tasks are finished. The application is receiving traffic. |
+| 正在启动 | `BROKEN` | `REFUSING_TRAFFIC` | 未启动 | Kubernetes 检查"liveness"探针，如果花费时间过长则重启应用程序。 |
+| 已启动 | `CORRECT` | `REFUSING_TRAFFIC` | 拒绝请求 | 应用程序上下文已刷新。应用程序执行启动任务，尚未接收流量。 |
+| 就绪 | `CORRECT` | `ACCEPTING_TRAFFIC` | 接受请求 | 启动任务已完成。应用程序正在接收流量。 |
 
-When a Spring Boot application shuts down:
+当 Spring Boot 应用程序关闭时：
 
-| Shutdown phase | Liveness State | Readiness State | HTTP server | Notes |
+| 关闭阶段 | Liveness State | Readiness State | HTTP 服务器 | 备注 |
 | --- | --- | --- | --- | --- |
-| Running | `CORRECT` | `ACCEPTING_TRAFFIC` | Accepts requests | Shutdown has been requested. |
-| Graceful shutdown | `CORRECT` | `REFUSING_TRAFFIC` | New requests are rejected | If enabled, [graceful shutdown processes in-flight requests](/spring/spring-boot/reference/web/graceful-shutdown). HTTP probes also stop accepting traffic, so the availability states are not readily available externally. |
-| Shutdown complete | N/A | N/A | Server is shut down | The application context is closed and the application is shut down. |
+| 运行中 | `CORRECT` | `ACCEPTING_TRAFFIC` | 接受请求 | 已请求关闭。 |
+| 优雅关闭 | `CORRECT` | `REFUSING_TRAFFIC` | 拒绝新请求 | 如果启用，[优雅关闭会处理进行中的请求](/spring/spring-boot/reference/web/graceful-shutdown)。HTTP 探针也停止接受流量，因此可用性状态在外部不易获得。 |
+| 关闭完成 | N/A | N/A | 服务器已关闭 | 应用程序上下文已关闭，应用程序已关闭。 |
 
-::: tip TIP
-See [Kubernetes Container Lifecycle](/spring/spring-boot/how-to/deployment/cloud#howto.deployment.cloud.kubernetes.container-lifecycle) for more information about Kubernetes deployment.
-In particular, it describes how to use the `preStop` hook to give your application time to shut down gracefully before Kubernetes kills it.
+::: tip 提示
+有关 Kubernetes 部署的更多信息，请参阅 [Kubernetes 容器生命周期](/spring/spring-boot/how-to/deployment/cloud#howto.deployment.cloud.kubernetes.container-lifecycle)。
+特别是，它描述了如何使用 `preStop` 钩子，在 Kubernetes 终止应用程序之前给它时间优雅关闭。
 :::
 
 ## 应用信息 {#actuator.endpoints.info}
 
-Application information exposes various information collected from all [`InfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/InfoContributor.html) beans defined in your [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html).
-Spring Boot includes a number of auto-configured [`InfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/InfoContributor.html) beans, and you can write your own.
+应用信息暴露从在你的 [`ApplicationContext`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/context/ApplicationContext.html) 中定义的所有 [`InfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/InfoContributor.html) Bean 中收集的各种信息。
+Spring Boot 包含许多自动配置的 [`InfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/InfoContributor.html) Bean，你也可以编写自己的。
 
 ### 自动配置的InfoContributors {#actuator.endpoints.info.auto-configured-info-contributors}
 
-When appropriate, Spring auto-configures the following [`InfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/InfoContributor.html) beans:
+在适当的情况下，Spring 会自动配置以下 [`InfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/InfoContributor.html) Bean：
 
-| ID | Name | Description | Prerequisites |
+| ID | 名称 | 描述 | 前提条件 |
 | --- | --- | --- | --- |
-| `build` | [`BuildInfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/BuildInfoContributor.html) | Exposes build information. | A `META-INF/build-info.properties` resource. |
-| `env` | [`EnvironmentInfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/EnvironmentInfoContributor.html) | Exposes any property from the [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) whose name starts with `info.`. | None. |
-| `git` | [`GitInfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/GitInfoContributor.html) | Exposes git information. | A `git.properties` resource. |
-| `java` | [`JavaInfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/JavaInfoContributor.html) | Exposes Java runtime information. | None. |
-| `os` | [`OsInfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/OsInfoContributor.html) | Exposes Operating System information. | None. |
-| `process` | [`ProcessInfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/ProcessInfoContributor.html) | Exposes process information. | None. |
-| `ssl` | [`SslInfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/SslInfoContributor.html) | Exposes SSL certificate information. | An [SSL Bundle](/spring/spring-boot/reference/features/ssl#features.ssl.bundles) configured. |
+| `build` | [`BuildInfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/BuildInfoContributor.html) | 暴露构建信息。 | 存在 `META-INF/build-info.properties` 资源。 |
+| `env` | [`EnvironmentInfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/EnvironmentInfoContributor.html) | 暴露 [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) 中名称以 `info.` 开头的任何属性。 | 无。 |
+| `git` | [`GitInfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/GitInfoContributor.html) | 暴露 git 信息。 | 存在 `git.properties` 资源。 |
+| `java` | [`JavaInfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/JavaInfoContributor.html) | 暴露 Java 运行时信息。 | 无。 |
+| `os` | [`OsInfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/OsInfoContributor.html) | 暴露操作系统信息。 | 无。 |
+| `process` | [`ProcessInfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/ProcessInfoContributor.html) | 暴露进程信息。 | 无。 |
+| `ssl` | [`SslInfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/SslInfoContributor.html) | 暴露 SSL 证书信息。 | 已配置 [SSL Bundle](/spring/spring-boot/reference/features/ssl#features.ssl.bundles)。 |
 
-Whether an individual contributor is enabled is controlled by its `management.info.<id>.enabled` property.
-Different contributors have different defaults for this property, depending on their prerequisites and the nature of the information that they expose.
+每个贡献者是否启用由其 `management.info.<id>.enabled` 属性控制。
+不同的贡献者对此属性有不同的默认值，具体取决于它们的前提条件和暴露的信息性质。
 
-With no prerequisites to indicate that they should be enabled, the `env`, `java`, `os`, and `process` contributors are disabled by default. The `ssl` contributor has a prerequisite of having an [SSL Bundle](/spring/spring-boot/reference/features/ssl#features.ssl.bundles) configured but it is disabled by default.
-Each can be enabled by setting its `management.info.<id>.enabled` property to `true`.
+由于没有指示应该启用它们的前提条件，`env`、`java`、`os` 和 `process` 贡献者默认是禁用的。`ssl` 贡献者的前提条件是已配置 [SSL Bundle](/spring/spring-boot/reference/features/ssl#features.ssl.bundles)，但它默认也是禁用的。
+可以通过将其 `management.info.<id>.enabled` 属性设置为 `true` 来启用它们。
 
-The `build` and `git` info contributors are enabled by default.
-Each can be disabled by setting its `management.info.<id>.enabled` property to `false`.
-Alternatively, to disable every contributor that is usually enabled by default, set the `management.info.defaults.enabled` property to `false`.
+`build` 和 `git` 信息贡献者默认是启用的。
+可以通过将其 `management.info.<id>.enabled` 属性设置为 `false` 来禁用它们。
+或者，要禁用所有通常默认启用的贡献者，请将 `management.info.defaults.enabled` 属性设置为 `false`。
 
 ### 自定义应用info信息 {#actuator.endpoints.info.custom-application-information}
 
-When the `env` contributor is enabled, you can customize the data exposed by the `info` endpoint by setting `info.*` Spring properties.
-All [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) properties under the `info` key are automatically exposed.
-For example, you could add the following settings to your `application.properties` file:
+当 `env` 贡献者启用时，你可以通过设置 `info.*` Spring 属性来自定义 `info` 端点暴露的数据。
+`info` 键下的所有 [`Environment`](https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/core/env/Environment.html) 属性都会自动暴露。
+例如，你可以将以下设置添加到 `application.properties` 文件中：
 
 ::: code-group
 ```properties [Properties]
@@ -1189,10 +1189,10 @@ info:
 ```
 :::
 
-:::: tip TIP
-Rather than hardcoding those values, you could also [expand info properties at build time](/spring/spring-boot/how-to/properties-and-configuration#howto.properties-and-configuration.expand-properties).
+:::: tip 提示
+你也可以在[构建时展开 info 属性](/spring/spring-boot/how-to/properties-and-configuration#howto.properties-and-configuration.expand-properties)，而不是硬编码这些值。
 
-Assuming you use Maven, you could rewrite the preceding example as follows:
+假设你使用 Maven，你可以将前面的示例重写如下：
 
 ::: code-group
 ```properties [Properties]
@@ -1214,16 +1214,16 @@ info:
 
 ### Git提交信息 {#actuator.endpoints.info.git-commit-information}
 
-Another useful feature of the `info` endpoint is its ability to publish information about the state of your `git` source code repository when the project was built.
-If a [`GitProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/info/GitProperties.html) bean is available, you can use the `info` endpoint to expose these properties.
+`info` 端点的另一个有用功能是能够在项目构建时发布有关 `git` 源代码仓库状态的信息。
+如果 [`GitProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/info/GitProperties.html) Bean 可用，你可以使用 `info` 端点暴露这些属性。
 
 ::: tip TIP
 如果classpath根目录存在`git.properties`文件，Spring Boot将自动配置[`GitProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/info/GitProperties.html) bean。查看[Generate git information](/spring/spring-boot/how-to/build#howto.build.generate-git-info)获取更多详细信息。
 :::
 
-By default, the endpoint exposes `git.branch`, `git.commit.id`, and `git.commit.time` properties, if present.
-If you do not want any of these properties in the endpoint response, they need to be excluded from the `git.properties` file.
-If you want to display the full git information (that is, the full content of `git.properties`), use the `management.info.git.mode` property, as follows:
+默认情况下，端点暴露 `git.branch`、`git.commit.id` 和 `git.commit.time` 属性（如果存在）。
+如果你不希望端点响应中包含这些属性中的任何一个，需要将它们从 `git.properties` 文件中排除。
+如果你想显示完整的 git 信息（即 `git.properties` 的完整内容），请使用 `management.info.git.mode` 属性，如下所示：
 
 ::: code-group
 ```properties [Properties]
@@ -1238,7 +1238,7 @@ management:
 ```
 :::
 
-To disable the git commit information from the `info` endpoint completely, set the `management.info.git.enabled` property to `false`, as follows:
+要完全禁用 `info` 端点的 git 提交信息，请将 `management.info.git.enabled` 属性设置为 `false`，如下所示：
 
 ::: code-group
 ```properties [Properties]
@@ -1255,35 +1255,35 @@ management:
 
 ### 构建信息 {#actuator.endpoints.info.build-information}
 
-If a [`BuildProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/info/BuildProperties.html) bean is available, the `info` endpoint can also publish information about your build.
-This happens if a `META-INF/build-info.properties` file is available in the classpath.
+如果 [`BuildProperties`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/info/BuildProperties.html) Bean 可用，`info` 端点还可以发布有关你的构建的信息。
+如果类路径中存在 `META-INF/build-info.properties` 文件，就会发生这种情况。
 
-::: tip TIP
-The Maven and Gradle plugins can both generate that file.
-See [Generate Build Information](/spring/spring-boot/how-to/build#howto.build.generate-info) for more details.
+::: tip 提示
+Maven 和 Gradle 插件都可以生成该文件。
+有关更多详情，请参阅[生成构建信息](/spring/spring-boot/how-to/build#howto.build.generate-info)。
 :::
 
-### Java Information {#actuator.endpoints.info.java-information}
+### Java 信息 {#actuator.endpoints.info.java-information}
 
-The `info` endpoint publishes information about your Java runtime environment, see [`JavaInfo`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/info/JavaInfo.html) for more details.
+`info` 端点发布有关你的 Java 运行时环境的信息，有关更多详情，请参阅 [`JavaInfo`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/info/JavaInfo.html)。
 
-### OS Information {#actuator.endpoints.info.os-information}
+### 操作系统信息 {#actuator.endpoints.info.os-information}
 
-The `info` endpoint publishes information about your Operating System, see [`OsInfo`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/info/OsInfo.html) for more details.
+`info` 端点发布有关你的操作系统的信息，有关更多详情，请参阅 [`OsInfo`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/info/OsInfo.html)。
 
-### Process Information {#actuator.endpoints.info.process-information}
+### 进程信息 {#actuator.endpoints.info.process-information}
 
-The `info` endpoint publishes information about your process, see [`ProcessInfo`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/info/ProcessInfo.html) for more details.
+`info` 端点发布有关你的进程的信息，有关更多详情，请参阅 [`ProcessInfo`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/info/ProcessInfo.html)。
 
-### SSL Information {#actuator.endpoints.info.ssl-information}
+### SSL 信息 {#actuator.endpoints.info.ssl-information}
 
-The `info` endpoint publishes information about your SSL certificates (that are configured through [SSL Bundles](/spring/spring-boot/reference/features/ssl#features.ssl.bundles)), see [`SslInfo`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/info/SslInfo.html) for more details.
+`info` 端点发布有关你的 SSL 证书的信息（通过 [SSL Bundles](/spring/spring-boot/reference/features/ssl#features.ssl.bundles) 配置），有关更多详情，请参阅 [`SslInfo`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/info/SslInfo.html)。
 
 ### 编写自定义的InfoContributors {#actuator.endpoints.info.writing-custom-info-contributors}
 
-To provide custom application information, you can register Spring beans that implement the [`InfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/InfoContributor.html) interface.
+要提供自定义应用信息，你可以注册实现 [`InfoContributor`](https://docs.spring.io/spring-boot/4.1.3/api/java/org/springframework/boot/actuate/info/InfoContributor.html) 接口的 Spring Bean。
 
-The following example contributes an `example` entry with a single value:
+以下示例贡献了一个带有单个值的 `example` 条目：
 
 ::: code-group
 ```java [Java]
@@ -1331,31 +1331,31 @@ class MyInfoContributor : InfoContributor {
 }
 ```
 
-## Software Bill of Materials (SBOM) {#actuator.endpoints.sbom}
+## 软件物料清单 (SBOM) {#actuator.endpoints.sbom}
 
-The `sbom` endpoint exposes the [Software Bill of Materials](https://en.wikipedia.org/wiki/Software_supply_chain).
-CycloneDX SBOMs can be auto-detected, but other formats can be manually configured, too.
+`sbom` 端点暴露[软件物料清单](https://en.wikipedia.org/wiki/Software_supply_chain)。
+CycloneDX SBOM 可以自动检测，但其他格式也可以手动配置。
 
-The `sbom` actuator endpoint will then expose an SBOM called "application", which describes the contents of your application.
+`sbom` actuator 端点将暴露一个名为"application"的 SBOM，它描述了你的应用程序的内容。
 
-::: tip TIP
-To automatically generate a CycloneDX SBOM at project build time, please see the [Generate a CycloneDX SBOM](/spring/spring-boot/how-to/build#howto.build.generate-cyclonedx-sbom) section.
+::: tip 提示
+要在项目构建时自动生成 CycloneDX SBOM，请参阅[生成 CycloneDX SBOM](/spring/spring-boot/how-to/build#howto.build.generate-cyclonedx-sbom) 部分。
 :::
 
-### Other SBOM formats {#actuator.endpoints.sbom.other-formats}
+### 其他 SBOM 格式 {#actuator.endpoints.sbom.other-formats}
 
-If you want to publish an SBOM in a different format, there are some configuration properties which you can use.
+如果你想以不同的格式发布 SBOM，有一些可用的配置属性。
 
-The configuration property `management.endpoint.sbom.application.location` sets the location for the application SBOM.
-For example, setting this to `classpath:sbom.json` will use the contents of the `/sbom.json` resource on the classpath.
+配置属性 `management.endpoint.sbom.application.location` 设置应用程序 SBOM 的位置。
+例如，将其设置为 `classpath:sbom.json` 将使用类路径上 `/sbom.json` 资源的内容。
 
-The media type for SBOMs in CycloneDX, SPDX and Syft format is detected automatically.
-To override the auto-detected media type, use the configuration property `management.endpoint.sbom.application.media-type`.
+CycloneDX、SPDX 和 Syft 格式的 SBOM 的媒体类型会自动检测。
+要覆盖自动检测的媒体类型，请使用配置属性 `management.endpoint.sbom.application.media-type`。
 
-### Additional SBOMs {#actuator.endpoints.sbom.additional}
+### 额外的 SBOM {#actuator.endpoints.sbom.additional}
 
-The actuator endpoint can handle multiple SBOMs.
-To add SBOMs, use the configuration property `management.endpoint.sbom.additional`, as shown in this example:
+actuator 端点可以处理多个 SBOM。
+要添加 SBOM，请使用配置属性 `management.endpoint.sbom.additional`，如以下示例所示：
 
 ::: code-group
 ```properties [Properties]
@@ -1374,5 +1374,5 @@ management:
 ```
 :::
 
-This will add an SBOM called "system", which is stored in `/system.spdx.json`.
-The `optional:` prefix can be used to prevent a startup failure if the file doesn’t exist.
+这将添加一个名为"system"的 SBOM，它存储在 `/system.spdx.json` 中。
+如果文件不存在，可以使用 `optional:` 前缀来防止启动失败。

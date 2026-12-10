@@ -1,12 +1,12 @@
-# Provider-Native Structured Output {#ProviderNativeStructuredOutput}
+# Provider 原生结构化输出 {#ProviderNativeStructuredOutput}
 
-By default, [`.entity(...)`](/spring/spring-ai/api/structured-output) appends the JSON schema to the prompt as text instructions.
-That is a *response-side* approach: the model is asked to comply, and the response is parsed afterward.
+默认情况下，[`.entity(...)`](/spring/spring-ai/api/structured-output) 将 JSON schema 作为文本指令附加到提示词中。
+这是一种*响应侧*方法：要求模型遵守，然后解析响应。
 
-The complementary approach is a *request-side* constraint: tell the model’s provider, at the API level, that the response must conform to a schema.
-Most modern providers support this (OpenAI’s Structured Outputs, Anthropic’s structured output extension, Gemini’s `responseSchema`, Mistral’s `response_format`).
+补充方法是*请求侧*约束：在 API 级别告诉模型提供商，响应必须符合模式。
+大多数现代提供商支持此功能（OpenAI 的 Structured Outputs、Anthropic 的结构化输出扩展、Gemini 的 `responseSchema`、Mistral 的 `response_format`）。
 
-Spring AI exposes it portably with a switch on the `EntityParamSpec` consumer:
+Spring AI 通过 `EntityParamSpec` consumer 上的开关以可移植方式公开此功能：
 
 ```java
 ActorsFilms films = chatClient.prompt()
@@ -15,62 +15,62 @@ ActorsFilms films = chatClient.prompt()
     .entity(ActorsFilms.class, spec -> spec.useProviderStructuredOutput());
 ```
 
-What changes at the wire level:
+在网络级别发生的变化：
 
-- The system prompt no longer carries a JSON format instruction (cleaner, fewer tokens).
-- The schema is sent to the provider as an API-level field.
-- The provider’s runtime enforces conformance — invalid responses cannot be emitted at all.
+- 系统提示词不再携带 JSON 格式指令（更干净，更少 token）。
+- 模式作为 API 级别字段发送给提供商。
+- 提供商的运行时强制执行一致性——根本无法发出无效响应。
 
-This provides:
+这提供了：
 
-- **Higher reliability**: the model guarantees output conforming to the schema.
-- **Cleaner prompts**: no need to append format instructions.
-- **Better performance**: models can optimize for structured output internally.
+- **更高的可靠性**：模型保证输出符合模式。
+- **更干净的提示词**：无需附加格式指令。
+- **更好的性能**：模型可以在内部针对结构化输出进行优化。
 
-## How Spring AI Detects Support {#how-spring-ai-detects-support}
+## Spring AI 如何检测支持 {#how-spring-ai-detects-support}
 
-Spring AI detects native support by checking whether the model’s chat options implement the `StructuredOutputChatOptions` interface.
-If not, the flag is silently ignored and the call falls back to the prompt-based default.
+Spring AI 通过检查模型的聊天选项是否实现了 `StructuredOutputChatOptions` 接口来检测原生支持。
+如果未实现，该标志将被静默忽略，调用回退到基于提示词的默认方式。
 
-## Supported Models {#supported-models}
+## 支持的模型 {#supported-models}
 
-The following providers support native structured output as of Spring AI 2.0.
-The same `.useProviderStructuredOutput()` call works regardless of which is wired in:
+截至 Spring AI 2.0，以下提供商支持原生结构化输出。
+无论连接哪个提供商，相同的 `.useProviderStructuredOutput()` 调用都有效：
 
-- **OpenAI**: GPT-4o and later models with JSON Schema support.
-- **Anthropic**: Claude 3.5 Sonnet and later models.
-- **Google GenAI**: Gemini 1.5 Pro and later models.
-- **Mistral AI**: Mistral Small and later models with JSON Schema support.
-- **Ollama**: models with JSON Schema support (model-specific; see [Known Limitations](#_known_limitations)).
-- **Qxotic jinfer**: all chat models. The schema is compiled to a grammar and enforced during token sampling (see [jinfer Structured Output](/spring/spring-ai/api/chat/jinfer-chat#structured-output)).
+- **OpenAI**：GPT-4o 及更高版本具有 JSON Schema 支持的模型。
+- **Anthropic**：Claude 3.5 Sonnet 及更高版本的模型。
+- **Google GenAI**：Gemini 1.5 Pro 及更高版本的模型。
+- **Mistral AI**：Mistral Small 及更高版本具有 JSON Schema 支持的模型。
+- **Ollama**：具有 JSON Schema 支持的模型（特定于模型；请参阅[已知限制](#_known_limitations)）。
+- **Qxotic jinfer**：所有聊天模型。模式被编译为语法并在 token 采样期间强制执行（请参阅 [jinfer 结构化输出](/spring/spring-ai/api/chat/jinfer-chat#structured-output)）。
 
-## Why It’s Off by Default {#why-its-off-by-default}
+## 为什么默认关闭 {#why-its-off-by-default}
 
-Compatibility.
-Older or non-supporting models would reject the request, and the prompt-based default works everywhere.
+兼容性。
+旧的或不支持的模型会拒绝请求，而基于提示词的默认方式在任何地方都有效。
 
-::: warning WARNING
-Native structured output is **not enabled by default** because support varies significantly across models and providers.
-Enable it only when you need the stronger API-level schema enforcement it provides, and always test with your specific model version.
+::: warning 警告
+原生结构化输出**默认未启用**，因为不同模型和提供商的支持差异很大。
+仅当您需要它提供的更强 API 级别模式强制时才启用它，并始终使用您的特定模型版本进行测试。
 :::
 
-## Known Limitations {#_known_limitations}
+## 已知限制 {#_known_limitations}
 
-Even on providers that advertise the feature, native structured output support is often *partial* — the accepted JSON Schema surface varies.
-`$ref`, deeply nested arrays, `allOf`/`anyOf`/`oneOf`, regex patterns, and recursive types are common limitations.
-The shape drift this can cause is exactly what [`validateSchema()`](/spring/spring-ai/api/structured-output/validation) is good at catching.
+即使在宣传该功能的提供商上，原生结构化输出支持通常也是*部分的*——接受的 JSON Schema 范围各不相同。
+`$ref`、深度嵌套数组、`allOf`/`anyOf`/`oneOf`、正则表达式模式和递归类型是常见的限制。
+这可能导致的形状偏移正是 [`validateSchema()`](/spring/spring-ai/api/structured-output/validation) 擅长捕获的。
 
-### Ollama: Model-Specific Instability {#_ollama_model_specific_instability}
+### Ollama：模型特定的不稳定性 {#_ollama_model_specific_instability}
 
-Not all Ollama models reliably honor the structured output schema constraint.
-In particular, models with a built-in reasoning or "thinking" mode (for example `qwen3:8b`, `qwen3.5:9b`, and other newer Qwen variants) may return their internal reasoning trace as plain text rather than structured JSON, causing a deserialization error in `BeanOutputConverter` such as:
+并非所有 Ollama 模型都能可靠地遵守结构化输出模式约束。
+特别是，具有内置推理或"思考"模式的模型（例如 `qwen3:8b`、`qwen3.5:9b` 和其他较新的 Qwen 变体）可能会将其内部推理痕迹作为纯文本而不是结构化 JSON 返回，导致 `BeanOutputConverter` 中的反序列化错误，例如：
 
 ```
 StreamReadException: Unrecognized token 'The': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
 ```
 
-If you encounter this with Ollama, try a different model (for example `llama3.1:latest`) or fall back to the default prompt-based approach.
-You can also combine `useProviderStructuredOutput()` with `validateSchema()` so that malformed responses are automatically retried:
+如果您在 Ollama 中遇到这种情况，请尝试不同的模型（例如 `llama3.1:latest`）或回退到默认的基于提示词的方法。
+您还可以将 `useProviderStructuredOutput()` 与 `validateSchema()` 结合使用，以便自动重试格式错误的响应：
 
 ```java
 ActorsFilms films = chatClient.prompt()
@@ -81,24 +81,24 @@ ActorsFilms films = chatClient.prompt()
         .validateSchema());
 ```
 
-### OpenAI: No Top-Level Array Support {#_openai_no_top_level_array_support}
+### OpenAI：不支持顶级数组 {#_openai_no_top_level_array_support}
 
-The OpenAI Structured Outputs API does not accept a top-level JSON array as the response schema (see the [OpenAI community discussion](https://community.openai.com/t/support-top-level-array-in-json-schema/896048)).
-Requesting a `List<T>` with native structured output enabled will result in an API error.
+OpenAI Structured Outputs API 不接受顶级 JSON 数组作为响应模式（请参阅 [OpenAI 社区讨论](https://community.openai.com/t/support-top-level-array-in-json-schema/896048)）。
+在启用原生结构化输出的情况下请求 `List<T>` 将导致 API 错误。
 
 ```java
-// Does NOT work with OpenAI native structured output:
+// 在 OpenAI 原生结构化输出中不起作用：
 List<ActorsFilms> films = chatClient.prompt()
     .user("Generate filmographies for Tom Hanks and Bill Murray.")
     .call()
     .entity(new ParameterizedTypeReference<List<ActorsFilms>>() {},
-            spec -> spec.useProviderStructuredOutput()); // fails with OpenAI
+            spec -> spec.useProviderStructuredOutput()); // 在 OpenAI 中失败
 ```
 
-Use one of these alternatives instead:
+请改用以下替代方案之一：
 
 ```java
-// Option 1: wrap the list in a container record
+// 方案 1：将列表包装在容器记录中
 record FilmographyList(List<ActorsFilms> films) {}
 
 FilmographyList result = chatClient.prompt()
@@ -107,29 +107,29 @@ FilmographyList result = chatClient.prompt()
     .entity(FilmographyList.class, spec -> spec.useProviderStructuredOutput());
 List<ActorsFilms> films = result.films();
 
-// Option 2: use the default prompt-based approach (no native output required)
+// 方案 2：使用默认的基于提示词的方法（不需要原生输出）
 List<ActorsFilms> films = chatClient.prompt()
     .user("Generate filmographies for Tom Hanks and Bill Murray.")
     .call()
     .entity(new ParameterizedTypeReference<List<ActorsFilms>>() {});
 ```
 
-The default prompt-based flow has no such restriction — top-level arrays work fine without `useProviderStructuredOutput()`.
+默认的基于提示词的流程没有这种限制——没有 `useProviderStructuredOutput()` 时顶级数组可以正常工作。
 
-## Enabling Globally {#enabling-globally}
+## 全局启用 {#enabling-globally}
 
-`useProviderStructuredOutput()` is a per-call switch.
-To enable native structured output for every call on a `ChatClient`, set the `AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT` advisor parameter — as a default on the builder, or per request:
+`useProviderStructuredOutput()` 是每次调用的开关。
+要为 `ChatClient` 上的每次调用启用原生结构化输出，请设置 `AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT` advisor 参数——作为构建器上的默认值，或按请求设置：
 
 ```java
-// Per request
+// 按请求
 ActorsFilms films = chatClient.prompt()
     .advisors(AdvisorParams.ENABLE_NATIVE_STRUCTURED_OUTPUT)
     .user("Generate the filmography for a random actor.")
     .call()
     .entity(ActorsFilms.class);
 
-// Globally on the builder
+// 在构建器上全局设置
 @Bean
 ChatClient chatClient(ChatClient.Builder builder) {
     return builder
@@ -138,11 +138,11 @@ ChatClient chatClient(ChatClient.Builder builder) {
 }
 ```
 
-## Provider Built-in JSON Mode {#provider-built-in-json-mode}
+## 提供商内置 JSON 模式 {#provider-built-in-json-mode}
 
-Independently of `useProviderStructuredOutput()`, some AI models expose dedicated configuration options to generate structured (usually JSON) output directly:
+独立于 `useProviderStructuredOutput()`，一些 AI 模型公开专用配置选项以直接生成结构化（通常是 JSON）输出：
 
-- [OpenAI Structured Outputs](/spring/spring-ai/api/chat/openai-chat#_structured_outputs) can ensure the model generates responses conforming strictly to your provided JSON Schema. Choose between `JSON_OBJECT` (valid JSON) or `JSON_SCHEMA` with a supplied schema (`spring.ai.openai.chat.response-format` option).
-- [Ollama](/spring/spring-ai/api/chat/ollama-chat) provides a `spring.ai.ollama.chat.format` option to specify the response format. Currently, the only accepted value is `json`.
-- [Qxotic jinfer](/spring/spring-ai/api/chat/jinfer-chat#structured-output) provides a `JinferChatOptions.grammar(...)` option that constrains the reply to an arbitrary [GBNF grammar](https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md).
-- [Mistral AI](/spring/spring-ai/api/chat/mistralai-chat) provides a `spring.ai.mistralai.chat.response-format` option. Setting it to `{ "type": "json_object" }` enables JSON mode; setting it to `{ "type": "json_schema" }` with a supplied schema enables native structured output that matches your schema.
+- [OpenAI Structured Outputs](/spring/spring-ai/api/chat/openai-chat#_structured_outputs) 可以确保模型生成严格符合您提供的 JSON Schema 的响应。在 `JSON_OBJECT`（有效 JSON）或带有提供的模式的 `JSON_SCHEMA`（`spring.ai.openai.chat.response-format` 选项）之间选择。
+- [Ollama](/spring/spring-ai/api/chat/ollama-chat) 提供 `spring.ai.ollama.chat.format` 选项来指定响应格式。目前，唯一接受的值是 `json`。
+- [Qxotic jinfer](/spring/spring-ai/api/chat/jinfer-chat#structured-output) 提供 `JinferChatOptions.grammar(...)` 选项，将回复约束为任意 [GBNF 语法](https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md)。
+- [Mistral AI](/spring/spring-ai/api/chat/mistralai-chat) 提供 `spring.ai.mistralai.chat.response-format` 选项。将其设置为 `{ "type": "json_object" }` 启用 JSON 模式；将其设置为 `{ "type": "json_schema" }` 并提供模式启用与您的模式匹配的原生结构化输出。

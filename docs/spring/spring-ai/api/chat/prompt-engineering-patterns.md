@@ -1,20 +1,20 @@
-# Prompt Engineering Patterns {#prompt-engineering}
+# Prompt 工程模式 {#prompt-engineering}
 
-Practical implementations of Prompt Engineering techniques based on the comprehensive [Prompt Engineering Guide](https://www.kaggle.com/whitepaper-prompt-engineering).
-The guide covers the theory, principles, and patterns of effective prompt engineering, while here we demonstrate how to translate those concepts into working Java code using Spring AI’s fluent [ChatClient API](/spring/spring-ai/api/chatclient).
-The demo source code used in this article is available at: [Prompt Engineering Patterns Examples](https://github.com/spring-projects/spring-ai-examples/tree/main/prompt-engineering/prompt-engineering-patterns).
+基于综合性 [Prompt 工程指南](https://www.kaggle.com/whitepaper-prompt-engineering) 的 Prompt 工程技术实践实现。
+该指南涵盖了有效 Prompt 工程的理论、原则和模式，而在这里我们演示如何使用 Spring AI 的流式 [ChatClient API](/spring/spring-ai/api/chatclient) 将这些概念转化为可工作的 Java 代码。
+本文使用的演示源代码可在此处获取：[Prompt 工程模式示例](https://github.com/spring-projects/spring-ai-examples/tree/main/prompt-engineering/prompt-engineering-patterns)。
 
-## \1. Configuration {#1-configuration}
+## \1. 配置 {#1-configuration}
 
-The configuration section outlines how to set up and tune your Large Language Model (LLM) with Spring AI.
-It covers selecting the right LLM provider for your use case and configuring important generation parameters that control the quality, style, and format of model outputs.
+配置部分概述了如何使用 Spring AI 设置和调优大语言模型（LLM）。
+它涵盖了为您的用例选择合适的 LLM 提供商，以及配置控制模型输出质量、风格和格式的重要生成参数。
 
-### LLM Provider Selection {#llm-provider-selection}
+### LLM 提供商选择 {#llm-provider-selection}
 
-For prompt engineering, you will start by choosing a model.
-Spring AI supports [multiple LLM providers](/spring/spring-ai/api/chat/comparison) (such as OpenAI, Anthropic, Google GenAI, AWS Bedrock, Ollama and more), letting you switch providers without changing application code - just update your configuration.
-Just add the selected starter dependency `spring-ai-starter-model-<MODEL-PROVIDER-NAME>`.
-For example, here is how to enable Anthropic Claude API:
+对于 Prompt 工程，您将从选择模型开始。
+Spring AI 支持[多个 LLM 提供商](/spring/spring-ai/api/chat/comparison)（如 OpenAI、Anthropic、Google GenAI、AWS Bedrock、Ollama 等），让您无需更改应用程序代码即可切换提供商 - 只需更新配置即可。
+只需添加所选的 starter 依赖 `spring-ai-starter-model-<MODEL-PROVIDER-NAME>`。
+例如，以下是如何启用 Anthropic Claude API：
 
 ```xml
 <dependency>
@@ -23,7 +23,7 @@ For example, here is how to enable Anthropic Claude API:
 </dependency>
 ```
 
-You can specify the LLM model name like this:
+您可以这样指定 LLM 模型名称：
 
 ```java
 .options(ChatOptions.builder()
@@ -31,23 +31,23 @@ You can specify the LLM model name like this:
         .build())
 ```
 
-Find detailed information for enabling each model in the [reference docs](/spring/spring-ai/api/chatmodel).
+在[参考文档](/spring/spring-ai/api/chatmodel)中查找启用每个模型的详细信息。
 
-### LLM Output Configuration {#llm-output-configuration}
+### LLM 输出配置 {#llm-output-configuration}
 
 ![chat options flow](https://docs.spring.io/spring-ai/reference/_images/chat-options-flow.jpg)
 
-Before we dive into prompt engineering techniques, it’s essential to understand how to configure the LLM’s output behavior. Spring AI provides several configuration options that let you control various aspects of generation through the [ChatOptions](/spring/spring-ai/api/chatmodel#_chat_options) builder.
+在深入了解 Prompt 工程技术之前，了解如何配置 LLM 的输出行为至关重要。Spring AI 提供了多种配置选项，让您通过 [ChatOptions](/spring/spring-ai/api/chatmodel#_chat_options) 构建器控制生成的各个方面。
 
-All configurations can be applied programmatically as demonstrated in the examples below or through Spring application properties at start time.
+所有配置都可以像下面的示例那样以编程方式应用，也可以在启动时通过 Spring 应用程序属性应用。
 
 #### Temperature {#temperature}
 
-Temperature controls the randomness or "creativity" of the model’s response.
+Temperature 控制模型响应的随机性或"创造性"。
 
-- **Lower values (0.0-0.3)**: More deterministic, focused responses. Better for factual questions, classification, or tasks where consistency is critical.
-- **Medium values (0.4-0.7)**: Balanced between determinism and creativity. Good for general use cases.
-- **Higher values (0.8-1.0)**: More creative, varied, and potentially surprising responses. Better for creative writing, brainstorming, or generating diverse options.
+- **较低值（0.0-0.3）**：更确定性、更聚焦的响应。更适合事实性问题、分类或一致性至关重要的任务。
+- **中等值（0.4-0.7）**：在确定性和创造性之间取得平衡。适用于一般用例。
+- **较高值（0.8-1.0）**：更有创意、更多样化，可能产生令人惊讶的响应。更适合创意写作、头脑风暴或生成多样化选项。
 
 ```java
 .options(ChatOptions.builder()
@@ -55,15 +55,15 @@ Temperature controls the randomness or "creativity" of the model’s response.
         .build())
 ```
 
-Understanding temperature is crucial for prompt engineering as different techniques benefit from different temperature settings.
+理解 temperature 对 Prompt 工程至关重要，因为不同的技术受益于不同的 temperature 设置。
 
-#### Output Length (MaxTokens) {#output-length-maxtokens}
+#### 输出长度（MaxTokens） {#output-length-maxtokens}
 
-The `maxTokens` parameter limits how many tokens (word pieces) the model can generate in its response.
+`maxTokens` 参数限制模型在其响应中可以生成多少 Token（词片段）。
 
-- **Low values (5-25)**: For single words, short phrases, or classification labels.
-- **Medium values (50-500)**: For paragraphs or short explanations.
-- **High values (1000+)**: For long-form content, stories, or complex explanations.
+- **较低值（5-25）**：用于单个词、短语或分类标签。
+- **中等值（50-500）**：用于段落或简短解释。
+- **较高值（1000+）**：用于长篇内容、故事或复杂解释。
 
 ```java
 .options(ChatOptions.builder()
@@ -71,14 +71,14 @@ The `maxTokens` parameter limits how many tokens (word pieces) the model can gen
         .build())
 ```
 
-Setting appropriate output length is important to ensure you get complete responses without unnecessary verbosity.
+设置适当的输出长度很重要，以确保您获得完整的响应而不会过于冗长。
 
-#### Sampling Controls (Top-K and Top-P) {#sampling-controls-top-k-and-top-p}
+#### 采样控制（Top-K 和 Top-P） {#sampling-controls-top-k-and-top-p}
 
-These parameters give you fine-grained control over the token selection process during generation.
+这些参数让您对生成过程中的 Token 选择过程进行精细控制。
 
-- **Top-K**: Limits token selection to the K most likely next tokens. Higher values (e.g., 40-50) introduce more diversity.
-- **Top-P (nucleus sampling)**: Dynamically selects from the smallest set of tokens whose cumulative probability exceeds P. Values like 0.8-0.95 are common.
+- **Top-K**：将 Token 选择限制为最可能的 K 个下一个 Token。较高的值（例如 40-50）引入更多多样性。
+- **Top-P（核采样）**：动态地从累积概率超过 P 的最小 Token 集合中选择。常见值为 0.8-0.95。
 
 ```java
 .options(ChatOptions.builder()
@@ -87,11 +87,11 @@ These parameters give you fine-grained control over the token selection process 
         .build())
 ```
 
-These sampling controls work in conjunction with temperature to shape response characteristics.
+这些采样控制与 temperature 配合使用以塑造响应特性。
 
-#### Structured Response Format {#structured-response-format}
+#### 结构化响应格式 {#structured-response-format}
 
-Along with the plain text response (using `.content()`), Spring AI makes it easy to directly map LLM responses to Java objects using the `.entity()` method.
+除了纯文本响应（使用 `.content()`）外，Spring AI 使用 `.entity()` 方法可以轻松地将 LLM 响应直接映射到 Java 对象。
 
 ```java
 enum Sentiment {
@@ -103,11 +103,11 @@ Sentiment result = chatClient.prompt("...")
         .entity(Sentiment.class);
 ```
 
-This feature is particularly powerful when combined with system prompts that instruct the model to return structured data.
+当与指示模型返回结构化数据的系统 Prompt 结合使用时，此功能特别强大。
 
-#### Model-Specific Options {#model-specific-options}
+#### 模型特定选项 {#model-specific-options}
 
-While the portable `ChatOptions` provides a consistent interface across different LLM providers, Spring AI also offers model-specific options classes that expose provider-specific features and configurations. These model-specific options allow you to leverage the unique capabilities of each LLM provider.
+虽然可移植的 `ChatOptions` 在不同的 LLM 提供商之间提供了一致的接口，但 Spring AI 还提供了模型特定的选项类，这些类公开了提供商特定的功能和配置。这些模型特定选项允许您利用每个 LLM 提供商的独特功能。
 
 ```java
 // Using OpenAI-specific options
@@ -137,20 +137,20 @@ String result = chatClient.prompt("...")
         .content();
 ```
 
-Each model provider has its own implementation of chat options (e.g., `OpenAiChatOptions`, `AnthropicChatOptions`, `MistralAiChatOptions`) that exposes provider-specific parameters while still implementing the common interface. This approach gives you the flexibility to use portable options for cross-provider compatibility or model-specific options when you need access to unique features of a particular provider.
+每个模型提供商都有自己的聊天选项实现（例如 `OpenAiChatOptions`、`AnthropicChatOptions`、`MistralAiChatOptions`），它们在实现通用接口的同时公开提供商特定的参数。这种方法让您可以灵活地使用可移植选项实现跨提供商兼容性，或在需要访问特定提供商独特功能时使用模型特定选项。
 
-Note that when using model-specific options, your code becomes tied to that specific provider, reducing portability. It’s a trade-off between accessing advanced provider-specific features versus maintaining provider independence in your application.
+请注意，当使用模型特定选项时，您的代码会与该特定提供商绑定，从而降低可移植性。这是在访问高级提供商特定功能与保持应用程序提供商独立性之间的权衡。
 
-## \2. Prompt Engineering Techniques {#2-prompt-engineering-techniques}
+## \2. Prompt 工程技术 {#2-prompt-engineering-techniques}
 
-Each section below implements a specific prompt engineering technique from the guide.
-By following both the "Prompt Engineering" guide and these implementations, you’ll develop a thorough understanding of not just what prompt engineering techniques are available, but how to effectively implement them in production Java applications.
+下面每个部分都实现了指南中的特定 Prompt 工程技术。
+通过同时学习"Prompt 工程"指南和这些实现，您将不仅了解有哪些可用的 Prompt 工程技术，还将了解如何在生产 Java 应用程序中有效地实现它们。
 
-### 2.1 Zero-Shot Prompting {#2-1-zero-shot-prompting}
+### 2.1 零样本 Prompting {#2-1-zero-shot-prompting}
 
-Zero-shot prompting involves asking an AI to perform a task without providing any examples. This approach tests the model’s ability to understand and execute instructions from scratch. Large language models are trained on vast corpora of text, allowing them to understand what tasks like "translation," "summarization," or "classification" entail without explicit demonstrations.
+零样本 prompting 涉及让 AI 在不提供任何示例的情况下执行任务。这种方法测试模型从头开始理解和执行指令的能力。大语言模型在大量文本语料库上进行训练，使它们能够理解"翻译"、"摘要"或"分类"等任务的含义，而无需明确的演示。
 
-Zero-shot is ideal for straightforward tasks where the model likely has seen similar examples during training, and when you want to minimize prompt length. However, performance may vary depending on task complexity and how well the instructions are formulated.
+零样本适用于模型在训练期间可能已看过类似示例的简单任务，以及当您想要最小化 Prompt 长度时。但是，性能可能因任务复杂性和指令表述的好坏而异。
 
 ```java
 // Implementation of Section 2.1: General prompting / zero shot (page 15)
@@ -178,15 +178,15 @@ public void pt_zero_shot(ChatClient chatClient) {
 }
 ```
 
-This example shows how to classify a movie review sentiment without providing examples. Note the low temperature (0.1) for more deterministic results and the direct `.entity(Sentiment.class)` mapping to a Java enum.
+此示例展示了如何在不提供示例的情况下对电影评论情感进行分类。请注意低 temperature（0.1）以获得更确定性的结果，以及直接使用 `.entity(Sentiment.class)` 映射到 Java 枚举。
 
-**Reference:** Brown, T. B., et al. (2020). "Language Models are Few-Shot Learners." arXiv:2005.14165. <https://arxiv.org/abs/2005.14165>
+**参考文献：** Brown, T. B., et al. (2020). "Language Models are Few-Shot Learners." arXiv:2005.14165. <https://arxiv.org/abs/2005.14165>
 
-### 2.2 One-Shot &amp; Few-Shot Prompting {#2-2-one-shot-few-shot-prompting}
+### 2.2 单样本和少样本 Prompting {#2-2-one-shot-few-shot-prompting}
 
-Few-shot prompting provides the model with one or more examples to help guide its responses, particularly useful for tasks requiring specific output formats. By showing the model examples of desired input-output pairs, it can learn the pattern and apply it to new inputs without explicit parameter updates.
+少样本 prompting 为模型提供一个或多个示例来帮助指导其响应，这对于需要特定输出格式的任务特别有用。通过向模型展示所需输入-输出对的示例，它可以学习模式并将其应用于新输入，而无需显式参数更新。
 
-One-shot provides a single example, which is useful when examples are costly or when the pattern is relatively simple. Few-shot uses multiple examples (typically 3-5) to help the model better understand patterns in more complex tasks or to illustrate different variations of correct outputs.
+单样本提供一个示例，当示例成本较高或模式相对简单时很有用。少样本使用多个示例（通常 3-5 个）来帮助模型更好地理解更复杂任务中的模式，或展示正确输出的不同变体。
 
 ```java
 // Implementation of Section 2.2: One-shot & few-shot (page 16)
@@ -229,17 +229,17 @@ public void pt_one_shot_few_shots(ChatClient chatClient) {
 }
 ```
 
-Few-shot prompting is especially effective for tasks requiring specific formatting, handling edge cases, or when the task definition might be ambiguous without examples. The quality and diversity of the examples significantly impact performance.
+少样本 prompting 对于需要特定格式的任务、处理边缘情况或当任务定义在没有示例的情况下可能模糊不清时特别有效。示例的质量和多样性显著影响性能。
 
-**Reference:** Brown, T. B., et al. (2020). "Language Models are Few-Shot Learners." arXiv:2005.14165. <https://arxiv.org/abs/2005.14165>
+**参考文献：** Brown, T. B., et al. (2020). "Language Models are Few-Shot Learners." arXiv:2005.14165. <https://arxiv.org/abs/2005.14165>
 
-### 2.3 System, contextual and role prompting {#2-3-system-contextual-and-role-prompting}
+### 2.3 系统、上下文和角色 Prompting {#2-3-system-contextual-and-role-prompting}
 
-#### System Prompting {#system-prompting}
+#### 系统 Prompting {#system-prompting}
 
-System prompting sets the overall context and purpose for the language model, defining the "big picture" of what the model should be doing. It establishes the behavioral framework, constraints, and high-level objectives for the model’s responses, separate from the specific user queries.
+系统 prompting 为语言模型设置整体上下文和目的，定义模型应该做什么的"大局观"。它建立了模型响应的行为框架、约束和高级目标，与特定的用户查询分开。
 
-System prompts act as a persistent "mission statement" throughout the conversation, allowing you to set global parameters like output format, tone, ethical boundaries, or role definitions. Unlike user prompts which focus on specific tasks, system prompts frame how all user prompts should be interpreted.
+系统 Prompt 在整个对话过程中充当持久的"使命宣言"，允许您设置输出格式、语气、伦理边界或角色定义等全局参数。与专注于特定任务的用户 Prompt 不同，系统 Prompt 框定了所有用户 Prompt 应该如何被解释。
 
 ```java
 // Implementation of Section 2.3.1: System prompting
@@ -266,7 +266,7 @@ public void pt_system_prompting_1(ChatClient chatClient) {
 }
 ```
 
-System prompting is particularly powerful when combined with Spring AI’s entity mapping capabilities:
+当与 Spring AI 的实体映射功能结合使用时，系统 prompting 特别强大：
 
 ```java
 // Implementation of Section 2.3.1: System prompting with JSON output
@@ -296,15 +296,15 @@ MovieReviews movieReviews = chatClient
         .entity(MovieReviews.class);
 ```
 
-System prompts are especially valuable for multi-turn conversations, ensuring consistent behavior across multiple queries, and for establishing format constraints like JSON output that should apply to all responses.
+系统 Prompt 对于多轮对话特别有价值，可确保跨多个查询的一致行为，以及建立应适用于所有响应的格式约束（如 JSON 输出）。
 
-**Reference:** OpenAI. (2022). "System Message." <https://platform.openai.com/docs/guides/chat/introduction>
+**参考文献：** OpenAI. (2022). "System Message." <https://platform.openai.com/docs/guides/chat/introduction>
 
-#### Role Prompting {#role-prompting}
+#### 角色 Prompting {#role-prompting}
 
-Role prompting instructs the model to adopt a specific role or persona, which affects how it generates content. By assigning a particular identity, expertise, or perspective to the model, you can influence the style, tone, depth, and framing of its responses.
+角色 prompting 指示模型采用特定的角色或人设，这会影响它生成内容的方式。通过为模型分配特定的身份、专业知识或视角，您可以影响其响应的风格、语气、深度和框架。
 
-Role prompting leverages the model’s ability to simulate different expertise domains and communication styles. Common roles include expert (e.g., "You are an experienced data scientist"), professional (e.g., "Act as a travel guide"), or stylistic character (e.g., "Explain like you’re Shakespeare").
+角色 prompting 利用模型模拟不同专业领域和沟通风格的能力。常见的角色包括专家（例如"你是一位经验丰富的数据科学家"）、专业人士（例如"作为一名导游"）或风格化角色（例如"像莎士比亚一样解释"）。
 
 ```java
 // Implementation of Section 2.3.2: Role prompting
@@ -326,7 +326,7 @@ public void pt_role_prompting_1(ChatClient chatClient) {
 }
 ```
 
-Role prompting can be enhanced with style instructions:
+角色 prompting 可以通过风格指令来增强：
 
 ```java
 // Implementation of Section 2.3.2: Role prompting with style instructions
@@ -347,15 +347,15 @@ public void pt_role_prompting_2(ChatClient chatClient) {
 }
 ```
 
-This technique is particularly effective for specialized domain knowledge, achieving a consistent tone across responses, and creating more engaging, personalized interactions with users.
+这种技术对于专业领域知识、在响应中实现一致的语气以及与用户创建更具吸引力的个性化交互特别有效。
 
-**Reference:** Shanahan, M., et al. (2023). "Role-Play with Large Language Models." arXiv:2305.16367. <https://arxiv.org/abs/2305.16367>
+**参考文献：** Shanahan, M., et al. (2023). "Role-Play with Large Language Models." arXiv:2305.16367. <https://arxiv.org/abs/2305.16367>
 
-#### Contextual Prompting {#contextual-prompting}
+#### 上下文 Prompting {#contextual-prompting}
 
-Contextual prompting provides additional background information to the model by passing context parameters. This technique enriches the model’s understanding of the specific situation, enabling more relevant and tailored responses without cluttering the main instruction.
+上下文 prompting 通过传递上下文参数向模型提供额外的背景信息。这种技术丰富了模型对特定情况的理解，使其能够提供更相关和定制的响应，而不会使主要指令变得杂乱。
 
-By supplying contextual information, you help the model understand the specific domain, audience, constraints, or background facts relevant to the current query. This leads to more accurate, relevant, and appropriately framed responses.
+通过提供上下文信息，您可以帮助模型理解与当前查询相关的特定领域、受众、约束或背景事实。这会导致更准确、更相关且框架更恰当的响应。
 
 ```java
 // Implementation of Section 2.3.3: Contextual prompting
@@ -374,15 +374,15 @@ public void pt_contextual_prompting(ChatClient chatClient) {
 }
 ```
 
-Spring AI makes contextual prompting clean with the param() method to inject context variables. This technique is particularly valuable when the model needs specific domain knowledge, when adapting responses to particular audiences or scenarios, and for ensuring responses are aligned with particular constraints or requirements.
+Spring AI 通过 param() 方法使上下文 prompting 变得简洁，可以注入上下文变量。当模型需要特定的领域知识、在适应响应到特定受众或场景时，以及确保响应与特定约束或要求保持一致时，这种技术特别有价值。
 
-**Reference:** Liu, P., et al. (2021). "What Makes Good In-Context Examples for GPT-3?" arXiv:2101.06804. <https://arxiv.org/abs/2101.06804>
+**参考文献：** Liu, P., et al. (2021). "What Makes Good In-Context Examples for GPT-3?" arXiv:2101.06804. <https://arxiv.org/abs/2101.06804>
 
-### 2.4 Step-Back Prompting {#2-4-step-back-prompting}
+### 2.4 回退 Prompting {#2-4-step-back-prompting}
 
-Step-back prompting breaks complex requests into simpler steps by first acquiring background knowledge. This technique encourages the model to first "step back" from the immediate question to consider the broader context, fundamental principles, or general knowledge relevant to the problem before addressing the specific query.
+回退 prompting 通过首先获取背景知识将复杂请求分解为更简单的步骤。这种技术鼓励模型首先从直接问题"退后一步"，考虑与问题相关的更广泛上下文、基本原则或一般知识，然后再处理特定查询。
 
-By decomposing complex problems into more manageable components and establishing foundational knowledge first, the model can provide more accurate responses to difficult questions.
+通过将复杂问题分解为更易管理的组件并首先建立基础知识，模型可以对困难问题提供更准确的响应。
 
 ```java
 // Implementation of Section 2.4: Step-back prompting
@@ -423,15 +423,15 @@ public void pt_step_back_prompting(ChatClient.Builder chatClientBuilder) {
 }
 ```
 
-Step-back prompting is particularly effective for complex reasoning tasks, problems requiring specialized domain knowledge, and when you want more comprehensive and thoughtful responses rather than immediate answers.
+回退 prompting 对于复杂推理任务、需要专业领域知识的问题以及当您想要更全面和深思熟虑的响应而不是即时答案时特别有效。
 
-**Reference:** Zheng, Z., et al. (2023). "Take a Step Back: Evoking Reasoning via Abstraction in Large Language Models." arXiv:2310.06117. <https://arxiv.org/abs/2310.06117>
+**参考文献：** Zheng, Z., et al. (2023). "Take a Step Back: Evoking Reasoning via Abstraction in Large Language Models." arXiv:2310.06117. <https://arxiv.org/abs/2310.06117>
 
-### 2.5 Chain of Thought (CoT) {#2-5-chain-of-thought-cot}
+### 2.5 思维链（CoT） {#2-5-chain-of-thought-cot}
 
-Chain of Thought prompting encourages the model to reason step-by-step through a problem, which improves accuracy for complex reasoning tasks. By explicitly asking the model to show its work or think through a problem in logical steps, you can dramatically improve performance on tasks requiring multi-step reasoning.
+思维链 prompting 鼓励模型逐步推理问题，这提高了复杂推理任务的准确性。通过明确要求模型展示其工作过程或按逻辑步骤思考问题，您可以显著提高需要多步推理的任务的性能。
 
-CoT works by encouraging the model to generate intermediate reasoning steps before producing a final answer, similar to how humans solve complex problems. This makes the model’s thinking process explicit and helps it arrive at more accurate conclusions.
+CoT 的工作原理是鼓励模型在产生最终答案之前生成中间推理步骤，类似于人类解决复杂问题的方式。这使模型的思维过程变得明确，并帮助它得出更准确的结论。
 
 ```java
 // Implementation of Section 2.5: Chain of Thought (CoT) - Zero-shot approach
@@ -468,15 +468,15 @@ public void pt_chain_of_thought_singleshot_fewshots(ChatClient chatClient) {
 }
 ```
 
-The key phrase "Let’s think step by step" triggers the model to show its reasoning process. CoT is especially valuable for mathematical problems, logical reasoning tasks, and any question requiring multi-step reasoning. It helps reduce errors by making intermediate reasoning explicit.
+关键短语"Let's think step by step"触发模型展示其推理过程。CoT 对于数学问题、逻辑推理任务以及任何需要多步推理的问题特别有价值。它通过使中间推理显式化来帮助减少错误。
 
-**Reference:** Wei, J., et al. (2022). "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models." arXiv:2201.11903. <https://arxiv.org/abs/2201.11903>
+**参考文献：** Wei, J., et al. (2022). "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models." arXiv:2201.11903. <https://arxiv.org/abs/2201.11903>
 
-### 2.6 Self-Consistency {#2-6-self-consistency}
+### 2.6 自我一致性 {#2-6-self-consistency}
 
-Self-consistency involves running the model multiple times and aggregating results for more reliable answers. This technique addresses the variability in LLM outputs by sampling diverse reasoning paths for the same problem and selecting the most consistent answer through majority voting.
+自我一致性涉及多次运行模型并聚合结果以获得更可靠的答案。这种技术通过为同一问题采样不同的推理路径并通过多数投票选择最一致的答案来解决 LLM 输出的可变性问题。
 
-By generating multiple reasoning paths with different temperature or sampling settings, then aggregating the final answers, self-consistency improves accuracy on complex reasoning tasks. It’s essentially an ensemble method for LLM outputs.
+通过使用不同的 temperature 或采样设置生成多个推理路径，然后聚合最终答案，自我一致性提高了复杂推理任务的准确性。它本质上是一种用于 LLM 输出的集成方法。
 
 ```java
 // Implementation of Section 2.6: Self-consistency
@@ -537,21 +537,21 @@ public void pt_self_consistency(ChatClient chatClient) {
 }
 ```
 
-Self-consistency is particularly valuable for high-stakes decisions, complex reasoning tasks, and when you need more confident answers than a single response can provide. The trade-off is increased computational cost and latency due to multiple API calls.
+自我一致性对于高风险决策、复杂推理任务以及当您需要比单个响应更有信心的答案时特别有价值。权衡是由于多次 API 调用而增加的计算成本和延迟。
 
-**Reference:** Wang, X., et al. (2022). "Self-Consistency Improves Chain of Thought Reasoning in Language Models." arXiv:2203.11171. <https://arxiv.org/abs/2203.11171>
+**参考文献：** Wang, X., et al. (2022). "Self-Consistency Improves Chain of Thought Reasoning in Language Models." arXiv:2203.11171. <https://arxiv.org/abs/2203.11171>
 
-### 2.7 Tree of Thoughts (ToT) {#2-7-tree-of-thoughts-tot}
+### 2.7 思维树（ToT） {#2-7-tree-of-thoughts-tot}
 
-Tree of Thoughts (ToT) is an advanced reasoning framework that extends Chain of Thought by exploring multiple reasoning paths simultaneously. It treats problem-solving as a search process where the model generates different intermediate steps, evaluates their promise, and explores the most promising paths.
+思维树（ToT）是一个高级推理框架，通过同时探索多个推理路径来扩展思维链。它将问题解决视为一个搜索过程，模型生成不同的中间步骤，评估它们的前景，并探索最有前途的路径。
 
-This technique is particularly powerful for complex problems with multiple possible approaches or when the solution requires exploring various alternatives before finding the optimal path.
+这种技术对于具有多种可能方法的复杂问题或当解决方案需要在找到最佳路径之前探索各种替代方案时特别强大。
 
-::: info NOTE
-The original "Prompt Engineering" guide doesn’t provide implementation examples for ToT, likely due to its complexity. Below is a simplified example that demonstrates the core concept.
+::: info 注意
+原始的"Prompt 工程"指南没有为 ToT 提供实现示例，可能是由于其复杂性。以下是演示核心概念的简化示例。
 :::
 
-Game Solving ToT Example:
+游戏求解 ToT 示例：
 
 ```java
 // Implementation of Section 2.7: Tree of Thoughts (ToT) - Game solving example
@@ -607,13 +607,13 @@ public void pt_tree_of_thoughts_game(ChatClient chatClient) {
 }
 ```
 
-**Reference:** Yao, S., et al. (2023). "Tree of Thoughts: Deliberate Problem Solving with Large Language Models." arXiv:2305.10601. <https://arxiv.org/abs/2305.10601>
+**参考文献：** Yao, S., et al. (2023). "Tree of Thoughts: Deliberate Problem Solving with Large Language Models." arXiv:2305.10601. <https://arxiv.org/abs/2305.10601>
 
-### 2.8 Automatic Prompt Engineering {#2-8-automatic-prompt-engineering}
+### 2.8 自动 Prompt 工程 {#2-8-automatic-prompt-engineering}
 
-Automatic Prompt Engineering uses the AI to generate and evaluate alternative prompts. This meta-technique leverages the language model itself to create, refine, and benchmark different prompt variations to find optimal formulations for specific tasks.
+自动 Prompt 工程使用 AI 来生成和评估替代 Prompt。这种元技术利用语言模型本身来创建、改进和基准测试不同的 Prompt 变体，以找到特定任务的最佳表述。
 
-By systematically generating and evaluating prompt variations, APE can find more effective prompts than manual engineering, especially for complex tasks. It’s a way of using AI to improve its own performance.
+通过系统地生成和评估 Prompt 变体，APE 可以找到比手动工程更有效的 Prompt，特别是对于复杂任务。这是一种使用 AI 来提高其自身性能的方法。
 
 ```java
 // Implementation of Section 2.8: Automatic Prompt Engineering
@@ -648,15 +648,15 @@ public void pt_automatic_prompt_engineering(ChatClient chatClient) {
 }
 ```
 
-APE is particularly valuable for optimizing prompts for production systems, addressing challenging tasks where manual prompt engineering has reached its limits, and for systematically improving prompt quality at scale.
+APE 对于优化生产系统的 Prompt、解决手动 Prompt 工程已达到极限的挑战性任务以及大规模系统性提高 Prompt 质量特别有价值。
 
-**Reference:** Zhou, Y., et al. (2022). "Large Language Models Are Human-Level Prompt Engineers." arXiv:2211.01910. <https://arxiv.org/abs/2211.01910>
+**参考文献：** Zhou, Y., et al. (2022). "Large Language Models Are Human-Level Prompt Engineers." arXiv:2211.01910. <https://arxiv.org/abs/2211.01910>
 
-### 2.9 Code Prompting {#2-9-code-prompting}
+### 2.9 代码 Prompting {#2-9-code-prompting}
 
-Code prompting refers to specialized techniques for code-related tasks. These techniques leverage LLMs' ability to understand and generate programming languages, enabling them to write new code, explain existing code, debug issues, and translate between languages.
+代码 prompting 指的是用于代码相关任务的专门技术。这些技术利用 LLM 理解和生成编程语言的能力，使它们能够编写新代码、解释现有代码、调试问题以及在语言之间进行翻译。
 
-Effective code prompting typically involves clear specifications, appropriate context (libraries, frameworks, style guidelines), and sometimes examples of similar code. Temperature settings tend to be lower (0.1-0.3) for more deterministic outputs.
+有效的代码 prompting 通常涉及清晰的规范、适当的上下文（库、框架、风格指南），有时还包括类似代码的示例。Temperature 设置往往较低（0.1-0.3）以获得更确定性的输出。
 
 ```java
 // Implementation of Section 2.9.1: Prompts for writing code
@@ -733,26 +733,26 @@ public void pt_code_prompting_translating_code(ChatClient chatClient) {
 }
 ```
 
-Code prompting is especially valuable for automated code documentation, prototyping, learning programming concepts, and translating between programming languages. The effectiveness can be further enhanced by combining it with techniques like few-shot prompting or chain-of-thought.
+代码 prompting 对于自动化代码文档、原型设计、学习编程概念以及在编程语言之间进行翻译特别有价值。通过将其与少样本 prompting 或思维链等技术结合使用，可以进一步增强其有效性。
 
-**Reference:** Chen, M., et al. (2021). "Evaluating Large Language Models Trained on Code." arXiv:2107.03374. <https://arxiv.org/abs/2107.03374>
+**参考文献：** Chen, M., et al. (2021). "Evaluating Large Language Models Trained on Code." arXiv:2107.03374. <https://arxiv.org/abs/2107.03374>
 
-## Conclusion {#conclusion}
+## 结论 {#conclusion}
 
-Spring AI provides an elegant Java API for implementing all major prompt engineering techniques. By combining these techniques with Spring’s powerful entity mapping and fluent API, developers can build sophisticated AI-powered applications with clean, maintainable code.
+Spring AI 为实现所有主要的 Prompt 工程技术提供了优雅的 Java API。通过将这些技术与 Spring 强大的实体映射和流式 API 结合使用，开发人员可以用干净、可维护的代码构建复杂的 AI 驱动应用程序。
 
-The most effective approach often involves combining multiple techniques - for example, using system prompts with few-shot examples, or chain-of-thought with role prompting. Spring AI’s flexible API makes these combinations straightforward to implement.
+最有效的方法通常涉及组合多种技术 - 例如，将系统 Prompt 与少样本示例一起使用，或将思维链与角色 prompting 结合使用。Spring AI 灵活的 API 使这些组合易于实现。
 
-For production applications, remember to:
+对于生产应用程序，请记住：
 
-1. Test prompts with different parameters (temperature, top-k, top-p)
-2. Consider using self-consistency for critical decision-making
-3. Leverage Spring AI’s entity mapping for type-safe responses
-4. Use contextual prompting to provide application-specific knowledge
+1. 使用不同的参数（temperature、top-k、top-p）测试 Prompt
+2. 考虑对关键决策使用自我一致性
+3. 利用 Spring AI 的实体映射获得类型安全的响应
+4. 使用上下文 prompting 提供应用程序特定的知识
 
-With these techniques and Spring AI’s powerful abstractions, you can create robust AI-powered applications that deliver consistent, high-quality results.
+通过这些技术和 Spring AI 强大的抽象，您可以创建健壮的 AI 驱动应用程序，提供一致、高质量的结果。
 
-## References {#references}
+## 参考文献 {#references}
 
 1. Brown, T. B., et al. (2020). "Language Models are Few-Shot Learners." arXiv:2005.14165.
 2. Wei, J., et al. (2022). "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models." arXiv:2201.11903.
@@ -765,4 +765,4 @@ With these techniques and Spring AI’s powerful abstractions, you can create ro
 9. Chen, M., et al. (2021). "Evaluating Large Language Models Trained on Code." arXiv:2107.03374.
 10. [Spring AI Documentation](https://docs.spring.io/spring-ai/reference/index.html)
 11. [ChatClient API Reference](https://docs.spring.io/spring-ai/reference/api/chatclient.html)
-12. [Google’s Prompt Engineering Guide](https://www.kaggle.com/whitepaper-prompt-engineering)
+12. [Google's Prompt Engineering Guide](https://www.kaggle.com/whitepaper-prompt-engineering)

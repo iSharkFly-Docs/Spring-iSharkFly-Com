@@ -1,28 +1,28 @@
-# Moderation
+# Moderation 内容审核
 
-## Introduction {#introduction}
+## 简介 {#introduction}
 
-Spring AI supports OpenAI’s Moderation model, which allows you to detect potentially harmful or sensitive content in text.
-Follow this [guide](https://platform.openai.com/docs/guides/moderation) to for more information on OpenAI’s moderation model.
+Spring AI 支持 OpenAI 的 Moderation 模型，允许您检测文本中潜在的有害或敏感内容。
+请按照此[指南](https://platform.openai.com/docs/guides/moderation)了解有关 OpenAI moderation 模型的更多信息。
 
-::: info NOTE
-Starting from version `2.0.0-M5`, Spring AI uses the official `openai-java` SDK under the hood for all OpenAI models. The transition is expected to be seamless and there are no breaking changes for existing users of the OpenAI API properties and builders. If you find any issues, please report them to us at [Spring AI GitHub Issues](https://github.com/spring-projects/spring-ai/issues).
+::: info 注意
+从版本 `2.0.0-M5` 开始，Spring AI 在底层使用官方的 `openai-java` SDK 用于所有 OpenAI 模型。预计过渡将是无缝的，对于 OpenAI API 属性和构建器的现有用户没有破坏性更改。如果您发现任何问题，请在 [Spring AI GitHub Issues](https://github.com/spring-projects/spring-ai/issues) 向我们报告。
 :::
 
-## Prerequisites {#prerequisites}
+## 先决条件 {#prerequisites}
 
-1. Create an OpenAI account and obtain an API key. You can sign up at the [OpenAI signup page](https://platform.openai.com/signup) and generate an API key on the [API Keys page](https://platform.openai.com/account/api-keys).
-2. Add the `spring-ai-openai` dependency to your project’s build file. For more information, refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section.
+1. 创建 OpenAI 账户并获取 API 密钥。您可以在 [OpenAI 注册页面](https://platform.openai.com/signup)注册，并在 [API 密钥页面](https://platform.openai.com/account/api-keys)生成 API 密钥。
+2. 将 `spring-ai-openai` 依赖项添加到项目的构建文件。有关更多信息，请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的构件名称有重大变化。
+请参阅[升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html)了解更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the OpenAI Moderation Model.
-To enable it add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 OpenAI Moderation 模型提供 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -31,7 +31,7 @@ To enable it add the following dependency to your project’s Maven `pom.xml` fi
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file:
+或添加到 Gradle `build.gradle` 构建文件：
 
 ```groovy
 dependencies {
@@ -39,74 +39,74 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-## Moderation Properties {#moderation-properties}
+## Moderation 属性 {#moderation-properties}
 
-### Connection Properties {#connection-properties}
+### 连接属性 {#connection-properties}
 
-The prefix spring.ai.openai is used as the property prefix that lets you connect to OpenAI.
+前缀 spring.ai.openai 用作让您连接到 OpenAI 的属性前缀。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.openai.base-url | The URL to connect to | <https://api.openai.com> |
-| spring.ai.openai.api-key | The API Key | \- |
-| spring.ai.openai.organization-id | Optionally you can specify which organization is used for an API request. | \- |
-| spring.ai.openai.project-id | Optionally, you can specify which project is used for an API request. | \- |
-| spring.ai.openai.timeout | Request timeout for the OpenAI client. | 60 sec. |
-| spring.ai.openai.max-retries | Maximum number of retries for the OpenAI client. | 3 |
-| spring.ai.openai.proxy | Proxy settings for the OpenAI client. | \- |
-| spring.ai.openai.custom-headers | Custom HTTP headers to add to OpenAI client requests. | empty |
-| spring.ai.openai.connection-pool-metrics-enabled | Whether to enable connection pool metrics for the underlying OkHttp client. | false |
+| 属性 | 描述 | 默认值 |
+| spring.ai.openai.base-url | 要连接的 URL | <https://api.openai.com> |
+| spring.ai.openai.api-key | API 密钥 | \- |
+| spring.ai.openai.organization-id | 可选地，您可以指定用于 API 请求的组织。 | \- |
+| spring.ai.openai.project-id | 可选地，您可以指定用于 API 请求的项目。 | \- |
+| spring.ai.openai.timeout | OpenAI 客户端的请求超时。 | 60 秒 |
+| spring.ai.openai.max-retries | OpenAI 客户端的最大重试次数。 | 3 |
+| spring.ai.openai.proxy | OpenAI 客户端的代理设置。 | \- |
+| spring.ai.openai.custom-headers | 添加到 OpenAI 客户端请求的自定义 HTTP 头。 | 空 |
+| spring.ai.openai.connection-pool-metrics-enabled | 是否为底层 OkHttp 客户端启用连接池指标。 | false |
 
-::: tip TIP
-For users that belong to multiple organizations (or are accessing their projects through their legacy user API key), optionally, you can specify which organization and project is used for an API request.
-Usage from these API requests will count as usage for the specified organization and project.
+::: tip 提示
+对于属于多个组织的用户（或通过其旧版用户 API 密钥访问其项目的用户），可选地，您可以指定用于 API 请求的组织和项目。
+这些 API 请求的使用将计为指定组织和项目的使用。
 :::
 
-### Configuration Properties {#configuration-properties}
+### 配置属性 {#configuration-properties}
 
-::: info NOTE
-Enabling and disabling of the embedding auto-configurations are now configured via top level properties with the prefix `spring.ai.model.moderation`.
+::: info 注意
+embedding 自动配置的启用和禁用现在通过前缀为 `spring.ai.model.moderation` 的顶级属性配置。
 
-To enable, spring.ai.model.moderation=openai (It is enabled by default)
+要启用，spring.ai.model.moderation=openai（默认启用）
 
-To disable, spring.ai.model.moderation=none (or any value which doesn’t match openai)
+要禁用，spring.ai.model.moderation=none（或任何与 openai 不匹配的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-The prefix spring.ai.openai.moderation is used as the property prefix for configuring the OpenAI moderation model.
+前缀 spring.ai.openai.moderation 用作配置 OpenAI moderation 模型的属性前缀。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.model.moderation | Enable Moderation model | openai |
-| spring.ai.openai.moderation.base-url | The URL to connect to | <https://api.openai.com> |
-| spring.ai.openai.moderation.api-key | The API Key | \- |
-| spring.ai.openai.moderation.organization-id | Optionally you can specify which organization is used for an API request. | \- |
-| spring.ai.openai.moderation.project-id | Optionally, you can specify which project is used for an API request. | \- |
-| spring.ai.openai.moderation.model | ID of the model to use for moderation. | omni-moderation-latest |
+| 属性 | 描述 | 默认值 |
+| spring.ai.model.moderation | 启用 Moderation 模型 | openai |
+| spring.ai.openai.moderation.base-url | 要连接的 URL | <https://api.openai.com> |
+| spring.ai.openai.moderation.api-key | API 密钥 | \- |
+| spring.ai.openai.moderation.organization-id | 可选地，您可以指定用于 API 请求的组织。 | \- |
+| spring.ai.openai.moderation.project-id | 可选地，您可以指定用于 API 请求的项目。 | \- |
+| spring.ai.openai.moderation.model | 用于 moderation 的模型 ID。 | omni-moderation-latest |
 
-::: info NOTE
-You can override the common `spring.ai.openai.base-url`, `spring.ai.openai.api-key`, `spring.ai.openai.organization-id` and `spring.ai.openai.project-id` properties.
-The `spring.ai.openai.moderation.base-url`, `spring.ai.openai.moderation.api-key`, `spring.ai.openai.moderation.organization-id` and `spring.ai.openai.moderation.project-id` properties, if set, take precedence over the common properties.
-This is useful if you want to use different OpenAI accounts for different models and different model endpoints.
+::: info 注意
+您可以覆盖通用的 `spring.ai.openai.base-url`、`spring.ai.openai.api-key`、`spring.ai.openai.organization-id` 和 `spring.ai.openai.project-id` 属性。
+如果设置了 `spring.ai.openai.moderation.base-url`、`spring.ai.openai.moderation.api-key`、`spring.ai.openai.moderation.organization-id` 和 `spring.ai.openai.moderation.project-id` 属性，它们优先于通用属性。
+当您想为不同的模型和不同的模型端点使用不同的 OpenAI 账户时，这很有用。
 :::
 
-::: tip TIP
-All properties prefixed with `spring.ai.openai.moderation` can be overridden at runtime.
+::: tip 提示
+所有以 `spring.ai.openai.moderation` 为前缀的属性都可以在运行时覆盖。
 :::
 
-## Runtime Options {#runtime-options}
+## 运行时选项 {#runtime-options}
 
-The OpenAiModerationOptions class provides the options to use when making a moderation request.
-On start-up, the options specified by spring.ai.openai.moderation are used, but you can override these at runtime.
+OpenAiModerationOptions 类提供发出 moderation 请求时使用的选项。
+启动时，使用 spring.ai.openai.moderation 指定的选项，但您可以在运行时覆盖这些选项。
 
-For example:
+例如：
 
 ```java
 OpenAiModerationOptions moderationOptions = OpenAiModerationOptions.builder()
@@ -116,19 +116,19 @@ OpenAiModerationOptions moderationOptions = OpenAiModerationOptions.builder()
 ModerationPrompt moderationPrompt = new ModerationPrompt("Text to be moderated", this.moderationOptions);
 ModerationResponse response = openAiModerationModel.call(this.moderationPrompt);
 
-// Access the moderation results
+// 访问 moderation 结果
 Moderation moderation = moderationResponse.getResult().getOutput();
 
-// Print general information
+// 打印一般信息
 System.out.println("Moderation ID: " + moderation.getId());
 System.out.println("Model used: " + moderation.getModel());
 
-// Access the moderation results (there's usually only one, but it's a list)
+// 访问 moderation 结果（通常只有一个，但它是一个列表）
 for (ModerationResult result : moderation.getResults()) {
     System.out.println("\nModeration Result:");
     System.out.println("Flagged: " + result.isFlagged());
 
-    // Access categories
+    // 访问类别
     Categories categories = this.result.getCategories();
     System.out.println("\nCategories:");
     System.out.println("Sexual: " + categories.isSexual());
@@ -143,7 +143,7 @@ for (ModerationResult result : moderation.getResults()) {
     System.out.println("Harassment/Threatening: " + categories.isHarassmentThreatening());
     System.out.println("Violence: " + categories.isViolence());
 
-    // Access category scores
+    // 访问类别分数
     CategoryScores scores = this.result.getCategoryScores();
     System.out.println("\nCategory Scores:");
     System.out.println("Sexual: " + scores.getSexual());
@@ -160,9 +160,9 @@ for (ModerationResult result : moderation.getResults()) {
 }
 ```
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-Add the `spring-ai-openai` dependency to your project’s Maven `pom.xml` file:
+将 `spring-ai-openai` 依赖项添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -171,7 +171,7 @@ Add the `spring-ai-openai` dependency to your project’s Maven `pom.xml` file:
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file:
+或添加到 Gradle `build.gradle` 构建文件：
 
 ```groovy
 dependencies {
@@ -179,11 +179,11 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅[依赖管理](/spring/spring-ai/getting-started#dependency-management)部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-Next, create an OpenAiModerationModel:
+接下来，创建 OpenAiModerationModel：
 
 ```java
 OpenAiModerationApi openAiModerationApi = new OpenAiModerationApi(System.getenv("OPENAI_API_KEY"));
@@ -198,11 +198,11 @@ ModerationPrompt moderationPrompt = new ModerationPrompt("Text to be moderated",
 ModerationResponse response = this.openAiModerationModel.call(this.moderationPrompt);
 ```
 
-## Customizing the HTTP Client {#customizing-the-http-client}
+## 自定义 HTTP 客户端 {#customizing-the-http-client}
 
-Spring AI uses the official `openai-java` SDK under the hood and configures its HTTP transport with a custom OkHttp client built by `SpringAiOpenAiHttpClient.Builder`.
-You can intercept that builder before the underlying `OkHttpClient` is created by exposing one or more `OpenAiHttpClientBuilderCustomizer` beans.
-Each customizer receives the same builder used by every OpenAI model (chat, embedding, image, audio, moderation), so the customization applies uniformly.
+Spring AI 在底层使用官方的 `openai-java` SDK，并使用由 `SpringAiOpenAiHttpClient.Builder` 构建的自定义 OkHttp 客户端配置其 HTTP 传输。
+您可以通过暴露一个或多个 `OpenAiHttpClientBuilderCustomizer` bean 在底层 `OkHttpClient` 创建之前拦截该构建器。
+每个定制器接收每个 OpenAI 模型（chat、embedding、image、audio、moderation）使用的相同构建器，因此定制统一应用。
 
 ```java
 @FunctionalInterface
@@ -211,15 +211,15 @@ public interface OpenAiHttpClientBuilderCustomizer {
 }
 ```
 
-Typical use cases include:
+典型用例包括：
 
-- registering OkHttp `Interceptor` instances (authentication, propagation headers, custom logging);
-- swapping the dispatcher `ExecutorService` (for example, to route async I/O through virtual threads);
-- configuring proxy, SSL, hostname verification, or the connection-pool sizing exposed by the builder.
+- 注册 OkHttp `Interceptor` 实例（身份验证、传播头、自定义日志记录）；
+- 交换调度器 `ExecutorService`（例如，通过虚拟线程路由异步 I/O）；
+- 配置构建器公开的代理、SSL、主机名验证或连接池大小。
 
-When several customizers are present, they are applied in `@Order` / `Ordered` order, after Spring AI’s own defaults, so user code wins.
+当存在多个定制器时，它们按 `@Order` / `Ordered` 顺序应用，在 Spring AI 自己的默认值之后，因此用户代码获胜。
 
-The same hook is available when wiring a model manually via the `OpenAi*Model.Builder`:
+通过 `OpenAi*Model.Builder` 手动连接模型时，可以使用相同的钩子：
 
 ```java
 var chatModel = OpenAiChatModel.builder()
@@ -228,6 +228,6 @@ var chatModel = OpenAiChatModel.builder()
     .build();
 ```
 
-## Example Code {#example-code}
+## 示例代码 {#example-code}
 
-The `OpenAiModerationModelIT` test provides some general examples of how to use the library. You can refer to this test for more detailed usage examples.
+`OpenAiModerationModelIT` 测试提供了一些关于如何使用库的一般示例。您可以参考此测试了解更详细的使用示例。

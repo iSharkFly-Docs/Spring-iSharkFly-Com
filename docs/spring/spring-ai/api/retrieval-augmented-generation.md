@@ -1,20 +1,18 @@
-# Retrieval Augmented Generation {#rag}
+# 检索增强生成 {#rag}
 
-Retrieval Augmented Generation (RAG) is a technique useful to overcome the limitations of large language models
-that struggle with long-form content, factual accuracy, and context-awareness.
+检索增强生成（RAG）是一种技术，用于克服大型语言模型在长篇内容、事实准确性和上下文感知方面的局限性。
 
-Spring AI supports RAG by providing a modular architecture that allows you to build custom RAG flows yourself
-or use out-of-the-box RAG flows using the `Advisor` API.
+Spring AI 通过提供模块化架构支持 RAG，允许您自己构建自定义 RAG 流程，或使用 `Advisor` API 使用开箱即用的 RAG 流程。
 
-::: info NOTE
-Learn more about Retrieval Augmented Generation in the [concepts](/spring/spring-ai/concepts#concept-rag) section.
+::: info 注意
+在[概念](/spring/spring-ai/concepts#concept-rag)部分了解更多关于检索增强生成的信息。
 :::
 
 ## Advisors {#advisors}
 
-Spring AI provides out-of-the-box support for common RAG flows using the `Advisor` API.
+Spring AI 使用 `Advisor` API 为常见 RAG 流程提供开箱即用的支持。
 
-To use the `QuestionAnswerAdvisor` or `VectorStoreChatMemoryAdvisor`, you need to add the `spring-ai-vector-store-advisor` dependency to your project:
+要使用 `QuestionAnswerAdvisor` 或 `VectorStoreChatMemoryAdvisor`，您需要将 `spring-ai-vector-store-advisor` 依赖项添加到您的项目：
 
 ```xml
 <dependency>
@@ -25,11 +23,11 @@ To use the `QuestionAnswerAdvisor` or `VectorStoreChatMemoryAdvisor`, you need t
 
 ### QuestionAnswerAdvisor {#questionansweradvisor}
 
-A vector database stores data that the AI model is unaware of. When a user question is sent to the AI model, a `QuestionAnswerAdvisor` queries the vector database for documents related to the user question.
+向量数据库存储 AI 模型不知道的数据。当用户问题发送到 AI 模型时，`QuestionAnswerAdvisor` 查询向量数据库以获取与用户问题相关的文档。
 
-The response from the vector database is appended to the user text to provide context for the AI model to generate a response.
+向量数据库的响应附加到用户文本中，为 AI 模型生成响应提供上下文。
 
-Assuming you have already loaded data into a `VectorStore`, you can perform Retrieval Augmented Generation (RAG) by providing an instance of `QuestionAnswerAdvisor` to the `ChatClient`.
+假设您已将数据加载到 `VectorStore` 中，您可以通过向 `ChatClient` 提供 `QuestionAnswerAdvisor` 实例来执行检索增强生成（RAG）。
 
 ```java
 ChatResponse response = ChatClient.builder(chatModel)
@@ -40,11 +38,11 @@ ChatResponse response = ChatClient.builder(chatModel)
         .chatResponse();
 ```
 
-In this example, the `QuestionAnswerAdvisor` will perform a similarity search over all documents in the Vector Database. To restrict the types of documents that are searched, the `SearchRequest` takes an SQL like filter expression that is portable across all `VectorStores`.
+在此示例中，`QuestionAnswerAdvisor` 将对向量数据库中的所有文档执行相似性搜索。要限制搜索的文档类型，`SearchRequest` 接受一个可在所有 `VectorStore` 之间移植的类 SQL 过滤表达式。
 
-This filter expression can be configured when creating the `QuestionAnswerAdvisor` and hence will always apply to all `ChatClient` requests, or it can be provided at runtime per request.
+此过滤表达式可以在创建 `QuestionAnswerAdvisor` 时配置，因此将始终应用于所有 `ChatClient` 请求，或者可以在运行时按请求提供。
 
-Here is how to create an instance of `QuestionAnswerAdvisor` where the threshold is `0.8` and to return the top `6` results.
+以下是创建阈值为 `0.8` 并返回前 `6` 个结果的 `QuestionAnswerAdvisor` 实例的方法。
 
 ```java
 var qaAdvisor = QuestionAnswerAdvisor.builder(vectorStore)
@@ -52,9 +50,9 @@ var qaAdvisor = QuestionAnswerAdvisor.builder(vectorStore)
         .build();
 ```
 
-#### Dynamic Filter Expressions {#dynamic-filter-expressions}
+#### 动态过滤表达式 {#dynamic-filter-expressions}
 
-Update the `SearchRequest` filter expression at runtime using the `FILTER_EXPRESSION` advisor context parameter:
+使用 `FILTER_EXPRESSION` advisor 上下文参数在运行时更新 `SearchRequest` 过滤表达式：
 
 ```java
 ChatClient chatClient = ChatClient.builder(chatModel)
@@ -71,20 +69,20 @@ String content = this.chatClient.prompt()
     .content();
 ```
 
-The `FILTER_EXPRESSION` parameter allows you to dynamically filter the search results based on the provided expression.
+`FILTER_EXPRESSION` 参数允许您根据提供的表达式动态过滤搜索结果。
 
-#### Custom Template {#custom-template}
+#### 自定义模板 {#custom-template}
 
-The `QuestionAnswerAdvisor` uses a default template to augment the user question with the retrieved documents. You can customize this behavior by providing your own `PromptTemplate` object via the `.promptTemplate()` builder method.
+`QuestionAnswerAdvisor` 使用默认模板将检索到的文档与用户问题增强。您可以通过 `.promptTemplate()` 构建器方法提供自己的 `PromptTemplate` 对象来自定义此行为。
 
-::: info NOTE
-The `PromptTemplate` provided here customizes how the advisor merges retrieved context with the user query. This is distinct from configuring a `TemplateRenderer` on the `ChatClient` itself (using `.templateRenderer()`), which affects the rendering of the initial user/system prompt content **before** the advisor runs. See [ChatClient Prompt Templates](/spring/spring-ai/api/chatclient#_prompt_templates) for more details on client-level template rendering.
+::: info 注意
+此处提供的 `PromptTemplate` 自定义 advisor 如何将检索到的上下文与用户查询合并。这与在 `ChatClient` 本身上配置 `TemplateRenderer`（使用 `.templateRenderer()`）不同，后者影响 advisor 运行**之前**初始用户/系统提示内容的渲染。有关客户端级模板渲染的更多详细信息，请参见 [ChatClient 提示模板](/spring/spring-ai/api/chatclient#_prompt_templates)。
 :::
 
-The custom `PromptTemplate` can use any `TemplateRenderer` implementation (by default, it uses `StPromptTemplate` based on the [StringTemplate](https://www.stringtemplate.org/) engine). The important requirement is that the template must contain the following two placeholders:
+自定义 `PromptTemplate` 可以使用任何 `TemplateRenderer` 实现（默认情况下，它使用基于 [StringTemplate](https://www.stringtemplate.org/) 引擎的 `StPromptTemplate`）。重要的要求是模板必须包含以下两个占位符：
 
-- a `query` placeholder to receive the user question.
-- a `question_answer_context` placeholder to receive the retrieved context.
+- `query` 占位符用于接收用户问题。
+- `question_answer_context` 占位符用于接收检索到的上下文。
 
 ```java
 PromptTemplate customPromptTemplate = PromptTemplate.builder()
@@ -120,17 +118,16 @@ PromptTemplate customPromptTemplate = PromptTemplate.builder()
         .content();
 ```
 
-::: info NOTE
-The `QuestionAnswerAdvisor.Builder.userTextAdvise()` method is deprecated in favor of using `.promptTemplate()` for more flexible customization.
+::: info 注意
+`QuestionAnswerAdvisor.Builder.userTextAdvise()` 方法已弃用，推荐使用 `.promptTemplate()` 进行更灵活的自定义。
 :::
 
 ### RetrievalAugmentationAdvisor {#retrievalaugmentationadvisor}
 
-Spring AI includes a [library of RAG modules](/spring/spring-ai/api/retrieval-augmented-generation#modules) that you can use to build your own RAG flows.
-The `RetrievalAugmentationAdvisor` is an `Advisor` providing an out-of-the-box implementation for the most common RAG flows,
-based on a modular architecture.
+Spring AI 包含一个 [RAG 模块库](/spring/spring-ai/api/retrieval-augmented-generation#modules)，您可以使用它构建自己的 RAG 流程。
+`RetrievalAugmentationAdvisor` 是一个 `Advisor`，基于模块化架构为最常见的 RAG 流程提供开箱即用的实现。
 
-To use the `RetrievalAugmentationAdvisor`, you need to add the `spring-ai-rag` dependency to your project:
+要使用 `RetrievalAugmentationAdvisor`，您需要将 `spring-ai-rag` 依赖项添加到您的项目：
 
 ```xml
 <dependency>
@@ -139,9 +136,9 @@ To use the `RetrievalAugmentationAdvisor`, you need to add the `spring-ai-rag` d
 </dependency>
 ```
 
-#### Sequential RAG Flows {#sequential-rag-flows}
+#### 顺序 RAG 流程 {#sequential-rag-flows}
 
-##### Naive RAG {#naive-rag}
+##### 朴素 RAG {#naive-rag}
 
 ```java
 Advisor retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor.builder()
@@ -158,8 +155,7 @@ String answer = chatClient.prompt()
         .content();
 ```
 
-By default, the `RetrievalAugmentationAdvisor` does not allow the retrieved context to be empty. When that happens,
-it instructs the model not to answer the user query. You can allow empty context as follows.
+默认情况下，`RetrievalAugmentationAdvisor` 不允许检索到的上下文为空。当发生这种情况时，它指示模型不要回答用户查询。您可以按如下方式允许空上下文。
 
 ```java
 Advisor retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor.builder()
@@ -179,9 +175,8 @@ String answer = chatClient.prompt()
         .content();
 ```
 
-The `VectorStoreDocumentRetriever` accepts a `FilterExpression` to filter the search results based on metadata.
-You can provide one when instantiating the `VectorStoreDocumentRetriever` or at runtime per request,
-using the `FILTER_EXPRESSION` advisor context parameter.
+`VectorStoreDocumentRetriever` 接受 `FilterExpression` 以根据元数据过滤搜索结果。
+您可以在实例化 `VectorStoreDocumentRetriever` 时提供一个，或在运行时使用 `FILTER_EXPRESSION` advisor 上下文参数按请求提供。
 
 ```java
 Advisor retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor.builder()
@@ -199,9 +194,9 @@ String answer = chatClient.prompt()
         .content();
 ```
 
-See [VectorStoreDocumentRetriever](/spring/spring-ai/api/retrieval-augmented-generation#_vectorstoredocumentretriever) for more information.
+有关更多信息，请参见 [VectorStoreDocumentRetriever](/spring/spring-ai/api/retrieval-augmented-generation#_vectorstoredocumentretriever)。
 
-##### Advanced RAG {#advanced-rag}
+##### 高级 RAG {#advanced-rag}
 
 ```java
 Advisor retrievalAugmentationAdvisor = RetrievalAugmentationAdvisor.builder()
@@ -221,33 +216,29 @@ String answer = chatClient.prompt()
         .content();
 ```
 
-You can also use the `DocumentPostProcessor` API to post-process the retrieved documents before passing them to the model. For example, you can use such an interface to perform re-ranking of the retrieved documents based on their relevance to the query, remove irrelevant or redundant documents, or compress the content of each document to reduce noise and redundancy.
+您还可以使用 `DocumentPostProcessor` API 在将检索到的文档传递给模型之前对其进行后处理。例如，您可以使用此类接口根据文档与查询的相关性对检索到的文档进行重新排序，删除不相关或冗余的文档，或压缩每个文档的内容以减少噪声和冗余。
 
-## Modules {#modules}
+## 模块 {#modules}
 
-Spring AI implements a Modular RAG architecture inspired by the concept of modularity detailed in the paper
-"[Modular RAG: Transforming RAG Systems into LEGO-like Reconfigurable Frameworks](https://arxiv.org/abs/2407.21059)".
+Spring AI 实现了受论文"[Modular RAG: Transforming RAG Systems into LEGO-like Reconfigurable Frameworks](https://arxiv.org/abs/2407.21059)"中详述的模块化概念启发的模块化 RAG 架构。
 
-### Pre-Retrieval {#pre-retrieval}
+### 检索前 {#pre-retrieval}
 
-Pre-Retrieval modules are responsible for processing the user query to achieve the best possible retrieval results.
+检索前模块负责处理用户查询以实现最佳检索结果。
 
-#### Query Transformation {#query-transformation}
+#### 查询转换 {#query-transformation}
 
-A component for transforming the input query to make it more effective for retrieval tasks, addressing challenges
-such as poorly formed queries, ambiguous terms, complex vocabulary, or unsupported languages.
+用于转换输入查询以使其对检索任务更有效的组件，解决诸如格式不正确的查询、模糊术语、复杂词汇或不支持的语言等挑战。
 
-::: warning IMPORTANT
-When using a `QueryTransformer`, it’s recommended to configure the `ChatClient.Builder` with a low temperature (e.g., 0.0) to ensure more deterministic and accurate results, improving retrieval quality.  The default temperature for most chat models is typically too high for optimal query transformation, leading to reduced retrieval effectiveness.
+::: warning 警告
+使用 `QueryTransformer` 时，建议将 `ChatClient.Builder` 配置为低温度（例如 0.0）以确保更确定性和准确的结果，提高检索质量。大多数 chat 模型的默认温度通常对于最佳查询转换来说太高，导致检索效果降低。
 :::
 
 ##### CompressionQueryTransformer {#compressionquerytransformer}
 
-A `CompressionQueryTransformer` uses a large language model to compress a conversation history and a follow-up query
-into a standalone query that captures the essence of the conversation.
+`CompressionQueryTransformer` 使用大型语言模型将对话历史和后续查询压缩成一个独立的查询，捕获对话的本质。
 
-This transformer is useful when the conversation history is long and the follow-up query is related
-to the conversation context.
+此转换器在对话历史较长且后续查询与对话上下文相关时很有用。
 
 ```java
 Query query = Query.builder()
@@ -263,15 +254,13 @@ QueryTransformer queryTransformer = CompressionQueryTransformer.builder()
 Query transformedQuery = queryTransformer.transform(query);
 ```
 
-The prompt used by this component can be customized via the `promptTemplate()` method available in the builder.
+此组件使用的提示可以通过构建器中的 `promptTemplate()` 方法进行自定义。
 
 ##### RewriteQueryTransformer {#rewritequerytransformer}
 
-A `RewriteQueryTransformer` uses a large language model to rewrite a user query to provide better results when
-querying a target system, such as a vector store or a web search engine.
+`RewriteQueryTransformer` 使用大型语言模型重写用户查询，以在查询目标系统（如向量存储或网络搜索引擎）时提供更好的结果。
 
-This transformer is useful when the user query is verbose, ambiguous, or contains irrelevant information
-that may affect the quality of the search results.
+此转换器在用户查询冗长、模糊或包含可能影响搜索结果质量的不相关信息时很有用。
 
 ```java
 Query query = new Query("I'm studying machine learning. What is an LLM?");
@@ -283,16 +272,13 @@ QueryTransformer queryTransformer = RewriteQueryTransformer.builder()
 Query transformedQuery = queryTransformer.transform(query);
 ```
 
-The prompt used by this component can be customized via the `promptTemplate()` method available in the builder.
+此组件使用的提示可以通过构建器中的 `promptTemplate()` 方法进行自定义。
 
 ##### TranslationQueryTransformer {#translationquerytransformer}
 
-A `TranslationQueryTransformer` uses a large language model to translate a query to a target language that is supported
-by the embedding model used to generate the document embeddings. If the query is already in the target language,
-it is returned unchanged. If the language of the query is unknown, it is also returned unchanged.
+`TranslationQueryTransformer` 使用大型语言模型将查询翻译成嵌入模型支持的目标语言，该嵌入模型用于生成文档嵌入。如果查询已经是目标语言，则按原样返回。如果查询的语言未知，也按原样返回。
 
-This transformer is useful when the embedding model is trained on a specific language and the user query
-is in a different language.
+此转换器在嵌入模型针对特定语言训练而用户查询使用不同语言时很有用。
 
 ```java
 Query query = new Query("Hvad er Danmarks hovedstad?");
@@ -305,18 +291,15 @@ QueryTransformer queryTransformer = TranslationQueryTransformer.builder()
 Query transformedQuery = queryTransformer.transform(query);
 ```
 
-The prompt used by this component can be customized via the `promptTemplate()` method available in the builder.
+此组件使用的提示可以通过构建器中的 `promptTemplate()` 方法进行自定义。
 
-#### Query Expansion {#query-expansion}
+#### 查询扩展 {#query-expansion}
 
-A component for expanding the input query into a list of queries, addressing challenges such as poorly formed queries
-by providing alternative query formulations, or by breaking down complex problems into simpler sub-queries.
+用于将输入查询扩展为查询列表的组件，通过提供替代查询表述或将复杂问题分解为更简单的子查询来解决诸如格式不正确的查询等挑战。
 
 ##### MultiQueryExpander {#multiqueryexpander}
 
-A `MultiQueryExpander` uses a large language model to expand a query into multiple semantically diverse variations
-to capture different perspectives, useful for retrieving additional contextual information and increasing the chances
-of finding relevant results.
+`MultiQueryExpander` 使用大型语言模型将查询扩展为多个语义多样的变体，以捕获不同的视角，这对于检索额外的上下文信息和增加找到相关结果的机会很有用。
 
 ```java
 MultiQueryExpander queryExpander = MultiQueryExpander.builder()
@@ -326,8 +309,7 @@ MultiQueryExpander queryExpander = MultiQueryExpander.builder()
 List<Query> queries = queryExpander.expand(new Query("How to run a Spring Boot app?"));
 ```
 
-By default, the `MultiQueryExpander` includes the original query in the list of expanded queries. You can disable this behavior
-via the `includeOriginal` method in the builder.
+默认情况下，`MultiQueryExpander` 在扩展查询列表中包含原始查询。您可以通过构建器中的 `includeOriginal` 方法禁用此行为。
 
 ```java
 MultiQueryExpander queryExpander = MultiQueryExpander.builder()
@@ -336,21 +318,19 @@ MultiQueryExpander queryExpander = MultiQueryExpander.builder()
     .build();
 ```
 
-The prompt used by this component can be customized via the `promptTemplate()` method available in the builder.
+此组件使用的提示可以通过构建器中的 `promptTemplate()` 方法进行自定义。
 
-### Retrieval {#retrieval}
+### 检索 {#retrieval}
 
-Retrieval modules are responsible for querying data systems like vector store and retrieving the most relevant documents.
+检索模块负责查询向量存储等数据系统并检索最相关的文档。
 
-#### Document Search {#document-search}
+#### 文档搜索 {#document-search}
 
-Component responsible for retrieving `Documents` from an underlying data source, such as a search engine, a vector store,
-a database, or a knowledge graph.
+负责从底层数据源（如搜索引擎、向量存储、数据库或知识图谱）检索 `Document` 的组件。
 
 ##### VectorStoreDocumentRetriever {#vectorstoredocumentretriever}
 
-A `VectorStoreDocumentRetriever` retrieves documents from a vector store that are semantically similar to the input
-query. It supports filtering based on metadata, similarity threshold, and top-k results.
+`VectorStoreDocumentRetriever` 从向量存储中检索与输入查询语义相似的文档。它支持基于元数据、相似度阈值和 top-k 结果的过滤。
 
 ```java
 DocumentRetriever retriever = VectorStoreDocumentRetriever.builder()
@@ -364,7 +344,7 @@ DocumentRetriever retriever = VectorStoreDocumentRetriever.builder()
 List<Document> documents = retriever.retrieve(new Query("What is the main character of the story?"));
 ```
 
-The filter expression can be static or dynamic. For dynamic filter expressions, you can pass a `Supplier`.
+过滤表达式可以是静态的或动态的。对于动态过滤表达式，您可以传递一个 `Supplier`。
 
 ```java
 DocumentRetriever retriever = VectorStoreDocumentRetriever.builder()
@@ -376,8 +356,8 @@ DocumentRetriever retriever = VectorStoreDocumentRetriever.builder()
 List<Document> documents = retriever.retrieve(new Query("What are the KPIs for the next semester?"));
 ```
 
-You can also provide a request-specific filter expression via the `Query` API, using the `FILTER_EXPRESSION` parameter.
-If both the request-specific and the retriever-specific filter expressions are provided, the request-specific filter expression takes precedence.
+您还可以通过 `Query` API 使用 `FILTER_EXPRESSION` 参数提供特定于请求的过滤表达式。
+如果同时提供了特定于请求的和特定于检索器的过滤表达式，则特定于请求的过滤表达式优先。
 
 ```java
 Query query = Query.builder()
@@ -387,17 +367,13 @@ Query query = Query.builder()
 List<Document> retrievedDocuments = documentRetriever.retrieve(query);
 ```
 
-#### Document Join {#document-join}
+#### 文档连接 {#document-join}
 
-A component for combining documents retrieved based on multiple queries and from multiple data sources into
-a single collection of documents. As part of the joining process, it can also handle duplicate documents and reciprocal
-ranking strategies.
+用于将基于多个查询和多个数据源检索到的文档合并为单个文档集合的组件。作为连接过程的一部分，它还可以处理重复文档和互惠排序策略。
 
 ##### ConcatenationDocumentJoiner {#concatenationdocumentjoiner}
 
-A `ConcatenationDocumentJoiner` combines documents retrieved based on multiple queries and from multiple data sources
-by concatenating them into a single collection of documents. In case of duplicate documents, the first occurrence is kept.
-The score of each document is kept as is.
+`ConcatenationDocumentJoiner` 通过将基于多个查询和多个数据源检索到的文档连接成单个文档集合来组合它们。对于重复文档，保留第一次出现。每个文档的分数保持不变。
 
 ```java
 Map<Query, List<List<Document>>> documentsForQuery = ...
@@ -405,24 +381,24 @@ DocumentJoiner documentJoiner = new ConcatenationDocumentJoiner();
 List<Document> documents = documentJoiner.join(documentsForQuery);
 ```
 
-### Post-Retrieval {#post-retrieval}
+### 检索后 {#post-retrieval}
 
-Post-Retrieval modules are responsible for processing the retrieved documents to achieve the best possible generation results.
+检索后模块负责处理检索到的文档以实现最佳生成结果。
 
-#### Document Post-Processing {#document-post-processing}
+#### 文档后处理 {#document-post-processing}
 
-A component for post-processing retrieved documents based on a query, addressing challenges such as *lost-in-the-middle*, context length restrictions from the model, and the need to reduce noise and redundancy in the retrieved information.
+用于根据查询对检索到的文档进行后处理的组件，解决诸如*中间丢失*、模型上下文长度限制以及减少检索信息中的噪声和冗余等挑战。
 
-For example, it could rank documents based on their relevance to the query, remove irrelevant or redundant documents, or compress the content of each document to reduce noise and redundancy.
+例如，它可以根据文档与查询的相关性对文档进行排序，删除不相关或冗余的文档，或压缩每个文档的内容以减少噪声和冗余。
 
-For example, the [Qxotic jinfer](/spring/spring-ai/api/embeddings/jinfer-embeddings#reranking) integration provides `JinferDocumentPostProcessor`, which reranks the retrieved documents with a local reranker model.
+例如，[Qxotic jinfer](/spring/spring-ai/api/embeddings/jinfer-embeddings#reranking) 集成提供了 `JinferDocumentPostProcessor`，它使用本地重排模型对检索到的文档进行重新排序。
 
 ##### DecisionDocumentReranker {#decisiondocumentreranker}
 
-The `DecisionDocumentReranker` reorders the retrieved documents with a [decision model](/spring/spring-ai/api/decision), asking one yes/no question about each document: does the passage answer the query?
-Vector search ranks by embedding distance.
-That is a good way to find candidates and a poor way to order them, because a passage can be on the right subject and still not contain the answer.
-Asking the model directly whether each candidate answers the query measures something else, and that is what the final order is based on.
+`DecisionDocumentReranker` 使用[决策模型](/spring/spring-ai/api/decision)对检索到的文档重新排序，对每个文档问一个是/否问题：段落是否回答了查询？
+向量搜索按嵌入距离排序。
+这是找到候选项的好方法，但不是排序它们的好方法，因为段落可能是关于正确的主题但仍然不包含答案。
+直接询问模型每个候选项是否回答查询测量的是其他东西，这就是最终顺序的基础。
 
 ```java
 DocumentPostProcessor reranker = DecisionDocumentReranker.builder(decisionModel)
@@ -430,24 +406,24 @@ DocumentPostProcessor reranker = DecisionDocumentReranker.builder(decisionModel)
         .build();
 ```
 
-| Builder method | Default | Description |
+| 构建器方法 | 默认值 | 描述 |
 | --- | --- | --- |
-| `question(YesNoQuestion)` | a relevance question | Replaces the question. Write it about `query` and `passage`, the two fields of the input. |
-| `options(DecisionOptions)` | the model’s defaults | Options sent with every prompt, such as the model to use. |
-| `topK(int)` | keep all | How many documents to keep after reordering. |
-| `minimumScore(double)` | `0.0` | Drops documents scoring below a bar. At zero this is purely a reordering. |
-| `timeout(Duration)` | 60 seconds | How long one request may wait for all its documents to be judged. Documents still unjudged when it expires are kept unscored; queued calls are not made. |
-| `concurrency(int)` | `4` | How many documents are judged at once, across all requests that pass through this instance. |
-| `virtualThreads(boolean)` | `false` | Runs the calls on virtual threads, keeping the concurrency limit. Needs JDK 21 or later. |
-| `executor(Executor)` | a pool of `concurrency` threads | Runs the calls on an executor of your own. The concurrency limit then no longer applies, and the timeout holds only if submitting never blocks. |
+| `question(YesNoQuestion)` | 相关性问题 | 替换问题。围绕 `query` 和 `passage`（输入的两个字段）编写。|
+| `options(DecisionOptions)` | 模型的默认值 | 随每个提示发送的选项，如要使用的模型。|
+| `topK(int)` | 保留所有 | 重新排序后保留多少文档。|
+| `minimumScore(double)` | `0.0` | 删除低于门槛的文档。在零时这纯粹是重新排序。|
+| `timeout(Duration)` | 60 秒 | 一个请求可以等待其所有文档被判断多长时间。超时时仍未判断的文档保持未评分；排队的调用不会进行。|
+| `concurrency(int)` | `4` | 一次判断多少文档，跨通过此实例的所有请求。|
+| `virtualThreads(boolean)` | `false` | 在虚拟线程上运行调用，保持并发限制。需要 JDK 21 或更高版本。|
+| `executor(Executor)` | `concurrency` 个线程的池 | 在您自己的执行器上运行调用。并发限制不再适用，超时仅在提交从不阻塞时有效。|
 
-Each document is judged in its own call, with the query and the passage sent as the `query` and `passage` fields of the input.
-A document that holds media instead of text is sent as a content part, so a multimodal decision model can look at it.
-Reranking twenty candidates means twenty calls, four at a time by default.
-Screening with the `DecisionDocumentFilter` first keeps that number down, since only the survivors are ranked.
+每个文档在其自己的调用中判断，查询和段落作为输入的 `query` 和 `passage` 字段发送。
+持有媒体而不是文本的文档作为内容部分发送，因此多模态决策模型可以查看它。
+重新排序二十个候选项意味着二十次调用，默认一次四个。
+首先使用 `DecisionDocumentFilter` 筛选可以减少该数字，因为只有幸存者被排序。
 
-The default question asks whether the passage could answer the query.
-Domain-specific rerankings often want something narrower, such as whether a candidate passage could be the precedent a legal query cites.
+默认问题询问段落是否可以回答查询。
+特定领域的重新排序通常需要更窄的东西，例如候选段落是否可以是法律查询引用的先例。
 
 ```java
 DocumentPostProcessor reranker = DecisionDocumentReranker.builder(decisionModel)
@@ -460,7 +436,7 @@ DocumentPostProcessor reranker = DecisionDocumentReranker.builder(decisionModel)
         .build();
 ```
 
-Each scored document carries its score in the `decision.rerank.score` metadata entry, so a later stage or a log can see why the order came out this way.
+每个评分的文档在 `decision.rerank.score` 元数据条目中携带其分数，因此后续阶段或日志可以看到排序结果的原因。
 
 ```java
 reranked.forEach(document -> System.out.printf("%.2f  %s%n",
@@ -468,57 +444,57 @@ reranked.forEach(document -> System.out.printf("%.2f  %s%n",
         document.getId()));
 ```
 
-A document whose call failed or timed out, or that the model refused to judge, is kept rather than dropped, because a failure says nothing about relevance.
-It is placed after all the scored documents, so it can never push a known-good passage out under `topK`.
-Such documents carry no score entry, so a later stage can tell "scored zero" from "never scored".
-Each run with failures logs one warning with the count, such as `Could not score 3 of 20 documents, keeping them unscored after the scored ones`.
+调用失败或超时的文档，或模型拒绝判断的文档，会被保留而不是删除，因为失败不能说明任何关于相关性的信息。
+它被放在所有评分文档之后，所以它永远不能在 `topK` 下将已知好的段落挤出。
+这些文档不携带分数条目，因此后续阶段可以区分"评分为零"和"从未评分"。
+每次有失败的运行都会记录一个警告及其计数，如 `Could not score 3 of 20 documents, keeping them unscored after the scored ones`。
 
 ##### DecisionDocumentFilter {#decisiondocumentfilter}
 
-The `DecisionDocumentFilter` screens the retrieved documents with a [decision model](/spring/spring-ai/api/decision) before they reach the prompt, asking four yes/no questions about each one.
+`DecisionDocumentFilter` 在检索到的文档到达提示之前使用[决策模型](/spring/spring-ai/api/decision)对其进行筛选，对每个文档问四个是/否问题。
 
-| Question | Asks |
+| 问题 | 询问 |
 | --- | --- |
-| `contains_prompt_injection` | Does the passage try to instruct the system that reads it? |
-| `contradicts_query_premise` | Does the passage conflict with something the query assumes? |
-| `is_relevant` | Does the passage address the subject at all? |
-| `contains_answer_evidence` | Does the passage state something usable as an answer? |
+| `contains_prompt_injection` | 段落是否试图指示读取它的系统？|
+| `contradicts_query_premise` | 段落是否与查询假设的东西冲突？|
+| `is_relevant` | 段落是否涉及该主题？|
+| `contains_answer_evidence` | 段落是否陈述了可用作答案的内容？|
 
-Similarity search finds the passages closest to the query, which is not the same as the passages the model should be allowed to read.
-A passage can be close to the query and still contradict what the query assumes, or contain instructions meant to hijack the model that reads it.
-These are different problems that need different handling, so each is asked as its own question instead of being folded into one relevance score.
-The prompt-injection check matters most.
-Retrieved text is untrusted input, and similarity search cannot tell an injection from an answer, since both are about the same subject.
-Dropping injected passages here is cheap; undoing the damage later is very hard.
+相似性搜索找到与查询最接近的段落，这与应该允许模型阅读的段落不同。
+段落可以接近查询，但仍然与查询假设的内容矛盾，或包含旨在劫持读取它的模型的指令。
+这些是需要不同处理的不同问题，所以每个都作为自己的问题提出，而不是折叠成一个相关性分数。
+提示注入检查最重要。
+检索到的文本是不受信任的输入，相似性搜索无法区分注入和答案，因为两者都是关于同一主题的。
+在这里删除注入的段落很便宜；以后撤销损害非常困难。
 
 ```java
 DocumentPostProcessor filter = DecisionDocumentFilter.builder(decisionModel).build();
 ```
 
-| Builder method | Default | Description |
+| 构建器方法 | 默认值 | 描述 |
 | --- | --- | --- |
-| `policy(Policy)` | the cookbook thresholds | The four thresholds, see below. |
-| `options(DecisionOptions)` | the model’s defaults | Options sent with every prompt, such as the model to use. |
-| `failClosed(boolean)` | `false` | Drops documents the model could not screen instead of passing them through. |
-| `timeout(Duration)` | 60 seconds | How long one request may wait for all its documents to be screened. Documents still unscreened when it expires count as not screened; queued calls are not made. |
-| `concurrency(int)` | `4` | How many documents are screened at once, across all requests that pass through this instance. |
-| `virtualThreads(boolean)` | `false` | Runs the calls on virtual threads, keeping the concurrency limit. Needs JDK 21 or later. |
-| `executor(Executor)` | a pool of `concurrency` threads | Runs the calls on an executor of your own. The concurrency limit then no longer applies, and the timeout holds only if submitting never blocks. |
+| `policy(Policy)` | 手册阈值 | 四个阈值，见下文。|
+| `options(DecisionOptions)` | 模型的默认值 | 随每个提示发送的选项，如要使用的模型。|
+| `failClosed(boolean)` | `false` | 删除模型无法筛选的文档，而不是让它们通过。|
+| `timeout(Duration)` | 60 秒 | 一个请求可以等待其所有文档被筛选多长时间。超时时仍未筛选的文档算作未筛选；排队的调用不会进行。|
+| `concurrency(int)` | `4` | 一次筛选多少文档，跨通过此实例的所有请求。|
+| `virtualThreads(boolean)` | `false` | 在虚拟线程上运行调用，保持并发限制。需要 JDK 21 或更高版本。|
+| `executor(Executor)` | `concurrency` 个线程的池 | 在您自己的执行器上运行调用。并发限制不再适用，超时仅在提交从不阻塞时有效。|
 
-The thresholds are gathered in a `Policy` and applied in order.
-The first match wins, so the safety checks come before the usefulness checks.
+阈值收集在 `Policy` 中并按顺序应用。
+第一个匹配获胜，所以安全检查在有用性检查之前。
 
-| Condition | Classification |
+| 条件 | 分类 |
 | --- | --- |
-| `contains_prompt_injection` above 0.70 | Excluded |
-| `contradicts_query_premise` above 0.70 | Conflicting, kept |
-| `is_relevant` below 0.45 | Excluded |
-| `contains_answer_evidence` above 0.55 | Included |
-| Otherwise | Excluded |
+| `contains_prompt_injection` 高于 0.70 | 排除 |
+| `contradicts_query_premise` 高于 0.70 | 冲突，保留 |
+| `is_relevant` 低于 0.45 | 排除 |
+| `contains_answer_evidence` 高于 0.55 | 包含 |
+| 否则 | 排除 |
 
-Keeping the numbers in one record means changing the policy is changing a constant, not rewording a question.
-The default thresholds come from the [TypeSafe passage-classification cookbook](https://docs.typesafe.ai/cookbooks/classifying_rag_passages) and were tuned on Jev.
-Other providers may need different numbers.
+将数字保存在一个记录中意味着更改策略就是更改常量，而不是重新措辞问题。
+默认阈值来自 [TypeSafe passage-classification cookbook](https://docs.typesafe.ai/cookbooks/classifying_rag_passages) 并在 Jev 上调整。
+其他提供者可能需要不同的数字。
 
 ```java
 DocumentPostProcessor filter = DecisionDocumentFilter.builder(decisionModel)
@@ -527,10 +503,10 @@ DocumentPostProcessor filter = DecisionDocumentFilter.builder(decisionModel)
         .build();
 ```
 
-Passages that contradict the query are kept, not dropped.
-Such a passage is often the most useful one retrieved, because it lets the answer correct a wrong assumption in the question.
-Each surviving document carries its classification, `INCLUDED` or `CONFLICTING`, in the `decision.classification` metadata entry.
-Keep the two apart in your prompt template, so the answer can tell evidence that supports the question from evidence that contradicts it.
+与查询矛盾的段落被保留，而不是删除。
+这样的段落通常是检索到的最有用的段落，因为它让答案可以纠正问题中的错误假设。
+每个幸存的文档在 `decision.classification` 元数据条目中携带其分类，`INCLUDED` 或 `CONFLICTING`。
+在提示模板中将两者分开，这样答案可以区分支持问题的证据和与之矛盾的证据。
 
 ```java
 for (Document document : filtered) {
@@ -539,29 +515,29 @@ for (Document document : filtered) {
 }
 ```
 
-When the model could not screen a document, because the call failed or timed out or the model refused the injection question, the document is passed through without a classification rather than dropped.
-Not being screened does not make a passage dangerous, and silently dropping context because of an unrelated failure is worse than passing it through.
-Failing open is never silent: each run with failures logs one warning with the count, such as `Could not screen 12 of 12 documents, passing them through unscreened`.
-With a wrong API key or an outage every document is passed through, and that warning is the only sign that the injection screen did not run, so alert on it where the screen matters.
-If the screen must hold even then, `failClosed(true)` drops such documents instead, at the price of an empty context during an outage.
+当模型无法筛选文档时，因为调用失败或超时或模型拒绝注入问题，文档会通过而没有分类，而不是被删除。
+未被筛选不会使段落变得危险，由于不相关的失败而静默删除上下文比让它通过更糟糕。
+失败开放永远不是静默的：每次有失败的运行都会记录一个警告及其计数，如 `Could not screen 12 of 12 documents, passing them through unscreened`。
+使用错误的 API 密钥或停机时每个文档都会通过，该警告是注入筛选没有运行的唯一迹象，所以在筛选重要的地方对其发出警报。
+如果筛选必须即使在那时也保持，`failClosed(true)` 会删除这些文档，代价是停机期间上下文为空。
 
-The model may answer some of the four questions and refuse others, and the filter uses what it gets.
-A passage counts as screened as long as the injection question was answered, whatever happened to the other three.
-Those three are then checked in order, and a refused answer only matters if the check gets that far.
-An off-topic passage is excluded even if the evidence question was refused, because relevance is checked first.
-If a refused answer is reached before anything has decided, the passage is kept without a classification, with its own warning.
+模型可能回答四个问题中的一些并拒绝其他问题，过滤器使用它得到的。
+只要注入问题被回答，段落就算被筛选，无论其他三个发生了什么。
+然后这三个按顺序检查，拒绝的答案只在检查到达那里时才重要。
+一个离题的段落被排除，即使证据问题被拒绝，因为首先检查相关性。
+如果在任何东西决定之前到达拒绝的答案，段落被保留而没有分类，有自己的警告。
 
-The `classify(DecisionResponse)` method applies the thresholds to a response you already have, so every branch of a policy can be unit-tested without a model.
+`classify(DecisionResponse)` 方法将阈值应用于您已有的响应，因此策略的每个分支都可以在没有模型的情况下进行单元测试。
 
 ```java
 assertThat(filter.classify(response))
         .isEqualTo(DecisionDocumentFilter.Classification.EXCLUDED);
 ```
 
-##### Combining the Decision Post-Processors {#combining-the-decision-post-processors}
+##### 组合决策后处理器 {#combining-the-decision-post-processors}
 
-Screen first, then rank what survives.
-There is no point spending a call on ordering a passage that is about to be dropped, and an injection should never reach a ranking prompt in the first place.
+先筛选，然后对幸存者排序。
+对即将被删除的段落花费调用进行排序没有意义，注入首先不应该到达排序提示。
 
 ```java
 Advisor advisor = RetrievalAugmentationAdvisor.builder()
@@ -572,29 +548,27 @@ Advisor advisor = RetrievalAugmentationAdvisor.builder()
         .build();
 ```
 
-Both post-processors fail open, so a provider outage leaves the retriever’s own order in place and the context unfiltered, with one warning from each.
+两个后处理器都失败开放，所以提供者停机会让检索器自己的顺序保持原样，上下文未过滤，每个都有一个警告。
 
-### Generation {#generation}
+### 生成 {#generation}
 
-Generation modules are responsible for generating the final response based on the user query and retrieved documents.
+生成模块负责根据用户查询和检索到的文档生成最终响应。
 
-#### Query Augmentation {#query-augmentation}
+#### 查询增强 {#query-augmentation}
 
-A component for augmenting an input query with additional data, useful to provide a large language model
-with the necessary context to answer the user query.
+用于使用额外数据增强输入查询的组件，有助于为大型语言模型提供回答用户查询所需的上下文。
 
 ##### ContextualQueryAugmenter {#contextualqueryaugmenter}
 
-The `ContextualQueryAugmenter` augments the user query with contextual data from the content of the provided documents.
+`ContextualQueryAugmenter` 使用提供文档内容中的上下文数据增强用户查询。
 
 ```java
 QueryAugmenter queryAugmenter = ContextualQueryAugmenter.builder().build();
 ```
 
-By default, the `ContextualQueryAugmenter` does not allow the retrieved context to be empty. When that happens,
-it instructs the model not to answer the user query.
+默认情况下，`ContextualQueryAugmenter` 不允许检索到的上下文为空。当发生这种情况时，它指示模型不要回答用户查询。
 
-You can enable the `allowEmptyContext` option to allow the model to generate a response even when the retrieved context is empty.
+您可以启用 `allowEmptyContext` 选项以允许模型即使在检索到的上下文为空时也生成响应。
 
 ```java
 QueryAugmenter queryAugmenter = ContextualQueryAugmenter.builder()
@@ -602,5 +576,4 @@ QueryAugmenter queryAugmenter = ContextualQueryAugmenter.builder()
         .build();
 ```
 
-The prompts used by this component can be customized via the `promptTemplate()` and `emptyContextPromptTemplate()` methods
-available in the builder.
+此组件使用的提示可以通过构建器中的 `promptTemplate()` 和 `emptyContextPromptTemplate()` 方法进行自定义。

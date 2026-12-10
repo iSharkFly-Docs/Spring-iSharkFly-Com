@@ -1,10 +1,10 @@
-# Evaluation Testing
+# 评估测试
 
-Testing AI applications requires evaluating the generated content to ensure the AI model has not produced a hallucinated response.
+测试 AI 应用程序需要评估生成的内容，以确保 AI 模型没有产生幻觉响应。
 
-One method to evaluate the response is to use the AI model itself for evaluation. Select the best AI model for the evaluation, which may not be the same model used to generate the response.
+评估响应的一种方法是使用 AI 模型本身进行评估。选择最适合评估的 AI 模型，这可能与用于生成响应的模型不同。
 
-The Spring AI interface for evaluating responses is `Evaluator`, defined as:
+用于评估响应的 Spring AI 接口是 `Evaluator`，定义如下：
 
 ```java
 @FunctionalInterface
@@ -13,7 +13,7 @@ public interface Evaluator {
 }
 ```
 
-The input to the evaluation is the `EvaluationRequest` defined as
+评估的输入是 `EvaluationRequest`，定义如下：
 
 ```java
 public class EvaluationRequest {
@@ -34,17 +34,17 @@ public class EvaluationRequest {
 }
 ```
 
-- `userText`: The raw input from the user as a `String`
-- `dataList`: Contextual data, such as from Retrieval Augmented Generation, appended to the raw input.
-- `responseContent`: The AI model’s response content as a `String`
+- `userText`：用户的原始输入，作为 `String`
+- `dataList`：上下文数据，例如来自检索增强生成的数据，附加到原始输入
+- `responseContent`：AI 模型的响应内容，作为 `String`
 
 ## Relevancy Evaluator {#relevancy-evaluator}
 
-The `RelevancyEvaluator` is an implementation of the `Evaluator` interface, designed to assess the relevance of AI-generated responses against provided context. This evaluator helps assess the quality of a RAG flow by determining if the AI model’s response is relevant to the user’s input with respect to the retrieved context.
+`RelevancyEvaluator` 是 `Evaluator` 接口的实现，旨在评估 AI 生成的响应与提供的上下文的相关性。此评估器通过确定 AI 模型的响应是否与用户输入相关（相对于检索到的上下文）来帮助评估 RAG 流程的质量。
 
-The evaluation is based on the user input, the AI model’s response, and the context information. It uses a prompt template to ask the AI model if the response is relevant to the user input and context.
+评估基于用户输入、AI 模型的响应和上下文信息。它使用提示模板来询问 AI 模型响应是否与用户输入和上下文相关。
 
-This is the default prompt template used by the `RelevancyEvaluator`:
+这是 `RelevancyEvaluator` 使用的默认提示模板：
 
 ```text
 Your task is to evaluate if the response for the query
@@ -67,13 +67,13 @@ Context:
 Answer:
 ```
 
-::: info NOTE
-You can customize the prompt template by providing your own `PromptTemplate` object via the `.promptTemplate()` builder method. See [Custom Template](/spring/spring-ai/api/testing#_custom_template) for details.
+::: info 注意
+您可以通过 `.promptTemplate()` 构建器方法提供自己的 `PromptTemplate` 对象来自定义提示模板。请参阅 [自定义模板](/spring/spring-ai/api/testing#_custom_template) 了解详情。
 :::
 
-## Usage in Integration Tests {#usage-in-integration-tests}
+## 在集成测试中的用法 {#usage-in-integration-tests}
 
-Here is an example of usage of the `RelevancyEvaluator` in an integration test, validating the result of a RAG flow using the `RetrievalAugmentationAdvisor`:
+以下是在集成测试中使用 `RelevancyEvaluator` 的示例，使用 `RetrievalAugmentationAdvisor` 验证 RAG 流程的结果：
 
 ```java
 @Test
@@ -93,11 +93,11 @@ void evaluateRelevancy() {
         .chatResponse();
 
     EvaluationRequest evaluationRequest = new EvaluationRequest(
-        // The original user question
+        // 原始用户问题
         question,
-        // The retrieved context from the RAG flow
+        // 从 RAG 流程检索到的上下文
         chatResponse.getMetadata().get(RetrievalAugmentationAdvisor.DOCUMENT_CONTEXT),
-        // The AI model's response
+        // AI 模型的响应
         chatResponse.getResult().getOutput().getText()
     );
 
@@ -109,27 +109,27 @@ void evaluateRelevancy() {
 }
 ```
 
-You can find several integration tests in the Spring AI project that use the `RelevancyEvaluator` to test the functionality of the `QuestionAnswerAdvisor` (see [tests](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-integration-tests/src/test/java/org/springframework/ai/integration/tests/client/advisor/QuestionAnswerAdvisorIT.java)) and `RetrievalAugmentationAdvisor` (see [tests](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-integration-tests/src/test/java/org/springframework/ai/integration/tests/client/advisor/RetrievalAugmentationAdvisorIT.java)).
+您可以在 Spring AI 项目中找到几个使用 `RelevancyEvaluator` 来测试 `QuestionAnswerAdvisor`（见 [测试](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-integration-tests/src/test/java/org/springframework/ai/integration/tests/client/advisor/QuestionAnswerAdvisorIT.java)）和 `RetrievalAugmentationAdvisor`（见 [测试](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-integration-tests/src/test/java/org/springframework/ai/integration/tests/client/advisor/RetrievalAugmentationAdvisorIT.java)）功能的集成测试。
 
-### Custom Template {#custom-template}
+### 自定义模板 {#custom-template}
 
-The `RelevancyEvaluator` uses a default template to prompt the AI model for evaluation. You can customize this behavior by providing your own `PromptTemplate` object via the `.promptTemplate()` builder method.
+`RelevancyEvaluator` 使用默认模板来提示 AI 模型进行评估。您可以通过 `.promptTemplate()` 构建器方法提供自己的 `PromptTemplate` 对象来自定义此行为。
 
-The custom `PromptTemplate` can use any `TemplateRenderer` implementation (by default, it uses `StPromptTemplate` based on the [StringTemplate](https://www.stringtemplate.org/) engine). The important requirement is that the template must contain the following placeholders:
+自定义 `PromptTemplate` 可以使用任何 `TemplateRenderer` 实现（默认情况下，它使用基于 [StringTemplate](https://www.stringtemplate.org/) 引擎的 `StPromptTemplate`）。重要的要求是模板必须包含以下占位符：
 
-- a `query` placeholder to receive the user question.
-- a `response` placeholder to receive the AI model’s response.
-- a `context` placeholder to receive the context information.
+- `query` 占位符用于接收用户问题。
+- `response` 占位符用于接收 AI 模型的响应。
+- `context` 占位符用于接收上下文信息。
 
 ## FactCheckingEvaluator {#factcheckingevaluator}
 
-The FactCheckingEvaluator is another implementation of the Evaluator interface, designed to assess the factual accuracy of AI-generated responses against provided context. This evaluator helps detect and reduce hallucinations in AI outputs by verifying if a given statement (claim) is logically supported by the provided context (document).
+FactCheckingEvaluator 是 Evaluator 接口的另一个实现，旨在评估 AI 生成的响应相对于提供的上下文的事实准确性。此评估器通过验证给定陈述（声明）是否在逻辑上由提供的上下文（文档）支持，帮助检测和减少 AI 输出中的幻觉。
 
-The 'claim' and 'document' are presented to the AI model for evaluation. Smaller and more efficient AI models dedicated to this purpose are available, such as Bespoke’s Minicheck, which helps reduce the cost of performing these checks compared to flagship models like GPT-4. Minicheck is also available for use through Ollama.
+"声明"和"文档"被呈现给 AI 模型进行评估。有专门用于此目的的更小、更高效的 AI 模型，例如 Bespoke 的 Minicheck，与 GPT-4 等旗舰模型相比，它有助于降低执行这些检查的成本。Minicheck 也可以通过 Ollama 使用。
 
-### Usage {#usage}
+### 用法 {#usage}
 
-The FactCheckingEvaluator constructor takes a ChatClient.Builder as a parameter:
+FactCheckingEvaluator 构造函数接受一个 ChatClient.Builder 作为参数：
 
 ```java
 public FactCheckingEvaluator(ChatClient.Builder chatClientBuilder) {
@@ -137,39 +137,39 @@ public FactCheckingEvaluator(ChatClient.Builder chatClientBuilder) {
 }
 ```
 
-The evaluator uses the following prompt template for fact-checking:
+评估器使用以下提示模板进行事实检查：
 
 ```text
 Document: {document}
 Claim: {claim}
 ```
 
-Where `{document}` is the context information, and `{claim}` is the AI model’s response to be evaluated.
+其中 `{document}` 是上下文信息，`{claim}` 是要评估的 AI 模型响应。
 
-### Example {#example}
+### 示例 {#example}
 
-Here’s an example of how to use the FactCheckingEvaluator with an Ollama-based ChatModel, specifically the Bespoke-Minicheck model:
+以下是如何使用基于 Ollama 的 ChatModel（特别是 Bespoke-Minicheck 模型）使用 FactCheckingEvaluator 的示例：
 
 ```java
 @Test
 void testFactChecking() {
-  // Set up the Ollama API
+  // 设置 Ollama API
   OllamaApi ollamaApi = new OllamaApi("http://localhost:11434");
 
   ChatModel chatModel = new OllamaChatModel(ollamaApi,
 				OllamaChatOptions.builder().model(BESPOKE_MINICHECK).numPredict(2).temperature(0.0d).build())
 
-  // Create the FactCheckingEvaluator
+  // 创建 FactCheckingEvaluator
   var factCheckingEvaluator = new FactCheckingEvaluator(ChatClient.builder(chatModel));
 
-  // Example context and claim
+  // 示例上下文和声明
   String context = "The Earth is the third planet from the Sun and the only astronomical object known to harbor life.";
   String claim = "The Earth is the fourth planet from the Sun.";
 
-  // Create an EvaluationRequest
+  // 创建 EvaluationRequest
   EvaluationRequest evaluationRequest = new EvaluationRequest(context, Collections.emptyList(), claim);
 
-  // Perform the evaluation
+  // 执行评估
   EvaluationResponse evaluationResponse = factCheckingEvaluator.evaluate(evaluationRequest);
 
   assertFalse(evaluationResponse.isPass(), "The claim should not be supported by the context");

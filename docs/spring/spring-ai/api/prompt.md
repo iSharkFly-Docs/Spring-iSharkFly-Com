@@ -1,36 +1,36 @@
 # Prompts {#prompts}
 
-Prompts are the inputs that guide an AI model to generate specific outputs.
-The design and phrasing of these prompts significantly influence the model’s responses.
+Prompts 是引导 AI 模型生成特定输出的输入。
+这些 prompts 的设计和措辞显著影响模型的响应。
 
-At the lowest level of interaction with AI models in Spring AI, handling prompts in Spring AI is somewhat similar to managing the "View" in Spring MVC.
-This involves creating extensive text with placeholders for dynamic content.
-These placeholders are then replaced based on user requests or other code in the application.
-Another analogy is a SQL statement that contain placeholders for certain expressions.
+在与 Spring AI 中 AI 模型交互的最低级别，处理 prompts 有点类似于在 Spring MVC 中管理"视图"。
+这涉及创建带有动态内容占位符的大量文本。
+然后根据用户请求或应用程序中的其他代码替换这些占位符。
+另一个类比是包含某些表达式占位符的 SQL 语句。
 
-As Spring AI evolves, it will introduce higher levels of abstraction for interacting with AI models.
-The foundational classes described in this section can be likened to JDBC in terms of their role and functionality.
-The `ChatModel` class, for instance, is analogous to the core JDBC library in the JDK.
-The `ChatClient` class can be likened to the `JdbcClient`, built on top of `ChatModel` and providing more advanced constructs via `Advisor`
-to consider past interactions with the model, augment the prompt with additional contextual documents, and introduce agentic behavior.
+随着 Spring AI 的发展，它将引入与 AI 模型交互的更高级别抽象。
+本节中描述的基础类在其角色和功能上可以比作 JDBC。
+例如，`ChatModel` 类类似于 JDK 中的核心 JDBC 库。
+`ChatClient` 类可以比作 `JdbcClient`，它建立在 `ChatModel` 之上，并通过 `Advisor` 提供更高级的构造，
+以考虑与模型的过去交互，用额外的上下文文档增强 prompt，并引入代理行为。
 
-The structure of prompts has evolved over time within the AI field.
-Initially, prompts were simple strings.
-Over time, they grew to include placeholders for specific inputs, like "USER:", which the AI model recognizes.
-OpenAI have introduced even more structure to prompts by categorizing multiple message strings into distinct roles before they are processed by the AI model.
+prompts 的结构随着时间的推移在 AI 领域不断演变。
+最初，prompts 是简单的字符串。
+随着时间的推移，它们增长到包含特定输入的占位符，如"USER:"，AI 模型能够识别这些占位符。
+OpenAI 通过在 AI 模型处理之前将多个消息字符串分类为不同的角色，为 prompts 引入了更多结构。
 
-## API Overview {#api-overview}
+## API 概述 {#api-overview}
 
 ### Prompt {#prompt}
 
-It is common to use the `call()` method of `ChatModel` that takes a `Prompt` instance and returns a `ChatResponse`.
+通常使用接受 `Prompt` 实例并返回 `ChatResponse` 的 `ChatModel` 的 `call()` 方法。
 
-The `Prompt` class functions as a container for an organized series of `Message` objects and a request `ChatOptions`.
-Every `Message` embodies a unique role within the prompt, differing in its content and intent.
-These roles can encompass a variety of elements, from user inquiries to AI-generated responses to relevant background information.
-This arrangement enables intricate and detailed interactions with AI models, as the prompt is constructed from multiple messages, each assigned a specific role to play in the dialogue.
+`Prompt` 类作为有组织的 `Message` 对象系列和请求 `ChatOptions` 的容器。
+每个 `Message` 在 prompt 中体现独特的角色，在其内容和意图上有所不同。
+这些角色可以包含各种元素，从用户查询到 AI 生成的响应再到相关背景信息。
+这种安排能够与 AI 模型进行复杂详细的交互，因为 prompt 由多个消息构成，每个消息都被分配在对话中扮演特定角色。
 
-Below is a truncated version of the Prompt class, with constructors and utility methods omitted for brevity:
+以下是 Prompt 类的截断版本，为简洁起见省略了构造函数和实用方法：
 
 ```java
 public class Prompt implements ModelRequest<List<Message>> {
@@ -41,28 +41,28 @@ public class Prompt implements ModelRequest<List<Message>> {
 }
 ```
 
-#### Convenience Methods {#convenience-methods}
+#### 便捷方法 {#convenience-methods}
 
-The `Prompt` class provides several convenience methods for accessing messages by their role:
+`Prompt` 类提供了几个按角色访问消息的便捷方法：
 
-**Single Message Access:**
+**单个消息访问：**
 
-- `getUserMessage()`: Returns the last user message in the prompt, or an empty `UserMessage` if none exists
-- `getSystemMessage()`: Returns the first system message in the prompt, or an empty `SystemMessage` if none exists
-- `getLastUserOrToolResponseMessage()`: Returns the last user or tool response message, useful for conversation continuity
+- `getUserMessage()`：返回 prompt 中最后一个用户消息，如果不存在则返回空的 `UserMessage`
+- `getSystemMessage()`：返回 prompt 中第一个系统消息，如果不存在则返回空的 `SystemMessage`
+- `getLastUserOrToolResponseMessage()`：返回最后一个用户或工具响应消息，对于对话连续性很有用
 
-**Multiple Message Access:**
+**多个消息访问：**
 
-- `getUserMessages()`: Returns a list of all user messages in the prompt, preserving their order
-- `getSystemMessages()`: Returns a list of all system messages in the prompt, preserving their order
+- `getUserMessages()`：返回 prompt 中所有用户消息的列表，保持其顺序
+- `getSystemMessages()`：返回 prompt 中所有系统消息的列表，保持其顺序
 
-These methods are particularly useful when working with multi-turn conversations or when you need to process messages by role.
+这些方法在处理多轮对话或需要按角色处理消息时特别有用。
 
 ### Message {#message}
 
-The `Message` interface encapsulates a `Prompt` textual content, a collection of metadata attributes, and a categorization known as `MessageType`.
+`Message` 接口封装了 `Prompt` 的文本内容、元数据属性集合以及称为 `MessageType` 的分类。
 
-The interface is defined as follows:
+接口定义如下：
 
 ```java
 public interface Content {
@@ -78,7 +78,7 @@ public interface Message extends Content {
 }
 ```
 
-The multimodal message types implement also the `MediaContent` interface providing a list of `Media` content objects.
+多模态消息类型还实现了 `MediaContent` 接口，提供 `Media` 内容对象列表。
 
 ```java
 public interface MediaContent extends Content {
@@ -88,9 +88,9 @@ public interface MediaContent extends Content {
 }
 ```
 
-All subclasses of `AbstractMessage` hold their content as an ordered list of `MessagePart` entries, available through `getParts()`.
-`getText()` joins the `TextPart` entries and `getMedia()` (in `UserMessage`) selects the `MediaPart` entries, in part order, so the two accessors stay valid views over the parts.
-Text and media can therefore interleave in a user message: add the parts in the order they should reach the model.
+`AbstractMessage` 的所有子类将其内容作为有序的 `MessagePart` 条目列表持有，可通过 `getParts()` 获取。
+`getText()` 连接 `TextPart` 条目，`getMedia()`（在 `UserMessage` 中）按部分顺序选择 `MediaPart` 条目，因此这两个访问器保持为对 parts 的有效视图。
+因此，文本和媒体可以在用户消息中交错：按照应该到达模型的顺序添加 parts。
 
 ```java
 UserMessage message = UserMessage.builder()
@@ -100,39 +100,39 @@ UserMessage message = UserMessage.builder()
     .build();
 ```
 
-The `text(...)` and `media(...)` builder methods keep working and replace the corresponding parts, so an advisor that rewrites the question through `mutate().text(...)` keeps the media.
-A builder without explicit parts produces the legacy order, text then media.
-The `AssistantMessage` builder follows the same rule: `content(...)`, `toolCalls(...)` and `media(...)` replace the text, tool call and media parts in place, so `mutate().content(...)` rewrites the text without moving the reasoning or tool calls, and `mutate().toolCalls(List.of())` removes the tool calls.
-Likewise, `responses(...)` on the `ToolResponseMessage` builder replaces its tool result parts.
-These setters take effect when the message is built, so they also replace parts of their type that were added to the builder after the setter was called.
-When the builder holds no part of a setter’s type, the new parts go where the legacy order has them: the text before the tool call and media parts, the tool calls before the media parts, the media at the end.
-The `getMedia()` list is an unmodifiable view; add media through the builder.
+`text(...)` 和 `media(...)` 构建器方法继续工作并替换相应的 parts，因此通过 `mutate().text(...)` 重写问题的 advisor 保留媒体。
+没有显式 parts 的构建器产生传统顺序，先文本后媒体。
+`AssistantMessage` 构建器遵循相同的规则：`content(...)`、`toolCalls(...)` 和 `media(...)` 原地替换文本、工具调用和媒体 parts，因此 `mutate().content(...)` 重写文本而不移动推理或工具调用，`mutate().toolCalls(List.of())` 删除工具调用。
+同样，`ToolResponseMessage` 构建器上的 `responses(...)` 替换其工具结果 parts。
+这些设置器在消息构建时生效，因此它们也会替换在设置器被调用后添加到构建器的相同类型的 parts。
+当构建器不持有设置器类型的 part 时，新 parts 按照传统顺序放置：文本在工具调用和媒体 parts 之前，工具调用在媒体 parts 之前，媒体在最后。
+`getMedia()` 列表是不可修改的视图；通过构建器添加媒体。
 
-Various implementations of the `Message` interface correspond to different categories of messages that an AI model can process.
-The Models distinguish between message categories based on conversational roles.
+`Message` 接口的各种实现对应于 AI 模型可以处理的不同消息类别。
+模型根据对话角色区分消息类别。
 
 ![Spring AI Message API](/spring/spring-ai/images/spring-ai-message-api.jpg)
 
-These roles are effectively mapped by the `MessageType`, as discussed below.
+这些角色由 `MessageType` 有效映射，如下所述。
 
-#### Roles {#roles}
+#### 角色 {#roles}
 
-Each message is assigned a specific role.
-These roles categorize the messages, clarifying the context and purpose of each segment of the prompt for the AI model.
-This structured approach enhances the nuance and effectiveness of communication with the AI, as each part of the prompt plays a distinct and defined role in the interaction.
+每个消息都被分配一个特定的角色。
+这些角色对消息进行分类，为 AI 模型阐明 prompt 每个部分的上下文和目的。
+这种结构化方法增强了与 AI 通信的细微差别和有效性，因为 prompt 的每个部分在交互中都扮演着独特且定义明确的角色。
 
-The primary roles are:
+主要角色包括：
 
-- System Role: Guides the AI’s behavior and response style, setting parameters or rules for how the AI interprets and replies to the input. It’s akin to providing instructions to the AI before initiating a conversation.
-- User Role: Represents the user’s input – their questions, commands, or statements to the AI. This role is fundamental as it forms the basis of the AI’s response.
-- Assistant Role: The AI’s response to the user’s input.
-  More than just an answer or reaction, it’s crucial for maintaining the flow of the conversation.
-  By tracking the AI’s previous responses (its 'Assistant Role' messages), the system ensures coherent and contextually relevant interactions.
-  The Assistant message may contain Function Tool Call request information as well.
-  It’s like a special feature in the AI, used when needed to perform specific functions such as calculations, fetching data, or other tasks beyond just talking.
-- Tool/Function Role: The Tool/Function Role focuses on returning additional information in response to Tool Call Assistant Messages.
+- System 角色：指导 AI 的行为和响应风格，设置 AI 解释和回复输入的参数或规则。就像在开始对话之前向 AI 提供指令一样。
+- User 角色：代表用户的输入——他们向 AI 提出的问题、命令或陈述。这个角色是基础性的，因为它构成了 AI 响应的基础。
+- Assistant 角色：AI 对用户输入的响应。
+  不仅仅是答案或反应，它对于维护对话流程至关重要。
+  通过跟踪 AI 以前的响应（它的"Assistant 角色"消息），系统确保连贯且上下文相关的交互。
+  Assistant 消息也可能包含函数工具调用请求信息。
+  它就像 AI 中的一个特殊功能，在需要时用于执行特定功能，如计算、获取数据或其他超出简单对话的任务。
+- Tool/Function 角色：Tool/Function 角色专注于响应工具调用 Assistant 消息返回附加信息。
 
-Roles are represented as an enumeration in Spring AI as shown below
+角色在 Spring AI 中表示为枚举，如下所示
 
 ```java
 public enum MessageType {
@@ -151,16 +151,16 @@ public enum MessageType {
 
 ### PromptTemplate {#prompttemplate}
 
-A key component for prompt templating in Spring AI is the `PromptTemplate` class, designed to facilitate the creation of structured prompts that are then sent to the AI model for processing
+Spring AI 中 prompt 模板的关键组件是 `PromptTemplate` 类，旨在促进创建结构化 prompts，然后发送到 AI 模型进行处理
 
 ```java
 public class PromptTemplate implements PromptTemplateActions, PromptTemplateMessageActions {
 
-    // Other methods to be discussed later
+    // 其他方法稍后讨论
 }
 ```
 
-This class uses the `TemplateRenderer` API to render templates. By default, Spring AI uses the `StTemplateRenderer` implementation, which is based on the open-source [StringTemplate](https://www.stringtemplate.org/) engine developed by Terence Parr. Template variables are identified by the `{}` syntax, but you can configure the delimiters to use other syntax as well.
+此类使用 `TemplateRenderer` API 来渲染模板。默认情况下，Spring AI 使用 `StTemplateRenderer` 实现，它基于 Terence Parr 开发的开源 [StringTemplate](https://www.stringtemplate.org/) 引擎。模板变量通过 `{}` 语法标识，但您也可以配置分隔符以使用其他语法。
 
 ```java
 public interface TemplateRenderer extends BiFunction<String, Map<String, Object>, String> {
@@ -171,12 +171,12 @@ public interface TemplateRenderer extends BiFunction<String, Map<String, Object>
 }
 ```
 
-Spring AI uses the `TemplateRenderer` interface to handle the actual substitution of variables into the template string.
-The default implementation uses [StringTemplate](#StringTemplate).
-You can provide your own implementation of `TemplateRenderer` if you need custom logic.
-For scenarios where no template rendering is required (e.g., the template string is already complete), you can use the provided `NoOpTemplateRenderer`.
+Spring AI 使用 `TemplateRenderer` 接口来处理将变量实际替换到模板字符串中。
+默认实现使用 [StringTemplate](#StringTemplate)。
+如果需要自定义逻辑，您可以提供自己的 `TemplateRenderer` 实现。
+对于不需要模板渲染的场景（例如，模板字符串已经完整），您可以使用提供的 `NoOpTemplateRenderer`。
 
-**Example using a custom StringTemplate renderer with '&lt;' and '&gt;' delimiters**
+**使用带有 '&lt;' 和 '&gt;' 分隔符的自定义 StringTemplate 渲染器示例**
 
 ```java
 PromptTemplate promptTemplate = PromptTemplate.builder()
@@ -189,17 +189,17 @@ PromptTemplate promptTemplate = PromptTemplate.builder()
 String prompt = promptTemplate.render(Map.of("composer", "John Williams"));
 ```
 
-The interfaces implemented by this class support different aspects of prompt creation:
+此类实现的接口支持 prompt 创建的不同方面：
 
-`PromptTemplateStringActions` focuses on creating and rendering prompt strings, representing the most basic form of prompt generation.
+`PromptTemplateStringActions` 专注于创建和渲染 prompt 字符串，代表最基本的 prompt 生成形式。
 
-`PromptTemplateMessageActions` is tailored for prompt creation through the generation and manipulation of `Message` objects.
+`PromptTemplateMessageActions` 专门用于通过生成和操作 `Message` 对象来创建 prompt。
 
-`PromptTemplateActions` is designed to return the `Prompt` object, which can be passed to `ChatModel` for generating a response.
+`PromptTemplateActions` 旨在返回 `Prompt` 对象，该对象可以传递给 `ChatModel` 以生成响应。
 
-While these interfaces might not be used extensively in many projects, they show the different approaches to prompt creation.
+虽然这些接口在许多项目中可能不会被广泛使用，但它们展示了 prompt 创建的不同方法。
 
-The implemented interfaces are
+实现的接口如下
 
 ```java
 public interface PromptTemplateStringActions {
@@ -211,9 +211,9 @@ public interface PromptTemplateStringActions {
 }
 ```
 
-The method `String render()`: Renders a prompt template into a final string format without external input, suitable for templates without placeholders or dynamic content.
+方法 `String render()`：将 prompt 模板渲染成最终字符串格式，无需外部输入，适用于没有占位符或动态内容的模板。
 
-The method `String render(Map<String, Object> model)`: Enhances rendering functionality to include dynamic content. It uses a `Map<String, Object>` where map keys are placeholder names in the prompt template, and values are the dynamic content to be inserted.
+方法 `String render(Map<String, Object> model)`：增强渲染功能以包含动态内容。它使用 `Map<String, Object>`，其中 map 键是 prompt 模板中的占位符名称，值是要插入的动态内容。
 
 ```java
 public interface PromptTemplateMessageActions {
@@ -227,11 +227,11 @@ public interface PromptTemplateMessageActions {
 }
 ```
 
-The method `Message createMessage()`: Creates a `Message` object without additional data, used for static or predefined message content.
+方法 `Message createMessage()`：创建没有附加数据的 `Message` 对象，用于静态或预定义的消息内容。
 
-The method `Message createMessage(List<Media> mediaList)`: Creates a `Message` object with static textual and media content.
+方法 `Message createMessage(List<Media> mediaList)`：创建带有静态文本和媒体内容的 `Message` 对象。
 
-The method `Message createMessage(Map<String, Object> model)`: Extends message creation to integrate dynamic content, accepting a `Map<String, Object>` where each entry represents a placeholder in the message template and its corresponding dynamic value.
+方法 `Message createMessage(Map<String, Object> model)`：扩展消息创建以集成动态内容，接受 `Map<String, Object>`，其中每个条目代表消息模板中的占位符及其对应的动态值。
 
 ```java
 public interface PromptTemplateActions extends PromptTemplateStringActions {
@@ -247,17 +247,17 @@ public interface PromptTemplateActions extends PromptTemplateStringActions {
 }
 ```
 
-The method `Prompt create()`: Generates a `Prompt` object without external data inputs, ideal for static or predefined prompts.
+方法 `Prompt create()`：生成没有外部数据输入的 `Prompt` 对象，适用于静态或预定义的 prompts。
 
-The method `Prompt create(ChatOptions modelOptions)`: Generates a `Prompt` object without external data inputs and with specific options for the chat request.
+方法 `Prompt create(ChatOptions modelOptions)`：生成没有外部数据输入但带有聊天请求特定选项的 `Prompt` 对象。
 
-The method `Prompt create(Map<String, Object> model)`: Expands prompt creation capabilities to include dynamic content, taking a `Map<String, Object>` where each map entry is a placeholder in the prompt template and its associated dynamic value.
+方法 `Prompt create(Map<String, Object> model)`：扩展 prompt 创建能力以包含动态内容，接受 `Map<String, Object>`，其中每个 map 条目是 prompt 模板中的占位符及其关联的动态值。
 
-The method `Prompt create(Map<String, Object> model, ChatOptions modelOptions)`: Expands prompt creation capabilities to include dynamic content, taking a `Map<String, Object>` where each map entry is a placeholder in the prompt template and its associated dynamic value, and specific options for the chat request.
+方法 `Prompt create(Map<String, Object> model, ChatOptions modelOptions)`：扩展 prompt 创建能力以包含动态内容，接受 `Map<String, Object>`，其中每个 map 条目是 prompt 模板中的占位符及其关联的动态值，以及聊天请求的特定选项。
 
-## Example Usage {#example-usage}
+## 示例用法 {#example-usage}
 
-A simple example taken from the [AI Workshop on PromptTemplates](https://github.com/Azure-Samples/spring-ai-azure-workshop/blob/main/2-README-prompt-templating.md) is shown below.
+以下是取自 [AI Workshop on PromptTemplates](https://github.com/Azure-Samples/spring-ai-azure-workshop/blob/main/2-README-prompt-templating.md) 的简单示例。
 
 ```java
 PromptTemplate promptTemplate = new PromptTemplate("Tell me a {adjective} joke about {topic}");
@@ -267,7 +267,7 @@ Prompt prompt = promptTemplate.create(Map.of("adjective", adjective, "topic", to
 return chatModel.call(prompt).getResult();
 ```
 
-Another example taken from the [AI Workshop on Roles](https://github.com/Azure-Samples/spring-ai-azure-workshop/blob/main/3-README-prompt-roles.md) is shown below.
+另一个取自 [AI Workshop on Roles](https://github.com/Azure-Samples/spring-ai-azure-workshop/blob/main/3-README-prompt-roles.md) 的示例如下。
 
 ```java
 String userText = """
@@ -291,15 +291,15 @@ Prompt prompt = new Prompt(List.of(userMessage, systemMessage));
 List<Generation> response = chatModel.call(prompt).getResults();
 ```
 
-This shows how you can build up the `Prompt` instance by using the `SystemPromptTemplate` to create a `Message` with the system role passing in placeholder values.
-The message with the role `user` is then combined with the message of the role `system` to form the prompt.
-The prompt is then passed to the ChatModel to get a generative response.
+这展示了如何通过使用 `SystemPromptTemplate` 创建具有 system 角色的 `Message` 并传入占位符值来构建 `Prompt` 实例。
+然后，具有 `user` 角色的消息与具有 `system` 角色的消息组合形成 prompt。
+然后 prompt 传递给 ChatModel 以获取生成式响应。
 
-### Using a custom template renderer {#using-a-custom-template-renderer}
+### 使用自定义模板渲染器 {#using-a-custom-template-renderer}
 
-You can use a custom template renderer by implementing the `TemplateRenderer` interface and passing it to the `PromptTemplate` constructor. You can also keep using the default `StTemplateRenderer`, but with a custom configuration.
+您可以通过实现 `TemplateRenderer` 接口并将其传递给 `PromptTemplate` 构造函数来使用自定义模板渲染器。您也可以继续使用默认的 `StTemplateRenderer`，但使用自定义配置。
 
-By default, template variables are identified by the `{}` syntax. If you’re planning to include JSON in your prompt, you might want to use a different syntax to avoid conflicts with JSON syntax. For example, you can use the `<` and `>` delimiters.
+默认情况下，模板变量通过 `{}` 语法标识。如果您计划在 prompt 中包含 JSON，您可能需要使用不同的语法以避免与 JSON 语法冲突。例如，您可以使用 `<` 和 `>` 分隔符。
 
 ```java
 PromptTemplate promptTemplate = PromptTemplate.builder()
@@ -312,95 +312,95 @@ PromptTemplate promptTemplate = PromptTemplate.builder()
 String prompt = promptTemplate.render(Map.of("composer", "John Williams"));
 ```
 
-### Using resources instead of raw Strings {#using-resources-instead-of-raw-strings}
+### 使用资源而不是原始字符串 {#using-resources-instead-of-raw-strings}
 
-Spring AI supports the `org.springframework.core.io.Resource` abstraction, so you can put prompt data in a file that can directly be used in a `PromptTemplate`.
-For example, you can define a field in your Spring managed component to retrieve the `Resource`.
+Spring AI 支持 `org.springframework.core.io.Resource` 抽象，因此您可以将 prompt 数据放在文件中，直接在 `PromptTemplate` 中使用。
+例如，您可以在 Spring 管理的组件中定义一个字段来检索 `Resource`。
 
 ```java
 @Value("classpath:/prompts/system-message.st")
 private Resource systemResource;
 ```
 
-and then pass that resource to the `SystemPromptTemplate` directly.
+然后直接将该资源传递给 `SystemPromptTemplate`。
 
 ```java
 SystemPromptTemplate systemPromptTemplate = new SystemPromptTemplate(systemResource);
 ```
 
-## Prompt Engineering {#prompt-engineering}
+## Prompt 工程 {#prompt-engineering}
 
-In generative AI, the creation of prompts is a crucial task for developers.
-The quality and structure of these prompts significantly influence the effectiveness of the AI’s output.
-Investing time and effort in designing thoughtful prompts can greatly improve the results from the AI.
+在生成式 AI 中，创建 prompts 对开发者来说是一项至关重要的任务。
+这些 prompts 的质量和结构显著影响 AI 输出的有效性。
+投入时间和精力设计深思熟虑的 prompts 可以大大改善 AI 的结果。
 
-Sharing and discussing prompts is a common practice in the AI community.
-This collaborative approach not only creates a shared learning environment but also leads to the identification and use of highly effective prompts.
+在 AI 社区中，分享和讨论 prompts 是一种常见的做法。
+这种协作方法不仅创造了共享的学习环境，还导致了高度有效 prompts 的识别和使用。
 
-Research in this area often involves analyzing and comparing different prompts to assess their effectiveness in various situations.
-For example, a significant study demonstrated that starting a prompt with "Take a deep breath and work on this problem step by step" significantly enhanced problem-solving efficiency.
-This highlights the impact that well-chosen language can have on generative AI systems' performance.
+该领域的研究通常涉及分析和比较不同的 prompts，以评估它们在各种情况下的有效性。
+例如，一项重要研究表明，以"深呼吸，逐步解决这个问题"开始 prompt 显著提高了问题解决效率。
+这突出了精心选择的语言对生成式 AI 系统性能的影响。
 
-Grasping the most effective use of prompts, particularly with the rapid advancement of AI technologies, is a continuous challenge.
-You should recognize the importance of prompt engineering and consider using insights from the community and research to improve prompt creation strategies.
+掌握 prompts 的最有效使用，特别是随着 AI 技术的快速发展，是一个持续的挑战。
+您应该认识到 prompt 工程的重要性，并考虑使用来自社区和研究的见解来改进 prompt 创建策略。
 
-### Creating effective prompts {#creating-effective-prompts}
+### 创建有效的 prompts {#creating-effective-prompts}
 
-When developing prompts, it’s important to integrate several key components to ensure clarity and effectiveness:
+在开发 prompts 时，重要的是整合几个关键组件以确保清晰度和有效性：
 
-- **Instructions**: Offer clear and direct instructions to the AI, similar to how you would communicate with a person. This clarity is essential for helping the AI "understand" what is expected.
-- **External Context**: Include relevant background information or specific guidance for the AI’s response when necessary. This "external context" frames the prompt and aids the AI in grasping the overall scenario.
-- **User Input**: This is the straightforward part - the user’s direct request or question forming the core of the prompt.
-- **Output Indicator**: This aspect can be tricky. It involves specifying the desired format for the AI’s response, such as JSON. However, be aware that the AI might not always adhere strictly to this format. For instance, it might prepend a phrase like "here is your JSON" before the actual JSON data, or sometimes generate a JSON-like structure that is not accurate.
+- **指令**：向 AI 提供清晰直接的指令，类似于您与人交流的方式。这种清晰度对于帮助 AI "理解"期望的内容至关重要。
+- **外部上下文**：在必要时包含 AI 响应的相关背景信息或具体指导。这个"外部上下文"为 prompt 提供框架，帮助 AI 把握整体场景。
+- **用户输入**：这是简单的部分——用户的直接请求或问题，构成 prompt 的核心。
+- **输出指示器**：这方面可能比较棘手。它涉及为 AI 的响应指定所需的格式，如 JSON。但是，请注意 AI 可能并不总是严格遵守此格式。例如，它可能在实际 JSON 数据之前加上"here is your JSON"这样的短语，或者有时生成一个不准确的类 JSON 结构。
 
-Providing the AI with examples of the anticipated question and answer format can be highly beneficial when crafting prompts.
-This practice helps the AI "understand" the structure and intent of your query, leading to more precise and relevant responses.
-While this documentation does not delve deeply into these techniques, they provide a starting point for further exploration in AI prompt engineering.
+在制作 prompts 时，向 AI 提供预期问答格式的示例可能非常有益。
+这种做法帮助 AI "理解"您查询的结构和意图，从而产生更精确和相关的响应。
+虽然本文档没有深入探讨这些技术，但它们为进一步探索 AI prompt 工程提供了起点。
 
-Following is a list of resources for further investigation.
+以下是进一步调查的资源列表。
 
-#### Simple Techniques {#simple-techniques}
+#### 简单技术 {#simple-techniques}
 
-- **https://www.promptingguide.ai/introduction/examples.en#text-summarization[Text Summarization]**:<br>
-  Reduces extensive text into concise summaries, capturing key points and main ideas while omitting less critical details.
-- **https://www.promptingguide.ai/introduction/examples.en#question-answering[Question Answering]**:<br>
-  Focuses on deriving specific answers from provided text, based on user-posed questions. It’s about pinpointing and extracting relevant information in response to queries.
-- **https://www.promptingguide.ai/introduction/examples.en#text-classification[Text Classification]**:<br>
-  Systematically categorizes text into predefined categories or groups, analyzing the text and assigning it to the most fitting category based on its content.
-- **https://www.promptingguide.ai/introduction/examples.en#conversation[Conversation]**:<br>
-  Creates interactive dialogues where the AI can engage in back-and-forth communication with users, simulating a natural conversation flow.
-- **https://www.promptingguide.ai/introduction/examples.en#code-generation[Code Generation]**:<br>
-  Generates functional code snippets based on specific user requirements or descriptions, translating natural language instructions into executable code.
+- **https://www.promptingguide.ai/introduction/examples.en#text-summarization[文本摘要]**：<br>
+  将大量文本缩减为简洁的摘要，捕捉关键点和主要思想，同时省略不太重要的细节。
+- **https://www.promptingguide.ai/introduction/examples.en#question-answering[问答]**：<br>
+  专注于根据用户提出的问题从提供的文本中得出具体答案。它是关于定位和提取响应查询的相关信息。
+- **https://www.promptingguide.ai/introduction/examples.en#text-classification[文本分类]**：<br>
+  系统地将文本分类到预定义的类别或组中，分析文本并根据其内容将其分配到最合适的类别。
+- **https://www.promptingguide.ai/introduction/examples.en#conversation[对话]**：<br>
+  创建交互式对话，AI 可以与用户进行来回通信，模拟自然的对话流程。
+- **https://www.promptingguide.ai/introduction/examples.en#code-generation[代码生成]**：<br>
+  根据特定的用户需求或描述生成功能性代码片段，将自然语言指令转换为可执行代码。
 
-#### Advanced Techniques {#advanced-techniques}
+#### 高级技术 {#advanced-techniques}
 
-- **https://www.promptingguide.ai/techniques/zeroshot[Zero-shot], [Few-shot Learning](https://www.promptingguide.ai/techniques/fewshot)**:<br>
-  Enables the model to make accurate predictions or responses with minimal to no prior examples of the specific problem type, understanding and acting on new tasks using learned generalizations.
-- **https://www.promptingguide.ai/techniques/cot[Chain-of-Thought]**:<br>
-  Links multiple AI responses to create a coherent and contextually aware conversation. It helps the AI maintain the thread of the discussion, ensuring relevance and continuity.
-- **https://www.promptingguide.ai/techniques/react[ReAct (Reason + Act)]**:<br>
-  In this method, the AI first analyzes (reasons about) the input, then determines the most appropriate course of action or response. It combines understanding with decision-making.
+- **https://www.promptingguide.ai/techniques/zeroshot[零样本], [少样本学习](https://www.promptingguide.ai/techniques/fewshot)**：<br>
+  使模型能够在几乎没有特定问题类型的先验示例的情况下做出准确的预测或响应，使用学习到的泛化理解和处理新任务。
+- **https://www.promptingguide.ai/techniques/cot[思维链]**：<br>
+  链接多个 AI 响应以创建连贯且上下文感知的对话。它帮助 AI 维护讨论的线索，确保相关性和连续性。
+- **https://www.promptingguide.ai/techniques/react[ReAct (推理 + 行动)]**：<br>
+  在此方法中，AI 首先分析（推理）输入，然后确定最合适的行动方案或响应。它将理解与决策相结合。
 
 #### Microsoft Guidance {#microsoft-guidance}
 
-- **https://github.com/microsoft/guidance[Framework for Prompt Creation and Optimization]**:<br>
-  Microsoft offers a structured approach to developing and refining prompts. This framework guides users in creating effective prompts that elicit the desired responses from AI models, optimizing the interaction for clarity and efficiency.
+- **https://github.com/microsoft/guidance[Prompt 创建和优化框架]**：<br>
+  Microsoft 提供了一种结构化的方法来开发和完善 prompts。该框架指导用户创建有效的 prompts，从 AI 模型中引出所需的响应，优化交互以获得清晰度和效率。
 
 ## Tokens {#tokens}
 
-Tokens are essential in how AI models process text, acting as a bridge that converts words (as we understand them) into a format that AI models can process.
-This conversion occurs in two stages: words are transformed into tokens upon input, and these tokens are then converted back into words in the output.
+Tokens 对于 AI 模型处理文本的方式至关重要，充当将单词（如我们理解的）转换为 AI 模型可以处理的格式的桥梁。
+这种转换发生在两个阶段：输入时单词被转换为 tokens，然后这些 tokens 在输出中被转换回单词。
 
-Tokenization, the process of breaking down text into tokens, is fundamental to how AI models comprehend and process language.
-The AI model works with this tokenized format to understand and respond to prompts.
+分词（将文本分解为 tokens 的过程）是 AI 模型理解和处理语言的基础。
+AI 模型使用这种分词格式来理解和响应 prompts。
 
-To better understand tokens, think of them as portions of words. Typically, a token represents about three-quarters of a word. For instance, the complete works of Shakespeare, totaling roughly 900,000 words, would translate to around 1.2 million tokens.
+为了更好地理解 tokens，可以将它们视为单词的部分。通常，一个 token 代表大约四分之三个单词。例如，莎士比亚的全部作品，大约 900,000 个单词，将转换为大约 120 万个 tokens。
 
-Experiment with the [OpenAI Tokenizer UI](https://platform.openai.com/tokenizer) to see how words are converted into tokens.
+使用 [OpenAI Tokenizer UI](https://platform.openai.com/tokenizer) 进行实验，看看单词是如何转换为 tokens 的。
 
-Tokens have practical implications beyond their technical role in AI processing, especially regarding billing and model capabilities:
+Tokens 在 AI 处理中的技术角色之外还有实际影响，特别是在计费和模型能力方面：
 
-- Billing: AI model services often bill based on token usage. Both the input (prompt) and the output (response) contribute to the total token count, making shorter prompts more cost-effective.
-- Model Limits: Different AI models have varying token limits, defining their "context window" – the maximum amount of information they can process at a time. For example, GPT-3’s limit is 4K tokens, while other models like Claude 2 and Meta Llama 2 have limits of 100K tokens, and some research models can handle up to 1 million tokens.
-- Context Window: A model’s token limit determines its context window. Inputs exceeding this limit are not processed by the model. It’s crucial to send only the minimal effective set of information for processing. For example, when inquiring about "Hamlet," there’s no need to include tokens from all of Shakespeare’s other works.
-- Response Metadata: The metadata of a response from an AI model includes the number of tokens used, a vital piece of information for managing usage and costs.
+- 计费：AI 模型服务通常根据 token 使用量计费。输入（prompt）和输出（响应）都计入总 token 数，使较短的 prompts 更具成本效益。
+- 模型限制：不同的 AI 模型有不同的 token 限制，定义了它们的"上下文窗口"——它们一次可以处理的最大信息量。例如，GPT-3 的限制是 4K tokens，而其他模型如 Claude 2 和 Meta Llama 2 的限制为 100K tokens，一些研究模型可以处理多达 100 万个 tokens。
+- 上下文窗口：模型的 token 限制决定了它的上下文窗口。超过此限制的输入不会被模型处理。发送处理所需的最小有效信息集至关重要。例如，当询问"哈姆雷特"时，不需要包含莎士比亚所有其他作品的 tokens。
+- 响应元数据：AI 模型响应的元数据包括使用的 token 数量，这是管理使用和成本的重要信息。

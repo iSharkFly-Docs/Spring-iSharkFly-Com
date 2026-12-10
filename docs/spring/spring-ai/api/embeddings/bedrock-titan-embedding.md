@@ -1,39 +1,39 @@
 # Titan Embeddings
 
-Provides Bedrock Titan Embedding model.
-[Amazon Titan](https://aws.amazon.com/bedrock/titan/) foundation models (FMs) provide customers with a breadth of high-performing image, multimodal embeddings, and text model choices, via a fully managed API.
-Amazon Titan models are created by AWS and pretrained on large datasets, making them powerful, general-purpose models built to support a variety of use cases, while also supporting the responsible use of AI.
-Use them as is or privately customize them with your own data.
+提供 Bedrock Titan Embedding 模型。
+[Amazon Titan](https://aws.amazon.com/bedrock/titan/) 基础模型（FM）通过完全托管的 API 为客户提供多种高性能的图像、多模态嵌入和文本模型选择。
+Amazon Titan 模型由 AWS 创建并在大型数据集上预训练，使其成为强大的通用模型，旨在支持各种用例，同时支持负责任地使用 AI。
+您可以按原样使用它们，或使用您自己的数据进行私有定制。
 
-::: info NOTE
-Bedrock Titan Embedding supports Text and Image embedding.
+::: info 注意
+Bedrock Titan Embedding 支持文本和图像嵌入。
 :::
 
-::: info NOTE
-Bedrock Titan Embedding does NOT support batch embedding.
+::: info 注意
+Bedrock Titan Embedding 不支持批量嵌入。
 :::
 
-The [AWS Bedrock Titan Model Page](https://aws.amazon.com/bedrock/titan/) and [Amazon Bedrock User Guide](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html) contains detailed information on how to use the AWS hosted model.
+[AWS Bedrock Titan 模型页面](https://aws.amazon.com/bedrock/titan/) 和 [Amazon Bedrock 用户指南](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html) 包含有关如何使用 AWS 托管模型的详细信息。
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-Refer to the [Spring AI documentation on Amazon Bedrock](/spring/spring-ai/api/bedrock) for setting up API access.
+请参阅 [Amazon Bedrock 的 Spring AI 文档](/spring/spring-ai/api/bedrock) 了解如何设置 API 访问。
 
-### Add Repositories and BOM {#add-repositories-and-bom}
+### 添加仓库和 BOM {#add-repositories-and-bom}
 
-Spring AI artifacts are published in Maven Central and Spring Snapshot repositories.
-Refer to the [Artifact Repositories](/spring/spring-ai/getting-started#artifact-repositories) section to add these repositories to your build system.
+Spring AI 构件发布在 Maven Central 和 Spring Snapshot 仓库中。
+请参阅 [构件仓库](/spring/spring-ai/getting-started#artifact-repositories) 部分将这些仓库添加到您的构建系统。
 
-To help with dependency management, Spring AI provides a BOM (bill of materials) to ensure that a consistent version of Spring AI is used throughout the entire project. Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build system.
+为了帮助进行依赖管理，Spring AI 提供了 BOM（物料清单）以确保在整个项目中使用一致的 Spring AI 版本。请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建系统。
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的构件名称有重大变更。
+请参阅 [升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) 获取更多信息。
 :::
 
-Add the `spring-ai-starter-model-bedrock` dependency to your project’s Maven `pom.xml` file:
+将 `spring-ai-starter-model-bedrock` 依赖添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -42,7 +42,7 @@ Add the `spring-ai-starter-model-bedrock` dependency to your project’s Maven `
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件。
 
 ```gradle
 dependencies {
@@ -50,23 +50,23 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-### Enable Titan Embedding Support {#enable-titan-embedding-support}
+### 启用 Titan Embedding 支持 {#enable-titan-embedding-support}
 
-By default, the Titan embedding model is disabled.
-To enable it, set the `spring.ai.model.embedding` property to `bedrock-titan` in your application configuration:
+默认情况下，Titan embedding 模型是禁用的。
+要启用它，请在应用程序配置中将 `spring.ai.model.embedding` 属性设置为 `bedrock-titan`：
 
 ```properties
 spring.ai.model.embedding=bedrock-titan
 ```
 
-Alternatively, you can use Spring Expression Language (SpEL) to reference an environment variable:
+或者，您可以使用 Spring 表达式语言（SpEL）引用环境变量：
 
 ```yaml
-# In application.yml
+# 在 application.yml 中
 spring:
   ai:
     model:
@@ -74,58 +74,58 @@ spring:
 ```
 
 ```bash
-# In your environment or .env file
+# 在您的环境或 .env 文件中
 export AI_MODEL_EMBEDDING=bedrock-titan
 ```
 
-You can also set this property using Java system properties when starting your application:
+您也可以在启动应用程序时使用 Java 系统属性设置此属性：
 
 ```shell
 java -Dspring.ai.model.embedding=bedrock-titan -jar your-application.jar
 ```
 
-### Embedding Properties {#embedding-properties}
+### Embedding 属性 {#embedding-properties}
 
-The prefix `spring.ai.bedrock.aws` is the property prefix to configure the connection to AWS Bedrock.
+前缀 `spring.ai.bedrock.aws` 是用于配置与 AWS Bedrock 连接的属性前缀。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.bedrock.aws.region | AWS region to use. | us-east-1 |
-| spring.ai.bedrock.aws.access-key | AWS access key. | \- |
-| spring.ai.bedrock.aws.secret-key | AWS secret key. | \- |
-| spring.ai.bedrock.aws.profile.name | AWS profile name. | \- |
-| spring.ai.bedrock.aws.profile.credentials-path | AWS credentials file path. | \- |
-| spring.ai.bedrock.aws.profile.configuration-path | AWS config file path. | \- |
+| spring.ai.bedrock.aws.region | 使用的 AWS 区域。 | us-east-1 |
+| spring.ai.bedrock.aws.access-key | AWS 访问密钥。 | \- |
+| spring.ai.bedrock.aws.secret-key | AWS 秘密密钥。 | \- |
+| spring.ai.bedrock.aws.profile.name | AWS 配置文件名称。 | \- |
+| spring.ai.bedrock.aws.profile.credentials-path | AWS 凭证文件路径。 | \- |
+| spring.ai.bedrock.aws.profile.configuration-path | AWS 配置文件路径。 | \- |
 
-::: info NOTE
-Enabling and disabling of the embedding auto-configurations are now configured via top level properties with the prefix `spring.ai.model.embedding`.
+::: info 注意
+embedding 自动配置的启用和禁用现在通过前缀为 `spring.ai.model.embedding` 的顶级属性进行配置。
 
-To enable, spring.ai.model.embedding=bedrock-titan (It is enabled by default)
+要启用，spring.ai.model.embedding=bedrock-titan（默认启用）
 
-To disable, spring.ai.model.embedding=none (or any value which doesn’t match bedrock-titan)
+要禁用，spring.ai.model.embedding=none（或任何与 bedrock-titan 不匹配的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-The prefix `spring.ai.bedrock.titan.embedding` (defined in `BedrockTitanEmbeddingProperties`) is the property prefix that configures the embedding model implementation for Titan.
+前缀 `spring.ai.bedrock.titan.embedding`（在 `BedrockTitanEmbeddingProperties` 中定义）是配置 Titan embedding 模型实现的属性前缀。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.bedrock.titan.embedding.enabled (Removed and no longer valid) | Enable or disable support for Titan  embedding | false |
-| spring.ai.model.embedding | Enable or disable support for Titan  embedding | bedrock-titan |
-| spring.ai.bedrock.titan.embedding.model | The model id to use. See the `TitanEmbeddingModel` for the supported models. | amazon.titan-embed-image-v1 |
+| 属性 | 描述 | 默认值 |
+| spring.ai.bedrock.titan.embedding.enabled（已移除且不再有效） | 启用或禁用 Titan embedding 支持 | false |
+| spring.ai.model.embedding | 启用或禁用 Titan embedding 支持 | bedrock-titan |
+| spring.ai.bedrock.titan.embedding.model | 使用的模型 ID。请参阅 `TitanEmbeddingModel` 了解支持的模型。 | amazon.titan-embed-image-v1 |
 
-Supported values are: `amazon.titan-embed-image-v1`, `amazon.titan-embed-text-v1` and `amazon.titan-embed-text-v2:0`.
-Model ID values can also be found in the [AWS Bedrock documentation for base model IDs](https://docs.aws.amazon.com/bedrock/latest/userguide/model-ids-arns.html).
+支持的值为：`amazon.titan-embed-image-v1`、`amazon.titan-embed-text-v1` 和 `amazon.titan-embed-text-v2:0`。
+模型 ID 值也可以在 [AWS Bedrock 基础模型 ID 文档](https://docs.aws.amazon.com/bedrock/latest/userguide/model-ids-arns.html) 中找到。
 
-## Runtime Options {#embedding-options}
+## 运行时选项 {#embedding-options}
 
-The [BedrockTitanEmbeddingOptions.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-bedrock/src/main/java/org/springframework/ai/bedrock/titan/BedrockTitanEmbeddingOptions.java) provides model configurations, such as `input-type`.
-On start-up, the default options can be configured with the `BedrockTitanEmbeddingOptions.builder().inputType(type).build()` method or the `spring.ai.bedrock.titan.embedding.input-type` properties.
+[BedrockTitanEmbeddingOptions.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-bedrock/src/main/java/org/springframework/ai/bedrock/titan/BedrockTitanEmbeddingOptions.java) 提供模型配置，如 `input-type`。
+在启动时，可以使用 `BedrockTitanEmbeddingOptions.builder().inputType(type).build()` 方法或 `spring.ai.bedrock.titan.embedding.input-type` 属性配置默认选项。
 
-At run-time you can override the default options by adding new, request specific, options to the `EmbeddingRequest` call.
-For example to override the default temperature for a specific request:
+在运行时，您可以通过向 `EmbeddingRequest` 调用添加新的请求特定选项来覆盖默认选项。
+例如，为特定请求覆盖默认温度：
 
 ```java
 EmbeddingResponse embeddingResponse = embeddingModel.call(
@@ -135,11 +135,11 @@ EmbeddingResponse embeddingResponse = embeddingModel.call(
         .build()));
 ```
 
-## Sample Controller {#sample-controller}
+## 示例控制器 {#sample-controller}
 
-[Create](https://start.spring.io/) a new Spring Boot project and add the `spring-ai-starter-model-bedrock` to your pom (or gradle) dependencies.
+[创建](https://start.spring.io/) 一个新的 Spring Boot 项目并将 `spring-ai-starter-model-bedrock` 添加到您的 pom（或 gradle）依赖中。
 
-Add a `application.properties` file, under the `src/main/resources` directory, to enable and configure the Titan Embedding model:
+在 `src/main/resources` 目录下添加一个 `application.properties` 文件，以启用和配置 Titan Embedding 模型：
 
 ```
 spring.ai.bedrock.aws.region=eu-central-1
@@ -149,12 +149,12 @@ spring.ai.bedrock.aws.secret-key=${AWS_SECRET_ACCESS_KEY}
 spring.ai.model.embedding=bedrock-titan
 ```
 
-::: tip TIP
-replace the `regions`, `access-key` and `secret-key` with your AWS credentials.
+::: tip 提示
+用您的 AWS 凭证替换 `regions`、`access-key` 和 `secret-key`。
 :::
 
-This will create a `EmbeddingController` implementation that you can inject into your class.
-Here is an example of a simple `@Controller` class that uses the chat model for text generations.
+这将创建一个 `EmbeddingController` 实现，您可以将其注入到您的类中。
+这是一个使用聊天模型进行文本生成的简单 `@Controller` 类示例。
 
 ```java
 @RestController
@@ -175,11 +175,11 @@ public class EmbeddingController {
 }
 ```
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-The [BedrockTitanEmbeddingModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-bedrock/src/main/java/org/springframework/ai/bedrock/titan/BedrockTitanEmbeddingModel.java) implements the `EmbeddingModel` and uses the [low-level-api](#low-level-api) to connect to the Bedrock Titan service.
+[BedrockTitanEmbeddingModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-bedrock/src/main/java/org/springframework/ai/bedrock/titan/BedrockTitanEmbeddingModel.java) 实现了 `EmbeddingModel` 并使用 [low-level-api](#low-level-api) 连接到 Bedrock Titan 服务。
 
-Add the `spring-ai-bedrock` dependency to your project’s Maven `pom.xml` file:
+将 `spring-ai-bedrock` 依赖添加到项目的 Maven `pom.xml` 文件：
 
 ```xml
 <dependency>
@@ -188,7 +188,7 @@ Add the `spring-ai-bedrock` dependency to your project’s Maven `pom.xml` file:
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到 Gradle `build.gradle` 构建文件。
 
 ```gradle
 dependencies {
@@ -196,11 +196,11 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分将 Spring AI BOM 添加到您的构建文件。
 :::
 
-Next, create an [BedrockTitanEmbeddingModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-bedrock/src/main/java/org/springframework/ai/bedrock/titan/BedrockTitanEmbeddingModel.java) and use it for text embeddings:
+接下来，创建一个 [BedrockTitanEmbeddingModel](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-bedrock/src/main/java/org/springframework/ai/bedrock/titan/BedrockTitanEmbeddingModel.java) 并使用它进行文本嵌入：
 
 ```java
 var titanEmbeddingApi = new TitanEmbeddingBedrockApi(
@@ -209,20 +209,20 @@ var titanEmbeddingApi = new TitanEmbeddingBedrockApi(
 var embeddingModel = new BedrockTitanEmbeddingModel(this.titanEmbeddingApi);
 
 EmbeddingResponse embeddingResponse = this.embeddingModel
-	.embedForResponse(List.of("Hello World")); // NOTE titan does not support batch embedding.
+	.embedForResponse(List.of("Hello World")); // 注意：titan 不支持批量嵌入。
 ```
 
-## Low-level TitanEmbeddingBedrockApi Client {#low-level-api}
+## 低级 TitanEmbeddingBedrockApi 客户端 {#low-level-api}
 
-The [TitanEmbeddingBedrockApi](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-bedrock/src/main/java/org/springframework/ai/bedrock/titan/api/TitanEmbeddingBedrockApi.java) provides is lightweight Java client on top of AWS Bedrock [Titan Embedding models](https://docs.aws.amazon.com/bedrock/latest/userguide/titan-multiemb-models.html).
+[TitanEmbeddingBedrockApi](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-bedrock/src/main/java/org/springframework/ai/bedrock/titan/api/TitanEmbeddingBedrockApi.java) 是在 AWS Bedrock [Titan Embedding 模型](https://docs.aws.amazon.com/bedrock/latest/userguide/titan-multiemb-models.html) 之上的轻量级 Java 客户端。
 
-Following class diagram illustrates the TitanEmbeddingBedrockApi interface and building blocks:
+以下类图说明了 TitanEmbeddingBedrockApi 接口和构建块：
 
 ![bedrock titan embedding low level api](/spring/spring-ai/images/bedrock/bedrock-titan-embedding-low-level-api.jpg)
 
-The TitanEmbeddingBedrockApi supports the `amazon.titan-embed-image-v1` and `amazon.titan-embed-image-v1` models for single and batch embedding computation.
+TitanEmbeddingBedrockApi 支持 `amazon.titan-embed-image-v1` 和 `amazon.titan-embed-image-v1` 模型用于单个和批量嵌入计算。
 
-Here is a simple snippet how to use the api programmatically:
+以下是如何以编程方式使用该 API 的简单代码片段：
 
 ```java
 TitanEmbeddingBedrockApi titanEmbedApi = new TitanEmbeddingBedrockApi(
@@ -235,7 +235,7 @@ TitanEmbeddingRequest request = TitanEmbeddingRequest.builder()
 TitanEmbeddingResponse response = this.titanEmbedApi.embedding(this.request);
 ```
 
-To embed an image you need to convert it into `base64` format:
+要嵌入图像，您需要将其转换为 `base64` 格式：
 
 ```java
 TitanEmbeddingBedrockApi titanEmbedApi = new TitanEmbeddingBedrockApi(

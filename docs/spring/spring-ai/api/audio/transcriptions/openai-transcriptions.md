@@ -1,27 +1,27 @@
 # OpenAI Transcriptions
 
-Spring AI supports [OpenAI’s Transcription model](https://platform.openai.com/docs/api-reference/audio/createTranscription).
+Spring AI 支持 [OpenAI 的 Transcription 模型](https://platform.openai.com/docs/api-reference/audio/createTranscription)。
 
-::: info NOTE
-Starting from version `2.0.0-M5`, Spring AI uses the official `openai-java` SDK under the hood for all OpenAI models. The transition is expected to be seamless and there are no breaking changes for existing users of the OpenAI API properties and builders. If you find any issues, please report them to us at [Spring AI GitHub Issues](https://github.com/spring-projects/spring-ai/issues).
+::: info 注意
+从 `2.0.0-M5` 版本开始，Spring AI 在底层使用官方的 `openai-java` SDK 来支持所有 OpenAI 模型。这个过渡对于现有使用 OpenAI API 属性和构建器的用户应该是无缝的，不会有破坏性变更。如果您发现任何问题，请在 [Spring AI GitHub Issues](https://github.com/spring-projects/spring-ai/issues) 向我们报告。
 :::
 
-## Prerequisites {#prerequisites}
+## 前提条件 {#prerequisites}
 
-You will need to create an API key with OpenAI to access ChatGPT models.
-Create an account at [OpenAI signup page](https://platform.openai.com/signup) and generate the token on the [API Keys page](https://platform.openai.com/account/api-keys).
-The Spring AI project defines a configuration property named `spring.ai.openai.api-key` that you should set to the value of the `API Key` obtained from openai.com.
-Exporting an environment variable is one way to set that configuration property:
+您需要在 OpenAI 创建一个 API 密钥来访问 ChatGPT 模型。
+在 [OpenAI 注册页面](https://platform.openai.com/signup) 创建账户，并在 [API Keys 页面](https://platform.openai.com/account/api-keys) 生成令牌。
+Spring AI 项目定义了一个名为 `spring.ai.openai.api-key` 的配置属性，您应该将其设置为从 openai.com 获取的 `API Key` 值。
+导出环境变量是设置该配置属性的一种方式：
 
-## Auto-configuration {#auto-configuration}
+## 自动配置 {#auto-configuration}
 
-::: info NOTE
-There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
-Please refer to the [upgrade notes](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) for more information.
+::: info 注意
+Spring AI 自动配置、starter 模块的 artifact 名称已有重大变更。
+请参阅 [升级说明](https://docs.spring.io/spring-ai/reference/upgrade-notes.html) 了解更多信息。
 :::
 
-Spring AI provides Spring Boot auto-configuration for the OpenAI Transcription Client.
-To enable it add the following dependency to your project’s Maven `pom.xml` file:
+Spring AI 为 OpenAI Transcription 客户端提供 Spring Boot 自动配置。
+要启用它，请将以下依赖项添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -30,7 +30,7 @@ To enable it add the following dependency to your project’s Maven `pom.xml` fi
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到您的 Gradle `build.gradle` 构建文件中：
 
 ```groovy
 dependencies {
@@ -38,82 +38,82 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分，将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-### Transcription Properties {#transcription-properties}
+### Transcription 属性 {#transcription-properties}
 
-#### Connection Properties {#connection-properties}
+#### 连接属性 {#connection-properties}
 
-The prefix `spring.ai.openai` is used as the property prefix that lets you connect to OpenAI.
+前缀 `spring.ai.openai` 用作属性前缀，让您可以连接到 OpenAI。
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default |
-| spring.ai.openai.base-url | The URL to connect to | <https://api.openai.com> |
-| spring.ai.openai.api-key | The API Key | \- |
-| spring.ai.openai.organization-id | Optionally you can specify which organization  used for an API request. | \- |
-| spring.ai.openai.project-id | Optionally, you can specify which project is used for an API request. | \- |
-| spring.ai.openai.timeout | Request timeout for the OpenAI client. | 60 sec. |
-| spring.ai.openai.max-retries | Maximum number of retries for the OpenAI client. | 3 |
-| spring.ai.openai.proxy | Proxy settings for the OpenAI client. | \- |
-| spring.ai.openai.custom-headers | Custom HTTP headers to add to OpenAI client requests. | empty |
-| spring.ai.openai.connection-pool-metrics-enabled | Whether to enable connection pool metrics for the underlying OkHttp client. | false |
+| 属性 | 描述 | 默认值 |
+| spring.ai.openai.base-url | 要连接的 URL | <https://api.openai.com> |
+| spring.ai.openai.api-key | API 密钥 | \- |
+| spring.ai.openai.organization-id | 可选，您可以指定用于 API 请求的组织。 | \- |
+| spring.ai.openai.project-id | 可选，您可以指定用于 API 请求的项目。 | \- |
+| spring.ai.openai.timeout | OpenAI 客户端的请求超时时间。 | 60 秒 |
+| spring.ai.openai.max-retries | OpenAI 客户端的最大重试次数。 | 3 |
+| spring.ai.openai.proxy | OpenAI 客户端的代理设置。 | \- |
+| spring.ai.openai.custom-headers | 添加到 OpenAI 客户端请求的自定义 HTTP 头。 | 空 |
+| spring.ai.openai.connection-pool-metrics-enabled | 是否为底层 OkHttp 客户端启用连接池指标。 | false |
 
-::: tip TIP
-For users that belong to multiple organizations (or are accessing their projects through their legacy user API key), optionally, you can specify which organization and project is used for an API request.
-Usage from these API requests will count as usage for the specified organization and project.
+::: tip 提示
+对于属于多个组织的用户（或通过旧版用户 API 密钥访问项目的用户），可以选择指定用于 API 请求的组织和项目。
+这些 API 请求的使用量将计入指定组织和项目的用量。
 :::
 
-#### Configuration Properties {#configuration-properties}
+#### 配置属性 {#configuration-properties}
 
-::: info NOTE
-Enabling and disabling of the audio transcription auto-configurations are now configured via top level properties with the prefix `spring.ai.model.audio.transcription`.
+::: info 注意
+音频转录自动配置的启用和禁用现在通过前缀 `spring.ai.model.audio.transcription` 的顶级属性进行配置。
 
-To enable, spring.ai.model.audio.transcription=openai (It is enabled by default)
+要启用，spring.ai.model.audio.transcription=openai（默认启用）
 
-To disable, spring.ai.model.audio.transcription=none (or any value which doesn’t match openai)
+要禁用，spring.ai.model.audio.transcription=none（或任何不匹配 openai 的值）
 
-This change is done to allow configuration of multiple models.
+此更改是为了允许配置多个模型。
 :::
 
-The prefix `spring.ai.openai.audio.transcription` is used as the property prefix that lets you configure the retry mechanism for the OpenAI transcription model.
+前缀 `spring.ai.openai.audio.transcription` 用作属性前缀，让您可以配置 OpenAI transcription 模型的重试机制。
 
-| Property | Description | Default |
+| 属性 | 描述 | 默认值 |
 | --- | --- | --- |
-| spring.ai.model.audio.transcription | Enable OpenAI Audio Transcription Model | openai |
-| spring.ai.openai.audio.transcription.base-url | The URL to connect to | <https://api.openai.com> |
-| spring.ai.openai.audio.transcription.api-key | The API Key | \- |
-| spring.ai.openai.audio.transcription.organization-id | Optionally you can specify which organization  used for an API request. | \- |
-| spring.ai.openai.audio.transcription.project-id | Optionally, you can specify which project is used for an API request. | \- |
-| spring.ai.openai.audio.transcription.model | ID of the model to use for transcription. Available models: `gpt-4o-transcribe` (speech-to-text powered by GPT-4o), `gpt-4o-mini-transcribe` (speech-to-text powered by GPT-4o mini), `gpt-4o-transcribe-diarize` (speaker diarization), or `whisper-1` (general-purpose speech recognition model, default). | whisper-1 |
-| spring.ai.openai.audio.transcription.response-format | The format of the transcript output: `json`, `text`, `srt`, `verbose_json`, `vtt`, or `diarized_json` (speaker-labeled segments, requires `gpt-4o-transcribe-diarize`). | text |
-| spring.ai.openai.audio.transcription.prompt | An optional text to guide the model’s style or continue a previous audio segment. The prompt should match the audio language. |  |
-| spring.ai.openai.audio.transcription.language | The language of the input audio. Supplying the input language in ISO-639-1 format will improve accuracy and latency. |  |
-| spring.ai.openai.audio.transcription.temperature | The sampling temperature, between 0 and 1. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. If set to 0, the model will use log probability to automatically increase the temperature until certain thresholds are hit. | 0 |
-| spring.ai.openai.audio.transcription.timestamp-granularities | The timestamp granularities to populate for this transcription. response_format must be set to `verbose_json` to use timestamp granularities. Either or both of these options are supported: `word`, or `segment`. Note: There is no additional latency for segment timestamps, but generating word timestamps incurs additional latency. | segment |
-| spring.ai.openai.audio.transcription.known-speaker-names | Speaker names (up to 4), positionally matched with `known-speaker-references`. Only used with `gpt-4o-transcribe-diarize`. |  |
-| spring.ai.openai.audio.transcription.known-speaker-references | Audio samples (as data URLs, e.g. `data:audio/wav;base64,...`) of the known speakers, positionally matched with `known-speaker-names`. Only used with `gpt-4o-transcribe-diarize`. |  |
-| spring.ai.openai.audio.transcription.chunking-strategy | Controls how the audio is chunked. Only `auto` is supported through this property; use `OpenAiAudioTranscriptionOptions.Builder` programmatically for voice-activity-detection tuning. Not supported by `whisper-1`. |  |
-| spring.ai.openai.audio.transcription.diarized-json-workaround-enabled | Whether to work around a known OpenAI Java SDK bug ([openai-java#802](https://github.com/openai/openai-java/issues/802)) that misclassifies `diarized_json` responses. See [diarized-json-workaround](#diarized-json-workaround). | true |
+| spring.ai.model.audio.transcription | 启用 OpenAI Audio Transcription Model | openai |
+| spring.ai.openai.audio.transcription.base-url | 要连接的 URL | <https://api.openai.com> |
+| spring.ai.openai.audio.transcription.api-key | API 密钥 | \- |
+| spring.ai.openai.audio.transcription.organization-id | 可选，您可以指定用于 API 请求的组织。 | \- |
+| spring.ai.openai.audio.transcription.project-id | 可选，您可以指定用于 API 请求的项目。 | \- |
+| spring.ai.openai.audio.transcription.model | 用于转录的模型 ID。可用模型：`gpt-4o-transcribe`（由 GPT-4o 支持的语音转文本）、`gpt-4o-mini-transcribe`（由 GPT-4o mini 支持的语音转文本）、`gpt-4o-transcribe-diarize`（说话人分离）或 `whisper-1`（通用语音识别模型，默认）。 | whisper-1 |
+| spring.ai.openai.audio.transcription.response-format | 转录输出的格式：`json`、`text`、`srt`、`verbose_json`、`vtt` 或 `diarized_json`（带说话人标签的片段，需要 `gpt-4o-transcribe-diarize`）。 | text |
+| spring.ai.openai.audio.transcription.prompt | 可选文本，用于指导模型的风格或继续之前的音频片段。提示应与音频语言匹配。 |  |
+| spring.ai.openai.audio.transcription.language | 输入音频的语言。以 ISO-639-1 格式提供输入语言将提高准确性和延迟。 |  |
+| spring.ai.openai.audio.transcription.temperature | 采样温度，介于 0 和 1 之间。较高的值（如 0.8）会使输出更随机，而较低的值（如 0.2）会使其更集中和确定性。如果设置为 0，模型将使用对数概率自动增加温度，直到达到某些阈值。 | 0 |
+| spring.ai.openai.audio.transcription.timestamp-granularities | 此转录要填充的时间戳粒度。response_format 必须设置为 `verbose_json` 才能使用时间戳粒度。支持以下选项之一或两者：`word` 或 `segment`。注意：片段时间戳没有额外延迟，但生成单词时间戳会产生额外延迟。 | segment |
+| spring.ai.openai.audio.transcription.known-speaker-names | 说话人名称（最多 4 个），与 `known-speaker-references` 按位置匹配。仅用于 `gpt-4o-transcribe-diarize`。 |  |
+| spring.ai.openai.audio.transcription.known-speaker-references | 已知说话人的音频样本（作为数据 URL，例如 `data:audio/wav;base64,...`），与 `known-speaker-names` 按位置匹配。仅用于 `gpt-4o-transcribe-diarize`。 |  |
+| spring.ai.openai.audio.transcription.chunking-strategy | 控制音频如何分块。通过此属性仅支持 `auto`；使用 `OpenAiAudioTranscriptionOptions.Builder` 以编程方式进行语音活动检测调优。`whisper-1` 不支持。 |  |
+| spring.ai.openai.audio.transcription.diarized-json-workaround-enabled | 是否绕过已知的 OpenAI Java SDK 错误（[openai-java#802](https://github.com/openai/openai-java/issues/802)），该错误错误分类 `diarized_json` 响应。请参阅 [diarized-json-workaround](#diarized-json-workaround)。 | true |
 
-::: info NOTE
-You can override the common `spring.ai.openai.base-url`, `spring.ai.openai.api-key`, `spring.ai.openai.organization-id` and `spring.ai.openai.project-id` properties.
-The `spring.ai.openai.audio.transcription.base-url`, `spring.ai.openai.audio.transcription.api-key`, `spring.ai.openai.audio.transcription.organization-id` and `spring.ai.openai.audio.transcription.project-id` properties if set take precedence over the common properties.
-This is useful if you want to use different OpenAI accounts for different models and different model endpoints.
+::: info 注意
+您可以覆盖通用的 `spring.ai.openai.base-url`、`spring.ai.openai.api-key`、`spring.ai.openai.organization-id` 和 `spring.ai.openai.project-id` 属性。
+如果设置了 `spring.ai.openai.audio.transcription.base-url`、`spring.ai.openai.audio.transcription.api-key`、`spring.ai.openai.audio.transcription.organization-id` 和 `spring.ai.openai.audio.transcription.project-id` 属性，则它们优先于通用属性。
+如果您想为不同的模型和不同的模型端点使用不同的 OpenAI 账户，这将很有用。
 :::
 
-::: tip TIP
-All properties prefixed with `spring.ai.openai.audio.transcription` can be overridden at runtime.
+::: tip 提示
+所有以 `spring.ai.openai.audio.transcription` 为前缀的属性都可以在运行时覆盖。
 :::
 
-## Runtime Options {#transcription-options}
+## 运行时选项 {#transcription-options}
 
-The `OpenAiAudioTranscriptionOptions` class provides the options to use when making a transcription.
-On start-up, the options specified by `spring.ai.openai.audio.transcription` are used but you can override these at runtime.
+`OpenAiAudioTranscriptionOptions` 类提供发出转录请求时使用的选项。
+在启动时，使用 `spring.ai.openai.audio.transcription` 指定的选项，但您可以在运行时覆盖这些选项。
 
-For example:
+例如：
 
 ```java
 OpenAiAudioTranscriptionOptions transcriptionOptions = OpenAiAudioTranscriptionOptions.builder()
@@ -126,17 +126,17 @@ AudioTranscriptionPrompt transcriptionRequest = new AudioTranscriptionPrompt(aud
 AudioTranscriptionResponse response = openAiTranscriptionModel.call(transcriptionRequest);
 ```
 
-### Response Metadata {#response-metadata}
+### 响应元数据 {#response-metadata}
 
-For `verbose_json` and `diarized_json`, `response.getMetadata()` is an `OpenAiAudioTranscriptionResponseMetadata` exposing `getDuration()`, `getLanguage()`, `getUsage()`, `getSegments()` and `getWords()` in addition to the transcribed text. These are `null`/empty for other response formats.
+对于 `verbose_json` 和 `diarized_json`，`response.getMetadata()` 是一个 `OpenAiAudioTranscriptionResponseMetadata`，除了转录文本外，还暴露 `getDuration()`、`getLanguage()`、`getUsage()`、`getSegments()` 和 `getWords()`。对于其他响应格式，这些是 `null`/空。
 
-### `diarized_json` SDK Workaround {#diarized-json-workaround}
+### `diarized_json` SDK 变通方案 {#diarized-json-workaround}
 
-The OpenAI Java SDK (as of `4.42.0`) misclassifies `diarized_json` responses, which would otherwise surface the raw JSON payload as the transcript text ([openai-java#802](https://github.com/openai/openai-java/issues/802)). Spring AI detects this and recovers the clean text, speaker segments and usage automatically. `duration` stays unavailable for this format since the API doesn’t return it. Disable the workaround with `OpenAiAudioTranscriptionOptions.Builder#diarizedJsonWorkaroundEnabled(false)` or `spring.ai.openai.audio.transcription.diarized-json-workaround-enabled=false`.
+OpenAI Java SDK（截至 `4.42.0`）错误分类 `diarized_json` 响应，否则会将原始 JSON 负载作为转录文本显示（[openai-java#802](https://github.com/openai/openai-java/issues/802)）。Spring AI 检测到这一点并自动恢复干净的文本、说话人片段和使用情况。`duration` 对于此格式不可用，因为 API 不返回它。使用 `OpenAiAudioTranscriptionOptions.Builder#diarizedJsonWorkaroundEnabled(false)` 或 `spring.ai.openai.audio.transcription.diarized-json-workaround-enabled=false` 禁用变通方案。
 
-## Manual Configuration {#manual-configuration}
+## 手动配置 {#manual-configuration}
 
-Add the `spring-ai-openai` dependency to your project’s Maven `pom.xml` file:
+将 `spring-ai-openai` 依赖项添加到项目的 Maven `pom.xml` 文件中：
 
 ```xml
 <dependency>
@@ -145,7 +145,7 @@ Add the `spring-ai-openai` dependency to your project’s Maven `pom.xml` file:
 </dependency>
 ```
 
-or to your Gradle `build.gradle` build file.
+或添加到您的 Gradle `build.gradle` 构建文件中：
 
 ```groovy
 dependencies {
@@ -153,11 +153,11 @@ dependencies {
 }
 ```
 
-::: tip TIP
-Refer to the [Dependency Management](/spring/spring-ai/getting-started#dependency-management) section to add the Spring AI BOM to your build file.
+::: tip 提示
+请参阅 [依赖管理](/spring/spring-ai/getting-started#dependency-management) 部分，将 Spring AI BOM 添加到您的构建文件中。
 :::
 
-Next, create a `OpenAiAudioTranscriptionModel`
+接下来，创建一个 `OpenAiAudioTranscriptionModel`：
 
 ```java
 var transcriptionOptions = OpenAiAudioTranscriptionOptions.builder()
@@ -176,11 +176,11 @@ AudioTranscriptionPrompt transcriptionRequest = new AudioTranscriptionPrompt(aud
 AudioTranscriptionResponse response = openAiAudioTranscriptionModel.call(transcriptionRequest);
 ```
 
-## Customizing the HTTP Client {#customizing-the-http-client}
+## 自定义 HTTP 客户端 {#customizing-the-http-client}
 
-Spring AI uses the official `openai-java` SDK under the hood and configures its HTTP transport with a custom OkHttp client built by `SpringAiOpenAiHttpClient.Builder`.
-You can intercept that builder before the underlying `OkHttpClient` is created by exposing one or more `OpenAiHttpClientBuilderCustomizer` beans.
-Each customizer receives the same builder used by every OpenAI model (chat, embedding, image, audio, moderation), so the customization applies uniformly.
+Spring AI 在底层使用官方的 `openai-java` SDK，并使用由 `SpringAiOpenAiHttpClient.Builder` 构建的自定义 OkHttp 客户端配置其 HTTP 传输。
+您可以通过暴露一个或多个 `OpenAiHttpClientBuilderCustomizer` bean 来在创建底层 `OkHttpClient` 之前拦截该构建器。
+每个自定义器接收由每个 OpenAI 模型（chat、embedding、image、audio、moderation）使用的相同构建器，因此自定义将统一应用。
 
 ```java
 @FunctionalInterface
@@ -189,15 +189,15 @@ public interface OpenAiHttpClientBuilderCustomizer {
 }
 ```
 
-Typical use cases include:
+典型用例包括：
 
-- registering OkHttp `Interceptor` instances (authentication, propagation headers, custom logging);
-- swapping the dispatcher `ExecutorService` (for example, to route async I/O through virtual threads);
-- configuring proxy, SSL, hostname verification, or the connection-pool sizing exposed by the builder.
+- 注册 OkHttp `Interceptor` 实例（认证、传播头、自定义日志）；
+- 替换调度器 `ExecutorService`（例如，通过虚拟线程路由异步 I/O）；
+- 配置代理、SSL、主机名验证或构建器暴露的连接池大小。
 
-When several customizers are present, they are applied in `@Order` / `Ordered` order, after Spring AI’s own defaults, so user code wins.
+当存在多个自定义器时，它们按 `@Order` / `Ordered` 顺序应用，在 Spring AI 自己的默认值之后，因此用户代码优先。
 
-The same hook is available when wiring a model manually via the `OpenAi*Model.Builder`:
+通过 `OpenAi*Model.Builder` 手动连接模型时，也可以使用相同的钩子：
 
 ```java
 var chatModel = OpenAiChatModel.builder()
@@ -206,6 +206,6 @@ var chatModel = OpenAiChatModel.builder()
     .build();
 ```
 
-## Example Code {#example-code}
+## 示例代码 {#example-code}
 
-- The [OpenAiAudioTranscriptionModelIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/transcription/OpenAiAudioTranscriptionModelIT.java) test provides some general examples how to use the library.
+- [OpenAiAudioTranscriptionModelIT.java](https://github.com/spring-projects/spring-ai/blob/main/models/spring-ai-openai/src/test/java/org/springframework/ai/openai/transcription/OpenAiAudioTranscriptionModelIT.java) 测试提供了一些关于如何使用该库的一般示例。

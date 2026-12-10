@@ -1,20 +1,20 @@
 # Image Model API {#ImageModel}
 
-The `Spring Image Model API` is designed to be a simple and portable interface for interacting with various [AI Models](/spring/spring-ai/concepts#_models) specialized in image generation, allowing developers to switch between different image-related models with minimal code changes.
-This design aligns with Spring’s philosophy of modularity and interchangeability, ensuring developers can quickly adapt their applications to different AI capabilities related to image processing.
+`Spring Image Model API` 被设计为一个简单且可移植的接口，用于与各种专门用于图像生成的 [AI 模型](/spring/spring-ai/concepts#_models) 交互，使开发者能够以最少的代码更改在不同的图像相关模型之间切换。
+这种设计符合 Spring 的模块化和可互换性理念，确保开发者能够快速适应其应用程序以使用与图像处理相关的不同 AI 功能。
 
-Additionally, with the support of companion classes like `ImagePrompt` for input encapsulation and `ImageResponse` for output handling, the Image Model API unifies the communication with AI Models dedicated to image generation.
-It manages the complexity of request preparation and response parsing, offering a direct and simplified API interaction for image-generation functionalities.
+此外，借助 `ImagePrompt` 用于输入封装和 `ImageResponse` 用于输出处理等配套类，Image Model API 统一了与专门用于图像生成的 AI 模型的通信。
+它管理请求准备和响应解析的复杂性，为图像生成功能提供直接且简化的 API 交互。
 
-The Spring Image Model API is built on top of the Spring AI `Generic Model API`, providing image-specific abstractions and implementations.
+Spring Image Model API 建立在 Spring AI `Generic Model API` 之上，提供特定于图像的抽象和实现。
 
-## API Overview {#api-overview}
+## API 概述 {#api-overview}
 
-This section provides a guide to the Spring Image Model API interface and associated classes.
+本节提供 Spring Image Model API 接口和相关类的指南。
 
 ## Image Model {#image-model}
 
-Here is the [ImageModel](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/image/ImageModel.java) interface definition:
+这是 [ImageModel](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/image/ImageModel.java) 接口定义：
 
 ```java
 @FunctionalInterface
@@ -27,8 +27,8 @@ public interface ImageModel extends Model<ImagePrompt, ImageResponse> {
 
 ### ImagePrompt {#imageprompt}
 
-The [ImagePrompt](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/image/ImagePrompt.java) is a `ModelRequest` that encapsulates a list of [ImageMessage](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/image/ImageMessage.java) objects and optional model request options.
-The following listing shows a truncated version of the `ImagePrompt` class, excluding constructors and other utility methods:
+[ImagePrompt](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/image/ImagePrompt.java) 是一个 `ModelRequest`，封装了 [ImageMessage](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/image/ImageMessage.java) 对象列表和可选的模型请求选项。
+以下列表显示了 `ImagePrompt` 类的截断版本，省略了构造函数和其他实用方法：
 
 ```java
 public class ImagePrompt implements ModelRequest<List<ImageMessage>> {
@@ -43,13 +43,13 @@ public class ImagePrompt implements ModelRequest<List<ImageMessage>> {
 	@Override
 	public ImageOptions getOptions() {...}
 
-    // constructors and utility methods omitted
+    // 省略构造函数和实用方法
 }
 ```
 
 #### ImageMessage {#imagemessage}
 
-The `ImageMessage` class encapsulates the text to use and the weight that the text should have in influencing the generated image.  For models that support weights, they can be positive or negative.
+`ImageMessage` 类封装了要使用的文本以及该文本在影响生成图像时应具有的权重。对于支持权重的模型，权重可以是正数或负数。
 
 ```java
 public class ImageMessage {
@@ -62,15 +62,15 @@ public class ImageMessage {
 
 	public Float getWeight() {...}
 
-   // constructors and utility methods omitted
+   // 省略构造函数和实用方法
 }
 ```
 
 #### ImageOptions {#imageoptions}
 
-Represents the options that can be passed to the Image generation model. The `ImageOptions` interface extends the `ModelOptions` interface and is used to define few portable options that can be passed to the AI model.
+表示可以传递给图像生成模型的选项。`ImageOptions` 接口扩展了 `ModelOptions` 接口，用于定义一些可以传递给 AI 模型的可移植选项。
 
-The `ImageOptions` interface is defined as follows:
+`ImageOptions` 接口定义如下：
 
 ```java
 public interface ImageOptions extends ModelOptions {
@@ -88,13 +88,13 @@ public interface ImageOptions extends ModelOptions {
 }
 ```
 
-Additionally, every model specific ImageModel implementation can have its own options that can be passed to the AI model. For example, the OpenAI Image Generation model has its own options like `quality`, `style`, etc.
+此外，每个特定模型的 ImageModel 实现都可以有自己的选项传递给 AI 模型。例如，OpenAI 图像生成模型有自己的选项，如 `quality`、`style` 等。
 
-This is a powerful feature that allows developers to use model specific options when starting the application and then override them at runtime using the `ImagePrompt`.
+这是一个强大的功能，允许开发者在启动应用程序时使用特定模型的选项，然后在运行时使用 `ImagePrompt` 覆盖它们。
 
 ### ImageResponse {#imageresponse}
 
-The structure of the `ImageResponse` class is as follows:
+`ImageResponse` 类的结构如下：
 
 ```java
 public class ImageResponse implements ModelResponse<ImageGeneration> {
@@ -105,7 +105,7 @@ public class ImageResponse implements ModelResponse<ImageGeneration> {
 
 	@Override
 	public ImageGeneration getResult() {
-		// get the first result
+		// 获取第一个结果
 	}
 
 	@Override
@@ -114,18 +114,18 @@ public class ImageResponse implements ModelResponse<ImageGeneration> {
 	@Override
 	public ImageResponseMetadata getMetadata() {...}
 
-    // other methods omitted
+    // 省略其他方法
 
 }
 ```
 
-The [ImageResponse](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/image/ImageResponse.java) class holds the AI Model’s output, with each `ImageGeneration` instance containing one of potentially multiple outputs resulting from a single prompt.
+[ImageResponse](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/image/ImageResponse.java) 类保存 AI 模型的输出，每个 `ImageGeneration` 实例包含单个提示可能产生的多个输出之一。
 
-The `ImageResponse` class also carries a `ImageResponseMetadata` object holding metadata about the AI Model’s response.
+`ImageResponse` 类还携带一个 `ImageResponseMetadata` 对象，保存有关 AI 模型响应的元数据。
 
 ### ImageGeneration {#imagegeneration}
 
-Finally, the [ImageGeneration](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/image/ImageGeneration.java) class extends from the `ModelResult` to represent the output response and related metadata about this result:
+最后，[ImageGeneration](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/image/ImageGeneration.java) 类从 `ModelResult` 扩展，表示输出响应和与此结果相关的元数据：
 
 ```java
 public class ImageGeneration implements ModelResult<Image> {
@@ -140,14 +140,14 @@ public class ImageGeneration implements ModelResult<Image> {
 	@Override
 	public ImageGenerationMetadata getMetadata() {...}
 
-    // other methods omitted
+    // 省略其他方法
 
 }
 ```
 
-## Available Implementations {#available-implementations}
+## 可用实现 {#available-implementations}
 
-`ImageModel` implementations are provided for the following Model providers:
+以下模型提供商提供了 `ImageModel` 实现：
 
 - [OpenAI Image Generation](/spring/spring-ai/api/image/openai-image)
 - [StabilityAI Image Generation](/spring/spring-ai/api/image/stabilityai-image)
