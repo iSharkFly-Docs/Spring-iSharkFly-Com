@@ -1,24 +1,24 @@
 # Chat Model API {#ChatModel}
 
-The Chat Model API offers developers the ability to integrate AI-powered chat completion capabilities into their applications. It leverages pre-trained language models, such as GPT (Generative Pre-trained Transformer), to generate human-like responses to user inputs in natural language.
+Chat Model API 为开发者提供了将 AI 驱动的聊天补全功能集成到应用程序中的能力。它利用预训练的语言模型，如 GPT（Generative Pre-trained Transformer），根据用户的自然语言输入生成类似人类的响应。
 
-The API typically works by sending a prompt or partial conversation to the AI model, which then generates a completion or continuation of the conversation based on its training data and understanding of natural language patterns. The completed response is then returned to the application, which can present it to the user or use it for further processing.
+该 API 通常的工作方式是将提示或部分对话发送给 AI 模型，然后模型根据其训练数据和对自然语言模式的理解生成对话的补全或延续。完成的响应随后返回给应用程序，可以呈现给用户或用于进一步处理。
 
-The `Spring AI Chat Model API` is designed to be a simple and portable interface for interacting with various [AI Models](/spring/spring-ai/concepts#_models), allowing developers to switch between different models with minimal code changes.
-This design aligns with Spring’s philosophy of modularity and interchangeability.
+`Spring AI Chat Model API` 被设计为一个简单且可移植的接口，用于与各种 [AI 模型](/spring/spring-ai/concepts#_models) 交互，使开发者能够以最小的代码更改在不同模型之间切换。
+这种设计符合 Spring 模块化和可互换性的理念。
 
-Also with the help of companion classes like `Prompt` for input encapsulation and `ChatResponse` for output handling, the Chat Model API unifies the communication with AI Models.
-It manages the complexity of request preparation and response parsing, offering a direct and simplified API interaction.
+此外，借助 `Prompt` 用于输入封装和 `ChatResponse` 用于输出处理等配套类，Chat Model API 统一了与 AI 模型的通信。
+它管理请求准备和响应解析的复杂性，提供直接简化的 API 交互。
 
-You can find more about available implementations in the [Available Implementations](/spring/spring-ai/api/chatmodel#_available_implementations) section as well as detailed comparison in the [Chat Models Comparison](/spring/spring-ai/api/chat/comparison) section.
+您可以在[可用实现](/spring/spring-ai/api/chatmodel#_available_implementations)部分找到更多可用实现的信息，以及在 [Chat Models 比较](/spring/spring-ai/api/chat/comparison)部分找到详细的比较。
 
-## API Overview {#api-overview}
+## API 概述 {#api-overview}
 
-This section provides a guide to the Spring AI Chat Model API interface and associated classes.
+本节提供 Spring AI Chat Model API 接口和相关类的指南。
 
 ### ChatModel {#chatmodel}
 
-Here is the [ChatModel](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/ChatModel.java) interface definition:
+以下是 [ChatModel](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/ChatModel.java) 接口定义：
 
 ```java
 public interface ChatModel extends Model<Prompt, ChatResponse>, StreamingChatModel {
@@ -30,12 +30,12 @@ public interface ChatModel extends Model<Prompt, ChatResponse>, StreamingChatMod
 }
 ```
 
-The `call()` method with a `String` parameter simplifies initial use, avoiding the complexities of the more sophisticated `Prompt` and `ChatResponse` classes.
-In real-world applications, it is more common to use the `call()` method that takes a `Prompt` instance and returns a `ChatResponse`.
+带有 `String` 参数的 `call()` 方法简化了初始使用，避免了更复杂的 `Prompt` 和 `ChatResponse` 类的复杂性。
+在实际应用中，更常见的是使用接受 `Prompt` 实例并返回 `ChatResponse` 的 `call()` 方法。
 
 ### StreamingChatModel {#streamingchatmodel}
 
-Here is the [StreamingChatModel](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/StreamingChatModel.java) interface definition:
+以下是 [StreamingChatModel](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/StreamingChatModel.java) 接口定义：
 
 ```java
 public interface StreamingChatModel extends StreamingModel<Prompt, ChatResponse> {
@@ -47,12 +47,12 @@ public interface StreamingChatModel extends StreamingModel<Prompt, ChatResponse>
 }
 ```
 
-The `stream()` method takes a `String` or `Prompt` parameter similar to `ChatModel` but it streams the responses using the reactive Flux API.
+`stream()` 方法接受与 `ChatModel` 类似的 `String` 或 `Prompt` 参数，但它使用响应式 Flux API 流式传输响应。
 
 ### Prompt {#prompt}
 
-The [Prompt](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/prompt/Prompt.java) is a `ModelRequest` that encapsulates a list of [Message](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/Message.java) objects and optional model request options.
-The following listing shows a truncated version of the `Prompt` class, excluding constructors and other utility methods:
+[Prompt](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-client-chat/src/main/java/org/springframework/ai/chat/prompt/Prompt.java) 是一个 `ModelRequest`，它封装了一个 [Message](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/messages/Message.java) 对象列表和可选的模型请求选项。
+以下列表显示了 `Prompt` 类的截断版本，省略了构造函数和其他实用方法：
 
 ```java
 public class Prompt implements ModelRequest<List<Message>> {
@@ -67,15 +67,15 @@ public class Prompt implements ModelRequest<List<Message>> {
 	@Override
 	public List<Message> getInstructions() {...}
 
-    // constructors and utility methods omitted
+    // 省略构造函数和实用方法
 }
 ```
 
 #### Message {#message}
 
-The `Message` interface encapsulates a `Prompt` textual content, a collection of metadata attributes, and a categorization known as `MessageType`.
+`Message` 接口封装了 `Prompt` 的文本内容、元数据属性集合以及称为 `MessageType` 的分类。
 
-The interface is defined as follows:
+接口定义如下：
 
 ```java
 public interface Content {
@@ -91,7 +91,7 @@ public interface Message extends Content {
 }
 ```
 
-The multimodal message types implement also the `MediaContent` interface providing a list of `Media` content objects.
+多模态消息类型还实现了 `MediaContent` 接口，提供 `Media` 内容对象列表。
 
 ```java
 public interface MediaContent extends Content {
@@ -101,23 +101,23 @@ public interface MediaContent extends Content {
 }
 ```
 
-The `Message` interface has various implementations that correspond to the categories of messages that an AI model can process:
+`Message` 接口有各种实现，对应于 AI 模型可以处理的消息类别：
 
 ![Spring AI Message API](/spring/spring-ai/images/spring-ai-message-api.jpg)
 
-The chat completion endpoint, distinguish between message categories based on conversational roles, effectively mapped by the `MessageType`.
+聊天补全端点根据对话角色区分消息类别，有效地由 `MessageType` 映射。
 
-For instance, OpenAI recognizes message categories for distinct conversational roles such as `system`, `user`, `function`, or `assistant`.
+例如，OpenAI 识别不同对话角色的消息类别，如 `system`、`user`、`function` 或 `assistant`。
 
-While the term `MessageType` might imply a specific message format, in this context it effectively designates the role a message plays in the dialogue.
+虽然 `MessageType` 一词可能暗示特定的消息格式，但在此上下文中，它有效地指定了消息在对话中扮演的角色。
 
-For AI models that do not use specific roles, the `UserMessage` implementation acts as a standard category, typically representing user-generated inquiries or instructions.
-To understand the practical application and the relationship between `Prompt` and `Message`, especially in the context of these roles or message categories, see the detailed explanations in the [Prompts](/spring/spring-ai/api/prompt) section.
+对于不使用特定角色的 AI 模型，`UserMessage` 实现作为标准类别，通常代表用户生成的查询或指令。
+要了解 `Prompt` 和 `Message` 的实际应用及其关系，特别是在这些角色或消息类别的上下文中，请参阅 [Prompts](/spring/spring-ai/api/prompt) 部分的详细解释。
 
 #### Chat Options {#chat-options}
 
-Represents the options that can be passed to the AI model. The `ChatOptions` class is a subclass of `ModelOptions` and is used to define few portable options that can be passed to the AI model.
-The `ChatOptions` class is defined as follows:
+表示可以传递给 AI 模型的选项。`ChatOptions` 类是 `ModelOptions` 的子类，用于定义可以传递给 AI 模型的一些可移植选项。
+`ChatOptions` 类定义如下：
 
 ```java
 public interface ChatOptions extends ModelOptions {
@@ -135,29 +135,29 @@ public interface ChatOptions extends ModelOptions {
 }
 ```
 
-Additionally, every model specific ChatModel/StreamingChatModel implementation can have its own options that can be passed to the AI model. For example, the OpenAI Chat Completion model has its own options like `logitBias`, `seed`, and `user`.
+此外，每个特定模型的 ChatModel/StreamingChatModel 实现都可以有自己的选项传递给 AI 模型。例如，OpenAI Chat Completion 模型有自己的选项，如 `logitBias`、`seed` 和 `user`。
 
-Spring AI provides a sophisticated system for configuring and using Chat Models.
-It allows for default configuration to be set at start-up, while also providing the flexibility to override these settings on a per-request basis.
-This approach enables developers to easily work with different AI models and adjust parameters as needed, all within a consistent interface provided by the Spring AI framework.
+Spring AI 提供了一个复杂的系统来配置和使用 Chat Models。
+它允许在启动时设置默认配置，同时提供在每个请求基础上覆盖这些设置的灵活性。
+这种方法使开发者能够轻松使用不同的 AI 模型并根据需要调整参数，所有这些都在 Spring AI 框架提供的一致接口内完成。
 
-When using `ChatModel.call() / ChatModel/stream()`, the passed prompt needs to contain a full set of options that will completely take precedence over options set in the model (or use `null` options in the `Prompt` to use the model’s defaults).
+使用 `ChatModel.call() / ChatModel/stream()` 时，传递的 prompt 需要包含一组完整的选项，这些选项将完全优先于模型中设置的选项（或在 `Prompt` 中使用 `null` 选项以使用模型的默认值）。
 
-The [ChatClient](/spring/spring-ai/api/chatclient) abstraction allows for an incremental approach where users can provide a "delta" customizer that overrides the default options on a per-request basis.
+[ChatClient](/spring/spring-ai/api/chatclient) 抽象允许增量方法，用户可以提供一个"增量"定制器，在每个请求基础上覆盖默认选项。
 
-Following flow diagram illustrates how Spring AI handles the configuration and execution of Chat Models:
+以下流程图说明了 Spring AI 如何处理 Chat Models 的配置和执行：
 
 ![chat model conversions](/spring/spring-ai/images/chat-model-conversions.png)
 
-1. Start-up Configuration - The ChatModel/StreamingChatModel is initialized with "Start-Up" Chat Options.
-   These options are set during the ChatModel initialization and are meant to provide default configurations.
-2. Runtime Configuration - For each request, the Prompt can contain a Runtime Chat Options: These fully override the start-up options.
-3. Input Processing - The "Convert Input" step transforms the input instructions into native, model-specific formats.
-4. Output Processing - The "Convert Output" step transforms the model’s response into a standardized `ChatResponse` format.
+1. 启动配置 - ChatModel/StreamingChatModel 使用"启动"Chat Options 初始化。
+   这些选项在 ChatModel 初始化期间设置，旨在提供默认配置。
+2. 运行时配置 - 对于每个请求，Prompt 可以包含运行时 Chat Options：这些完全覆盖启动选项。
+3. 输入处理 - "转换输入"步骤将输入指令转换为原生的、模型特定的格式。
+4. 输出处理 - "转换输出"步骤将模型的响应转换为标准化的 `ChatResponse` 格式。
 
 ### ChatResponse {#ChatResponse}
 
-The structure of the `ChatResponse` class is as follows:
+`ChatResponse` 类的结构如下：
 
 ```java
 public class ChatResponse implements ModelResponse<Generation> {
@@ -171,17 +171,17 @@ public class ChatResponse implements ModelResponse<Generation> {
     @Override
 	public List<Generation> getResults() {...}
 
-    // other methods omitted
+    // 省略其他方法
 }
 ```
 
-The [ChatResponse](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/ChatResponse.java) class holds the AI Model’s output, with each `Generation` instance containing one of potentially multiple outputs resulting from a single prompt.
+[ChatResponse](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/ChatResponse.java) 类保存 AI 模型的输出，每个 `Generation` 实例包含单个 prompt 可能产生的多个输出之一。
 
-The `ChatResponse` class also carries a `ChatResponseMetadata` metadata about the AI Model’s response.
+`ChatResponse` 类还携带关于 AI 模型响应的 `ChatResponseMetadata` 元数据。
 
 ### Generation {#Generation}
 
-Finally, the [Generation](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/Generation.java) class extends from the `ModelResult` to represent the model output (assistant message) and related metadata:
+最后，[Generation](https://github.com/spring-projects/spring-ai/blob/main/spring-ai-model/src/main/java/org/springframework/ai/chat/model/Generation.java) 类从 `ModelResult` 扩展，表示模型输出（assistant 消息）和相关元数据：
 
 ```java
 public class Generation implements ModelResult<AssistantMessage> {
@@ -195,29 +195,29 @@ public class Generation implements ModelResult<AssistantMessage> {
 	@Override
 	public ChatGenerationMetadata getMetadata() {...}
 
-    // other methods omitted
+    // 省略其他方法
 }
 ```
 
 ### Message Parts {#message-parts}
 
-The content of an `AssistantMessage`, `UserMessage`, `ToolResponseMessage` is an ordered list of `MessagePart` entries, available through `getParts()`.
-A part is one of the following types, all in the `org.springframework.ai.chat.messages.part` package:
+`AssistantMessage`、`UserMessage`、`ToolResponseMessage` 的内容是有序的 `MessagePart` 条目列表，可通过 `getParts()` 获取。
+Part 是以下类型之一，全部在 `org.springframework.ai.chat.messages.part` 包中：
 
-| Part | Content |
+| Part | 内容 |
 | --- | --- |
-| `TextPart` | A run of text. |
-| `ReasoningPart` | The model’s reasoning: the text, an optional summary, a `redacted` flag, and a provider payload such as a signature that must be sent back unchanged. |
-| `ToolCallPart` | A tool call, wrapping `AssistantMessage.ToolCall`; provider-specific extra fields live in its attributes. |
-| `ToolResultPart` | A tool result with a list of content parts, used when tool results carry more than text. |
-| `MediaPart` | An image, audio, video or document `Media`. |
-| `UnknownPart` | A provider block that Spring AI does not model, kept as raw JSON so it can be replayed to the same provider. |
+| `TextPart` | 一段文本。 |
+| `ReasoningPart` | 模型的推理：文本、可选摘要、`redacted` 标志，以及必须原样返回的提供者负载（如签名）。 |
+| `ToolCallPart` | 工具调用，包装 `AssistantMessage.ToolCall`；提供者特定的额外字段位于其属性中。 |
+| `ToolResultPart` | 带有内容部分列表的工具结果，用于工具结果携带文本以外的内容时。 |
+| `MediaPart` | 图像、音频、视频或文档 `Media`。 |
+| `UnknownPart` | Spring AI 不建模的提供者块，保留为原始 JSON 以便可以重放给同一提供者。 |
 
-The familiar accessors are views over the parts, in part order: `getText()` joins the `TextPart` entries, `getMedia()` selects the `MediaPart` entries, and on `AssistantMessage` `getToolCalls()` selects the complete `ToolCallPart` entries and `getReasoning()` the `ReasoningPart` entries.
-A message with parts but no text part has an empty text.
+熟悉的访问器是按部分顺序对 parts 的视图：`getText()` 连接 `TextPart` 条目，`getMedia()` 选择 `MediaPart` 条目，在 `AssistantMessage` 上 `getToolCalls()` 选择完整的 `ToolCallPart` 条目，`getReasoning()` 选择 `ReasoningPart` 条目。
+有 parts 但没有 text part 的消息具有空文本。
 
-Messages built through the constructors or the `content(...)`, `text(...)`, `toolCalls(...)` and `media(...)` builder methods get their parts in the legacy order, text first, then tool calls, then media, so existing code keeps working unchanged.
-To control the order, add the parts directly:
+通过构造函数或 `content(...)`、`text(...)`、`toolCalls(...)` 和 `media(...)` 构建器方法构建的消息以传统顺序获取其 parts：首先是文本，然后是工具调用，然后是媒体，因此现有代码保持不变地工作。
+要控制顺序，直接添加 parts：
 
 ```java
 UserMessage question = UserMessage.builder()
@@ -234,35 +234,35 @@ for (ReasoningPart reasoning : answer.getReasoning()) {
 System.out.println(answer.getText());
 ```
 
-A part can carry an `OpaquePayload` with a `provider`, a `kind` and opaque `data`, for example the Anthropic thinking signature or the Gemini thought signature.
-The chat model that produced a payload replays it unchanged in the next request, and other chat models skip it, so a conversation history can move between providers.
-The provider pages document the payloads and attributes each chat model produces.
+Part 可以携带带有 `provider`、`kind` 和不透明 `data` 的 `OpaquePayload`，例如 Anthropic thinking 签名或 Gemini thought 签名。
+生成负载的 chat model 在下一个请求中原样重放它，其他 chat models 跳过它，因此对话历史可以在提供者之间移动。
+提供者页面记录了每个 chat model 生成的负载和属性。
 
-When streaming, each chunk carries its parts stamped with the index of the content block they belong to and a `partial` flag, see `StreamingParts`.
-`MessageAggregator`, used by `ChatClient` and the advisors, rebuilds the complete parts from the chunks and strips the streaming attributes, so the aggregated message equals the one a blocking call returns.
-A partial `ToolCallPart` is a tool call argument delta, streamed for display only: it is not a tool call and the aggregator skips it, the complete call follows at the same index, see [Streaming Tool Call Arguments](/spring/spring-ai/api/tools#streaming-tool-call-arguments).
+流式传输时，每个块携带其 parts，标记有它们所属内容块的索引和 `partial` 标志，参见 `StreamingParts`。
+`MessageAggregator`，由 `ChatClient` 和 advisors 使用，从块重建完整的 parts 并剥离流属性，因此聚合的消息等于阻塞调用返回的消息。
+部分 `ToolCallPart` 是工具调用参数增量，仅为显示而流式传输：它不是工具调用，聚合器跳过它，完整调用在同一索引处跟随，参见[流式工具调用参数](/spring/spring-ai/api/tools#streaming-tool-call-arguments)。
 
-## Available Implementations {#available-implementations}
+## 可用实现 {#available-implementations}
 
-This diagram illustrates the unified interfaces, `ChatModel` and `StreamingChatModel`, are used for interacting with various AI chat models from different providers, allowing easy integration and switching between different AI services while maintaining a consistent API for the client application.
+此图说明了统一接口 `ChatModel` 和 `StreamingChatModel` 用于与来自不同提供者的各种 AI 聊天模型交互，允许轻松集成和在不同 AI 服务之间切换，同时为客户端应用程序维护一致的 API。
 
 ![spring ai chat completions clients](/spring/spring-ai/images/spring-ai-chat-completions-clients.jpg)
 
-- [OpenAI Chat Completion](/spring/spring-ai/api/chat/openai-chat) (streaming, multi-modality &amp; function-calling support)
-- [Ollama Chat Completion](/spring/spring-ai/api/chat/ollama-chat) (streaming, multi-modality &amp; function-calling support)
+- [OpenAI Chat Completion](/spring/spring-ai/api/chat/openai-chat)（流式、多模态和函数调用支持）
+- [Ollama Chat Completion](/spring/spring-ai/api/chat/ollama-chat)（流式、多模态和函数调用支持）
 - [Amazon Bedrock](/spring/spring-ai/api/bedrock)
-- [Mistral AI Chat Completion](/spring/spring-ai/api/chat/mistralai-chat) (streaming &amp; function-calling support)
-- [Anthropic Chat Completion](/spring/spring-ai/api/chat/anthropic-chat) (streaming &amp; function-calling support)
-- [Qxotic jinfer Chat](/spring/spring-ai/api/chat/jinfer-chat) (in-JVM local inference; streaming, multi-modality &amp; function-calling support)
+- [Mistral AI Chat Completion](/spring/spring-ai/api/chat/mistralai-chat)（流式和函数调用支持）
+- [Anthropic Chat Completion](/spring/spring-ai/api/chat/anthropic-chat)（流式和函数调用支持）
+- [Qxotic jinfer Chat](/spring/spring-ai/api/chat/jinfer-chat)（JVM 内本地推理；流式、多模态和函数调用支持）
 
-::: tip TIP
-Find a detailed comparison of the available Chat Models in the [Chat Models Comparison](/spring/spring-ai/api/chat/comparison) section.
+::: tip 提示
+在 [Chat Models 比较](/spring/spring-ai/api/chat/comparison)部分找到可用 Chat Models 的详细比较。
 :::
 
 ## Chat Model API {#chat-model-api}
 
-The Spring AI Chat Model API is built on top of the Spring AI `Generic Model API` providing Chat specific abstractions and implementations.
-This allows an easy integration and switching between different AI services while maintaining a consistent API for the client application.
-The following class diagram illustrates the main classes and interfaces of the Spring AI Chat Model API.
+Spring AI Chat Model API 建立在 Spring AI `Generic Model API` 之上，提供 Chat 特定的抽象和实现。
+这允许轻松集成和在不同 AI 服务之间切换，同时为客户端应用程序维护一致的 API。
+以下类图说明了 Spring AI Chat Model API 的主要类和接口。
 
 ![spring ai chat api](/spring/spring-ai/images/spring-ai-chat-api.jpg)

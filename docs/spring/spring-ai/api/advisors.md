@@ -1,15 +1,15 @@
 # Advisors API {#Advisors}
 
-The Spring AI Advisors API provides a flexible and powerful way to intercept, modify, and enhance AI-driven interactions in your Spring applications.
-By leveraging the Advisors API, developers can create more sophisticated, reusable, and maintainable AI components.
+Spring AI Advisors API 提供了一种灵活而强大的方式来拦截、修改和增强 Spring 应用程序中的 AI 驱动交互。
+通过利用 Advisors API，开发者可以创建更复杂、可重用和可维护的 AI 组件。
 
-The key benefits include encapsulating recurring Generative AI patterns, transforming data sent to and from Large Language Models (LLMs), and providing portability across various models and use cases.
+关键优势包括封装重复出现的生成式 AI 模式、转换发送到和来自大型语言模型（LLM）的数据，以及提供跨各种模型和用例的可移植性。
 
-You can configure existing advisors using the [ChatClient API](/spring/spring-ai/api/chatclient#_advisor_configuration_in_chatclient) as shown in the following example:
+您可以使用 [ChatClient API](/spring/spring-ai/api/chatclient#_advisor_configuration_in_chatclient) 配置现有的 advisors，如以下示例所示：
 
 ```java
-SessionService sessionService = ... // Initialize your session memory
-VectorStore vectorStore = ... // Initialize your vector store
+SessionService sessionService = ... // 初始化您的 session memory
+VectorStore vectorStore = ... // 初始化您的 vector store
 
 var chatClient = ChatClient.builder(chatModel)
     .defaultAdvisors(SessionAdvisors.builder(sessionService).build()) // session memory advisors
@@ -19,99 +19,98 @@ var chatClient = ChatClient.builder(chatModel)
 var conversationId = "678";
 
 String response = this.chatClient.prompt()
-    // Set advisor parameters at runtime
+    // 在运行时设置 advisor 参数
     .advisors(advisor -> advisor.param(MemoryAdvisor.CONVERSATION_ID, conversationId))
     .user(userText)
     .call()
 	.content();
 ```
 
-It is recommended to register the advisors at build time using builder’s `defaultAdvisors()` method.
+建议在构建时使用构建器的 `defaultAdvisors()` 方法注册 advisors。
 
-Advisors also participate in the Observability stack, so you can view metrics and traces related to their execution.
+Advisors 还参与可观测性栈，因此您可以查看与其执行相关的指标和跟踪。
 
-- [Learn about Question Answer Advisor](/spring/spring-ai/api/retrieval-augmented-generation#_questionansweradvisor)
-- [Learn about Chat Memory Advisor](/spring/spring-ai/api/chat-memory#_memory_in_chat_client)
+- [了解 Question Answer Advisor](/spring/spring-ai/api/retrieval-augmented-generation#_questionansweradvisor)
+- [了解 Chat Memory Advisor](/spring/spring-ai/api/chat-memory#_memory_in_chat_client)
 
-## Core Components {#core-components}
+## 核心组件 {#core-components}
 
-The API consists of `CallAdvisor` and `CallAdvisorChain` for non-streaming scenarios, and `StreamAdvisor` and `StreamAdvisorChain` for streaming scenarios.
-It also includes `ChatClientRequest` to represent the unsealed Prompt request, `ChatClientResponse` for the Chat Completion response. Both hold an `advise-context` to share state across the advisor chain.
+API 由用于非流式场景的 `CallAdvisor` 和 `CallAdvisorChain`，以及用于流式场景的 `StreamAdvisor` 和 `StreamAdvisorChain` 组成。
+它还包括 `ChatClientRequest` 来表示未封装的 Prompt 请求，`ChatClientResponse` 用于 Chat Completion 响应。两者都持有 `advise-context` 以在 advisor 链中共享状态。
 
 ![Advisors API Classes](/spring/spring-ai/images/advisors-api-classes.jpg)
 
-The `adviseCall()` and the `adviseStream()` are the key advisor methods, typically performing actions such as examining the unsealed Prompt data, customizing and augmenting the Prompt data, invoking the next entity in the advisor chain, optionally blocking the request, examining the chat completion response, and throwing exceptions to indicate processing errors.
+`adviseCall()` 和 `adviseStream()` 是关键的 advisor 方法，通常执行诸如检查未封装的 Prompt 数据、自定义和增强 Prompt 数据、调用 advisor 链中的下一个实体、可选地阻止请求、检查 chat completion 响应以及抛出异常以指示处理错误等操作。
 
-In addition the `getOrder()` method determines advisor order in the chain, while `getName()` provides a unique advisor name.
+此外，`getOrder()` 方法确定 advisor 在链中的顺序，而 `getName()` 提供唯一的 advisor 名称。
 
-The Advisor Chain, created by the Spring AI framework, allows sequential invocation of multiple advisors ordered by their `getOrder()` values.
-The lower values are executed first.
-The last advisor, added automatically, sends the request to the LLM.
+Advisor Chain 由 Spring AI 框架创建，允许按其 `getOrder()` 值排序顺序调用多个 advisors。
+较低的值先执行。
+最后一个 advisor 自动添加，将请求发送到 LLM。
 
-Following flow diagram illustrates the interaction between the advisor chain and the Chat Model:
+以下流程图说明了 advisor 链与 Chat Model 之间的交互：
 
 ![Advisors API Flow](/spring/spring-ai/images/advisors-flow.jpg)
 
-1. The Spring AI framework creates an `ChatClientRequest` from user’s `Prompt` along with an empty advisor `context` object.
-2. Each advisor in the chain processes the request, potentially modifying it. Alternatively, it can choose to block the request by not making the call to invoke the next entity. In the latter case, the advisor is responsible for filling out the response.
-3. The final advisor, provided by the framework, sends the request to the `Chat Model`.
-4. The Chat Model’s response is then passed back through the advisor chain and converted into `ChatClientResponse`. Later includes the shared advisor `context` instance.
-5. Each advisor can process or modify the response.
-6. The final `ChatClientResponse` is returned to the client by extracting the `ChatCompletion`.
+1. Spring AI 框架从用户的 `Prompt` 创建一个 `ChatClientRequest`，以及一个空的 advisor `context` 对象。
+2. 链中的每个 advisor 处理请求，可能修改它。或者，它可以选择通过不调用下一个实体来阻止请求。在后一种情况下，advisor 负责填充响应。
+3. 由框架提供的最终 advisor 将请求发送到 `Chat Model`。
+4. Chat Model 的响应然后通过 advisor 链传回并转换为 `ChatClientResponse`。后者包含共享的 advisor `context` 实例。
+5. 每个 advisor 可以处理或修改响应。
+6. 通过提取 `ChatCompletion` 将最终的 `ChatClientResponse` 返回给客户端。
 
-### Advisor Order {#advisor-order}
+### Advisor 顺序 {#advisor-order}
 
-The execution order of advisors in the chain is determined by the `getOrder()` method. Key points to understand:
+advisor 链中 advisors 的执行顺序由 `getOrder()` 方法确定。需要理解的关键点：
 
-- Advisors with lower order values are executed first.
+- 具有较低 order 值的 advisors 首先执行。
 
-- The advisor chain operates as a stack:
+- advisor 链作为栈操作：
 
-  - The first advisor in the chain is the first to process the request.
-  - It is also the last to process the response.
+  - 链中的第一个 advisor 是第一个处理请求的。
+  - 它也是最后一个处理响应的。
 
-- To control execution order:
+- 要控制执行顺序：
 
-  - Set the order close to `Ordered.HIGHEST_PRECEDENCE` to ensure an advisor is executed first in the chain (first for request processing, last for response processing).
-  - Set the order close to `Ordered.LOWEST_PRECEDENCE` to ensure an advisor is executed last in the chain (last for request processing, first for response processing).
+  - 将 order 设置为接近 `Ordered.HIGHEST_PRECEDENCE` 以确保 advisor 在链中首先执行（请求处理第一，响应处理最后）。
+  - 将 order 设置为接近 `Ordered.LOWEST_PRECEDENCE` 以确保 advisor 在链中最后执行（请求处理最后，响应处理第一）。
 
-- Higher values are interpreted as lower priority.
+- 较高的值被解释为较低的优先级。
 
-- If multiple advisors have the same order value, their execution order is not guaranteed.
+- 如果多个 advisors 具有相同的 order 值，它们的执行顺序不能保证。
 
-::: info NOTE
-The seeming contradiction between order and execution sequence is due to the stack-like nature of the advisor chain:
+::: info 注意
+order 和执行序列之间看似矛盾是由于 advisor 链的栈式特性：
 
-- An advisor with the highest precedence (lowest order value) is added to the top of the stack.
-- It will be the first to process the request as the stack unwinds.
-- It will be the last to process the response as the stack rewinds.
+- 具有最高优先级（最低 order 值）的 advisor 被添加到栈顶。
+- 当栈展开时，它将第一个处理请求。
+- 当栈回卷时，它将最后一个处理响应。
 :::
 
-As a reminder, here are the semantics of the Spring `Ordered` interface:
+作为提醒，这里是 Spring `Ordered` 接口的语义：
 
 ```java
 public interface Ordered {
 
     /**
-     * Constant for the highest precedence value.
+     * 最高优先级值的常量。
      * @see java.lang.Integer#MIN_VALUE
      */
     int HIGHEST_PRECEDENCE = Integer.MIN_VALUE;
 
     /**
-     * Constant for the lowest precedence value.
+     * 最低优先级值的常量。
      * @see java.lang.Integer#MAX_VALUE
      */
     int LOWEST_PRECEDENCE = Integer.MAX_VALUE;
 
     /**
-     * Get the order value of this object.
-     * <p>Higher values are interpreted as lower priority. As a consequence,
-     * the object with the lowest value has the highest priority (somewhat
-     * analogous to Servlet {@code load-on-startup} values).
-     * <p>Same order values will result in arbitrary sort positions for the
-     * affected objects.
-     * @return the order value
+     * 获取此对象的 order 值。
+     * <p>较高的值被解释为较低的优先级。因此，
+     * 具有最低值的对象具有最高优先级（有点
+     * 类似于 Servlet {@code load-on-startup} 值）。
+     * <p>相同的 order 值将导致受影响对象的任意排序位置。
+     * @return order 值
      * @see #HIGHEST_PRECEDENCE
      * @see #LOWEST_PRECEDENCE
      */
@@ -119,17 +118,17 @@ public interface Ordered {
 }
 ```
 
-::: tip TIP
-For use cases that need to be first in the chain on both the input and output sides:
+::: tip 提示
+对于需要在输入和输出两侧都在链中第一的用例：
 
-1. Use separate advisors for each side.
-2. Configure them with different order values.
-3. Use the advisor context to share state between them.
+1. 为每一侧使用单独的 advisors。
+2. 用不同的 order 值配置它们。
+3. 使用 advisor context 在它们之间共享状态。
 :::
 
-## API Overview {#api-overview}
+## API 概述 {#api-overview}
 
-The main Advisor interfaces are located in the package `org.springframework.ai.chat.client.advisor.api`. Here are the key interfaces you’ll encounter when creating your own advisor:
+主要的 Advisor 接口位于 `org.springframework.ai.chat.client.advisor.api` 包中。以下是创建自己的 advisor 时会遇到的关键接口：
 
 ```java
 public interface Advisor extends Ordered {
@@ -139,7 +138,7 @@ public interface Advisor extends Ordered {
 }
 ```
 
-The two sub-interfaces for synchronous and reactive Advisors are
+用于同步和响应式 Advisors 的两个子接口是
 
 ```java
 public interface CallAdvisor extends Advisor {
@@ -150,7 +149,7 @@ public interface CallAdvisor extends Advisor {
 }
 ```
 
-and
+和
 
 ```java
 public interface StreamAdvisor extends Advisor {
@@ -161,61 +160,57 @@ public interface StreamAdvisor extends Advisor {
 }
 ```
 
-To continue the chain of Advice, use `CallAdvisorChain` and `StreamAdvisorChain` in your Advice implementation:
+要在您的 Advice 实现中继续 chain of Advice，请使用 `CallAdvisorChain` 和 `StreamAdvisorChain`：
 
-The interfaces are
+接口是
 
 ```java
 public interface CallAdvisorChain extends AdvisorChain {
 
 	/**
-	 * Invokes the next {@link CallAdvisor} in the {@link CallAdvisorChain} with the given
-	 * request.
+	 * 使用给定的请求调用 {@link CallAdvisorChain} 中的下一个 {@link CallAdvisor}。
 	 */
 	ChatClientResponse nextCall(ChatClientRequest chatClientRequest);
 
 	/**
-	 * Returns the list of all the {@link CallAdvisor} instances included in this chain at
-	 * the time of its creation.
+	 * 返回在创建时包含在此链中的所有 {@link CallAdvisor} 实例的列表。
 	 */
 	List<CallAdvisor> getCallAdvisors();
 
 }
 ```
 
-and
+和
 
 ```java
 public interface StreamAdvisorChain extends AdvisorChain {
 
 	/**
-	 * Invokes the next {@link StreamAdvisor} in the {@link StreamAdvisorChain} with the
-	 * given request.
+	 * 使用给定的请求调用 {@link StreamAdvisorChain} 中的下一个 {@link StreamAdvisor}。
 	 */
 	Flux<ChatClientResponse> nextStream(ChatClientRequest chatClientRequest);
 
 	/**
-	 * Returns the list of all the {@link StreamAdvisor} instances included in this chain
-	 * at the time of its creation.
+	 * 返回在创建时包含在此链中的所有 {@link StreamAdvisor} 实例的列表。
 	 */
 	List<StreamAdvisor> getStreamAdvisors();
 
 }
 ```
 
-## Implementing an Advisor {#implementing-an-advisor}
+## 实现 Advisor {#implementing-an-advisor}
 
-To create an advisor, implement either `CallAdvisor` or `StreamAdvisor` (or both). The key method to implement is `nextCall()` for non-streaming or `nextStream()` for streaming advisors.
+要创建 advisor，请实现 `CallAdvisor` 或 `StreamAdvisor`（或两者）。要实现的关键方法是用于非流式的 `nextCall()` 或用于流式 advisors 的 `nextStream()`。
 
-### Examples {#examples}
+### 示例 {#examples}
 
-We will provide few hands-on examples to illustrate how to implement advisors for observing and augmenting use-cases.
+我们将提供一些实践示例来说明如何为观察和增强用例实现 advisors。
 
-#### Logging Advisor {#logging-advisor}
+#### 日志记录 Advisor {#logging-advisor}
 
-We can implement a simple logging advisor that logs the `ChatClientRequest` before and the `ChatClientResponse` after the call to the next advisor in the chain.
-Note that the advisor only observes the request and response and does not modify them.
-This implementation support both non-streaming and streaming scenarios.
+我们可以实现一个简单的日志记录 advisor，在调用链中下一个 advisor 之前记录 `ChatClientRequest`，之后记录 `ChatClientResponse`。
+请注意，该 advisor 只观察请求和响应，不修改它们。
+此实现支持非流式和流式场景。
 
 ```java
 public class SimpleLoggerAdvisor implements CallAdvisor, StreamAdvisor {
@@ -264,23 +259,23 @@ public class SimpleLoggerAdvisor implements CallAdvisor, StreamAdvisor {
 }
 ```
 
-1. Provides a unique name for the advisor.
-2. You can control the order of execution by setting the order value. Lower values execute first.
-3. The `MessageAggregator` is a utility class that aggregates the Flux responses into a single ChatClientResponse.
-   This can be useful for logging or other processing that observe the entire response rather than individual items in the stream.
-   Note that you can not alter the response in the `MessageAggregator` as it is a read-only operation.
+1. 为 advisor 提供唯一名称。
+2. 您可以通过设置 order 值来控制执行顺序。较低的值先执行。
+3. `MessageAggregator` 是一个实用类，将 Flux 响应聚合为单个 ChatClientResponse。
+   这在记录或其他观察整个响应而不是流中单个项目的处理时很有用。
+   请注意，您不能在 `MessageAggregator` 中更改响应，因为它是只读操作。
 
 #### Re-Reading (Re2) Advisor {#re-reading-re2-advisor}
 
-The "[Re-Reading Improves Reasoning in Large Language Models](https://arxiv.org/pdf/2309.06275)" article introduces a technique called Re-Reading (Re2) that improves the reasoning capabilities of Large Language Models.
-The Re2 technique requires augmenting the input prompt like this:
+"[Re-Reading Improves Reasoning in Large Language Models](https://arxiv.org/pdf/2309.06275)" 文章介绍了一种称为 Re-Reading (Re2) 的技术，可以提高大型语言模型的推理能力。
+Re2 技术需要像这样增强输入 prompt：
 
 ```
 {Input_Query}
 Read the question again: {Input_Query}
 ```
 
-Implementing an advisor that applies the Re2 technique to the user’s input query can be done like this:
+实现一个将 Re2 技术应用于用户输入查询的 advisor 可以这样做：
 
 ```java
 public class ReReadingAdvisor implements BaseAdvisor {
@@ -333,86 +328,86 @@ public class ReReadingAdvisor implements BaseAdvisor {
 }
 ```
 
-1. The `before` method augments the user’s input query applying the Re-Reading technique.
-2. You can control the order of execution by setting the order value. Lower values execute first.
+1. `before` 方法应用 Re-Reading 技术增强用户的输入查询。
+2. 您可以通过设置 order 值来控制执行顺序。较低的值先执行。
 
-#### Spring AI Built-in Advisors {#spring-ai-built-in-advisors}
+#### Spring AI 内置 Advisors {#spring-ai-built-in-advisors}
 
-Spring AI framework provides several built-in advisors to enhance your AI interactions. Here’s an overview of the available advisors:
+Spring AI 框架提供了几个内置 advisors 来增强您的 AI 交互。以下是可用 advisors 的概述：
 
 ##### Chat Memory Advisors {#chat-memory-advisors}
 
-These advisors manage conversation history in a chat memory store:
+这些 advisors 在 chat memory store 中管理对话历史：
 
-- `SessionMemoryAdvisor` and `SessionTurnAdvisor`, built together by `SessionAdvisors`
+- `SessionMemoryAdvisor` 和 `SessionTurnAdvisor`，由 `SessionAdvisors` 一起构建
 
-  Keep the conversation in a [session](/spring/spring-ai/api/session), an append-only log of events, and build each prompt from a view of it. See [ChatClient Integration](/spring/spring-ai/api/session/chat-client).
+  将对话保存在 [session](/spring/spring-ai/api/session) 中，这是一个仅追加的事件日志，并从其视图构建每个 prompt。参见 [ChatClient 集成](/spring/spring-ai/api/session/chat-client)。
 
-- `MessageChatMemoryAdvisor`, deprecated since 2.1.0 for removal in 3.0.0 in favor of the session advisors
+- `MessageChatMemoryAdvisor`，自 2.1.0 起弃用，将在 3.0.0 中移除，建议使用 session advisors
 
-  Retrieves memory and adds it as a collection of messages to the prompt. This approach maintains the structure of the conversation history.  Note, not all AI Models support this approach.
+  检索 memory 并将其作为消息集合添加到 prompt。这种方法维护对话历史的结构。注意，并非所有 AI 模型都支持此方法。
 
 - `VectorStoreChatMemoryAdvisor`
 
-  Retrieves memory from a VectorStore and adds it into the prompt’s system text. This advisor is useful for efficiently searching and retrieving relevant information from large datasets.
+  从 VectorStore 检索 memory 并将其添加到 prompt 的系统文本中。此 advisor 对于从大型数据集高效搜索和检索相关信息很有用。
 
 ##### Question Answering Advisor {#question-answering-advisor}
 
 - `QuestionAnswerAdvisor`
 
-  This advisor uses a vector store to provide question-answering capabilities, implementing the Naive RAG (Retrieval-Augmented Generation) pattern.
+  此 advisor 使用 vector store 提供问答能力，实现 Naive RAG（检索增强生成）模式。
 
 - `RetrievalAugmentationAdvisor`
 
-  Advisor that implements common Retrieval Augmented Generation (RAG) flows using the building blocks defined in the `org.springframework.ai.rag` package and following the Modular RAG Architecture.
+  Advisor 使用 `org.springframework.ai.rag` 包中定义的构建块实现常见的检索增强生成（RAG）流程，并遵循模块化 RAG 架构。
 
 ##### Reasoning Advisor {#reasoning-advisor}
 
 - `ReReadingAdvisor`
 
-  Implements a re-reading strategy for LLM reasoning, dubbed RE2, to enhance understanding in the input phase.
-  Based on the article: [Re-Reading Improves Reasoning in LLMs](https://arxiv.org/pdf/2309.06275).
+  为 LLM 推理实现重新阅读策略，称为 RE2，以增强输入阶段的理解。
+  基于文章：[Re-Reading Improves Reasoning in LLMs](https://arxiv.org/pdf/2309.06275)。
 
 ##### Tool Calling Advisor {#tool-calling-advisor}
 
 - `ToolCallingAdvisor`
 
-  Handles the tool calling loop as part of the advisor chain. This advisor is always auto-registered by `ChatClient` (unless explicitly disabled), so tools injected at runtime by another advisor are supported even when no static tools are configured. It executes tool calls requested by the model and sends the results back, iterating until no more tool calls are needed. Implements `ToolAdvisor`, which is a marker interface that prevents a second `ToolCallingAdvisor` from being auto-registered.
+  将工具调用循环作为 advisor 链的一部分处理。此 advisor 总是由 `ChatClient` 自动注册（除非显式禁用），因此即使没有配置静态工具，另一个 advisor 在运行时注入的工具也受支持。它执行模型请求的工具调用并将结果发回，迭代直到不再需要工具调用。实现 `ToolAdvisor`，这是一个标记接口，防止第二个 `ToolCallingAdvisor` 被自动注册。
 
-  For full documentation, see [Recursive Advisors - ToolCallingAdvisor](/spring/spring-ai/api/advisors-recursive#_toolcallingadvisor) and [ChatClient - Tool Calling](/spring/spring-ai/api/chatclient#_tool_calling).
+  有关完整文档，请参见 [递归 Advisors - ToolCallingAdvisor](/spring/spring-ai/api/advisors-recursive#_toolcallingadvisor) 和 [ChatClient - 工具调用](/spring/spring-ai/api/chatclient#_tool_calling)。
 
 ##### Content Safety Advisor {#content-safety-advisor}
 
 - `SafeGuardAdvisor`
 
-  A simple advisor designed to prevent the model from generating harmful or inappropriate content.
+  一个简单的 advisor，旨在防止模型生成有害或不适当的内容。
 
-  When it blocks a request, the reply is its failure response in place of an answer of the model.
-  The reply is marked with the `GuardrailRefusal.FINISH_REASON` finish reason, and `GuardrailRefusal.isRefusal(chatResponse)` tells it from an answer.
-  A guardrail advisor of your own should build its refusal with `GuardrailRefusal.generation(text)`, so that advisors such as the `StructuredOutputValidationAdvisor` leave it alone.
-  The `SemanticCacheAdvisor` does not cache a refusal.
-  The memory advisors store it as they store any other reply.
+  当它阻止请求时，回复是其失败响应而不是模型的答案。
+  回复带有 `GuardrailRefusal.FINISH_REASON` 完成原因标记，`GuardrailRefusal.isRefusal(chatResponse)` 将其与答案区分开来。
+  您自己的护栏 advisor 应该使用 `GuardrailRefusal.generation(text)` 构建其拒绝，以便诸如 `StructuredOutputValidationAdvisor` 之类的 advisors 不会干扰它。
+  `SemanticCacheAdvisor` 不缓存拒绝。
+  memory advisors 像存储任何其他回复一样存储它。
 
-  A refusal is not the structured output that a caller of `entity(...)` asked for.
-  `ChatClient.entity(...)` therefore throws a `GuardrailRefusalException`, which carries the response with the refusal.
-  The refusal finishes in the `FILTERED` [finish reason category](/spring/spring-ai/api/chatclient#finish-reason-categories), and the exception is a `ContentFilteredException`, so one `catch` covers the refusal of a guardrail and the safety stop of a provider.
-  `responseEntity(...)` returns the response with a `null` entity.
+  拒绝不是 `entity(...)` 的调用者请求的结构化输出。
+  因此 `ChatClient.entity(...)` 抛出 `GuardrailRefusalException`，它携带带有拒绝的响应。
+  拒绝以 `FILTERED` [完成原因类别](/spring/spring-ai/api/chatclient#finish-reason-categories) 完成，该异常是 `ContentFilteredException`，因此一个 `catch` 涵盖护栏的拒绝和提供者的安全停止。
+  `responseEntity(...)` 返回带有 `null` 实体的响应。
 
   ```java
   try {
       Order order = chatClient.prompt().user(message).call().entity(Order.class);
   }
   catch (GuardrailRefusalException ex) {
-      reply(ex.getRefusal()); // what the guardrail said in place of an answer
+      reply(ex.getRefusal()); // 护栏代替答案说的话
   }
   ```
 
-### Streaming vs Non-Streaming {#streaming-vs-non-streaming}
+### 流式 vs 非流式 {#streaming-vs-non-streaming}
 
 ![Advisors Streaming vs Non-Streaming Flow](/spring/spring-ai/images/advisors-non-stream-vs-stream.jpg)
 
-- Non-streaming advisors work with complete requests and responses.
-- Streaming advisors handle requests and responses as continuous streams, using reactive programming concepts (e.g., Flux for responses).
+- 非流式 advisors 处理完整的请求和响应。
+- 流式 advisors 将请求和响应作为连续流处理，使用响应式编程概念（例如，响应的 Flux）。
 
 ```java
 @Override
@@ -421,53 +416,53 @@ public Flux<ChatClientResponse> adviseStream(ChatClientRequest chatClientRequest
     return  Mono.just(chatClientRequest)
             .publishOn(Schedulers.boundedElastic())
             .map(request -> {
-                // This can be executed by blocking and non-blocking Threads.
-                // Advisor before next section
+                // 这可以由阻塞和非阻塞线程执行。
+                // Advisor before next 部分
             })
             .flatMapMany(request -> chain.nextStream(request))
             .map(response -> {
-                // Advisor after next section
+                // Advisor after next 部分
             });
 }
 ```
 
-### Best Practices {#best-practices}
+### 最佳实践 {#best-practices}
 
-1. Keep advisors focused on specific tasks for better modularity.
-2. Use the `adviseContext` to share state between advisors when necessary.
-3. Implement both streaming and non-streaming versions of your advisor for maximum flexibility.
-4. Carefully consider the order of advisors in your chain to ensure proper data flow.
+1. 保持 advisors 专注于特定任务以获得更好的模块化。
+2. 在必要时使用 `adviseContext` 在 advisors 之间共享状态。
+3. 实现 advisor 的流式和非流式版本以获得最大灵活性。
+4. 仔细考虑链中 advisors 的顺序以确保正确的数据流。
 
-## Breaking API Changes {#breaking-api-changes}
+## 破坏性 API 变更 {#breaking-api-changes}
 
-### Advisor Interfaces {#advisor-interfaces}
+### Advisor 接口 {#advisor-interfaces}
 
-- In 1.0 M2, there were separate `RequestAdvisor` and `ResponseAdvisor` interfaces.
+- 在 1.0 M2 中，有单独的 `RequestAdvisor` 和 `ResponseAdvisor` 接口。
 
-  - `RequestAdvisor` was invoked before the `ChatModel.call` and `ChatModel.stream` methods.
-  - `ResponseAdvisor` was called after these methods.
+  - `RequestAdvisor` 在 `ChatModel.call` 和 `ChatModel.stream` 方法之前调用。
+  - `ResponseAdvisor` 在这些方法之后调用。
 
-- In 1.0 M3, these interfaces have been replaced with:
+- 在 1.0 M3 中，这些接口被替换为：
 
   - `CallAroundAdvisor`
   - `StreamAroundAdvisor`
 
-- The `StreamResponseMode`, previously part of `ResponseAdvisor`, has been removed.
+- 以前是 `ResponseAdvisor` 一部分的 `StreamResponseMode` 已被移除。
 
-- In 1.0.0 these interfaces have been replaced:
+- 在 1.0.0 中这些接口被替换：
 
-  - `CallAroundAdvisor` → `CallAdvisor`, `StreamAroundAdvisor` → `StreamAdvisor`, `CallAroundAdvisorChain` → `CallAdvisorChain` and `StreamAroundAdvisorChain` → `StreamAdvisorChain`.
-  - `AdvisedRequest` → `ChatClientRequest` and `AdivsedResponse` → `ChatClientResponse`.
+  - `CallAroundAdvisor` → `CallAdvisor`，`StreamAroundAdvisor` → `StreamAdvisor`，`CallAroundAdvisorChain` → `CallAdvisorChain` 和 `StreamAroundAdvisorChain` → `StreamAdvisorChain`。
+  - `AdvisedRequest` → `ChatClientRequest` 和 `AdivsedResponse` → `ChatClientResponse`。
 
-### Context Map Handling {#context-map-handling}
+### Context Map 处理 {#context-map-handling}
 
-- In 1.0 M2:
+- 在 1.0 M2 中：
 
-  - The context map was a separate method argument.
-  - The map was mutable and passed along the chain.
+  - context map 是一个单独的方法参数。
+  - map 是可变的并沿链传递。
 
-- In 1.0 M3:
+- 在 1.0 M3 中：
 
-  - The context map is now part of the `AdvisedRequest` and `AdvisedResponse` records.
-  - The map is immutable.
-  - To update the context, use the `updateContext` method, which creates a new unmodifiable map with the updated contents.
+  - context map 现在是 `AdvisedRequest` 和 `AdvisedResponse` 记录的一部分。
+  - map 是不可变的。
+  - 要更新 context，请使用 `updateContext` 方法，它创建一个包含更新内容的新不可修改 map。

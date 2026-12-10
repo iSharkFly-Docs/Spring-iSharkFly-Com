@@ -1,4 +1,4 @@
 # Transcription Model API {#Transcription}
 
-Spring AI provides support for OpenAI’s Transcription Model API.
-When additional providers for Transcription are implemented, a common `AudioTranscriptionModel` interface will be extracted.
+Spring AI 支持 OpenAI 的 Transcription Model API。
+当实现其他提供商的 Transcription 时，将提取一个通用的 `AudioTranscriptionModel` 接口。

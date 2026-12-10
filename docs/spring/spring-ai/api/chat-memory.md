@@ -1,48 +1,48 @@
 # Chat Memory {#ChatMemory}
 
-::: warning WARNING
-The `ChatMemory` API, its repositories, the `MessageChatMemoryAdvisor` and their auto-configurations are deprecated since 2.1.0 and will be removed in 3.0.0.
-Use [Session Memory](/spring/spring-ai/api/session) instead; [chat-memory-migration](#chat-memory-migration) maps one onto the other.
-Session stores for Cassandra, Neo4j, MongoDB and Redis, and session dialects for HSQLDB, Oracle and SQLite, are planned before 3.0.0, when the deprecated modules are removed.
-The `VectorStoreChatMemoryAdvisor` is not deprecated.
+::: warning 警告
+`ChatMemory` API、其存储库、`MessageChatMemoryAdvisor` 及其自动配置自 2.1.0 起弃用，将在 3.0.0 中移除。
+请改用 [Session Memory](/spring/spring-ai/api/session)；[chat-memory-migration](#chat-memory-migration) 将一个映射到另一个。
+Cassandra、Neo4j、MongoDB 和 Redis 的 session stores，以及 HSQLDB、Oracle 和 SQLite 的 session dialects，计划在 3.0.0 之前完成，届时弃用的模块将被移除。
+`VectorStoreChatMemoryAdvisor` 未弃用。
 :::
 
-Large language models (LLMs) are stateless, meaning they do not retain information about previous interactions. This can be a limitation when you want to maintain context or state across multiple interactions. To address this, Spring AI provides chat memory features that allow you to store and retrieve information across multiple interactions with the LLM.
+大型语言模型 (LLMs) 是无状态的，意味着它们不保留有关先前交互的信息。当您想要在多次交互中维护上下文或状态时，这可能是一个限制。为了解决这个问题，Spring AI 提供了聊天内存功能，允许您在与 LLM 的多次交互中存储和检索信息。
 
-The `ChatMemory` abstraction allows you to implement various types of memory to support different use cases. The underlying storage of the messages is handled by the `ChatMemoryRepository`, whose sole responsibility is to store and retrieve messages. It’s up to the `ChatMemory` implementation to decide which messages to keep and when to remove them. Examples of strategies could include keeping the last N messages, keeping messages for a certain time period, or keeping messages up to a certain token limit.
+`ChatMemory` 抽象允许您实现各种类型的内存以支持不同的用例。消息的底层存储由 `ChatMemoryRepository` 处理，其唯一职责是存储和检索消息。由 `ChatMemory` 实现决定保留哪些消息以及何时删除它们。策略示例可能包括保留最后 N 条消息、保留一定时间段内的消息或保留消息直到达到某个 token 限制。
 
-Before choosing a memory type, it’s essential to understand the difference between chat memory and chat history.
+在选择内存类型之前，了解聊天内存和聊天历史之间的区别至关重要。
 
-- **Chat Memory**. The information that a large-language model retains and uses to maintain contextual awareness throughout a conversation.
-- **Chat History**. The entire conversation history, including all messages exchanged between the user and the model.
+- **聊天内存**。大型语言模型保留并用于在整个对话中维护上下文感知的信息。
+- **聊天历史**。整个对话历史，包括用户和模型之间交换的所有消息。
 
-The `ChatMemory` abstraction is designed to manage the *chat memory*. It allows you to store and retrieve messages that are relevant to the current conversation context. However, it is not the best fit for storing the *chat history*. If you need to maintain a complete record of all the messages exchanged, you should consider using a different approach, such as relying on Spring Data for efficient storage and retrieval of the complete chat history.
+`ChatMemory` 抽象旨在管理*聊天内存*。它允许您存储和检索与当前对话上下文相关的消息。但是，它不是存储*聊天历史*的最佳选择。如果您需要维护所有交换消息的完整记录，您应该考虑使用不同的方法，例如依赖 Spring Data 进行完整聊天历史的高效存储和检索。
 
-## Quick Start {#quick-start}
+## 快速入门 {#quick-start}
 
-Spring AI auto-configures a `ChatMemory` bean that you can use directly in your application. By default, it uses an in-memory repository to store messages (`InMemoryChatMemoryRepository`) and a `MessageWindowChatMemory` implementation to manage the conversation history. If a different repository is already configured (e.g., Cassandra, JDBC, or Neo4j), Spring AI will use that instead.
+Spring AI 自动配置一个 `ChatMemory` bean，您可以直接在应用程序中使用。默认情况下，它使用内存存储库来存储消息（`InMemoryChatMemoryRepository`）和 `MessageWindowChatMemory` 实现来管理对话历史。如果已配置不同的存储库（例如 Cassandra、JDBC 或 Neo4j），Spring AI 将改用它。
 
 ```java
 @Autowired
 ChatMemory chatMemory;
 ```
 
-The following sections will describe further the different memory types and repositories available in Spring AI.
+以下部分将进一步描述 Spring AI 中可用的不同内存类型和存储库。
 
-## Working with Conversation IDs {#working-with-conversation-ids}
+## 使用对话 ID {#working-with-conversation-ids}
 
-Every chat memory operation is keyed on a conversation ID.
-The `ChatMemory` and `ChatMemoryRepository` abstractions use this identifier to decide which conversation to read, append to, or delete, and it must always be provided explicitly.
+每个聊天内存操作都以对话 ID 为键。
+`ChatMemory` 和 `ChatMemoryRepository` 抽象使用此标识符来决定读取、追加或删除哪个对话，并且必须始终显式提供。
 
-The conversation ID is the only thing that scopes a conversation.
-Messages are stored and retrieved for exactly the conversation ID that is supplied, so choosing how those IDs are assigned is what determines whether interactions are grouped together or kept apart.
+对话 ID 是限定对话范围的唯一标识。
+消息针对提供的确切对话 ID 进行存储和检索，因此如何分配这些 ID 决定了交互是分组在一起还是分开保存。
 
-In a multi-user application, make the conversation ID unique per user (and per conversation, if a user can have more than one) so that each user’s messages stay in their own conversation.
-A common approach is to derive the ID on the server from the current user or session rather than using a fixed or shared value:
+在多用户应用程序中，使对话 ID 对每个用户唯一（如果用户可以有多个对话，则对每个对话也唯一），以便每个用户的消息保留在自己的对话中。
+一种常见方法是在服务器端从当前用户或会话派生 ID，而不是使用固定或共享值：
 
 ```java
-// Build the conversation ID from the current user/session so each
-// user's messages are kept in their own conversation.
+// 从当前用户/会话构建对话 ID，以便每个
+// 用户的消息保留在自己的对话中。
 String conversationId = currentUser.getId() + ":" + httpSession.getId();
 
 chatClient.prompt()
@@ -52,19 +52,19 @@ chatClient.prompt()
     .content();
 ```
 
-A few practices help keep conversations organized as an application grows:
+随着应用程序的增长，一些做法有助于保持对话有序：
 
-- Assign a distinct conversation ID per user, and per conversation when a single user can hold several.
-- Derive the conversation ID on the server from the user or session rather than reusing a fixed value across users.
-- When listing or deleting conversations, operate on the conversation IDs that belong to the current user rather than across all conversation IDs.
+- 为每个用户分配一个不同的对话 ID，当单个用户可以持有多个对话时，也为每个对话分配。
+- 在服务器端从用户或会话派生对话 ID，而不是跨用户重用固定值。
+- 列出或删除对话时，对属于当前用户的对话 ID 进行操作，而不是跨所有对话 ID。
 
-## Memory Types {#memory-types}
+## 内存类型 {#memory-types}
 
-The `ChatMemory` abstraction allows you to implement various types of memory to suit different use cases. The choice of memory type can significantly impact the performance and behavior of your application. This section describes the built-in memory types provided by Spring AI and their characteristics.
+`ChatMemory` 抽象允许您实现各种类型的内存以适应不同的用例。内存类型的选择可以显著影响应用程序的性能和行为。本节描述 Spring AI 提供的内置内存类型及其特性。
 
 ### Message Window Chat Memory {#message-window-chat-memory}
 
-`MessageWindowChatMemory` maintains a sliding window of messages up to a specified maximum size. When the number of messages exceeds the maximum, older messages are evicted while always preserving `SystemMessage` instances. The default window size is 20 messages.
+`MessageWindowChatMemory` 维护一个最多指定最大大小的消息滑动窗口。当消息数量超过最大值时，较旧的消息被驱逐，同时始终保留 `SystemMessage` 实例。默认窗口大小为 20 条消息。
 
 ```java
 MessageWindowChatMemory memory = MessageWindowChatMemory.builder()
@@ -72,34 +72,34 @@ MessageWindowChatMemory memory = MessageWindowChatMemory.builder()
     .build();
 ```
 
-This is the default message type used by Spring AI to auto-configure a `ChatMemory` bean.
+这是 Spring AI 用于自动配置 `ChatMemory` bean 的默认消息类型。
 
-#### Turn-boundary eviction {#turn-boundary-eviction}
+#### 轮次边界驱逐 {#turn-boundary-eviction}
 
-When eviction is needed, `MessageWindowChatMemory` always removes whole turns rather than cutting mid-turn. A *turn* starts at a `UserMessage` and includes all subsequent assistant replies, tool calls, and tool responses up to the next `UserMessage`. If the raw eviction point lands on a non-user message (for example, an assistant reply in the middle of a tool-calling exchange), the cut is advanced forward to the next `UserMessage` so that the kept window always begins at a complete turn.
+当需要驱逐时，`MessageWindowChatMemory` 总是删除整个轮次而不是在轮次中间切断。*轮次*从 `UserMessage` 开始，包括所有后续的 assistant 回复、工具调用和工具响应，直到下一个 `UserMessage`。如果原始驱逐点落在非用户消息上（例如，工具调用交换中间的 assistant 回复），切点向前推进到下一个 `UserMessage`，以便保留的窗口始终从完整的轮次开始。
 
-This means `maxMessages` is an *upper bound* on the number of messages stored — the actual count may be somewhat lower when snapping is needed to find the next turn boundary.
+这意味着 `maxMessages` 是存储消息数量的*上限*——当需要对齐以找到下一个轮次边界时，实际数量可能略低。
 
-::: info NOTE
-If `maxMessages` is smaller than a single complete turn (for example, a multi-step tool-calling exchange that exceeds the window size), all non-system messages may be evicted until a new `UserMessage` is added. Size `maxMessages` generously enough to hold at least one representative turn for your use case.
+::: info 注意
+如果 `maxMessages` 小于单个完整轮次（例如，超过窗口大小的多步工具调用交换），所有非系统消息可能会被驱逐，直到添加新的 `UserMessage`。将 `maxMessages` 设置得足够大以容纳您用例的至少一个代表性轮次。
 :::
 
-## Memory Storage {#memory-storage}
+## 内存存储 {#memory-storage}
 
-Spring AI offers the `ChatMemoryRepository` abstraction for storing chat memory. This section describes the built-in repositories provided by Spring AI and how to use them, but you can also implement your own repository if needed.
+Spring AI 提供 `ChatMemoryRepository` 抽象用于存储聊天内存。本节描述 Spring AI 提供的内置存储库以及如何使用它们，但您也可以根据需要实现自己的存储库。
 
 ### In-Memory Repository {#in-memory-repository}
 
-`InMemoryChatMemoryRepository` stores messages in memory using a `ConcurrentHashMap`.
+`InMemoryChatMemoryRepository` 使用 `ConcurrentHashMap` 在内存中存储消息。
 
-By default, if no other repository is already configured, Spring AI auto-configures a `ChatMemoryRepository` bean of type `InMemoryChatMemoryRepository` that you can use directly in your application.
+默认情况下，如果没有配置其他存储库，Spring AI 会自动配置一个类型为 `InMemoryChatMemoryRepository` 的 `ChatMemoryRepository` bean，您可以直接在应用程序中使用。
 
 ```java
 @Autowired
 ChatMemoryRepository chatMemoryRepository;
 ```
 
-If you’d rather create the `InMemoryChatMemoryRepository` manually, you can do so as follows:
+如果您更愿意手动创建 `InMemoryChatMemoryRepository`，可以这样做：
 
 ```java
 ChatMemoryRepository repository = new InMemoryChatMemoryRepository();
@@ -107,17 +107,17 @@ ChatMemoryRepository repository = new InMemoryChatMemoryRepository();
 
 ### JdbcChatMemoryRepository {#jdbcchatmemoryrepository}
 
-`JdbcChatMemoryRepository` is a built-in implementation that uses JDBC to store messages in a relational database. It supports multiple databases out-of-the-box and is suitable for applications that require persistent storage of chat memory.
+`JdbcChatMemoryRepository` 是一个内置实现，使用 JDBC 在关系数据库中存储消息。它开箱即用地支持多种数据库，适用于需要聊天内存持久存储的应用程序。
 
-Messages are retrieved in ascending order (oldest-to-newest), which is the expected format for LLM conversation history. Ordering is maintained by a `sequence_id` column that records each message’s position within its conversation. Each message also stores a creation `timestamp`, exposed in the message metadata under the `JdbcChatMemoryRepository.CONVERSATION_TS` key as a `java.time.Instant`, so applications can display when a message was created.
+消息按升序（从最旧到最新）检索，这是 LLM 对话历史的预期格式。排序由记录每条消息在其对话中位置的 `sequence_id` 列维护。每条消息还存储创建 `timestamp`，在消息元数据中以 `JdbcChatMemoryRepository.CONVERSATION_TS` 键作为 `java.time.Instant` 公开，以便应用程序可以显示消息的创建时间。
 
-::: warning WARNING
-**`JdbcChatMemoryRepository` does not support tool call messages.**
-`AssistantMessage` instances containing tool calls and `ToolResponseMessage` instances are silently filtered out on save and will not appear in the retrieved conversation history.
-If your application uses tool calling, use [Session Memory](/spring/spring-ai/api/session) with the [JDBC session repository](/spring/spring-ai/api/session/jdbc), which persists all message types.
+::: warning 警告
+**`JdbcChatMemoryRepository` 不支持工具调用消息。**
+包含工具调用的 `AssistantMessage` 实例和 `ToolResponseMessage` 实例在保存时被静默过滤掉，不会出现在检索的对话历史中。
+如果您的应用程序使用工具调用，请使用带有 [JDBC session repository](/spring/spring-ai/api/session/jdbc) 的 [Session Memory](/spring/spring-ai/api/session)，它可以持久化所有消息类型。
 :::
 
-First, add the following dependency to your project:
+首先，将以下依赖项添加到您的项目：
 
 ::: code-group
 ```xml [Maven]
@@ -134,7 +134,7 @@ dependencies {
 ```
 :::
 
-Spring AI provides auto-configuration for the `JdbcChatMemoryRepository`, that you can use directly in your application.
+Spring AI 为 `JdbcChatMemoryRepository` 提供自动配置，您可以直接在应用程序中使用。
 
 ```java
 @Autowired
@@ -146,7 +146,7 @@ ChatMemory chatMemory = MessageWindowChatMemory.builder()
     .build();
 ```
 
-If you’d rather create the `JdbcChatMemoryRepository` manually, you can do so by providing a `JdbcTemplate` instance and a `JdbcChatMemoryRepositoryDialect`:
+如果您更愿意手动创建 `JdbcChatMemoryRepository`，可以通过提供 `JdbcTemplate` 实例和 `JdbcChatMemoryRepositoryDialect` 来完成：
 
 ```java
 ChatMemoryRepository chatMemoryRepository = JdbcChatMemoryRepository.builder()
@@ -160,9 +160,9 @@ ChatMemory chatMemory = MessageWindowChatMemory.builder()
     .build();
 ```
 
-#### Reading Message Timestamps {#reading-message-timestamps}
+#### 读取消息时间戳 {#reading-message-timestamps}
 
-Each stored message records when it was created. The timestamp is available in the message metadata under the `JdbcChatMemoryRepository.CONVERSATION_TS` key as a `java.time.Instant`, which is useful for displaying message times in a UI:
+每条存储的消息都记录了其创建时间。时间戳在消息元数据中以 `JdbcChatMemoryRepository.CONVERSATION_TS` 键作为 `java.time.Instant` 可用，这对于在 UI 中显示消息时间很有用：
 
 ```java
 List<Message> messages = chatMemory.get(conversationId);
@@ -171,11 +171,11 @@ for (Message message : messages) {
 }
 ```
 
-The timestamp is preserved when a conversation is saved again, so a message keeps its original creation time for the lifetime of the conversation.
+再次保存对话时，时间戳会被保留，因此消息在对话的整个生命周期中保持其原始创建时间。
 
-#### Supported Databases and Dialect Abstraction {#supported-databases-and-dialect-abstraction}
+#### 支持的数据库和 Dialect 抽象 {#supported-databases-and-dialect-abstraction}
 
-Spring AI supports multiple relational databases via a dialect abstraction. The following databases are supported out-of-the-box:
+Spring AI 通过 dialect 抽象支持多种关系数据库。以下数据库开箱即用：
 
 - PostgreSQL
 - MySQL / MariaDB
@@ -183,42 +183,42 @@ Spring AI supports multiple relational databases via a dialect abstraction. The 
 - HSQLDB
 - Oracle Database
 
-The correct dialect can be auto-detected from the JDBC URL when using `JdbcChatMemoryRepositoryDialect.from(DataSource)`. You can extend support for other databases by implementing the `JdbcChatMemoryRepositoryDialect` interface.
+使用 `JdbcChatMemoryRepositoryDialect.from(DataSource)` 时可以从 JDBC URL 自动检测正确的 dialect。您可以通过实现 `JdbcChatMemoryRepositoryDialect` 接口来扩展对其他数据库的支持。
 
-#### Configuration Properties {#configuration-properties}
+#### 配置属性 {#configuration-properties}
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default Value |
-| `spring.ai.chat.memory.repository.jdbc.initialize-schema` | Controls when to initialize the schema. Values: `embedded` (default), `always`, `never`. | `embedded` |
-| `spring.ai.chat.memory.repository.jdbc.schema` | Location of the schema script to use for initialization. Supports `classpath:` URLs and platform placeholders. | `classpath:org/springframework/ai/chat/memory/repository/jdbc/schema-@@platform@@.sql` |
-| `spring.ai.chat.memory.repository.jdbc.platform` | Platform to use in initialization scripts if the @@platform@@ placeholder is used. | *auto-detected* |
+| 属性 | 描述 | 默认值 |
+| `spring.ai.chat.memory.repository.jdbc.initialize-schema` | 控制何时初始化 schema。值：`embedded`（默认）、`always`、`never`。 | `embedded` |
+| `spring.ai.chat.memory.repository.jdbc.schema` | 用于初始化的 schema 脚本位置。支持 `classpath:` URL 和平台占位符。 | `classpath:org/springframework/ai/chat/memory/repository/jdbc/schema-@@platform@@.sql` |
+| `spring.ai.chat.memory.repository.jdbc.platform` | 如果使用 @@platform@@ 占位符，在初始化脚本中使用的平台。 | *自动检测* |
 
-#### Schema Initialization {#schema-initialization}
+#### Schema 初始化 {#schema-initialization}
 
-The auto-configuration will automatically create the `SPRING_AI_CHAT_MEMORY` table on startup, using a vendor-specific SQL script for your database. By default, schema initialization runs only for embedded databases (H2, HSQL, Derby, etc.).
+自动配置将在启动时自动创建 `SPRING_AI_CHAT_MEMORY` 表，使用针对您数据库的特定供应商 SQL 脚本。默认情况下，schema 初始化仅对嵌入式数据库（H2、HSQL、Derby 等）运行。
 
-::: info NOTE
-As of 2.0.0, the schema adds a `sequence_id` column that determines message ordering, alongside the existing `timestamp` column (now exposed via message metadata). Upgrading an existing application requires adding the new column; see [Upgrade Notes](/spring/spring-ai/upgrade-notes) for the migration steps.
+::: info 注意
+从 2.0.0 开始，schema 添加了一个确定消息排序的 `sequence_id` 列，与现有的 `timestamp` 列（现在通过消息元数据公开）并列。升级现有应用程序需要添加新列；有关迁移步骤，请参见[升级说明](/spring/spring-ai/upgrade-notes)。
 :::
 
-You can control schema initialization using the `spring.ai.chat.memory.repository.jdbc.initialize-schema` property:
+您可以使用 `spring.ai.chat.memory.repository.jdbc.initialize-schema` 属性控制 schema 初始化：
 
 ```properties
-spring.ai.chat.memory.repository.jdbc.initialize-schema=embedded # Only for embedded DBs (default)
-spring.ai.chat.memory.repository.jdbc.initialize-schema=always   # Always initialize
-spring.ai.chat.memory.repository.jdbc.initialize-schema=never    # Never initialize (useful with Flyway/Liquibase)
+spring.ai.chat.memory.repository.jdbc.initialize-schema=embedded # 仅用于嵌入式数据库（默认）
+spring.ai.chat.memory.repository.jdbc.initialize-schema=always   # 始终初始化
+spring.ai.chat.memory.repository.jdbc.initialize-schema=never    # 从不初始化（与 Flyway/Liquibase 一起使用时有用）
 ```
 
-To override the schema script location, use:
+要覆盖 schema 脚本位置，请使用：
 
 ```properties
 spring.ai.chat.memory.repository.jdbc.schema=classpath:/custom/path/schema-mysql.sql
 ```
 
-#### Extending Dialects {#extending-dialects}
+#### 扩展 Dialects {#extending-dialects}
 
-To add support for a new database, implement the `JdbcChatMemoryRepositoryDialect` interface and provide SQL for selecting, inserting, and deleting messages. You can then pass your custom dialect to the repository builder.
+要添加对新数据库的支持，请实现 `JdbcChatMemoryRepositoryDialect` 接口并提供选择、插入和删除消息的 SQL。然后您可以将自定义 dialect 传递给存储库构建器。
 
 ```java
 ChatMemoryRepository chatMemoryRepository = JdbcChatMemoryRepository.builder()
@@ -229,13 +229,13 @@ ChatMemoryRepository chatMemoryRepository = JdbcChatMemoryRepository.builder()
 
 ### CassandraChatMemoryRepository {#cassandrachatmemoryrepository}
 
-`CassandraChatMemoryRepository` uses Apache Cassandra to store messages.  It is suitable for applications that require persistent storage of chat memory, especially for availability, durability, scale, and when taking advantage of time-to-live (TTL) feature.
+`CassandraChatMemoryRepository` 使用 Apache Cassandra 存储消息。它适用于需要聊天内存持久存储的应用程序，特别是在可用性、持久性、规模以及利用生存时间 (TTL) 功能方面。
 
-`CassandraChatMemoryRepository` has a time-series schema, keeping record of all past chat windows, valuable for governance and auditing.  Setting time-to-live to some value, for example three years, is recommended.
+`CassandraChatMemoryRepository` 具有时间序列 schema，保留所有过去聊天窗口的记录，对治理和审计很有价值。建议将生存时间设置为某个值，例如三年。
 
-Messages are retrieved in ascending timestamp order (oldest-to-newest), which is the expected format for LLM conversation history.
+消息按时间戳升序（从最旧到最新）检索，这是 LLM 对话历史的预期格式。
 
-To use `CassandraChatMemoryRepository` first, add the dependency to your project:
+要使用 `CassandraChatMemoryRepository`，首先将依赖项添加到您的项目：
 
 ::: code-group
 ```xml [Maven]
@@ -252,7 +252,7 @@ dependencies {
 ```
 :::
 
-Spring AI provides auto-configuration for the `CassandraChatMemoryRepository` that you can use directly in your application.
+Spring AI 为 `CassandraChatMemoryRepository` 提供自动配置，您可以直接在应用程序中使用。
 
 ```java
 @Autowired
@@ -264,7 +264,7 @@ ChatMemory chatMemory = MessageWindowChatMemory.builder()
     .build();
 ```
 
-If you’d rather create the `CassandraChatMemoryRepository` manually, you can do so by providing a `CassandraChatMemoryRepositoryConfig` instance:
+如果您更愿意手动创建 `CassandraChatMemoryRepository`，可以通过提供 `CassandraChatMemoryRepositoryConfig` 实例来完成：
 
 ```java
 ChatMemoryRepository chatMemoryRepository = CassandraChatMemoryRepository
@@ -276,39 +276,39 @@ ChatMemory chatMemory = MessageWindowChatMemory.builder()
     .build();
 ```
 
-#### Configuration Properties {#configuration-properties-2}
+#### 配置属性 {#configuration-properties-2}
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default Value |
-| `spring.cassandra.contactPoints` | Host(s) to initiate cluster discovery | `127.0.0.1` |
-| `spring.cassandra.port` | Cassandra native protocol port to connect to | `9042` |
-| `spring.cassandra.localDatacenter` | Cassandra datacenter to connect to | `datacenter1` |
-| `spring.ai.chat.memory.cassandra.time-to-live` | Time to live (TTL) for messages written in Cassandra |  |
+| 属性 | 描述 | 默认值 |
+| `spring.cassandra.contactPoints` | 用于启动集群发现的主机 | `127.0.0.1` |
+| `spring.cassandra.port` | 要连接的 Cassandra 原生协议端口 | `9042` |
+| `spring.cassandra.localDatacenter` | 要连接的 Cassandra 数据中心 | `datacenter1` |
+| `spring.ai.chat.memory.cassandra.time-to-live` | Cassandra 中写入消息的生存时间 (TTL) |  |
 | `spring.ai.chat.memory.cassandra.keyspace` | Cassandra keyspace | `springframework` |
-| `spring.ai.chat.memory.cassandra.messages-column` | Cassandra column name for messages | `springframework` |
-| `spring.ai.chat.memory.cassandra.table` | Cassandra table | `ai_chat_memory` |
-| `spring.ai.chat.memory.cassandra.initialize-schema` | Whether to initialize the schema on startup. | `true` |
+| `spring.ai.chat.memory.cassandra.messages-column` | 消息的 Cassandra 列名 | `springframework` |
+| `spring.ai.chat.memory.cassandra.table` | Cassandra 表 | `ai_chat_memory` |
+| `spring.ai.chat.memory.cassandra.initialize-schema` | 是否在启动时初始化 schema。 | `true` |
 
-#### Schema Initialization {#schema-initialization-2}
+#### Schema 初始化 {#schema-initialization-2}
 
-The auto-configuration will automatically create the `ai_chat_memory` table.
+自动配置将自动创建 `ai_chat_memory` 表。
 
-You can disable the schema initialization by setting the property `spring.ai.chat.memory.repository.cassandra.initialize-schema` to `false`.
+您可以通过将 `spring.ai.chat.memory.repository.cassandra.initialize-schema` 属性设置为 `false` 来禁用 schema 初始化。
 
-::: warning WARNING
-**`CassandraChatMemoryRepository` does not support tool call messages.**
-`AssistantMessage` instances containing tool calls and `ToolResponseMessage` instances are silently filtered out on save and will not appear in the retrieved conversation history.
-If your application uses tool calling, use [Session Memory](/spring/spring-ai/api/session) with the [JDBC session repository](/spring/spring-ai/api/session/jdbc), which persists all message types.
+::: warning 警告
+**`CassandraChatMemoryRepository` 不支持工具调用消息。**
+包含工具调用的 `AssistantMessage` 实例和 `ToolResponseMessage` 实例在保存时被静默过滤掉，不会出现在检索的对话历史中。
+如果您的应用程序使用工具调用，请使用带有 [JDBC session repository](/spring/spring-ai/api/session/jdbc) 的 [Session Memory](/spring/spring-ai/api/session)，它可以持久化所有消息类型。
 :::
 
 ### Neo4j ChatMemoryRepository {#neo4j-chatmemoryrepository}
 
-`Neo4jChatMemoryRepository` is a built-in implementation that uses Neo4j to store chat messages as nodes and relationships in a property graph database. It is suitable for applications that want to leverage Neo4j’s graph capabilities for chat memory persistence.
+`Neo4jChatMemoryRepository` 是一个内置实现，使用 Neo4j 将聊天消息作为节点和关系存储在属性图数据库中。它适用于想要利用 Neo4j 的图功能进行聊天内存持久化的应用程序。
 
-Messages are retrieved in ascending message index order (oldest-to-newest), which is the expected format for LLM conversation history.
+消息按消息索引升序（从最旧到最新）检索，这是 LLM 对话历史的预期格式。
 
-First, add the following dependency to your project:
+首先，将以下依赖项添加到您的项目：
 
 ::: code-group
 ```xml [Maven]
@@ -325,7 +325,7 @@ dependencies {
 ```
 :::
 
-Spring AI provides auto-configuration for the `Neo4jChatMemoryRepository`, which you can use directly in your application.
+Spring AI 为 `Neo4jChatMemoryRepository` 提供自动配置，您可以直接在应用程序中使用。
 
 ```java
 @Autowired
@@ -337,7 +337,7 @@ ChatMemory chatMemory = MessageWindowChatMemory.builder()
     .build();
 ```
 
-If you’d rather create the `Neo4jChatMemoryRepository` manually, you can do so by providing a Neo4j `Driver` instance:
+如果您更愿意手动创建 `Neo4jChatMemoryRepository`，可以通过提供 Neo4j `Driver` 实例来完成：
 
 ```java
 ChatMemoryRepository chatMemoryRepository = Neo4jChatMemoryRepository.builder()
@@ -350,44 +350,44 @@ ChatMemory chatMemory = MessageWindowChatMemory.builder()
     .build();
 ```
 
-#### Configuration Properties {#configuration-properties-3}
+#### 配置属性 {#configuration-properties-3}
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default Value |
-| `spring.ai.chat.memory.repository.neo4j.session-label` | The label for the nodes that store conversation sessions | `Session` |
-| `spring.ai.chat.memory.repository.neo4j.message-label` | The label for the nodes that store messages | `Message` |
-| `spring.ai.chat.memory.repository.neo4j.tool-call-label` | The label for nodes that store tool calls (e.g. in Assistant Messages) | `ToolCall` |
-| `spring.ai.chat.memory.repository.neo4j.metadata-label` | The label for nodes that store message metadata | `Metadata` |
-| `spring.ai.chat.memory.repository.neo4j.tool-response-label` | The label for the nodes that store tool responses | `ToolResponse` |
-| `spring.ai.chat.memory.repository.neo4j.media-label` | The label for the nodes that store media associated with a message | `Media` |
+| 属性 | 描述 | 默认值 |
+| `spring.ai.chat.memory.repository.neo4j.session-label` | 存储对话会话的节点标签 | `Session` |
+| `spring.ai.chat.memory.repository.neo4j.message-label` | 存储消息的节点标签 | `Message` |
+| `spring.ai.chat.memory.repository.neo4j.tool-call-label` | 存储工具调用的节点标签（例如在 Assistant Messages 中） | `ToolCall` |
+| `spring.ai.chat.memory.repository.neo4j.metadata-label` | 存储消息元数据的节点标签 | `Metadata` |
+| `spring.ai.chat.memory.repository.neo4j.tool-response-label` | 存储工具响应的节点标签 | `ToolResponse` |
+| `spring.ai.chat.memory.repository.neo4j.media-label` | 存储与消息关联的媒体的节点标签 | `Media` |
 
-::: info NOTE
-Label values must be valid Neo4j identifiers: they must start with a letter or underscore and contain only letters, digits, or underscores.
-Supplying a value that does not meet these requirements will cause an `IllegalArgumentException` to be thrown at application startup.
+::: info 注意
+标签值必须是有效的 Neo4j 标识符：它们必须以字母或下划线开头，只包含字母、数字或下划线。
+提供不满足这些要求的值将导致在应用程序启动时抛出 `IllegalArgumentException`。
 :::
 
-#### Index Initialization {#index-initialization}
+#### 索引初始化 {#index-initialization}
 
-The Neo4j repository will automatically ensure that indexes are created for conversation IDs and message indices to optimize performance. If you use custom labels, indexes will be created for those labels as well. No schema initialization is required, but you should ensure your Neo4j instance is accessible to your application.
+Neo4j 存储库将自动确保为对话 ID 和消息索引创建索引以优化性能。如果您使用自定义标签，也会为这些标签创建索引。不需要 schema 初始化，但您应确保您的 Neo4j 实例可供应用程序访问。
 
 ### CosmosDBChatMemoryRepository {#cosmosdbchatmemoryrepository}
 
-`CosmosDBChatMemoryRepository` chat memory repository support is available as an external module maintained by the Azure Cosmos DB team. See the [related documentation](https://azurecosmosdb.github.io/spring-ai/docs/chat-memory.html) for more information.
+`CosmosDBChatMemoryRepository` 聊天内存存储库支持作为由 Azure Cosmos DB 团队维护的外部模块提供。有关更多信息，请参阅[相关文档](https://azurecosmosdb.github.io/spring-ai/docs/chat-memory.html)。
 
 ### MongoChatMemoryRepository {#mongochatmemoryrepository}
 
-`MongoChatMemoryRepository` is a built-in implementation that uses MongoDB to store messages. It is suitable for applications that require a flexible, document-oriented database for chat memory persistence.
+`MongoChatMemoryRepository` 是一个内置实现，使用 MongoDB 存储消息。它适用于需要灵活、面向文档的数据库进行聊天内存持久化的应用程序。
 
-Messages are retrieved in ascending timestamp order (oldest-to-newest), which is the expected format for LLM conversation history. This ordering is consistent across all chat memory repository implementations.
+消息按时间戳升序（从最旧到最新）检索，这是 LLM 对话历史的预期格式。此排序在所有聊天内存存储库实现中是一致的。
 
-::: warning WARNING
-**`MongoChatMemoryRepository` does not support tool call messages.**
-`AssistantMessage` instances containing tool calls and `ToolResponseMessage` instances are silently filtered out on save and will not appear in the retrieved conversation history.
-If your application uses tool calling, use [Session Memory](/spring/spring-ai/api/session) with the [JDBC session repository](/spring/spring-ai/api/session/jdbc), which persists all message types.
+::: warning 警告
+**`MongoChatMemoryRepository` 不支持工具调用消息。**
+包含工具调用的 `AssistantMessage` 实例和 `ToolResponseMessage` 实例在保存时被静默过滤掉，不会出现在检索的对话历史中。
+如果您的应用程序使用工具调用，请使用带有 [JDBC session repository](/spring/spring-ai/api/session/jdbc) 的 [Session Memory](/spring/spring-ai/api/session)，它可以持久化所有消息类型。
 :::
 
-First, add the following dependency to your project:
+首先，将以下依赖项添加到您的项目：
 
 ::: code-group
 ```xml [Maven]
@@ -404,7 +404,7 @@ dependencies {
 ```
 :::
 
-Spring AI provides auto-configuration for the `MongoChatMemoryRepository`, which you can use directly in your application.
+Spring AI 为 `MongoChatMemoryRepository` 提供自动配置，您可以直接在应用程序中使用。
 
 ```java
 @Autowired
@@ -416,7 +416,7 @@ ChatMemory chatMemory = MessageWindowChatMemory.builder()
     .build();
 ```
 
-If you’d rather create the `MongoChatMemoryRepository` manually, you can do so by providing a `MongoTemplate` instance:
+如果您更愿意手动创建 `MongoChatMemoryRepository`，可以通过提供 `MongoTemplate` 实例来完成：
 
 ```java
 ChatMemoryRepository chatMemoryRepository = MongoChatMemoryRepository.builder()
@@ -429,29 +429,29 @@ ChatMemory chatMemory = MessageWindowChatMemory.builder()
     .build();
 ```
 
-#### Configuration Properties {#configuration-properties-4}
+#### 配置属性 {#configuration-properties-4}
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default Value |
-| `spring.ai.chat.memory.repository.mongo.create-indices` | Should indices be created or recreated automatically on startup. Note: Changing the \* TTL value will drop the TTL index and recreate it | `false` |
-| `spring.ai.chat.memory.repository.mongo.ttl` | Time to live (TTL) for messages written in MongoDB, in seconds. If not set, messages will be stored indefinitely. | `0` |
+| 属性 | 描述 | 默认值 |
+| `spring.ai.chat.memory.repository.mongo.create-indices` | 是否在启动时自动创建或重新创建索引。注意：更改 TTL 值将删除 TTL 索引并重新创建它 | `false` |
+| `spring.ai.chat.memory.repository.mongo.ttl` | MongoDB 中写入消息的生存时间 (TTL)，以秒为单位。如果未设置，消息将无限期存储。 | `0` |
 
-#### Collection Initialization {#collection-initialization}
+#### 集合初始化 {#collection-initialization}
 
-The auto-configuration will automatically create the `ai_chat_memory` collection on startup if it does not already exist.
+自动配置将在启动时自动创建 `ai_chat_memory` 集合（如果它尚不存在）。
 
 ### RedisChatMemoryRepository {#redischatmemoryrepository}
 
-`RedisChatMemoryRepository` is a built-in implementation that uses Redis Stack (with Redis Query Engine and RedisJSON) to store chat messages.
-It is suitable for applications that require high-performance, low-latency chat memory persistence with optional TTL (time-to-live) support and advanced querying capabilities.
+`RedisChatMemoryRepository` 是一个内置实现，使用 Redis Stack（带有 Redis Query Engine 和 RedisJSON）存储聊天消息。
+它适用于需要高性能、低延迟聊天内存持久化，具有可选 TTL（生存时间）支持和高级查询功能的应用程序。
 
-The repository stores messages as JSON documents and creates a search index for efficient querying.
-It also provides extended query capabilities through the `AdvancedRedisChatMemoryRepository` interface for searching messages by content, type, time range, and metadata.
+存储库将消息存储为 JSON 文档并创建搜索索引以进行高效查询。
+它还通过 `AdvancedRedisChatMemoryRepository` 接口提供扩展的查询功能，用于按内容、类型、时间范围和元数据搜索消息。
 
-Messages are retrieved in ascending timestamp order (oldest-to-newest), which is the expected format for LLM conversation history.
+消息按时间戳升序（从最旧到最新）检索，这是 LLM 对话历史的预期格式。
 
-First, add the following dependency to your project:
+首先，将以下依赖项添加到您的项目：
 
 ::: code-group
 ```xml [Maven]
@@ -468,7 +468,7 @@ dependencies {
 ```
 :::
 
-Spring AI provides auto-configuration for the `RedisChatMemoryRepository`, which you can use directly in your application.
+Spring AI 为 `RedisChatMemoryRepository` 提供自动配置，您可以直接在应用程序中使用。
 
 ```java
 @Autowired
@@ -480,7 +480,7 @@ ChatMemory chatMemory = MessageWindowChatMemory.builder()
     .build();
 ```
 
-If you’d rather create the `RedisChatMemoryRepository` manually, you can do so by providing a `RedisClient` client:
+如果您更愿意手动创建 `RedisChatMemoryRepository`，可以通过提供 `RedisClient` 客户端来完成：
 
 ```java
 RedisClient jedisClient = RedisClient.builder().hostAndPort("localhost", 6379).build();
@@ -498,37 +498,37 @@ ChatMemory chatMemory = MessageWindowChatMemory.builder()
     .build();
 ```
 
-#### Configuration Properties {#configuration-properties-5}
+#### 配置属性 {#configuration-properties-5}
 
 |   |   |   |
 | --- | --- | --- |
-| Property | Description | Default Value |
-| `spring.ai.chat.memory.repository.redis.host` | Redis server host | `localhost` |
-| `spring.ai.chat.memory.repository.redis.port` | Redis server port | `6379` |
-| `spring.ai.chat.memory.repository.redis.username` | Redis ACL username | *none* |
-| `spring.ai.chat.memory.repository.redis.password` | Redis server password | *none* |
-| `spring.ai.chat.memory.repository.redis.index-name` | Name of the Redis search index | `chat-memory-idx` |
-| `spring.ai.chat.memory.repository.redis.key-prefix` | Key prefix for chat memory entries | `chat-memory:` |
-| `spring.ai.chat.memory.repository.redis.time-to-live` | Time to live for chat memory entries (e.g., `24h`, `30d`) | *no expiration* |
-| `spring.ai.chat.memory.repository.redis.initialize-schema` | Whether to initialize the Redis schema on startup | `true` |
-| `spring.ai.chat.memory.repository.redis.max-conversation-ids` | Maximum number of conversation IDs to return | `1000` |
-| `spring.ai.chat.memory.repository.redis.max-messages-per-conversation` | Maximum number of messages to return per conversation | `1000` |
+| 属性 | 描述 | 默认值 |
+| `spring.ai.chat.memory.repository.redis.host` | Redis 服务器主机 | `localhost` |
+| `spring.ai.chat.memory.repository.redis.port` | Redis 服务器端口 | `6379` |
+| `spring.ai.chat.memory.repository.redis.username` | Redis ACL 用户名 | *无* |
+| `spring.ai.chat.memory.repository.redis.password` | Redis 服务器密码 | *无* |
+| `spring.ai.chat.memory.repository.redis.index-name` | Redis 搜索索引名称 | `chat-memory-idx` |
+| `spring.ai.chat.memory.repository.redis.key-prefix` | 聊天内存条目的键前缀 | `chat-memory:` |
+| `spring.ai.chat.memory.repository.redis.time-to-live` | 聊天内存条目的生存时间（例如 `24h`、`30d`） | *不过期* |
+| `spring.ai.chat.memory.repository.redis.initialize-schema` | 是否在启动时初始化 Redis schema | `true` |
+| `spring.ai.chat.memory.repository.redis.max-conversation-ids` | 返回的最大对话 ID 数量 | `1000` |
+| `spring.ai.chat.memory.repository.redis.max-messages-per-conversation` | 每个对话返回的最大消息数量 | `1000` |
 
-#### Advanced Querying {#advanced-querying}
+#### 高级查询 {#advanced-querying}
 
-The `RedisChatMemoryRepository` also implements `AdvancedRedisChatMemoryRepository`, which provides extended query capabilities:
+`RedisChatMemoryRepository` 还实现了 `AdvancedRedisChatMemoryRepository`，提供扩展的查询功能：
 
 ```java
-// Cast to access advanced features
+// 转换以访问高级功能
 AdvancedRedisChatMemoryRepository advancedRepo = (AdvancedRedisChatMemoryRepository) chatMemoryRepository;
 
-// Find messages by type across all conversations
+// 按类型在所有对话中查找消息
 List<MessageWithConversation> userMessages = advancedRepo.findByType(MessageType.USER, 100);
 
-// Find messages containing specific content
+// 查找包含特定内容的消息
 List<MessageWithConversation> results = advancedRepo.findByContent("Spring AI", 50);
 
-// Find messages within a time range
+// 在时间范围内查找消息
 List<MessageWithConversation> recentMessages = advancedRepo.findByTimeRange(
     conversationId,
     Instant.now().minus(Duration.ofHours(1)),
@@ -536,16 +536,16 @@ List<MessageWithConversation> recentMessages = advancedRepo.findByTimeRange(
     100
 );
 
-// Find messages by metadata
+// 按元数据查找消息
 List<MessageWithConversation> priorityMessages = advancedRepo.findByMetadata("priority", "high", 50);
 
-// Execute custom Redis queries
+// 执行自定义 Redis 查询
 List<MessageWithConversation> customResults = advancedRepo.executeQuery("@type:USER @content:Redis", 100);
 ```
 
-#### Metadata Field Indexing {#metadata-field-indexing}
+#### 元数据字段索引 {#metadata-field-indexing}
 
-To enable efficient querying on custom metadata fields, you can configure metadata field definitions:
+要启用对自定义元数据字段的高效查询，您可以配置元数据字段定义：
 
 ```properties
 spring.ai.chat.memory.repository.redis.metadata-fields[0].name=priority
@@ -556,32 +556,32 @@ spring.ai.chat.memory.repository.redis.metadata-fields[2].name=category
 spring.ai.chat.memory.repository.redis.metadata-fields[2].type=tag
 ```
 
-Supported field types are: `tag` (for exact match filtering), `text` (for full-text search), and `numeric` (for range queries).
+支持的字段类型有：`tag`（用于精确匹配过滤）、`text`（用于全文搜索）和 `numeric`（用于范围查询）。
 
-#### Schema Initialization {#schema-initialization-3}
+#### Schema 初始化 {#schema-initialization-3}
 
-The auto-configuration will automatically create the Redis search index on startup if it does not already exist.
-You can disable this behavior by setting `spring.ai.chat.memory.repository.redis.initialize-schema=false`.
+自动配置将在启动时自动创建 Redis 搜索索引（如果它尚不存在）。
+您可以通过设置 `spring.ai.chat.memory.repository.redis.initialize-schema=false` 来禁用此行为。
 
-#### Requirements {#requirements}
+#### 要求 {#requirements}
 
-- Redis Stack 7.0 or higher (includes Redis Query Engine and RedisJSON modules)
-- Jedis client library (included as a dependency)
+- Redis Stack 7.0 或更高版本（包括 Redis Query Engine 和 RedisJSON 模块）
+- Jedis 客户端库（作为依赖项包含）
 
-## Memory in Chat Client {#memory-in-chat-client}
+## ChatClient 中的内存 {#memory-in-chat-client}
 
-When using the ChatClient API, you can provide a `ChatMemory` implementation to maintain conversation context across multiple interactions.
+使用 ChatClient API 时，您可以提供 `ChatMemory` 实现以在多次交互中维护对话上下文。
 
-Spring AI provides a few built-in Advisors that you can use to configure the memory behavior of the `ChatClient`, based on your needs.
+Spring AI 提供了一些内置 Advisors，您可以根据需要使用它们来配置 `ChatClient` 的内存行为。
 
-::: warning WARNING
-Currently, the intermediate messages exchanged with a large-language model when performing tool calls are not stored in the memory. This is a limitation of the current implementation and will be addressed in future releases. If you need to store these messages, refer to the instructions for the [User Controlled Tool Execution](/spring/spring-ai/api/tools#user-controlled-tool-execution).
+::: warning 警告
+目前，执行工具调用时与大型语言模型交换的中间消息不会存储在内存中。这是当前实现的限制，将在未来版本中解决。如果您需要存储这些消息，请参阅[用户控制的工具执行](/spring/spring-ai/api/tools#user-controlled-tool-execution)的说明。
 :::
 
-- `MessageChatMemoryAdvisor`. This advisor manages the conversation memory using the provided `ChatMemory` implementation. On each interaction, it retrieves the conversation history from the memory and includes it in the prompt as a collection of messages.
-- `VectorStoreChatMemoryAdvisor`. This advisor manages the conversation memory using the provided `VectorStore` implementation. On each interaction, it retrieves the conversation history from the vector store and appends it to the system message as plain text.
+- `MessageChatMemoryAdvisor`。此 advisor 使用提供的 `ChatMemory` 实现管理对话内存。在每次交互中，它从内存中检索对话历史并将其作为消息集合包含在提示中。
+- `VectorStoreChatMemoryAdvisor`。此 advisor 使用提供的 `VectorStore` 实现管理对话内存。在每次交互中，它从 vector store 检索对话历史并将其作为纯文本附加到系统消息。
 
-For example, if you want to use `MessageWindowChatMemory` with the `MessageChatMemoryAdvisor`, you can configure it as follows:
+例如，如果您想将 `MessageWindowChatMemory` 与 `MessageChatMemoryAdvisor` 一起使用，可以这样配置：
 
 ```java
 ChatMemory chatMemory = MessageWindowChatMemory.builder().build();
@@ -591,10 +591,10 @@ ChatClient chatClient = ChatClient.builder(chatModel)
     .build();
 ```
 
-When performing a call to the `ChatClient`, the memory will be automatically managed by the `MessageChatMemoryAdvisor`. The conversation history will be retrieved from the memory based on the specified conversation ID.
+调用 `ChatClient` 时，内存将由 `MessageChatMemoryAdvisor` 自动管理。对话历史将根据指定的对话 ID 从内存中检索。
 
-::: warning IMPORTANT
-The `ChatMemory.CONVERSATION_ID` parameter is **required** for all memory advisors. Calls that omit this parameter will throw an `IllegalArgumentException` at runtime. There is no default conversation ID.
+::: warning 重要
+`ChatMemory.CONVERSATION_ID` 参数对于所有内存 advisors 是**必需的**。省略此参数的调用将在运行时抛出 `IllegalArgumentException`。没有默认的对话 ID。
 :::
 
 ```java
@@ -609,67 +609,67 @@ chatClient.prompt()
 
 ### VectorStoreChatMemoryAdvisor {#vectorstorechatmemoryadvisor}
 
-#### Custom Template {#custom-template}
+#### 自定义模板 {#custom-template}
 
-The `VectorStoreChatMemoryAdvisor` uses a default template to augment the system message with the retrieved conversation memory. You can customize this behavior by providing your own `PromptTemplate` object via the `.promptTemplate()` builder method.
+`VectorStoreChatMemoryAdvisor` 使用默认模板用检索的对话内存增强系统消息。您可以通过 `.promptTemplate()` 构建器方法提供自己的 `PromptTemplate` 对象来自定义此行为。
 
-::: info NOTE
-The `PromptTemplate` provided here customizes how the advisor merges retrieved memory with the system message. This is distinct from configuring a `TemplateRenderer` on the `ChatClient` itself (using `.templateRenderer()`), which affects the rendering of the initial user/system prompt content **before** the advisor runs. See [ChatClient Prompt Templates](/spring/spring-ai/api/chatclient#_prompt_templates) for more details on client-level template rendering.
+::: info 注意
+这里提供的 `PromptTemplate` 自定义 advisor 如何将检索的内存与系统消息合并。这与在 `ChatClient` 本身上配置 `TemplateRenderer`（使用 `.templateRenderer()`）不同，后者影响 advisor 运行**之前**初始用户/系统提示内容的渲染。有关客户端级别模板渲染的更多详细信息，请参阅 [ChatClient Prompt Templates](/spring/spring-ai/api/chatclient#_prompt_templates)。
 :::
 
-The custom `PromptTemplate` can use any `TemplateRenderer` implementation (by default, it uses `StPromptTemplate` based on the [StringTemplate](https://www.stringtemplate.org/) engine). The important requirement is that the template must contain the following two placeholders:
+自定义 `PromptTemplate` 可以使用任何 `TemplateRenderer` 实现（默认情况下，它使用基于 [StringTemplate](https://www.stringtemplate.org/) 引擎的 `StPromptTemplate`）。重要的要求是模板必须包含以下两个占位符：
 
-- an `instructions` placeholder to receive the original system message.
-- a `long_term_memory` placeholder to receive the retrieved conversation memory.
+- `instructions` 占位符用于接收原始系统消息。
+- `long_term_memory` 占位符用于接收检索的对话内存。
 
-## Memory in Chat Model {#memory-in-chat-model}
+## ChatModel 中的内存 {#memory-in-chat-model}
 
-If you’re working directly with a `ChatModel` instead of a `ChatClient`, you can manage the memory explicitly:
+如果您直接使用 `ChatModel` 而不是 `ChatClient`，可以显式管理内存：
 
 ```java
-// Create a memory instance
+// 创建内存实例
 ChatMemory chatMemory = MessageWindowChatMemory.builder().build();
 String conversationId = "007";
 
-// First interaction
+// 第一次交互
 UserMessage userMessage1 = new UserMessage("My name is James Bond");
 chatMemory.add(conversationId, userMessage1);
 ChatResponse response1 = chatModel.call(new Prompt(chatMemory.get(conversationId)));
 chatMemory.add(conversationId, response1.getResult().getOutput());
 
-// Second interaction
+// 第二次交互
 UserMessage userMessage2 = new UserMessage("What is my name?");
 chatMemory.add(conversationId, userMessage2);
 ChatResponse response2 = chatModel.call(new Prompt(chatMemory.get(conversationId)));
 chatMemory.add(conversationId, response2.getResult().getOutput());
 
-// The response will contain "James Bond"
+// 响应将包含 "James Bond"
 ```
 
-## Migrating to Session Memory {#chat-memory-migration}
+## 迁移到 Session Memory {#chat-memory-migration}
 
-[Session memory](/spring/spring-ai/api/session) replaces the `ChatMemory` API.
-A session keeps the conversation as an append-only log of events, and the prompt is built from a view of it, so a window or a compaction never loses what was said and never splits a turn.
+[Session memory](/spring/spring-ai/api/session) 取代了 `ChatMemory` API。
+Session 将对话保存为仅追加的事件日志，prompt 从其视图构建，因此窗口或压缩永远不会丢失所说的内容，也不会分割轮次。
 
 | Chat memory | Session memory |
 | --- | --- |
-| `MessageChatMemoryAdvisor.builder(chatMemory)` | `SessionAdvisors.builder(sessionService)`, from `spring-ai-session-advisor` |
-| `ChatMemory.CONVERSATION_ID` | `MemoryAdvisor.CONVERSATION_ID`, the same key, or `SessionAdvisors.session(conversationId)` |
-| `MessageWindowChatMemory`, `maxMessages` | A window on the memory advisor, `EventFilter.lastN`, or a [compaction](/spring/spring-ai/api/session/compaction) |
-| `chatMemory.get(id)`, `add(id, messages)`, `clear(id)` | `sessionService.getActiveMessages(id)`, `appendMessage(id, message)`, `delete(id)`; create the session first, `findOrCreate` |
-| `ChatMemoryRepository`, `InMemoryChatMemoryRepository` | `SessionRepository`, `InMemorySessionRepository` |
-| `JdbcChatMemoryRepository`, `spring-ai-starter-model-chat-memory-repository-jdbc` | `JdbcSessionRepository`, `spring-ai-starter-model-session-jdbc`: PostgreSQL, MySQL, MariaDB, Microsoft SQL Server and H2 |
-| The Cassandra, Neo4j, MongoDB and Redis repositories; the HSQLDB, Oracle and SQLite dialects | No session counterpart yet; they are planned before 3.0.0, when these modules are removed. Until then, a store implements `SessionRepository` and checks itself with `AbstractSessionRepositoryContractTests` from `spring-ai-test`, and a dialect implements `JdbcSessionRepositoryDialect`. |
+| `MessageChatMemoryAdvisor.builder(chatMemory)` | `SessionAdvisors.builder(sessionService)`，来自 `spring-ai-session-advisor` |
+| `ChatMemory.CONVERSATION_ID` | `MemoryAdvisor.CONVERSATION_ID`，相同的键，或 `SessionAdvisors.session(conversationId)` |
+| `MessageWindowChatMemory`，`maxMessages` | memory advisor 上的窗口，`EventFilter.lastN`，或[压缩](/spring/spring-ai/api/session/compaction) |
+| `chatMemory.get(id)`，`add(id, messages)`，`clear(id)` | `sessionService.getActiveMessages(id)`，`appendMessage(id, message)`，`delete(id)`；首先创建 session，`findOrCreate` |
+| `ChatMemoryRepository`，`InMemoryChatMemoryRepository` | `SessionRepository`，`InMemorySessionRepository` |
+| `JdbcChatMemoryRepository`，`spring-ai-starter-model-chat-memory-repository-jdbc` | `JdbcSessionRepository`，`spring-ai-starter-model-session-jdbc`：PostgreSQL、MySQL、MariaDB、Microsoft SQL Server 和 H2 |
+| Cassandra、Neo4j、MongoDB 和 Redis 存储库；HSQLDB、Oracle 和 SQLite dialects | 尚无 session 对应物；它们计划在 3.0.0 之前完成，届时这些模块将被移除。在此之前，store 实现 `SessionRepository` 并使用来自 `spring-ai-test` 的 `AbstractSessionRepositoryContractTests` 检查自己，dialect 实现 `JdbcSessionRepositoryDialect`。 |
 
-The context key stays the same, so a request that sets `ChatMemory.CONVERSATION_ID` reaches the session advisors unchanged:
+上下文键保持不变，因此设置 `ChatMemory.CONVERSATION_ID` 的请求原样到达 session advisors：
 
 ```java
-// Before
+// 之前
 ChatClient chatClient = ChatClient.builder(chatModel)
     .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
     .build();
 
-// After
+// 之后
 ChatClient chatClient = ChatClient.builder(chatModel)
     .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
     .build();
@@ -681,6 +681,6 @@ chatClient.prompt()
     .content();
 ```
 
-With `spring-ai-starter-model-session-jdbc` on the classpath, the `SessionService` is auto-configured on the application’s `DataSource`.
+在类路径上有 `spring-ai-starter-model-session-jdbc` 时，`SessionService` 在应用程序的 `DataSource` 上自动配置。
 
-The two stores do not share their tables: conversations kept in `SPRING_AI_CHAT_MEMORY` are not read by the session memory.
+两个 stores 不共享它们的表：保存在 `SPRING_AI_CHAT_MEMORY` 中的对话不会被 session memory 读取。

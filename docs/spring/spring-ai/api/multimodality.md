@@ -1,42 +1,42 @@
 # Multimodality API {#Multimodality}
 
-> "All things that are naturally connected ought to be taught in combination" - John Amos Comenius, "Orbis Sensualium Pictus", 1658
+> "自然相连的所有事物都应该结合起来教授" - John Amos Comenius，《世界图解》，1658
 
-Humans  process knowledge, simultaneously across multiple modes of data inputs.
-The way we learn, our experiences are all multimodal.
-We don’t have just vision, just audio and just text.
+人类同时处理跨多种数据输入模式的知识。
+我们学习的方式、我们的经历都是多模态的。
+我们不仅仅有视觉、仅仅有音频和仅仅有文本。
 
-Contrary to those principles, the Machine Learning was often focused on specialized models tailored to process a single modality.
-For instance, we developed audio models for tasks like text-to-speech or speech-to-text, and computer vision models for tasks such as object detection and classification.
+与这些原则相反，机器学习通常专注于为处理单一模态而定制的专门模型。
+例如，我们为语音合成或语音识别等任务开发了音频模型，为物体检测和分类等任务开发了计算机视觉模型。
 
-However, a new wave of multimodal large language models starts to emerge.
-Examples include OpenAI’s GPT, Google’s Gemini, Anthropic’s Claude, and open source offerings Llama, LLaVA and BakLLaVA are able to accept multiple inputs, including text images, audio and video and generate text responses by integrating these inputs.
+然而，新一波多模态大型语言模型开始出现。
+例如 OpenAI 的 GPT、Google 的 Gemini、Anthropic 的 Claude，以及开源的 Llama、LLaVA 和 BakLLaVA，它们能够接受多种输入，包括文本、图像、音频和视频，并通过整合这些输入生成文本响应。
 
-::: info NOTE
-The multimodal large language model (LLM) features enable the models to process and generate text in conjunction with other modalities such as images, audio, or video.
+::: info 注意
+多模态大型语言模型（LLM）功能使模型能够处理和生成与其他模态（如图像、音频或视频）结合的文本。
 :::
 
-## Spring AI Multimodality {#spring-ai-multimodality}
+## Spring AI 多模态 {#spring-ai-multimodality}
 
-Multimodality refers to a model’s ability to simultaneously understand and process information from various sources, including text, images, audio, and other data formats.
+多模态指的是模型同时理解和处理来自各种来源的信息的能力，包括文本、图像、音频和其他数据格式。
 
-The Spring AI Message API provides all necessary abstractions to support multimodal LLMs.
+Spring AI Message API 提供了支持多模态 LLM 所需的所有抽象。
 
 ![Spring AI Message API](/spring/spring-ai/images/spring-ai-message-api.jpg)
 
-The UserMessage’s `content` field is used primarily for text inputs, while the optional `media` field allows adding one or more additional content of different modalities such as images, audio and video.
-The `MimeType` specifies the modality type.
-Depending on the used LLMs, the `Media` data field can be either the raw media content as a `Resource` object or a `URI` to the content.
+UserMessage 的 `content` 字段主要用于文本输入，而可选的 `media` 字段允许添加一个或多个不同模态的附加内容，如图像、音频和视频。
+`MimeType` 指定模态类型。
+根据使用的 LLM，`Media` 数据字段可以是作为 `Resource` 对象的原始媒体内容，也可以是内容的 `URI`。
 
-::: info NOTE
-The media field is currently applicable only for user input messages (e.g., `UserMessage`). It does not hold significance for system messages. The `AssistantMessage`, which includes the LLM response, provides text content only. To generate non-text media outputs, you should utilize one of the dedicated, single-modality models.\*
+::: info 注意
+media 字段目前仅适用于用户输入消息（例如 `UserMessage`）。它对系统消息没有意义。`AssistantMessage` 包含 LLM 响应，仅提供文本内容。要生成非文本媒体输出，您应该使用专门的单模态模型之一。
 :::
 
-For example, we can take the following picture (`multimodal.test.png`) as an input and ask the LLM to explain what it sees.
+例如，我们可以将以下图片（`multimodal.test.png`）作为输入，并要求 LLM 解释它看到了什么。
 
 ![Multimodal Test Image](/spring/spring-ai/images/multimodal.test.png)
 
-For most of the multimodal LLMs, the Spring AI code would look something like this:
+对于大多数多模态 LLM，Spring AI 代码看起来像这样：
 
 ```java
 var imageResource = new ClassPathResource("/multimodal.test.png");
@@ -49,7 +49,7 @@ var userMessage = UserMessage.builder()
 ChatResponse response = chatModel.call(new Prompt(this.userMessage));
 ```
 
-or with the fluent [ChatClient](/spring/spring-ai/api/chatclient) API:
+或使用流式 [ChatClient](/spring/spring-ai/api/chatclient) API：
 
 ```java
 String response = ChatClient.create(chatModel).prompt()
@@ -59,16 +59,16 @@ String response = ChatClient.create(chatModel).prompt()
 		.content();
 ```
 
-and produce a response like:
+并产生如下响应：
 
-> This is an image of a fruit bowl with a simple design. The bowl is made of metal with curved wire edges that create an open structure, allowing the fruit to be visible from all angles. Inside the bowl, there are two yellow bananas resting on top of what appears to be a red apple. The bananas are slightly overripe, as indicated by the brown spots on their peels. The bowl has a metal ring at the top, likely to serve as a handle for carrying. The bowl is placed on a flat surface with a neutral-colored background that provides a clear view of the fruit inside.
+> 这是一张水果碗的图片，设计简单。碗由金属制成，弯曲的线边形成开放式结构，使水果从各个角度都可见。碗内有两根黄色香蕉放在看起来像红苹果的上面。香蕉略微过熟，从果皮上的棕色斑点可以看出。碗顶部有一个金属环，可能用作提手。碗放置在一个平面上，中性色背景提供了碗内水果的清晰视图。
 
-Spring AI provides multimodal support for the following chat models:
+Spring AI 为以下聊天模型提供多模态支持：
 
 - [Anthropic Claude](/spring/spring-ai/api/chat/anthropic-chat#_multi_modal_support)
 - [AWS Bedrock Converse](/spring/spring-ai/api/chat/bedrock-converse#_multimodal)
-- [Mistral AI (e.g. Mistral Pixtral models)](/spring/spring-ai/api/chat/mistralai-chat#_multimodal)
-- [Ollama (e.g. LLaVA](/spring/spring-ai/api/chat/ollama-chat#_multimodal)
-- [OpenAI (e.g. GPT models)](/spring/spring-ai/api/chat/openai-chat#_multimodal)
+- [Mistral AI（例如 Mistral Pixtral 模型）](/spring/spring-ai/api/chat/mistralai-chat#_multimodal)
+- [Ollama（例如 LLaVA](/spring/spring-ai/api/chat/ollama-chat#_multimodal)
+- [OpenAI（例如 GPT 模型）](/spring/spring-ai/api/chat/openai-chat#_multimodal)
 - [Google Gemini](/spring/spring-ai/api/chat/google-genai-chat#_multimodal)
-- [Qxotic jinfer (e.g. Gemma 4](/spring/spring-ai/api/chat/jinfer-chat#_multimodal)
+- [Qxotic jinfer（例如 Gemma 4](/spring/spring-ai/api/chat/jinfer-chat#_multimodal)
