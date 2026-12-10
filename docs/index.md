@@ -11,6 +11,9 @@ hero:
       text: Spring 文档和手册
       link: /spring/
     - theme: alt
+      text: Spring Framework
+      link: /spring/spring-framework/
+    - theme: alt
       text: Spring Boot
       link: /spring/spring-boot
     - theme: alt
@@ -21,9 +24,12 @@ hero:
       link: /spring/spring-ai/
     - theme: alt
       text: Spring Security
-      link: /spring/spring-security
+      link: /spring/spring-security/
 
 features:
+  - title: Spring Framework
+    details: Spring Framework 参考文档，结构与内容对齐官方 7.0.11 版本（Spring Boot 4.1.3 使用的版本）。
+    link: /spring/spring-framework/
   - title: Spring Boot
     details: 基于 Spring Boot 官方参考手册整理的中文文档和翻译。
     link: /spring/spring-boot
@@ -34,8 +40,8 @@ features:
     details: Spring AI 参考文档，结构与内容对齐官方 2.1.0 版本。
     link: /spring/spring-ai/
   - title: Spring Security
-    details: Spring Security 中文文档和官方文档的导航。
-    link: /spring/spring-security
+    details: Spring Security 参考文档，结构与内容对齐官方 7.1.3 版本（Spring Boot 4.1.3 使用的版本）。
+    link: /spring/spring-security/
 ---
 
 ## 概要和简介

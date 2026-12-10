@@ -11,6 +11,9 @@ hero:
       text: Spring Docs
       link: /spring/
     - theme: alt
+      text: Spring Framework
+      link: /spring/spring-framework/
+    - theme: alt
       text: Spring Boot
       link: /spring/spring-boot
     - theme: alt
@@ -21,9 +24,12 @@ hero:
       link: /spring/spring-ai/
     - theme: alt
       text: Spring Security
-      link: /spring/spring-security
+      link: /spring/spring-security/
 
 features:
+  - title: Spring Framework
+    details: Spring Framework reference documentation, aligned with the official 7.0.11 release (the version used by Spring Boot 4.1.3).
+    link: /spring/spring-framework/
   - title: Spring Boot
     details: Chinese documentation and translations based on the Spring Boot reference guide.
     link: /spring/spring-boot
@@ -34,8 +40,8 @@ features:
     details: Spring AI reference documentation, aligned with the official 2.1.0 release.
     link: /spring/spring-ai/
   - title: Spring Security
-    details: Links to Chinese and official documentation for Spring Security.
-    link: /spring/spring-security
+    details: Spring Security reference documentation, aligned with the official 7.1.3 release (the version used by Spring Boot 4.1.3).
+    link: /spring/spring-security/
 ---
 
 ::: info

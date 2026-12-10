@@ -1,0 +1,606 @@
+# Data Binding {#data-binding}
+
+Data binding is useful for binding user input to a target object where user input is a map
+with property paths as keys, following [JavaBeans conventions](#data-binding-conventions).
+`DataBinder` is the main class that supports this, and it provides two ways to bind user
+input:
+
+- [Constructor binding](#data-binding-constructor-binding) - bind user input to a
+  public data constructor, looking up constructor argument values in the user input.
+- [Property binding](#data-binding-property-binding) - bind user input to setters,
+  matching keys from the user input to properties of the target object structure.
+
+You can apply both constructor and property binding or only one.
+
+## Constructor Binding {#data-binding-constructor-binding}
+
+To use constructor binding:
+
+1. Create a `DataBinder` with `null` as the target object.
+2. Set `targetType` to the target class.
+3. Call `construct`.
+
+The target class should have a single public constructor or a single non-public constructor
+with arguments. If there are multiple constructors, then a default constructor if present
+is used.
+
+By default, argument values are looked up via constructor parameter names. Spring MVC and
+WebFlux support a custom name mapping through the `@BindParam` annotation on constructor
+parameters or fields if present. If necessary, you can also configure a `NameResolver` on
+`DataBinder` to customize the argument name to use.
+
+[Type conversion](#data-binding-conventions) is applied as needed to convert user input.
+If the constructor parameter is an object, it is constructed recursively in the same
+manner, but through a nested property path. That means constructor binding creates both
+the target object and any objects it contains.
+
+Constructor binding supports `List`, `Map`, and array arguments either converted from
+a single string, for example, comma-separated list, or based on indexed keys such as
+`accounts[2].name` or `account[KEY].name`.
+
+Binding and conversion errors are reflected in the `BindingResult` of the `DataBinder`.
+If the target is created successfully, then `target` is set to the created instance
+after the call to `construct`.
+
+## Property Binding with `BeanWrapper` {#data-binding-property-binding}
+
+The `org.springframework.beans` package adheres to the JavaBeans standard.
+A JavaBean is a class with a default no-argument constructor and that follows
+a naming convention where (for example) a property named `bingoMadness` would
+have a setter method `setBingoMadness(..)` and a getter method `getBingoMadness()`. For
+more information about JavaBeans and the specification, see
+[javabeans](https://docs.oracle.com/en/java/javase/17/docs/api/java.desktop/java/beans/package-summary.html).
+
+One quite important class in the beans package is the `BeanWrapper` interface and its
+corresponding implementation (`BeanWrapperImpl`). As quoted from the javadoc, the
+`BeanWrapper` offers functionality to set and get property values (individually or in
+bulk), get property descriptors, and query properties to determine if they are
+readable or writable. Also, the `BeanWrapper` offers support for nested properties,
+enabling the setting of properties on sub-properties to an unlimited depth. The
+`BeanWrapper` also supports the ability to add standard JavaBeans `PropertyChangeListeners`
+and `VetoableChangeListeners`, without the need for supporting code in the target class.
+Last but not least, the `BeanWrapper` provides support for setting indexed properties.
+The `BeanWrapper` usually is not used by application code directly but is used by the
+`DataBinder` and the `BeanFactory`.
+
+The way the `BeanWrapper` works is partly indicated by its name: it wraps a bean to
+perform actions on that bean, such as setting and retrieving properties.
+
+### Setting and Getting Basic and Nested Properties {#data-binding-conventions}
+
+Setting and getting properties is done through the `setPropertyValue` and
+`getPropertyValue` overloaded method variants of `BeanWrapper`. See their Javadoc for
+details. The below table shows some examples of these conventions:
+
+<a id="data-binding-conventions-properties-tbl"></a>
+
+**Examples of properties**
+
+| Expression | Explanation |
+| --- | --- |
+| `name` | Indicates the property `name` that corresponds to the `getName()` or `isName()`   and `setName(..)` methods. |
+| `account.name` | Indicates the nested property `name` of the property `account` that corresponds to   (for example) the `getAccount().setName()` or `getAccount().getName()` methods. |
+| `accounts[2]` | Indicates the *third* element of the indexed property `account`. Indexed properties   can be of type `array`, `list`, or other naturally ordered collection. |
+| `accounts[KEY]` | Indicates the value of the map entry indexed by the `KEY` value. |
+
+(This next section is not vitally important to you if you do not plan to work with
+the `BeanWrapper` directly. If you use only the `DataBinder` and the `BeanFactory`
+and their default implementations, you should skip ahead to the
+[section on `PropertyEditors`](#data-binding-conversion).)
+
+The following two example classes use the `BeanWrapper` to get and set
+properties:
+
+::: code-group
+```java [Java]
+public class Company {
+
+	private String name;
+	private Employee managingDirector;
+
+	public String getName() {
+		return this.name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+
+	public Employee getManagingDirector() {
+		return this.managingDirector;
+	}
+
+	public void setManagingDirector(Employee managingDirector) {
+		this.managingDirector = managingDirector;
+	}
+}
+```
+
+```kotlin [Kotlin]
+class Company {
+	var name: String? = null
+	var managingDirector: Employee? = null
+}
+```
+:::
+
+::: code-group
+```java [Java]
+public class Employee {
+
+	private String name;
+
+	private float salary;
+
+	public String getName() {
+		return this.name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+
+	public float getSalary() {
+		return salary;
+	}
+
+	public void setSalary(float salary) {
+		this.salary = salary;
+	}
+}
+```
+
+```kotlin [Kotlin]
+class Employee {
+	var name: String? = null
+	var salary: Float? = null
+}
+```
+:::
+
+The following code snippets show some examples of how to retrieve and manipulate some of
+the properties of instantiated `Company`s and `Employee`s:
+
+::: code-group
+```java [Java]
+BeanWrapper company = new BeanWrapperImpl(new Company());
+// setting the company name..
+company.setPropertyValue("name", "Some Company Inc.");
+// ... can also be done like this:
+PropertyValue value = new PropertyValue("name", "Some Company Inc.");
+company.setPropertyValue(value);
+
+// ok, let's create the director and tie it to the company:
+BeanWrapper jim = new BeanWrapperImpl(new Employee());
+jim.setPropertyValue("name", "Jim Stravinsky");
+company.setPropertyValue("managingDirector", jim.getWrappedInstance());
+
+// retrieving the salary of the managingDirector through the company
+Float salary = (Float) company.getPropertyValue("managingDirector.salary");
+```
+
+```kotlin [Kotlin]
+val company = BeanWrapperImpl(Company())
+// setting the company name..
+company.setPropertyValue("name", "Some Company Inc.")
+// ... can also be done like this:
+val value = PropertyValue("name", "Some Company Inc.")
+company.setPropertyValue(value)
+
+// ok, let's create the director and tie it to the company:
+val jim = BeanWrapperImpl(Employee())
+jim.setPropertyValue("name", "Jim Stravinsky")
+company.setPropertyValue("managingDirector", jim.wrappedInstance)
+
+// retrieving the salary of the managingDirector through the company
+val salary = company.getPropertyValue("managingDirector.salary") as Float?
+```
+:::
+
+### Auto-growing Nested Paths and Collections {#data-binding-auto-grow}
+
+When auto-growing is enabled, a `null` value within a nested property path is populated
+with a new instance of the corresponding property type — for example, a new `Employee`
+for the `managingDirector` property in `managingDirector.salary` — instead of resulting
+in a `NullValueInNestedPathException`. Auto-growing also applies to arrays and lists: if a
+property path refers to an index beyond the current size of an array or `List` — for
+example, `accounts[2].name` — the array or `List` is grown accordingly, and new elements
+are created as needed.
+
+Auto-growing is enabled by default on a `DataBinder` — and therefore also on a
+`WebDataBinder` — but disabled by default on a plain `BeanWrapperImpl`. You can enable or
+disable auto-growing via `setAutoGrowNestedPaths(...)` on a `ConfigurablePropertyAccessor`
+such as `BeanWrapperImpl`, or on a `DataBinder` — for example within an `@InitBinder`
+method.
+
+When auto-growing is enabled, a `DataBinder` does not automatically grow an array or
+`List` beyond 256 elements by default (see `DataBinder.DEFAULT_AUTO_GROW_COLLECTION_LIMIT`);
+however, the `autoGrowCollectionLimit` value is configurable. You can specify a custom
+value via `setAutoGrowCollectionLimit(...)` on a `DataBinder` or on a `BeanWrapper` such
+as `BeanWrapperImpl`, which does not impose a limit by default. If a property path refers
+to an index beyond both the current size of an array or `List` and the configured limit,
+an `InvalidPropertyException` is thrown.
+
+Note that the `autoGrowCollectionLimit` of a `DataBinder` also applies to `List` and array
+arguments for [constructor binding](#data-binding-constructor-binding) via
+`DataBinder.construct`, regardless of the `autoGrowNestedPaths` setting.
+
+::: tip TIP
+Rather than binding to a self-populating `List` implementation — such as Spring’s
+`AutoPopulatingList` or `LazyList` from Apache Commons Collections — rely on the built-in
+auto-grow support, which can be disabled or limited as described above.
+:::
+
+## `PropertyEditor`s {#data-binding-conversion}
+
+Spring uses the concept of a `PropertyEditor` to effect the conversion between an
+`Object` and a `String`. It can be handy
+to represent properties in a different way than the object itself. For example, a `Date`
+can be represented in a human readable way (as the `String`: `'2007-14-09'`), while
+we can still convert the human readable form back to the original date (or, even
+better, convert any date entered in a human readable form back to `Date` objects). This
+behavior can be achieved by registering custom editors of type
+`java.beans.PropertyEditor`. Registering custom editors on a `BeanWrapper` or,
+alternatively, in a specific IoC container (as mentioned in the previous chapter), gives it
+the knowledge of how to convert properties to the desired type. For more about
+`PropertyEditor`, see [the javadoc of the `java.beans` package from Oracle](https://docs.oracle.com/en/java/javase/17/docs/api/java.desktop/java/beans/package-summary.html).
+
+A couple of examples where property editing is used in Spring:
+
+- Setting properties on beans is done by using `PropertyEditor` implementations.
+  When you use `String` as the value of a property of some bean that you declare
+  in an XML file, Spring (if the setter of the corresponding property has a `Class`
+  parameter) uses `ClassEditor` to try to resolve the parameter to a `Class` object.
+- Parsing HTTP request parameters in Spring’s MVC framework is done by using all kinds
+  of `PropertyEditor` implementations that you can manually bind in all subclasses of the
+  `CommandController`.
+
+Spring has a number of built-in `PropertyEditor` implementations to make life easy.
+They are all located in the `org.springframework.beans.propertyeditors`
+package. Most, (but not all, as indicated in the following table) are, by default, registered by
+`BeanWrapperImpl`. Where the property editor is configurable in some fashion, you can
+still register your own variant to override the default one. The following table describes
+the various `PropertyEditor` implementations that Spring provides:
+
+<a id="data-binding-property-editors-tbl"></a>
+
+**Built-in `PropertyEditor` Implementations**
+
+| Class | Explanation |
+| --- | --- |
+| `ByteArrayPropertyEditor` | Editor for byte arrays. Converts strings to their corresponding byte   representations. Registered by default by `BeanWrapperImpl`. |
+| `ClassEditor` | Parses Strings that represent classes to actual classes and vice-versa. When a   class is not found, an `IllegalArgumentException` is thrown. By default, registered by   `BeanWrapperImpl`. |
+| `CustomBooleanEditor` | Customizable property editor for `Boolean` properties. By default, registered by   `BeanWrapperImpl` but can be overridden by registering a custom instance of it as a   custom editor. |
+| `CustomCollectionEditor` | Property editor for collections, converting any source `Collection` to a given target   `Collection` type. |
+| `CustomDateEditor` | Customizable property editor for `java.util.Date`, supporting a custom `DateFormat`. NOT   registered by default. Must be user-registered with the appropriate format as needed. |
+| `CustomNumberEditor` | Customizable property editor for any `Number` subclass, such as `Integer`, `Long`, `Float`, or   `Double`. By default, registered by `BeanWrapperImpl` but can be overridden by   registering a custom instance of it as a custom editor. |
+| `FileEditor` | Resolves strings to `java.io.File` objects. By default, registered by   `BeanWrapperImpl`. |
+| `InputStreamEditor` | One-way property editor that can take a string and produce (through an   intermediate `ResourceEditor` and `Resource`) an `InputStream` so that `InputStream`   properties may be directly set as strings. Note that the default usage does not close   the `InputStream` for you. By default, registered by `BeanWrapperImpl`. |
+| `LocaleEditor` | Can resolve strings to `Locale` objects and vice-versa (the string format is   `[language]\_[country]_[variant]`, same as the `toString()` method of   `Locale`). Also accepts spaces as separators, as an alternative to underscores.   By default, registered by `BeanWrapperImpl`. |
+| `PatternEditor` | Can resolve strings to `java.util.regex.Pattern` objects and vice-versa. |
+| `PropertiesEditor` | Can convert strings (formatted with the format defined in the javadoc of the   `java.util.Properties` class) to `Properties` objects. By default, registered   by `BeanWrapperImpl`. |
+| `StringTrimmerEditor` | Property editor that trims strings. Optionally allows transforming an empty string   into a `null` value. NOT registered by default — must be user-registered. |
+| `URLEditor` | Can resolve a string representation of a URL to an actual `URL` object.   By default, registered by `BeanWrapperImpl`. |
+
+Spring uses the `java.beans.PropertyEditorManager` to set the search path for property
+editors that might be needed. The search path also includes `sun.bean.editors`, which
+includes `PropertyEditor` implementations for types such as `Font`, `Color`, and most of
+the primitive types. Note also that the standard JavaBeans infrastructure
+automatically discovers `PropertyEditor` classes (without you having to register them
+explicitly) if they are in the same package as the class they handle and have the same
+name as that class, with `Editor` appended. For example, one could have the following
+class and package structure, which would be sufficient for the `SomethingEditor` class to be
+recognized and used as the `PropertyEditor` for `Something`-typed properties.
+
+```text
+com
+└── example
+    └── things
+        ├── 193Something194
+        └── 195SomethingEditor196 // the PropertyEditor for the Something class
+```
+
+Note that you can also use the standard `BeanInfo` JavaBeans mechanism here as well
+(described to some extent
+[here](https://docs.oracle.com/javase/tutorial/javabeans/advanced/customization.html)). The
+following example uses the `BeanInfo` mechanism to explicitly register one or more
+`PropertyEditor` instances with the properties of an associated class:
+
+```text
+com
+└── example
+    └── things
+        ├── 202Something203
+        └── 204SomethingBeanInfo205 // the BeanInfo for the Something class
+```
+
+The following Java source code for the referenced `SomethingBeanInfo` class
+associates a `CustomNumberEditor` with the `age` property of the `Something` class:
+
+::: code-group
+```java [Java]
+public class SomethingBeanInfo extends SimpleBeanInfo {
+
+	public PropertyDescriptor[] getPropertyDescriptors() {
+		try {
+			final PropertyEditor numberPE = new CustomNumberEditor(Integer.class, true);
+			PropertyDescriptor ageDescriptor = new PropertyDescriptor("age", Something.class) {
+				@Override
+				public PropertyEditor createPropertyEditor(Object bean) {
+					return numberPE;
+				}
+			};
+			return new PropertyDescriptor[] { ageDescriptor };
+		}
+		catch (IntrospectionException ex) {
+			throw new Error(ex.toString());
+		}
+	}
+}
+```
+
+```kotlin [Kotlin]
+class SomethingBeanInfo : SimpleBeanInfo() {
+
+	override fun getPropertyDescriptors(): Array<PropertyDescriptor> {
+		try {
+			val numberPE = CustomNumberEditor(Int::class.java, true)
+			val ageDescriptor = object : PropertyDescriptor("age", Something::class.java) {
+				override fun createPropertyEditor(bean: Any): PropertyEditor {
+					return numberPE
+				}
+			}
+			return arrayOf(ageDescriptor)
+		} catch (ex: IntrospectionException) {
+			throw Error(ex.toString())
+		}
+
+	}
+}
+```
+:::
+
+### Custom `PropertyEditor`s {#data-binding-conversion-customeditor-registration}
+
+When setting bean properties as string values, a Spring IoC container ultimately uses
+standard JavaBeans `PropertyEditor` implementations to convert these strings to the complex type of the
+property. Spring pre-registers a number of custom `PropertyEditor` implementations (for example, to
+convert a class name expressed as a string into a `Class` object). Additionally,
+Java’s standard JavaBeans `PropertyEditor` lookup mechanism lets a `PropertyEditor`
+for a class be named appropriately and placed in the same package as the class
+for which it provides support, so that it can be found automatically.
+
+If there is a need to register other custom `PropertyEditors`, several mechanisms are
+available. The most manual approach, which is not normally convenient or
+recommended, is to use the `registerCustomEditor()` method of the
+`ConfigurableBeanFactory` interface, assuming you have a `BeanFactory` reference.
+Another (slightly more convenient) mechanism is to use a special bean factory
+post-processor called `CustomEditorConfigurer`. Although you can use bean factory post-processors
+with `BeanFactory` implementations, the `CustomEditorConfigurer` has a
+nested property setup, so we strongly recommend that you use it with the
+`ApplicationContext`, where you can deploy it in similar fashion to any other bean and
+where it can be automatically detected and applied.
+
+Note that all bean factories and application contexts automatically use a number of
+built-in property editors, through their use of a `BeanWrapper` to
+handle property conversions. The standard property editors that the `BeanWrapper`
+registers are listed in the [previous section](#data-binding-conversion).
+Additionally, `ApplicationContext`s also override or add additional editors to handle
+resource lookups in a manner appropriate to the specific application context type.
+
+Standard JavaBeans `PropertyEditor` instances are used to convert property values
+expressed as strings to the actual complex type of the property. You can use
+`CustomEditorConfigurer`, a bean factory post-processor, to conveniently add
+support for additional `PropertyEditor` instances to an `ApplicationContext`.
+
+Consider the following example, which defines a user class called `ExoticType` and
+another class called `DependsOnExoticType`, which needs `ExoticType` set as a property:
+
+::: code-group
+```java [Java]
+package example;
+
+public class ExoticType {
+
+	private String name;
+
+	public ExoticType(String name) {
+		this.name = name;
+	}
+}
+
+public class DependsOnExoticType {
+
+	private ExoticType type;
+
+	public void setType(ExoticType type) {
+		this.type = type;
+	}
+}
+```
+
+```kotlin [Kotlin]
+package example
+
+class ExoticType(val name: String)
+
+class DependsOnExoticType {
+
+	var type: ExoticType? = null
+}
+```
+:::
+
+When things are properly set up, we want to be able to assign the type property as a
+string, which a `PropertyEditor` converts into an actual
+`ExoticType` instance. The following bean definition shows how to set up this relationship:
+
+```xml
+<bean id="sample" class="example.DependsOnExoticType">
+	<property name="type" value="aNameForExoticType"/>
+</bean>
+```
+
+The `PropertyEditor` implementation could look similar to the following:
+
+::: code-group
+```java [Java]
+package example;
+
+import java.beans.PropertyEditorSupport;
+
+// converts string representation to ExoticType object
+public class ExoticTypeEditor extends PropertyEditorSupport {
+
+	public void setAsText(String text) {
+		setValue(new ExoticType(text.toUpperCase()));
+	}
+}
+```
+
+```kotlin [Kotlin]
+package example
+
+import java.beans.PropertyEditorSupport
+
+// converts string representation to ExoticType object
+class ExoticTypeEditor : PropertyEditorSupport() {
+
+	override fun setAsText(text: String) {
+		value = ExoticType(text.toUpperCase())
+	}
+}
+```
+:::
+
+Finally, the following example shows how to use `CustomEditorConfigurer` to register the new `PropertyEditor` with the
+`ApplicationContext`, which will then be able to use it as needed:
+
+```xml
+<bean class="org.springframework.beans.factory.config.CustomEditorConfigurer">
+	<property name="customEditors">
+		<map>
+			<entry key="example.ExoticType" value="example.ExoticTypeEditor"/>
+		</map>
+	</property>
+</bean>
+```
+
+### `PropertyEditorRegistrar` {#data-binding-conversion-customeditor-registration-per}
+
+Another mechanism for registering property editors with the Spring container is to
+create and use a `PropertyEditorRegistrar`. This interface is particularly useful when
+you need to use the same set of property editors in several different situations.
+You can write a corresponding registrar and reuse it in each case.
+`PropertyEditorRegistrar` instances work in conjunction with an interface called
+`PropertyEditorRegistry`, an interface that is implemented by the Spring `BeanWrapper`
+(and `DataBinder`). `PropertyEditorRegistrar` instances are particularly convenient
+when used in conjunction with `CustomEditorConfigurer` (described
+[here](#data-binding-conversion-customeditor-registration)), which exposes a property
+called `setPropertyEditorRegistrars(..)`. `PropertyEditorRegistrar` instances added
+to a `CustomEditorConfigurer` in this fashion can easily be shared with `DataBinder` and
+Spring MVC controllers. Furthermore, it avoids the need for synchronization on custom
+editors: A `PropertyEditorRegistrar` is expected to create fresh `PropertyEditor`
+instances for each bean creation attempt.
+
+The following example shows how to create your own `PropertyEditorRegistrar` implementation:
+
+::: code-group
+```java [Java]
+package com.foo.editors.spring;
+
+public final class CustomPropertyEditorRegistrar implements PropertyEditorRegistrar {
+
+	public void registerCustomEditors(PropertyEditorRegistry registry) {
+
+		// it is expected that new PropertyEditor instances are created
+		registry.registerCustomEditor(ExoticType.class, new ExoticTypeEditor());
+
+		// you could register as many custom property editors as are required here...
+	}
+}
+```
+
+```kotlin [Kotlin]
+package com.foo.editors.spring
+
+import org.springframework.beans.PropertyEditorRegistrar
+import org.springframework.beans.PropertyEditorRegistry
+
+class CustomPropertyEditorRegistrar : PropertyEditorRegistrar {
+
+	override fun registerCustomEditors(registry: PropertyEditorRegistry) {
+
+		// it is expected that new PropertyEditor instances are created
+		registry.registerCustomEditor(ExoticType::class.java, ExoticTypeEditor())
+
+		// you could register as many custom property editors as are required here...
+	}
+}
+```
+:::
+
+See also the `org.springframework.beans.support.ResourceEditorRegistrar` for an example
+`PropertyEditorRegistrar` implementation. Notice how in its implementation of the
+`registerCustomEditors(..)` method, it creates new instances of each property editor.
+
+The next example shows how to configure a `CustomEditorConfigurer` and inject an instance
+of our `CustomPropertyEditorRegistrar` into it:
+
+```xml
+<bean class="org.springframework.beans.factory.config.CustomEditorConfigurer">
+	<property name="propertyEditorRegistrars">
+		<list>
+			<ref bean="customPropertyEditorRegistrar"/>
+		</list>
+	</property>
+</bean>
+
+<bean id="customPropertyEditorRegistrar"
+	class="com.foo.editors.spring.CustomPropertyEditorRegistrar"/>
+```
+
+Finally (and in a bit of a departure from the focus of this chapter) for those of you
+using [Spring’s MVC web framework](/spring/spring-framework/web/webmvc#mvc), using a `PropertyEditorRegistrar` in
+conjunction with data-binding web controllers can be very convenient. The following
+example uses a `PropertyEditorRegistrar` in the implementation of an `@InitBinder` method:
+
+::: code-group
+```java [Java]
+@Controller
+public class RegisterUserController {
+
+	private final PropertyEditorRegistrar customPropertyEditorRegistrar;
+
+	RegisterUserController(PropertyEditorRegistrar propertyEditorRegistrar) {
+		this.customPropertyEditorRegistrar = propertyEditorRegistrar;
+	}
+
+	@InitBinder
+	void initBinder(WebDataBinder binder) {
+		this.customPropertyEditorRegistrar.registerCustomEditors(binder);
+	}
+
+	// other methods related to registering a User
+}
+```
+
+```kotlin [Kotlin]
+@Controller
+class RegisterUserController(
+	private val customPropertyEditorRegistrar: PropertyEditorRegistrar) {
+
+	@InitBinder
+	fun initBinder(binder: WebDataBinder) {
+		this.customPropertyEditorRegistrar.registerCustomEditors(binder)
+	}
+
+	// other methods related to registering a User
+}
+```
+:::
+
+This style of `PropertyEditor` registration can lead to concise code (the implementation
+of the `@InitBinder` method is only one line long) and lets common `PropertyEditor`
+registration code be encapsulated in a class and then shared amongst as many controllers
+as needed.

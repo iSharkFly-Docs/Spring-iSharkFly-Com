@@ -18,6 +18,14 @@ Spring 是一个非常常用和重要的框架。
 | DOCS.OSSEZ.COM | [https://docs.ossez.com/#/](https://docs.ossez.com/#/) | 本手册的编译版本将会部署在这个链接上         |
 | CN 博客          | [http://www.cwikius.cn/](http://www.cwikius.cn/)       | CWIKIUS.CN 一个有独立思考和温度的清新站  |
 
+## Spring Framework
+
+Spring Framework 参考文档，结构与内容对齐官方 [7.0.11](https://docs.spring.io/spring-framework/reference/7.0/index.html) 版本（与 Spring Boot 4.1.3 使用的版本一致；来源：[iSharkFly-Open/spring-framework](https://src.sharkdat.com/iSharkFly-Open/spring-framework) 的 `framework-docs`）。
+
+文档为英文原文，未翻译。
+
+请访问：[Spring Framework 参考文档](./spring-framework/)
+
 ## Spring Boot
 
 Spring Boot 参考文档，结构与内容对齐官方 [4.1.3](https://docs.spring.io/spring-boot/4.1/index.html) 版本（来源：[iSharkFly-Open/spring-boot](https://src.sharkdat.com/iSharkFly-Open/spring-boot) 的 `documentation/spring-boot-docs`）。
@@ -42,4 +50,10 @@ Spring AI 参考文档，结构与内容对齐官方 [2.1.0](https://docs.spring
 
 请访问：[Spring AI 参考文档](./spring-ai/)
 
-<!--@include: ./spring-security.md-->
+## Spring Security
+
+Spring Security 参考文档，结构与内容对齐官方 [7.1.3](https://docs.spring.io/spring-security/reference/7.1/index.html) 版本（与 Spring Boot 4.1.3 使用的版本一致；来源：[iSharkFly-Docs/spring-security](https://src.sharkdat.com/iSharkFly-Docs/spring-security) 的 `docs`）。
+
+文档为英文原文，未翻译。
+
+请访问：[Spring Security 参考文档](./spring-security/)
